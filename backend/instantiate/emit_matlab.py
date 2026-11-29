@@ -50,6 +50,7 @@ are packed flat without reshape.
 from __future__ import annotations
 
 import re
+from math import prod
 from typing import Dict, List, Set, Tuple
 
 from backend.equation.compile_space import CompileSpace
@@ -57,8 +58,10 @@ from backend.equation.compile_space import CompileSpace
 from .emit_common import (
     Dialect,
     T0Layout,
+    bound_dims,
     data_kinds,
     emit_plan,
+    f_order_positions,
     inst_name,
     loop_layout,
     split_gathers,
@@ -301,6 +304,20 @@ class _Matlab(Dialect):
             subs = [":"] * len(axes)
             subs[ax] = "[%s]" % " ".join(str(i + 1) for i in g.map)
             val = "%s.value(%s)" % (pn, ", ".join(subs))
+        elif g.scatter and g.scatter != list(range(len(g.scatter))):
+            # diagonal binding — each peer value lands on its own
+            # (node, contact) slot; off-diagonal stays zero.  Linear
+            # positions convert to column-major (see Gather.scatter).
+            dims = bound_dims(g.indices)
+            val = ("reshape(full(sparse([%s].', ones(%d, 1),"
+                   " vertcat(%s), %d, 1)), [%s])" % (
+                       " ".join(map(str, f_order_positions(
+                           g.scatter, dims))),
+                       len(g.map),
+                       ", ".join("%s.value(%d)" % (pn, m + 1)
+                                 for m in g.map),
+                       prod(dims) if dims else 1,
+                       " ".join(map(str, dims))))
         else:
             val = "%s.value([%s])" % (
                 pn, " ".join(str(i + 1) for i in g.map))
@@ -324,11 +341,31 @@ class _Matlab(Dialect):
             val = "cat(%d, %s)" % (
                 vals[0][0] + 1, ", ".join(v for _, v in vals))
         else:
-            val = "vertcat(%s)" % ", ".join(
-                "%s.value([%s])" % (
-                    s.peer_name or inst_name(s.peer_instance),
-                    " ".join(str(i + 1) for i in s.map))
-                for s in pieces)
+            pos = ([p for s in pieces for p in s.scatter]
+                   if all(s.scatter for s in pieces) else [])
+            if pos and pos != list(range(len(pos))):
+                # scattered sibling run — same diagonal rule as
+                # gather(), positions over the whole sibling set.
+                dims = bound_dims(pieces[0].indices)
+                val = ("reshape(full(sparse([%s].', ones(%d, 1),"
+                       " vertcat(%s), %d, 1)), [%s])" % (
+                           " ".join(map(str, f_order_positions(
+                               pos, dims))),
+                           len(pos),
+                           ", ".join(
+                               "%s.value(%d)" % (
+                                   s.peer_name
+                                   or inst_name(s.peer_instance),
+                                   m + 1)
+                               for s in pieces for m in s.map),
+                           prod(dims) if dims else 1,
+                           " ".join(map(str, dims))))
+            else:
+                val = "vertcat(%s)" % ", ".join(
+                    "%s.value([%s])" % (
+                        s.peer_name or inst_name(s.peer_instance),
+                        " ".join(str(i + 1) for i in s.map))
+                    for s in pieces)
         return "  %s = %s;  %% port gather" % (
             gn, self._mdv(pieces[0].indices, space, val))
 

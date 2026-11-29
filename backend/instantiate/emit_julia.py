@@ -39,6 +39,7 @@ without reshape.
 
 from __future__ import annotations
 
+from math import prod
 from typing import List, Tuple
 
 from backend.equation.compile_space import CompileSpace
@@ -46,8 +47,10 @@ from backend.equation.compile_space import CompileSpace
 from .emit_common import (
     Dialect,
     T0Layout,
+    bound_dims,
     data_kinds,
     emit_plan,
+    f_order_positions,
     inst_name,
     loop_layout,
     split_gathers,
@@ -185,6 +188,18 @@ class _Julia(Dialect):
         if g.scalar:
             return "    %s = %s[%d]  # port gather" % (gn, pn,
                                                        g.map[0] + 1)
+        if g.scatter and g.scatter != list(range(len(g.scatter))):
+            # diagonal binding — each peer value lands on its own
+            # (node, contact) slot; off-diagonal stays zero.  Linear
+            # positions convert to column-major (see Gather.scatter).
+            dims = bound_dims(g.indices)
+            sel = ", ".join("%s[[%d]]" % (pn, m + 1) for m in g.map)
+            return ("    %s = reshape(Vector(sparsevec([%s],"
+                    " vcat(%s), %d)), (%s))  # port gather" % (
+                        gn, ", ".join(map(str, f_order_positions(
+                            g.scatter, dims))),
+                        sel, prod(dims) if dims else 1,
+                        ", ".join(map(str, dims))))
         if g.map_index and g.peer_indices:
             # axis take — one map position per contact supplies the
             # peer's whole row; vector ports gather [C]-rows.
@@ -217,6 +232,21 @@ class _Julia(Dialect):
                    "# port gather" % (
                        gn, ", ".join(t for _, t in sels), sels[0][0],
                        dims)
+        pos = ([p for s in pieces for p in s.scatter]
+               if all(s.scatter for s in pieces) else [])
+        if pos and pos != list(range(len(pos))):
+            # scattered sibling run — same diagonal rule as gather().
+            dims = bound_dims(pieces[0].indices)
+            sel = ", ".join(
+                "%s[[%d]]" % (
+                    s.peer_name or inst_name(s.peer_instance), m + 1)
+                for s in pieces for m in s.map)
+            return ("    %s = reshape(Vector(sparsevec([%s],"
+                    " vcat(%s), %d)), (%s))  # port gather" % (
+                        gn, ", ".join(map(str, f_order_positions(
+                            pos, dims))),
+                        sel, prod(dims) if dims else 1,
+                        ", ".join(map(str, dims))))
         sel = ", ".join(
             "%s[[%s]]" % (
                 s.peer_name or inst_name(s.peer_instance),

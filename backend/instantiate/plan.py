@@ -82,6 +82,13 @@ class Gather:
     #: takes the peer's whole row at each position, so vector-valued
     #: ports gather [C]-rows rather than scalars.
     map: List[int] = field(default_factory=list)        # peer pos.
+    #: flat positions in the PORT's own bound product where each
+    #: peer value lands: a contact is a (node, arc) pair, diagonal
+    #: in a multi-occurrence {N, A} product, so positional concat
+    #: leaves real slots zero and wrong values on masked ones.
+    #: ``map[k]``'s value goes to slot ``scatter[k]``; empty means
+    #: the contacts fill contiguously (legacy positional path).
+    scatter: List[int] = field(default_factory=list)
     #: the peer bound axis the map indexes (contact axis).
     map_index: str = ""
     #: the peer's bound index→elements — resolves the map axis
@@ -503,6 +510,48 @@ def plan(report: Instantiation, sched: Schedule,
             flat_map: List[int] = []
             for b in run:
                 flat_map.extend(_positions(b))
+            # Target slots in the PORT's own bound product: the
+            # contact's arc and node pin their axes, remaining axes
+            # broadcast — the mirror of ``_positions`` on the peer
+            # side.  A multi-occurrence bound product has off-
+            # diagonal slots no contact owns; each peer value must
+            # land on its own (node, contact) slot.
+            paxes = list(vb.indices.items())
+            ppos = {i: {el: j for j, el in enumerate(els or [])}
+                    for i, els in paxes}
+            pstrides: Dict[str, int] = {}
+            stride = 1
+            for i, els in reversed(paxes):
+                pstrides[i] = stride
+                stride *= max(1, len(els or []))
+
+            def _targets(b) -> List[int]:
+                pinned: Dict[str, int] = {}
+                for i, pm in ppos.items():
+                    if (b.arc or "") in pm:
+                        pinned[i] = pm[b.arc]
+                    elif (b.node or "") in pm:
+                        pinned[i] = pm[b.node]
+                if not pinned:
+                    return [-1]
+                broad = [(i, els) for i, els in paxes
+                         if i not in pinned]
+                out_pos: List[int] = []
+                for combo in product(*[range(len(els or []))
+                                       for _, els in broad]):
+                    pos = sum(pinned[i] * pstrides[i] for i in pinned)
+                    pos += sum(p * pstrides[i]
+                               for p, (i, _) in zip(combo, broad))
+                    out_pos.append(pos)
+                return out_pos or [-1]
+
+            targets: List[int] = []
+            for b in run:
+                targets.extend(_targets(b))
+            scatter = (targets
+                       if (len(targets) == len(flat_map)
+                           and all(p >= 0 for p in targets))
+                       else [])
             out.gathers.append(Gather(
                 var=var, instance=vb.instance,
                 peer_instance=peer_vb.instance,
@@ -512,7 +561,7 @@ def plan(report: Instantiation, sched: Schedule,
                     run[0].peer_var or "", peer_vb.instance),
                 elements=[b.arc if arc_elements else (b.element or "")
                           for b in run],
-                map=flat_map,
+                map=flat_map, scatter=scatter,
                 map_index="",
                 peer_indices={i: list(els or [])
                               for i, els in peer_vb.indices.items()},
@@ -539,6 +588,8 @@ def plan(report: Instantiation, sched: Schedule,
     # contacts on the same slot is an ambiguous (over-bound) binding.
     supplied: Dict[str, int] = {}
     sizes: Dict[str, int] = {}
+    covered: Dict[str, set] = {}
+    positional: set = set()
     gname: Dict[str, str] = {}
     gvar: Dict[str, str] = {}
     for g in out.gathers:
@@ -548,10 +599,22 @@ def plan(report: Instantiation, sched: Schedule,
                                 + len(g.map))
         gname[g.instance] = g.name or g.instance
         gvar[g.instance] = g.var
-        n = 1
-        for els in (g.indices or {}).values():
-            n *= max(1, len(els or []))
-        sizes[g.instance] = n
+        if g.scatter:
+            # Scattered gathers: required coverage is the union of
+            # the contact slots they fill — the bound product's
+            # off-diagonal slots are masked by the incidence and
+            # take zero, so counting them would flag a correct
+            # diagonal binding.
+            covered.setdefault(g.instance, set()).update(g.scatter)
+        else:
+            positional.add(g.instance)
+            n = 1
+            for els in (g.indices or {}).values():
+                n *= max(1, len(els or []))
+            sizes[g.instance] = max(sizes.get(g.instance, 0), n)
+    for inst, slots in covered.items():
+        if inst not in positional:
+            sizes[inst] = len(slots)
     for inst, count in supplied.items():
         if count != sizes[inst]:
             over = count > sizes[inst]

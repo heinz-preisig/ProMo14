@@ -198,6 +198,17 @@ class _Python(Dialect):
         if g.scalar:
             return "    %s = %s[%d]  # port gather" % (gn, pn, g.map[0])
         size = _flat_size(g.indices)
+        if g.scatter and g.scatter != list(range(len(g.scatter))):
+            # diagonal binding — each peer value lands on its own
+            # (node, contact) slot; off-diagonal stays zero (masked
+            # by the incidence).  See Gather.scatter.
+            sel = ", ".join(
+                "np.ravel(%s.flat[%d])" % (pn, m) for m in g.map)
+            return ("    %s = np.bincount(%s, weights="
+                    "np.concatenate([%s]), minlength=%d)%s"
+                    "  # port gather" % (
+                        gn, g.scatter, sel, size,
+                        self._shape(g.indices)))
         if g.map_index and g.peer_indices:
             # axis take — one map position per contact supplies the
             # peer's whole row; vector ports gather [C]-rows.
@@ -241,6 +252,19 @@ class _Python(Dialect):
                    "# port gather" % (
                        gn, ", ".join(t for _, t in sels), sels[0][0],
                        self._shape(pieces[0].indices))
+        pos = ([p for s in pieces for p in s.scatter]
+               if all(s.scatter for s in pieces) else [])
+        if pos and pos != list(range(len(pos))):
+            # scattered sibling run — same diagonal rule as gather().
+            sel = ", ".join(
+                "np.ravel(%s.flat[%d])" % (
+                    s.peer_name or inst_name(s.peer_instance), m)
+                for s in pieces for m in s.map)
+            return ("    %s = np.bincount(%s, weights="
+                    "np.concatenate([%s]), minlength=%d)%s"
+                    "  # port gather" % (
+                        gn, pos, sel, size,
+                        self._shape(pieces[0].indices)))
         pairs = [(s.peer_name or inst_name(s.peer_instance), m)
                  for s in pieces for m in s.map]
         if len(pairs) != size:

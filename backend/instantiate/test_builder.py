@@ -3497,6 +3497,59 @@ def test_invariant_gathers_hoist_out_of_residuals():
             < src.index("V_10 = V_3[1]"))
 
 
+def test_diagonal_port_gather_scatters_by_slot():
+    """Multi-occurrence {N, A} port bound: a contact is a (node,
+    contact-arc) pair — diagonal in the bound product, so positional
+    concat lands peer values on slots the incidence masks and leaves
+    real contact slots zero.  ``Gather.scatter`` carries the target
+    slot of each peer value; emit must place them there (charge_03
+    regression: fe@dl_metal bound {A_el, N} gathered [6, 29] →
+    slots [1, 2] of the 2×2 product)."""
+    bound = {_idx("idx_arc"): ["a3", "a4"],
+             _idx("idx_node"): ["n1", "n2"]}
+    g = Gather(var=_var("fe"), instance="V_10@et",
+               peer_instance="V_3@et", name="V_10",
+               peer_name="V_3", map=[6, 29], scatter=[1, 2],
+               indices=bound)
+    cp = CodePlan(
+        states=[StateSlot(var=_var("m"), instance="V_1@et",
+                          entity_type="et", name="V_1", size=1)],
+        gathers=[g],
+        constraints=[PlanBlock(entity_type="et", equation="balance",
+                               lhs=_var("m"), lhs_instance="V_1@et",
+                               lhs_name="V_1", rhs="V_3")])
+
+    src = emit_python(cp, _emit_space())
+    assert ("np.bincount([1, 2], weights=np.concatenate("
+            "[np.ravel(V_3.flat[6]), np.ravel(V_3.flat[29])]),"
+            " minlength=4).reshape((2, 2))") in src
+    assert "np.pad" not in src
+
+    src = emit_julia(cp, _emit_space())
+    # C-order slots [1,2] on (2,2) = coords (0,1),(1,0) →
+    # column-major linear indices 3, 2.
+    assert "sparsevec([3, 2]" in src
+    assert "reshape(Vector(sparsevec" in src
+
+    src = emit_matlab(cp, _emit_space())
+    assert "sparse([3 2]" in src
+
+    # contiguous contacts still take the positional path
+    g2 = Gather(var=_var("fe"), instance="V_10@et",
+                peer_instance="V_3@et", name="V_10",
+                peer_name="V_3", map=[6, 29], scatter=[0, 1],
+                indices=bound)
+    cp2 = CodePlan(
+        states=[StateSlot(var=_var("m"), instance="V_1@et",
+                          entity_type="et", name="V_1", size=1)],
+        gathers=[g2],
+        constraints=[PlanBlock(entity_type="et", equation="balance",
+                               lhs=_var("m"), lhs_instance="V_1@et",
+                               lhs_name="V_1", rhs="V_3")])
+    src = emit_python(cp2, _emit_space())
+    assert "bincount" not in src
+
+
 @contextmanager
 def _octave_scratch(tmp_path):
     """A cwd Octave can actually read: snap builds can't see

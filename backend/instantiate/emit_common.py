@@ -164,6 +164,27 @@ def bound_dims(indices: Dict[str, List[str]]) -> List[int]:
     return [max(1, len(els or [])) for els in indices.values()]
 
 
+def f_order_positions(positions: List[int],
+                      dims: List[int]) -> List[int]:
+    """C-order flat positions → 1-based F-order linear indices.
+
+    ``Gather.map``/``Gather.scatter`` carry C-order flat positions
+    of the bound product.  Matlab and Julia index linear storage
+    column-major, so the same coordinate needs its F-order position."""
+    out = []
+    for p in positions:
+        coord = []
+        for d in reversed(dims):
+            coord.append(p % d)
+            p //= d
+        coord.reverse()
+        f = 0
+        for i in range(len(dims) - 1, -1, -1):
+            f = f * dims[i] + coord[i]
+        out.append(f + 1)
+    return out
+
+
 def gather_groups(cp: CodePlan) -> List[List]:
     """``cp.gathers`` deduplicated into sibling groups — all pieces
     sharing one ``instance`` (one port binding) travel together."""
