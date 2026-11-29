@@ -65,6 +65,11 @@ class Selection:
     # Variables declared external sinks (output endpoints, §21) —
     # their defining equations are reachability roots.
     outputs: Set[str] = field(default_factory=set)
+    # Declared state variables — one per conserved content; the base
+    # equation's lhs is the primary state, extras are declared
+    # explicitly.  Each owns an integrator loop: reads of a state var
+    # do not create dependencies (the integrator supplies it).
+    state_variables: Set[str] = field(default_factory=set)
 
 
 @dataclass
@@ -204,6 +209,7 @@ def _order(equations: Dict[str, EquationInfo],
     state_var = (equations[selection.base_equation].lhs
                  if selection.base_equation in equations
                  and not _prescribed_base(equations, selection) else None)
+    state_vars = ({state_var} | selection.state_variables) - {None}
 
     keep = [e for e in selection.sequence if e in equations]
     deps: Dict[str, Set[str]] = {e: set() for e in keep}
@@ -212,7 +218,7 @@ def _order(equations: Dict[str, EquationInfo],
         if eq_iri == selection.base_equation:
             continue                              # pinned last
         for var in equations[eq_iri].incidence:
-            if var == state_var:
+            if var in state_vars:
                 continue                          # integrator loop
             dep = defined_by.get(var)
             if dep is not None and dep != eq_iri and dep in deps:
@@ -260,8 +266,7 @@ def _auto_pull(equations: Dict[str, EquationInfo],
         state_var = (equations[selection.base_equation].lhs
                      if selection.base_equation in equations
                  and not _prescribed_base(equations, selection) else None)
-        if state_var:
-            endpoints.add(state_var)
+        endpoints |= ({state_var} | selection.state_variables) - {None}
         open_vars: Set[str] = (
             _consumed(equations, selection.sequence)
             | selection.outputs) - endpoints
@@ -405,7 +410,8 @@ def apply_move(equations: Dict[str, EquationInfo],
                     base_equation=selection.base_equation,
                     instantiated=set(selection.instantiated),
                     ports=set(selection.ports),
-                    outputs=set(selection.outputs))
+                    outputs=set(selection.outputs),
+                    state_variables=set(selection.state_variables))
     hints: Optional[Dict[str, float]] = None
 
     if kind == "pick_base":
@@ -628,6 +634,10 @@ def evaluate(equations: Dict[str, EquationInfo],
             "declared port %s is not referenced by any selected "
             "equation" % var)
 
+    # -- declared-state set: every state var owns an integrator loop,
+    #    not just the base lhs (primary state) ------------------------
+    state_vars = ({state_var} | selection.state_variables) - {None}
+
     # -- cycle check (§8): only the loop through the state variable is
     #    allowed; every other back-edge is an unwanted cycle --------------
     _WHITE, _GRAY, _BLACK = 0, 1, 2
@@ -637,7 +647,7 @@ def evaluate(equations: Dict[str, EquationInfo],
     def visit(eq_iri: str, path: List[str]) -> None:
         color[eq_iri] = _GRAY
         for var in equations[eq_iri].incidence:
-            if var == state_var:
+            if var in state_vars:
                 continue                  # the integrator loop — allowed
             dep = defined_by.get(var)
             if dep is None:
@@ -651,6 +661,10 @@ def evaluate(equations: Dict[str, EquationInfo],
     for eq_iri in selection.sequence:
         if color.get(eq_iri) == _WHITE:
             visit(eq_iri, [])
+
+    # -- declared-state set: every state var owns an integrator loop,
+    #    not just the base lhs (primary state) ------------------------
+    state_vars = ({state_var} | selection.state_variables) - {None}
 
     # -- reachability: everything selected must hang off a root cone —
     #    the base equation or a declared output (§21).  Stateless
@@ -668,20 +682,21 @@ def evaluate(equations: Dict[str, EquationInfo],
     consumed = _consumed(equations, selection.sequence)
     unconsumed = sorted(
         v for v, e in defined_by.items()
-        if v != state_var and v not in consumed
+        if v not in state_vars and v not in consumed
         and v not in selection.outputs
         and v != _prescribed_base(equations, selection))
 
     # -- lower-triangular order check (§13) --------------------------------
     for eq_iri in selection.sequence:
-        if eq_iri == selection.base_equation:
-            continue                      # integrator reads the whole loop
         eq = equations.get(eq_iri)
+        if eq_iri == selection.base_equation \
+                or (eq is not None and eq.lhs in state_vars):
+            continue                      # integrator reads the whole loop
         if eq is None:
             continue
         i = position[eq_iri]
         for var in eq.incidence:
-            if var == state_var:
+            if var in state_vars:
                 continue                  # state comes from the integrator
             dep = defined_by.get(var)
             if dep is not None and position[dep] > i:

@@ -317,6 +317,7 @@ def _to_engine(selection: SelectionIn) -> Selection:
         instantiated=set(selection.instantiated),
         ports=set(selection.ports),
         outputs=set(selection.outputs),
+        state_variables=set(selection.state_variables),
     )
 
 

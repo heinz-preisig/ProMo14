@@ -77,6 +77,27 @@ def test_closed_chain_with_state_feedback():
     assert report.closed
 
 
+def test_declared_extra_state_owns_integrator_loop():
+    """state_variables beyond the base lhs each own an integrator
+    loop — a declared state's feedback edge is not an unwanted
+    cycle, and its balance's reads of the loop don't violate order
+    (dl_elyte dtheta/theta coverage chain)."""
+    graph = _graph(
+        _eq("E1", "s", ["x", "u", "p"]),
+        _eq("E2", "x", ["s", "q"]),
+        _eq("E3", "t", ["u"]),       # second state's balance
+        _eq("E4", "th", ["t"]),      # integral-style feed on t
+        _eq("E5", "u", ["th", "s"]), # feeds back through th and s
+    )
+    report = evaluate(graph, Selection(
+        sequence=["E2", "E3", "E4", "E5", "E1"], base_equation="E1",
+        instantiated={"p"}, ports={"q"}, state_variables={"t"}))
+    assert report.cycles == []
+    assert report.unresolved == []
+    assert report.order_violations == []
+    assert report.closed
+
+
 def test_unwanted_cycle_is_reported():
     graph = _graph(
         _eq("E1", "s", ["x"]),

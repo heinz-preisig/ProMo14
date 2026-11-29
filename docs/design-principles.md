@@ -584,6 +584,15 @@ ionic `kEl := F²·inv(R·T)·Σ z²·D·c` are all the same form.
     state through the `E_m_def` alias (`m := dmdt`), not a shadow
     datum — `dPdt` is marked an output so the closure counts it
     consumed.
+    **Amended 2026-11-29:** every declared state owns an
+    integrator loop — the closure engine's dependency ordering,
+    auto-pull, cycle detection, and order-violation checks
+    exempt reads of *all* declared states, not only the base
+    lhs (the lumped pair never exercised the path: `dPdt`'s
+    loop terminates at an output).  First real consumer:
+    `model-charge-4`'s `theta` coverage state, whose
+    `r_ads ↔ dtheta ↔ theta` feedback is legal only because
+    the exemption is per-declared-state.
   - **Identity pairing wins at a port.**  A port var takes its
     own kind from the peer when the peer supplies it; ambiguity
     is only among token-comparable *substitutes* (`fP`/`fmom`/

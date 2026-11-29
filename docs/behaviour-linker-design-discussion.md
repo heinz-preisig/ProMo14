@@ -588,6 +588,18 @@ broken by the integrator. The BL does not need to solve the loop — it
 just needs to ensure the subgraph is closed (no undefined variables).
 The numerical solver handles the loop at runtime.
 
+**Amended 2026-11-29 — the exemption is per declared state.**  When
+`state_variables` lists several contents (multi-valued since the 11-24
+lumped-balance ruling), *each* declared state owns an integrator loop
+of its own: reads of any declared state terminate the dependency
+recursion exactly like the base equation's lhs.  The engine
+implemented this on 11-29 for `model-charge-4` (`backend/behaviour/
+closure.py`): `theta`'s `r_ads ↔ dtheta ↔ theta` feedback is legal
+because `dtheta` is a declared state, not because it happens to be the
+base lhs.  Ordering, auto-pull, cycle detection, and the
+lower-triangular check all exempt the full declared set; see
+design-principles "set-valued `state_variables`" amendment.
+
 ### Two equivalent views of "state" (2026-09-13)
 
 There are two equivalent ways to identify the state variable:
