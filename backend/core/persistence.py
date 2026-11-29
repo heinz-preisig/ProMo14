@@ -720,11 +720,11 @@ class PersistenceMixin:
                     try:
                         new_canonical, touched = rewrite_canonical(
                             canonical, space)
-                    except MigrationAnomaly as exc:
+                        source = to_source(new_canonical, space)
+                    except (MigrationAnomaly, VarError) as exc:
                         log.warning(
                             "§40 migration skipped %s: %s", equation, exc)
                         continue
-                    source = to_source(new_canonical, space)
                     if touched:
                         attach_rhs_expression(
                             graph, equation, new_canonical,
