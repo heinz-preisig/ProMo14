@@ -346,7 +346,18 @@ def _consistency_report(store, graph_iri):
                 result.append(str(iri))
         return result
 
-    return build_report(ctx, graph_iri, owners)
+    def elsewhere(label):
+        """Find variables carrying ``label`` anywhere in the dataset —
+        used to diagnose operands that are unresolvable in this artefact's
+        scope (misplaced variable or missing pin)."""
+        hits = {}
+        for g in store.dataset.graphs():
+            for s in g.subjects(RDF.type, PROMO['Variable']):
+                if str(g.value(s, RDFS.label)) == label:
+                    hits.setdefault(str(g.identifier), []).append(str(s))
+        return hits
+
+    return build_report(ctx, graph_iri, owners, elsewhere)
 
 
 @router.get('/consistency')

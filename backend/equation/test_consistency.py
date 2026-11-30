@@ -2,7 +2,7 @@ import json
 
 import pytest
 from rdflib import Literal, URIRef
-from rdflib.namespace import RDF
+from rdflib.namespace import RDF, RDFS
 
 from backend.core import graph_store
 from backend.core.graph_store import PROMO
@@ -131,6 +131,32 @@ def test_coordinate_operand_rows_are_bound_scope(client):
     assert rb['status'] == 'error'
     assert rb['findings'][0]['code'] == 'units_mismatch'
     assert out['summary']['bound-scope'] == 1
+
+
+def test_out_of_scope_operand_diagnosis(client):
+    """An unresolvable operand may be defined in another artefact — a
+    misplaced variable or a missing pin (the 2026-11-30 Axy incident:
+    the equation sat in ontology while its extents lived in library).
+    The error row should say where the label exists."""
+    add(client, 'a')
+    add(client, 'misplaced', 'a')
+    store = graph_store.get_store()
+    other = store.graph('https://example.org/other')
+    x = URIRef('https://example.org/other#V_x')
+    other.add((x, RDF.type, PROMO['Variable']))
+    other.add((x, RDFS.label, Literal('x')))
+    g = store.graph(BASE)
+    g.set((URIRef(f'{BASE}#E_misplaced'), PROMO['rhs'],
+           Literal('physical!x')))
+    g.remove((URIRef(f'{BASE}#E_misplaced'), PROMO['rhsExpression'], None))
+    r = row(report(client), 'misplaced')
+    assert r['status'] == 'error'
+    codes = [f['code'] for f in r['findings']]
+    assert codes[0] == 'VarError'
+    assert 'out_of_scope' in codes
+    hint = next(f for f in r['findings'] if f['code'] == 'out_of_scope')
+    assert 'https://example.org/other' in hint['message']
+    assert 'other#V_x' in hint['message']
 
 
 def test_token_signature_fix_endpoint_removed(client):

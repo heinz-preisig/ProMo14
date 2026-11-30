@@ -1,17 +1,37 @@
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
-from typing import Callable
+from typing import Callable, Optional
 
 from .checker import check
 from .compile_space import CompileSpace
-from .errors import VarError
+from .errors import AmbiguousVariableError, VarError
 from .parser import ParseError, parse
 from .syntax import Var
 
 
-def build_report(ctx, graph_iri: str | None, owners: Callable) -> dict:
+def _var_symbols(node, out=None) -> list:
+    """Collect every ``Var`` name in a parsed expression tree."""
+    if out is None:
+        out = []
+    if isinstance(node, Var):
+        out.append(node.name)
+    elif dataclasses.is_dataclass(node) and not isinstance(node, type):
+        for field in dataclasses.fields(node):
+            _var_symbols(getattr(node, field.name), out)
+    elif isinstance(node, (list, tuple)):
+        for item in node:
+            _var_symbols(item, out)
+    elif isinstance(node, dict):
+        for item in node.values():
+            _var_symbols(item, out)
+    return out
+
+
+def build_report(ctx, graph_iri: str | None, owners: Callable,
+                 elsewhere: Optional[Callable] = None) -> dict:
     variables = ctx.variables()
     # §41: indices whose element space only exists in binding scope —
     # the reference coordinate X binds the entity's contact arcs at
@@ -37,11 +57,39 @@ def build_report(ctx, graph_iri: str | None, owners: Callable) -> dict:
                 accessible_networks=ctx.accessible_networks(eq.get("network") or v.network),
                 network_tree=ctx.tree(),
             )
+            expr = None
             try:
-                checked = check(parse(row["rhs"]), space, Var(v.iri))
+                expr = parse(row["rhs"])
+                checked = check(expr, space, Var(v.iri))
             except (ParseError, VarError) as exc:
                 row["status"] = "error"
                 row["findings"].append({"code": type(exc).__name__, "message": str(exc)})
+                # An unresolvable operand may exist outside this artefact's
+                # scope — a misplaced variable or a missing pin.  Surface
+                # where the label lives so the diagnosis is immediate.
+                if isinstance(exc, VarError) and expr is not None and elsewhere:
+                    for symbol in _var_symbols(expr):
+                        try:
+                            space.resolve(symbol)
+                            continue
+                        except AmbiguousVariableError:
+                            continue  # resolves, just ambiguously
+                        except VarError:
+                            pass
+                        found = elsewhere(symbol.rsplit("!", 1)[-1]) or {}
+                        where = "; ".join(
+                            "%s at %s" % (g, ", ".join(sorted(iris)))
+                            for g, iris in sorted(found.items()))
+                        if where:
+                            row["findings"].append({
+                                "code": "out_of_scope",
+                                "message": (
+                                    "operand %r is not resolvable here but "
+                                    "label %r is declared %s — misplaced "
+                                    "variable or missing pin"
+                                    % (symbol, symbol.rsplit("!", 1)[-1],
+                                       where)),
+                            })
                 rows.append(row)
                 continue
             row["derived"] = {"units": checked.units.as_list(), "indices": checked.indices}
