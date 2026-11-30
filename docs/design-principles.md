@@ -400,6 +400,24 @@ empty `incidenceList` persisted under a clean 200.  Load-migration
 and read-path leniency are unaffected — they protect existing
 records, not new writes.
 
+**Name uniqueness and scope diagnostics (ruled 2026-11-30):**
+`(domain, label)` is the reference-resolution key — duplicate names
+in the same domain are not allowed; the same label in different
+domains is fine.  Every variable write (create, rename, domain move)
+409s on a collision anywhere in the artefact's resolution scope —
+unguarded, a duplicate silently binds `network!label` to whichever
+subject iterates first and leaves unqualified references ambiguous.
+Collisions that arrive *without* a write — a pin change importing a
+duplicate into scope, or pre-guard data — are caught passively by the
+report's `collisions` section: detection, not a gate, because a frozen
+colliding side cannot be renamed and a hard gate could deadlock the
+pin.  Error rows also carry `out_of_scope` findings when an
+unresolvable operand's label is declared in another graph —
+misplaced variable or missing pin, surfaced at report time (the
+`Axy` incident: the equation sat in ontology while its extents
+lived in library, and "no such variable" alone read as dead
+legacy).
+
 The report distinguishes structural errors from structurally consistent
 equations, exposes operand declarations and links to owning authoring
 surfaces. It is read-only; it does not certify physical meaning, connection
