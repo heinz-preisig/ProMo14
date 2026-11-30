@@ -1,6 +1,6 @@
 # Equation Editor Overview
 
-Living — realigned to rulings through 2026-11-22.
+Living — realigned to rulings through 2026-11-30.
 
 ## Role in the suite
 
@@ -296,6 +296,20 @@ elements only exist in binding scope (the entity's contact arcs), so the
 declared-space check cannot reproduce the declared index signature by
 construction; only units are compared on those rows and index typing is
 verified at instantiation in binding scope.
+
+**Error rows carry `out_of_scope` findings** (ruled 2026-11-30): when an
+operand does not resolve, the report looks the label up dataset-wide and,
+if it is declared in another graph, adds a finding naming the graph and
+variable IRI — the equation may be misplaced, or a pin may be missing;
+"no such variable" alone read as dead legacy.
+
+**`collisions` section** (ruled 2026-11-30): the write path forbids
+duplicate `(domain, label)` pairs, but a collision can still arrive
+without a write — a pin change importing a duplicate into scope, or
+pre-guard data.  The report groups every scoped `(domain, label)` holding
+multiple distinct variable IRIs and lists each subject's owning graphs.
+Detection is passive: a frozen colliding side cannot be renamed, so a
+hard gate could deadlock a pin.
 
 There are no token-signature advisories, untracked-token categories or
 signature-fix writes. Structural consistency is not proof of physical

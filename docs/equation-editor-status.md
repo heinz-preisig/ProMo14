@@ -1,7 +1,7 @@
 # Equation Editor — Implementation Status
 
-**Last updated:** 2026-11-12 — **realigned to rulings through
-2026-11-12** (edit rules: `docs/README.md` tier map).
+**Last updated:** 2026-11-30 — **realigned to rulings through
+2026-11-30** (edit rules: `docs/README.md` tier map).
 
 ## Current state
 
@@ -10,12 +10,19 @@ space, units, context protocol, and FastAPI service are implemented and
 tested; the React + TypeScript + Vite frontend in
 `apps/equation-editor/` is also implemented.
 
-## Global structural consistency report (amended 2026-11-12)
+## Global structural consistency report (amended 2026-11-30)
 
 `GET /consistency` is read-only over the selected artefact and pins. It
-checks expression validity, units and index conformity, with error/consistent
-categories, operand declarations and authoring navigation. Context edits
-invalidate the displayed snapshot. The signature-fix endpoint is removed.
+checks expression validity, units and index conformity, with
+error/bound-scope/consistent categories, operand declarations and
+authoring navigation.  Error rows carry `out_of_scope` findings when an
+unresolvable operand's label is declared in another graph (misplaced
+variable or missing pin), and a top-level `collisions` section flags
+every scoped `(domain, label)` held by multiple distinct variable IRIs
+with owning graphs — passive detection for collisions a pin change or
+pre-guard data can introduce despite the write-path guard.  Context
+edits invalidate the displayed snapshot. The signature-fix endpoint is
+removed.
 
 Token exponent controls, propagation, forced membership, defaults and
 advisories have been removed (§38). Connection membership remains explicit;
@@ -65,9 +72,11 @@ applies to reads; writes require an explicit editable `?graph=` (amended
 | `test_units.py` | SI unit vector arithmetic | ✅ Passing |
 | `test_codegen.py` | Codegen: python/matlab/latex targets | ✅ Passing |
 | `test_document.py` | LaTeX document rendering | ✅ Passing |
-| `test_consistency.py` | Structural diagnostics, scoped/read-only checks, metadata independence | ✅ 4 passing |
+| `test_consistency.py` | Structural diagnostics, scoped/read-only checks, out_of_scope findings, collisions | ✅ 7 passing |
+| `test_service.py` | Write-path guards: checkability 422, carried rhs, (domain,label) uniqueness 409 | ✅ Passing |
+| `test_mutability.py` | Structural locks, domain moves, references, deletion | ✅ Passing |
 
-The full backend suite passes **534 tests** (2026-11-12).  Equation
+The full backend suite passes **603 tests** (2026-11-30).  Equation
 editor frontend tests (**12**) and the TypeScript/Vite production build also pass.
 
 The ProMo13 corpus replay (73 expressions, 70/73 passing) has been
@@ -266,7 +275,10 @@ Implemented as a React + TypeScript + Vite app in
   under library IRIs in both ontology/library graphs with different token
   signatures. Inspect ownership and migration/write behaviour before cleanup;
   see `session-handoff-2026-11-11.md`. The global report is scope-relative,
-  not a cross-artefact integrity audit.
+  not a cross-artefact integrity audit — its `collisions` section (2026-11-30)
+  flags same-scope duplicates, but coexisting copies in *unpinned* graphs
+  (e.g. draft vs frozen versions of one artefact line) are legitimately
+  invisible to it.
 - ~~**Indexed `inv` decision (next)**~~ **Done (2026-09-28):** `inv` is
   index-preserving elementwise reciprocal; stale `root!` qualifier in
   `E_12` rewritten to `universe!`.
@@ -431,6 +443,17 @@ Implemented as a React + TypeScript + Vite app in
   as a migration for pre-existing `ontology.trig`.  Codegen inlines
   `promo:value` when present (`half . M` → `0.5 * V_3`); unbound
   parameters keep their `V_N` slot until the instantiation stage.
+- **Checkability and name uniqueness (2026-11-30):** a save may only
+  *record* an equation when every operand resolves (lower-triangular on
+  the write, not the dependency graph): a new or edited uncheckable rhs
+  422s the whole save; an unchanged rhs is carried and can never fail a
+  save it did not touch.  Variable writes (create, rename, domain move)
+  409 on a `(domain, label)` collision anywhere in the artefact's
+  resolution scope.  Report-side, `out_of_scope` findings name the graph
+  + IRI where an unresolvable operand's label lives, and the `collisions`
+  section passively flags scoped duplicates introduced by pin changes or
+  pre-guard data.  Doc-prose Unicode coverage completed for pdfLaTeX
+  (`∝`/`√`/`½` were the last unmapped glyphs).
 - **Variable-definition UX (amended 2026-11-11):** **New variable…**
   opens `DependentVariableEditor` with remembered foundation/dependent
   mode, domain and classifications. Foundation exposes units, indices
