@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-11-24.
+Living — realigned to rulings through 2026-11-30.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -158,7 +158,9 @@ resource is graph-scoped and versioned by artefact line.
 edits.  Guards enforce **conscious** semantic change:
 
 - **Additive token declarations exempt** from the structural lock —
-  declaring tokens on an untracked var changes no equation semantics.
+  a pure addition (new declaration set ⊇ old) removes no connection
+  candidacy and changes no equation semantics; widened from
+  untracked-only to any superset addition 2026-11-26 (`e594af2`).
 - **Altering/removing carriesToken** on an equation-referenced variable
   remains guarded: membership affects port licensing. The simplification
   does not silently reclassify existing variables or bypass this lock.
@@ -681,6 +683,16 @@ ionic `kEl := F²·inv(R·T)·Σ z²·D·c` are all the same form.
   closed assignments (capacitive conductor ruled).  The electrode
   (charge + mass on one boundary) remains the pairing resolver's
   first real consumer.
+  *§57 progress 2026-11-30:* the electrochemistry layer landed —
+  `mu_el := mu + z_el·F·Ue` (charge+component_mass effort), `Pel`
+  (energy port), `D_s`/`kel` Nernst-Einstein, the electrolyte lump
+  with `E_qel_species`/`E_fnd_el` diffusion legs, and the DL
+  electrode pair (phase-boundary point nodes, continuity by
+  identity) — plus the `assignments-ct` line carrying the
+  ct-adsorption variant (`theta` coverage state, `r_ads`/`r_des`/
+  `r_et` kinetics).  `model-charge-4` is its first artefact; the
+  electrode stays single-paired per side, so the pairing resolver
+  is still unconsumed by real ambiguity.
 - Seed-derived vs ruled drift — floor migrations can silently
   re-implement superseded semantics (found 2026-11-06: F_* token
   decls resurrected post-strip).  Review audits the seed layer
