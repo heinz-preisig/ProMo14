@@ -710,6 +710,7 @@ def create_variable(
     store = get_store()
     _resolve_record_domains(store, graph_iri, record)
     _guard_token_consistency(record)
+    _guard_label_collision(store, graph_iri, record, record.iri)
     scope_graph = resolve_graph(store, graph_iri)
 
     # §26: the store owns minting — a new variable gets
@@ -772,6 +773,7 @@ def update_variable(
     store = get_store()
     _resolve_record_domains(store, graph_iri, record)
     _guard_token_consistency(record)
+    _guard_label_collision(store, graph_iri, record, iri)
     scope_graph = resolve_graph(store, graph_iri)
 
     subject = URIRef(iri)
@@ -1375,6 +1377,38 @@ def _validate_variable_latex(record: VariableRecord) -> None:
             status_code=422,
             detail={"field": "aliases.latex", "message": error},
         )
+
+
+def _guard_label_collision(store, graph_iri: Optional[str],
+                           record: VariableRecord,
+                           exclude_iri: str) -> None:
+    """409 when ``(network, label)`` collides with another variable in
+    the artefact's resolution scope.
+
+    The pair is the reference-resolution key: duplicate names in the
+    same domain are not allowed (different domains are fine).  A domain
+    move — or any rename — can manufacture a collision, so the guard
+    applies to creates and updates alike.  Left unguarded, a duplicate
+    silently binds ``network!label`` references to whichever subject
+    iterates first and leaves unqualified references ambiguous.
+    """
+    if not record.label:
+        return
+    conflicts = [
+        v.iri for iri, v in
+        scoped_context(store, graph_iri).variables().items()
+        if iri != exclude_iri
+        and v.label == record.label
+        and v.network == record.network
+    ]
+    if conflicts:
+        raise HTTPException(status_code=409, detail={
+            "message": (
+                "Label %r already exists in domain %r — variable labels "
+                "must be unique within a domain"
+                % (record.label, record.network)),
+            "conflicts": sorted(conflicts),
+        })
 
 
 def _guard_token_consistency(record: VariableRecord) -> None:

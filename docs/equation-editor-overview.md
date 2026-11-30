@@ -156,7 +156,11 @@ signature: any equation attached or rewritten on it must derive
 exactly the stored units and index structures, and a
 signature-mismatched Check result blocks Accept.  The write path
 independently 409s structural edits on foreign-referenced
-variables.
+variables, and 409s a `(domain, label)` collision anywhere in the
+artefact's resolution scope — duplicate names in the same domain are
+not allowed; the same label in a different domain is fine.  Since a
+domain move is an update, moving a variable into a domain where its
+label already exists 409s like any colliding write.
 
 A save may only *record* an equation when every operand resolves
 (ruled 2026-11-30, lower-triangular enforcement): a new or edited

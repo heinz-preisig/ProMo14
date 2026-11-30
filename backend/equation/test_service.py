@@ -311,3 +311,41 @@ def test_editing_carried_broken_rhs_must_resolve(client):
     eq = URIRef(f"{BASE}#E_b")
     assert store.graph(BASE).value(
         eq, graph_store.PROMO["rhsExpression"]) is not None
+
+
+def test_label_unique_per_domain_on_create(client):
+    """Duplicate names in the same domain are not allowed; the same
+    label in a different domain is fine."""
+    r = client.post("/api/equation/variables",
+                    json=_var("V_a", label="x", network="root"))
+    assert r.status_code == 200, r.text
+    # Same (domain, label) → 409 naming the collision.
+    r = client.post("/api/equation/variables",
+                    json=_var("V_b", label="x", network="root"))
+    assert r.status_code == 409
+    assert "V_a" in r.text
+    # Same label, different domain → fine.
+    r = client.post("/api/equation/variables",
+                    json=_var("V_c", label="x", network="physical"))
+    assert r.status_code == 200, r.text
+    # Re-saving an unchanged record does not collide with itself.
+    r = client.post("/api/equation/variables",
+                    json=_var("V_a", label="x", network="root"))
+    assert r.status_code == 200, r.text
+
+
+def test_domain_move_into_existing_label_is_rejected(client):
+    """A domain move is an update — moving a variable into a domain
+    where its label already exists would manufacture a (domain, label)
+    duplicate, so it 409s like any colliding write."""
+    for v in (_var("V_p", label="x", network="root"),
+              _var("V_q", label="x", network="physical")):
+        r = client.post("/api/equation/variables", json=v)
+        assert r.status_code == 200, r.text
+    r = client.post("/api/equation/variables",
+                    json=_var("V_q", label="x", network="root"))
+    assert r.status_code == 409
+    store = graph_store.get_store()
+    assert store.graph(BASE).value(
+        URIRef(f"{BASE}#V_q"),
+        graph_store.PROMO["network"]) == Literal("physical")
