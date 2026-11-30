@@ -630,7 +630,17 @@ def _canonicalise_equations(
         value=record.value,
     )
 
+    # Lower-triangular enforcement, scoped to what the write touches: an
+    # unchanged rhs is *carried* — it keeps its stored state and can never be
+    # the reason a save fails.  A new or edited rhs that does not check is a
+    # protocol violation (unresolved operand) or a defect: the save is
+    # rejected before any mutation rather than stored silently literal-only.
+    stored_rhs = {
+        str(eq): str(graph.value(eq, PROMO["rhs"]) or "")
+        for eq in graph.objects(URIRef(record.iri), PROMO["hasEquation"])
+    }
     canonical: Dict[str, Argument] = {}
+    failures: List[Dict[str, str]] = []
     for key, equation in record.equations.items():
         if not equation.iri:
             equation.iri = str(equation_iri(graph.identifier, key))
@@ -647,7 +657,13 @@ def _canonicalise_equations(
             checked = check(parse(equation.rhs), space, Var(record.label))
             expression = from_checked(checked, space)
             latex = render(checked, space, "latex")
-        except (ParseError, VarError):
+        except (ParseError, VarError) as exc:
+            if stored_rhs.get(equation.iri) == (equation.rhs or ""):
+                continue
+            failures.append({
+                "equation": equation.iri,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
             continue
         equation.incidence_list = sorted(checked.incidence)
         equation.rhs_latex = latex
@@ -655,6 +671,9 @@ def _canonicalise_equations(
         # them on save, not only via /check.
         equation.warnings = []
         canonical[equation.iri] = expression
+    if failures:
+        raise HTTPException(status_code=422,
+                            detail={"uncheckable_equations": failures})
     return canonical
 
 

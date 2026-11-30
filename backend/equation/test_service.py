@@ -198,3 +198,116 @@ def test_delete_targets_named_graph_copy(client):
         "/api/equation/variables/" + quote(v_dup["iri"], safe=""),
         params={"graph": BASE})
     assert r.status_code == 409
+
+
+# ---------------------------------------------------------------------------
+# Lower-triangular enforcement on the write path (ruled 2026-11-30): an
+# equation may only be recorded when every operand resolves.  Enforcement is
+# scoped to what the save touches — an unchanged rhs is *carried* and can
+# never be the reason a save fails; a new or edited rhs that fails check
+# rejects the whole save before any mutation (was: silently stored
+# literal-only, empty incidenceList, no canonical — the charge_04 incident).
+# ---------------------------------------------------------------------------
+
+
+def _full_var(tag: str, label: str, rhs: str = "", **over):
+    v = {"iri": f"{BASE}#V_{tag}", "label": label,
+         "internal_id": f"V_{tag}", "network": "root",
+         "units": [0] * 8, "index_structures": [], "equations": {}}
+    if rhs:
+        v["equations"] = {"root": {
+            "iri": f"{BASE}#E_{tag}", "lhs": f"{BASE}#V_{tag}",
+            "rhs": rhs, "network": "root"}}
+    v.update(over)
+    return v
+
+
+def test_new_equation_with_unresolved_operand_rejected(client):
+    """A root operation may only be recorded once its operand exists —
+    theta's Integral posted before dtheta exists rejects, not drops."""
+    r = client.post("/api/equation/variables",
+                    json=_full_var("s", "s", rhs="missing_rate"))
+    assert r.status_code == 422
+    detail = r.json()["detail"]["uncheckable_equations"]
+    assert len(detail) == 1
+    assert detail[0]["equation"].endswith("#E_s")
+    assert "VarError" in detail[0]["error"] or \
+        "ParseError" in detail[0]["error"]
+    # The save was rejected before mutation — nothing landed.
+    ctx = client.get("/api/equation/context").json()
+    assert not any(v["label"] == "s" for v in ctx["variables"])
+
+
+def test_feedback_set_authored_lower_triangularly(client):
+    """State feedback is cyclic in the dependency graph but triangular
+    in construction: state shell first, rate next, root op last."""
+    s = _full_var("s", "s")                    # state shell — the root
+    r_ = _full_var("r", "r", rhs="s")          # rate reads the state
+    for v in (s, r_):
+        res = client.post("/api/equation/variables", json=v)
+        assert res.status_code == 200, res.text
+    # Root operation attached last — its operand now exists.
+    s2 = dict(s)
+    s2["equations"] = {"root": {
+        "iri": f"{BASE}#E_s", "lhs": f"{BASE}#V_s",
+        "rhs": "r", "network": "root"}}
+    res = client.post("/api/equation/variables", json=s2)
+    assert res.status_code == 200, res.text
+    store = graph_store.get_store()
+    eq = URIRef(f"{BASE}#E_s")
+    assert store.graph(BASE).value(
+        eq, graph_store.PROMO["rhsExpression"]) is not None
+
+
+def test_unchanged_rhs_carried_through_metadata_edit(client):
+    """A save never fails over state it did not touch: an operand rename
+    leaves b's stored rhs unresolvable, but a doc edit carries it."""
+    a = _full_var("a", "a")
+    b = _full_var("b", "b", rhs="a")
+    for v in (a, b):
+        assert client.post(
+            "/api/equation/variables", json=v).status_code == 200
+    # Rename the operand — surface edit, allowed on a used variable.
+    a2 = dict(a)
+    a2["label"] = "aa"
+    assert client.post(
+        "/api/equation/variables", json=a2).status_code == 200
+    # b's rhs no longer resolves, but it is unchanged — carried.
+    b2 = dict(b)
+    b2["doc"] = "metadata only"
+    res = client.post("/api/equation/variables", json=b2)
+    assert res.status_code == 200, res.text
+
+
+def test_editing_carried_broken_rhs_must_resolve(client):
+    """Touching the broken relation re-engages enforcement: an edit to a
+    still-unresolvable rhs rejects; a healing edit stores checked."""
+    a = _full_var("a", "a")
+    b = _full_var("b", "b", rhs="a")
+    for v in (a, b):
+        assert client.post(
+            "/api/equation/variables", json=v).status_code == 200
+    a2 = dict(a)
+    a2["label"] = "aa"
+    assert client.post(
+        "/api/equation/variables", json=a2).status_code == 200
+
+    # Edit to a still-unresolvable operand → 422.
+    b3 = dict(b)
+    b3["equations"] = {"root": {
+        "iri": f"{BASE}#E_b", "lhs": f"{BASE}#V_b",
+        "rhs": "zz", "network": "root"}}
+    res = client.post("/api/equation/variables", json=b3)
+    assert res.status_code == 422
+
+    # Healing edit — resolves against the renamed operand.
+    b4 = dict(b)
+    b4["equations"] = {"root": {
+        "iri": f"{BASE}#E_b", "lhs": f"{BASE}#V_b",
+        "rhs": "aa", "network": "root"}}
+    res = client.post("/api/equation/variables", json=b4)
+    assert res.status_code == 200, res.text
+    store = graph_store.get_store()
+    eq = URIRef(f"{BASE}#E_b")
+    assert store.graph(BASE).value(
+        eq, graph_store.PROMO["rhsExpression"]) is not None

@@ -21,6 +21,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from rdflib import Literal, URIRef
+from rdflib.namespace import RDF
 
 from backend.core import graph_store
 from backend.core.graph_store import PROMO
@@ -91,21 +92,21 @@ def test_structural_edit_blocked_when_referenced(client):
     """Units of a variable used in another equation's rhs → 409."""
     _post(client, _var("V_1", units=[0, 0, 0, 1, 0, 0, 0, 0]))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = _put(client, _var("V_1", units=[1, 0, 0, 0, 0, 0, 0, 0]))
     assert r.status_code == 409
     detail = r.json()["detail"]
     assert "units" in detail["locked_fields"]
-    assert detail["references"][0]["via"] == "rhs"
+    assert detail["references"][0]["via"] == "incidence"
 
 
 def test_surface_edit_free_when_referenced(client):
     """label/doc/latex stay editable on a referenced variable."""
     _post(client, _var("V_1"))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     v = _var("V_1", label="density",
@@ -119,7 +120,7 @@ def test_role_edit_allowed_when_referenced(client):
     """Role/classification edits do not change reference resolution."""
     _post(client, _var("V_1"))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = _put(client, _var(
@@ -132,7 +133,7 @@ def test_role_edit_allowed_when_referenced(client):
 def test_own_equation_allows_role_change(client):
     """A variable's own defining equation does not lock its role."""
     _post(client, _var("V_1", equations={
-        "root": _eq("E_1", f"{BASE}#V_1", "2"),
+        "root": _eq("E_1", f"{BASE}#V_1", "V_1"),
     }))
 
     r = _put(client, _var(
@@ -184,11 +185,14 @@ def test_canonical_rhs_is_persisted_and_authoritative(client):
 
 
 def test_network_edit_blocks_cross_graph_reference(client):
-    """A domain move blocks references from other graphs."""
+    """A domain move blocks references outside the editable graph —
+    the qualification rewrite cannot reach them."""
     _post(client, _var("V_1"))
-    _post(client, _var("V_2", equations={
-        "other": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
-    }))
+    store = graph_store.get_store()
+    artefact = store.dataset.graph(URIRef("https://example.org/lib"))
+    eq = URIRef("https://example.org/lib#E_1")
+    artefact.add((eq, RDF.type, PROMO["Equation"]))
+    artefact.add((eq, PROMO["rhs"], Literal("V_1 + V_1")))
 
     r = _put(client, _var("V_1", network="physical"))
     assert r.status_code == 409
@@ -208,7 +212,7 @@ def test_own_equation_does_not_lock_signature(client):
     2026-11-11).  Rewriting the equation is precisely how a signature
     change is expressed."""
     _post(client, _var("V_1", units=[0, 0, 0, 1, 0, 0, 0, 0], equations={
-        "root": _eq("E_1", f"{BASE}#V_1", "2"),
+        "root": _eq("E_1", f"{BASE}#V_1", "V_1"),
     }))
     r = _put(client, _var("V_1", units=[1, 0, 0, 0, 0, 0, 0, 0]))
     assert r.status_code == 200, r.text
@@ -217,10 +221,10 @@ def test_own_equation_does_not_lock_signature(client):
 def test_own_and_foreign_refs_still_lock(client):
     """Mixed case: own defining equation + a foreign rhs use → locked."""
     _post(client, _var("V_1", units=[0, 0, 0, 1, 0, 0, 0, 0], equations={
-        "root": _eq("E_1", f"{BASE}#V_1", "2"),
+        "root": _eq("E_1", f"{BASE}#V_1", "V_1"),
     }))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_2", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_2", f"{BASE}#V_2", "V_1 + V_1"),
     }))
     r = _put(client, _var("V_1", units=[1, 0, 0, 0, 0, 0, 0, 0]))
     assert r.status_code == 409
@@ -231,7 +235,7 @@ def test_post_update_path_is_guarded(client):
     """The frontend updates via POST — the guard must hold there too."""
     _post(client, _var("V_1"))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = client.post("/api/equation/variables",
@@ -241,9 +245,10 @@ def test_post_update_path_is_guarded(client):
 
 def test_token_boundary_no_false_positive(client):
     """``V_1`` in an rhs must not lock ``V_12`` (whole-token match)."""
+    _post(client, _var("V_1"))
     _post(client, _var("V_12"))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = _put(client, _var("V_12", units=[1, 0, 0, 0, 0, 0, 0, 0]))
@@ -285,7 +290,7 @@ def test_duplicate_variable_indices_rejected(client):
 def test_delete_blocked_by_foreign_reference(client):
     _post(client, _var("V_1"))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = client.delete(f"/api/equation/variables/{_iri_path(f'{BASE}#V_1')}")
@@ -297,7 +302,7 @@ def test_delete_removes_own_equations(client):
     """Own equations go with the variable — and stop referencing others."""
     _post(client, _var("V_1"))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = client.delete(f"/api/equation/variables/{_iri_path(f'{BASE}#V_2')}")
@@ -321,10 +326,10 @@ def test_cascade_delete_removes_dependents(client):
     dependent variable+equation in the cone — the brutal delete."""
     _post(client, _var("V_1"))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
     _post(client, _var("V_3", equations={
-        "root": _eq("E_2", f"{BASE}#V_3", "V_2 + 1"),
+        "root": _eq("E_2", f"{BASE}#V_3", "V_2 + V_1"),
     }))
 
     r = client.delete(
@@ -384,7 +389,7 @@ def test_frozen_dependent_blocks_cascade(client):
     nothing is deleted."""
     _post(client, _var("V_1"))
     _post(client, _var("V_2", frozen=True, equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = client.delete(
@@ -407,7 +412,7 @@ def test_frozen_dependent_blocks_cascade(client):
 def test_references_endpoint(client):
     _post(client, _var("V_1"))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = client.get(
@@ -415,7 +420,7 @@ def test_references_endpoint(client):
     assert r.status_code == 200
     body = r.json()
     assert body["used"] is True
-    assert any(ref["via"] == "rhs" for ref in body["references"])
+    assert any(ref["via"] == "incidence" for ref in body["references"])
 
     r = client.get(
         f"/api/equation/variables/{_iri_path(f'{BASE}#V_2')}/references")
@@ -427,7 +432,7 @@ def test_additive_token_declarations_exempt_when_referenced(client):
     referenced variable is additive metadata — not a structural change."""
     _post(client, _var("V_1"))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = _put(client, _var(
@@ -446,7 +451,7 @@ def test_altering_token_declarations_blocked_when_referenced(client):
         tokens=["https://w3id.org/promo/ontology#token_mass"],
         token_vector={"token_mass": 1}))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = _put(client, _var("V_1"))  # drops both declarations
@@ -465,7 +470,7 @@ def test_added_token_membership_exempt_when_referenced(client):
     charge = "https://w3id.org/promo/ontology#token_charge"
     _post(client, _var("V_1", tokens=[mass]))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = _put(client, _var("V_1", tokens=[mass, charge]))
@@ -486,7 +491,7 @@ def test_signature_only_change_exempt_when_referenced(client):
         tokens=["https://w3id.org/promo/ontology#token_mass"],
         token_vector={"token_mass": 1}))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     # Clear the signature, keep the membership — the geometry-port fix.
@@ -530,7 +535,7 @@ def test_token_vector_key_form_not_a_change(client):
         token_vector={"token_mass": 1, "token_time": -1},
     ))
     _post(client, _var("V_2", equations={
-        "root": _eq("E_1", f"{BASE}#V_2", "V_1 * 2"),
+        "root": _eq("E_1", f"{BASE}#V_2", "V_1 + V_1"),
     }))
 
     r = _put(client, _var(
@@ -592,7 +597,7 @@ def test_domain_backfill_not_a_move(client):
     artefact = store.dataset.graph(URIRef("https://example.org/lib"))
     eq = URIRef("https://example.org/lib#E_1")
     artefact.add((eq, RDF.type, PROMO["Equation"]))
-    artefact.add((eq, PROMO["rhs"], Literal("V_1 * 2")))
+    artefact.add((eq, PROMO["rhs"], Literal("V_1 + V_1")))
 
     r = _put(client, _var("V_1", doc="edited"))
     assert r.status_code == 200, r.text

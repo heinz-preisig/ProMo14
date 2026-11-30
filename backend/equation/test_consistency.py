@@ -52,10 +52,24 @@ def test_report_classifies_structural_errors_and_is_read_only(client):
     add(client, 'different_metadata', 'a', token_vector={'energy': 1})
     add(client, 'unknown', tokens=[], token_vector=None)
     add(client, 'no_signature', 'unknown')
-    add(client, 'broken', 'does_not_exist')
-    add(client, 'badunits', 'a', units=[1, 0, 0, 0, 0, 0, 0, 0])
-    add(client, 'badindices', 'a', index_structures=[f'{BASE}#idx_node'])
+    # Error rows: since 2026-11-30 the write path enforces checkability —
+    # uncheckable equations exist only as *carried* records (legacy data,
+    # or references broken by a later surface edit).  Seed them valid,
+    # then patch the stored triples to simulate that state.
+    add(client, 'broken', 'a')
+    add(client, 'badunits', 'a')
+    add(client, 'badindices', 'a')
     store = graph_store.get_store()
+    g = store.graph(BASE)
+    g.set((URIRef(f'{BASE}#E_broken'), PROMO['rhs'],
+           Literal('does_not_exist')))
+    # A never-accepted equation has no canonical tree — the stored
+    # rhsExpression is authoritative over the promo:rhs cache.
+    g.remove((URIRef(f'{BASE}#E_broken'), PROMO['rhsExpression'], None))
+    g.set((URIRef(f'{BASE}#badunits'), PROMO['unitVector'],
+           Literal('[1, 0, 0, 0, 0, 0, 0, 0]')))
+    g.add((URIRef(f'{BASE}#badindices'), PROMO['indexStructure'],
+           URIRef(f'{BASE}#idx_node')))
     before = set(store.dataset.quads())
     store.dirty = False
     out = report(client)

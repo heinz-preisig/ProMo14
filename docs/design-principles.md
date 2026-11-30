@@ -379,6 +379,27 @@ lower-triangular ordering maintain consistency during construction. The
 explicit equation-editor audit rechecks the selected artefact and pinned
 scope for expression validity, units and index conformity.
 
+**Write-path enforcement (ruled 2026-11-30):** an equation may only be
+*recorded* when every operand resolves — the lower-triangular
+condition is a must, and it binds the write, not the dependency
+graph.  Cyclic sets (state feedback: `θ := ∫dθ`, `dθ := f(θ)`)
+are authored legally anyway: the state shell is the root — declared
+first, before anything references it — and the root operation is
+attached last, once its operand exists.  Root operations are
+equations: `theta := Integral(dtheta)` may only be recorded once
+`dtheta` exists.  Enforcement is **scoped to what the write
+touches**: a new or edited `rhs` that fails check rejects the whole
+save (422, no mutation); an unchanged `rhs` is *carried* — it keeps
+its stored state and can never be the reason a save fails, so a
+metadata edit is never held hostage by a stale equation it did not
+touch.  Uncheckable records then exist only as carried legacy; the
+consistency report's `error` rows classify them.  Previously a
+failed check silently dropped the canonical form
+(`except …: continue`) — the charge_04 `E_103`–`E_106` incident:
+empty `incidenceList` persisted under a clean 200.  Load-migration
+and read-path leniency are unaffected — they protect existing
+records, not new writes.
+
 The report distinguishes structural errors from structurally consistent
 equations, exposes operand declarations and links to owning authoring
 surfaces. It is read-only; it does not certify physical meaning, connection

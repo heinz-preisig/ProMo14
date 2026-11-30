@@ -1299,13 +1299,15 @@ def test_equation_class_writes_iri(client):
               "aliases": {}, "doc": "", "port_variable": False,
               "tokens": [], "equations": {"E_1": {
                   "iri": "", "internal_id": "E_1", "lhs": "",
-                  "rhs": "T0 . half", "equation_class": "initialise",
+                  "rhs": "T0 * half", "equation_class": "initialise",
                   "network": "root", "incidence_list": [], "doc": ""}}})
     # Instantiate RHS → eqclass_instantiate regardless of the record.
     client.post(
         "/api/equation/variables?graph=https://example.org/ecls",
         json={"iri": "", "label": "c0", "network": "root",
               "type": "parameter", "units": [0] * 8,
+              "classifications": {"axis:function":
+                  f"{onto}#term_function_parameter"},
               "index_structures": [], "aliases": {}, "doc": "",
               "port_variable": False, "tokens": [], "equations": {"E_2": {
                   "iri": "", "internal_id": "E_2", "lhs": "",
@@ -1367,11 +1369,11 @@ def test_initialise_equation_may_share_lhs(client):
               "aliases": {}, "doc": "", "port_variable": False,
               "tokens": [], "equations": {
                   "E_1": {"iri": "", "internal_id": "E_1", "lhs": "",
-                          "rhs": "T0 . half", "equation_class": "generic",
+                          "rhs": "T0 * half", "equation_class": "generic",
                           "network": "root", "incidence_list": [],
                           "doc": ""},
                   "E_2": {"iri": "", "internal_id": "E_2", "lhs": "",
-                          "rhs": "T0 . half",
+                          "rhs": "T0 * half",
                           "equation_class": "initialise",
                           "network": "root", "incidence_list": [],
                           "doc": ""}}})

@@ -158,6 +158,17 @@ signature-mismatched Check result blocks Accept.  The write path
 independently 409s structural edits on foreign-referenced
 variables.
 
+A save may only *record* an equation when every operand resolves
+(ruled 2026-11-30, lower-triangular enforcement): a new or edited
+rhs that fails check rejects the whole save with 422 — nothing is
+stored, nothing dropped silently.  An unchanged rhs is carried
+verbatim and can never be the reason a save fails, so metadata
+edits are never held hostage by stale equations.  In practice the
+editor already authors this way — operand variables are picked from
+existing records — but cyclic sets (state feedback: `θ := ∫dθ`,
+`dθ := f(θ)`) follow the same rule at script level: declare the
+state shell first, attach the root operation last.
+
 ### 3. Inspecting, editing and deleting variables
 
 - Click any variable in the left palette to open a **detail popup** with its IRI, network, class, units, index structures (`short_name` + label), and defining equation.  The lock banner also lists **which equations reference it** — its own definitions (`lhs`) versus foreign uses inside another variable's rhs.
