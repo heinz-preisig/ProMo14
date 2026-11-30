@@ -159,5 +159,24 @@ def test_out_of_scope_operand_diagnosis(client):
     assert 'other#V_x' in hint['message']
 
 
+def test_scope_label_collisions_reported(client):
+    """(network,label) duplicates are forbidden at write time, but a
+    collision can still arrive via pin changes or pre-guard data — a
+    scope-level report catches it wherever it appears."""
+    add(client, 'x')
+    store = graph_store.get_store()
+    g = store.graph(BASE)
+    dup = URIRef(f'{BASE}#V_dup')
+    g.add((dup, RDF.type, PROMO['Variable']))
+    g.add((dup, RDFS.label, Literal('x')))
+    g.add((dup, PROMO['network'], Literal('universe')))
+    out = report(client)
+    assert out['collisions'] == [{
+        'network': 'universe', 'label': 'x',
+        'variables': sorted([f'{BASE}#x', f'{BASE}#V_dup']),
+        'graphs': {f'{BASE}#x': [BASE], f'{BASE}#V_dup': [BASE]},
+    }]
+
+
 def test_token_signature_fix_endpoint_removed(client):
     assert client.post('/api/equation/consistency/fix', json={}).status_code in (404, 405)

@@ -126,7 +126,24 @@ def build_report(ctx, graph_iri: str | None, owners: Callable,
                                 "only units are compared here."),
                 })
             rows.append(row)
+    # (network, label) is the reference-resolution key — duplicates in
+    # the same domain silently bind network!label to whichever subject
+    # iterates first.  Writes are guarded; collisions can still arrive
+    # via pin changes or pre-guard data, so the report flags them
+    # passively wherever they appear in the artefact's scope.
+    by_name: dict = {}
+    for iri, var in variables.items():
+        if var.label:
+            by_name.setdefault((var.network, var.label), []).append(iri)
+    collisions = [
+        {"network": network, "label": label,
+         "variables": sorted(iris),
+         "graphs": {iri: owners(iri, True) for iri in sorted(iris)}}
+        for (network, label), iris in sorted(by_name.items())
+        if len(iris) > 1
+    ]
     report = {"graph": graph_iri, "equations": rows,
+              "collisions": collisions,
               "summary": {s: sum(r["status"] == s for r in rows)
                           for s in ("error", "bound-scope", "consistent")}}
     report["revision"] = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
