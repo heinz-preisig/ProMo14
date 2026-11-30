@@ -418,6 +418,11 @@
         promo:name "control" ;
         promo:parent <https://w3id.org/promo/ontology#domain_information> .
 
+    <https://w3id.org/promo/ontology#domain_geometry> a promo:Domain ;
+        promo:branch "physical" ;
+        promo:name "geometry" ;
+        promo:parent <https://w3id.org/promo/ontology#domain_physical> .
+
     <https://w3id.org/promo/ontology#domain_macroscopic> a promo:Domain ;
         promo:branch "physical" ;
         promo:name "macroscopic" ;
@@ -811,6 +816,11 @@
         rdfs:label "flow" ;
         promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> .
 
+    <https://w3id.org/promo/ontology#term_function_geometry> a promo:AxisTerm ;
+        rdfs:label "geometry" ;
+        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> ;
+        promo:parent <https://w3id.org/promo/ontology#term_function_parameter> .
+
     <https://w3id.org/promo/ontology#term_function_reaction> a promo:AxisTerm ;
         rdfs:label "reaction" ;
         promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> .
@@ -867,26 +877,8 @@
         promo:rhsLatex "\\frac{\\partial {U}_{N}}{\\partial {S}_{N}}" .
 
     <https://w3id.org/promo/ontology#E_1/expression> a promo:Expression ;
-        promo:hasArguments _:nf744672d8588499a8e70e44c763357ddb1 ;
+        promo:hasArguments _:nba4392ead9d94d628ca115e39a863ec2b1 ;
         promo:hasOperation promolg:PartialDerivative .
-
-    <https://w3id.org/promo/ontology#E_3> a promo:Equation ;
-        promo:created "2026-09-21T12:53:55.689Z" ;
-        promo:doc "contact area in the x-y plane = x extent x y extent of the position vector" ;
-        promo:equationClass <https://w3id.org/promo/ontology#eqclass_generic> ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_geometry> ;
-        promo:incidenceList "[\"https://w3id.org/promo/library#V_128\", \"https://w3id.org/promo/library#V_129\"]" ;
-        promo:internalID "E_3" ;
-        promo:lhs <https://w3id.org/promo/ontology#V_17> ;
-        promo:modified "2026-09-21T12:53:55.689Z" ;
-        promo:network "geometry" ;
-        promo:rhs "( physical!x * physical!y )" ;
-        promo:rhsExpression <https://w3id.org/promo/ontology#E_3/expression> ;
-        promo:rhsLatex "\\left( {x}_{N} \\circ {y}_{N} \\right)" .
-
-    <https://w3id.org/promo/ontology#E_3/expression> a promo:Expression ;
-        promo:hasArguments _:nf744672d8588499a8e70e44c763357ddb2 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#E_7> a promo:Equation ;
         promo:created "2026-09-21T13:24:09.462Z" ;
@@ -902,7 +894,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_7/expression> a promo:Expression ;
-        promo:hasArguments _:nf744672d8588499a8e70e44c763357ddb3 ;
+        promo:hasArguments _:nba4392ead9d94d628ca115e39a863ec2b2 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#E_8> a promo:Equation ;
@@ -919,25 +911,8 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_8/expression> a promo:Expression ;
-        promo:hasArguments _:nf744672d8588499a8e70e44c763357ddb4 ;
+        promo:hasArguments _:nba4392ead9d94d628ca115e39a863ec2b3 ;
         promo:hasOperation promolg:Instantiate .
-
-    <https://w3id.org/promo/ontology#V_17> a promo:Variable ;
-        rdfs:label "Axy" ;
-        promo:aliases "{\"latex\": \"{A_xy}\", \"global_ID\": \"https://w3id.org/promo/ontology#V_17\"}" ;
-        promo:axisValue <https://w3id.org/promo/ontology#term_determination_constant>,
-            <https://w3id.org/promo/ontology#term_function_geometry> ;
-        promo:doc "contact area in x-y plane" ;
-        promo:frozen false ;
-        promo:hasEquation <https://w3id.org/promo/ontology#E_3> ;
-        promo:imported false ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_geometry> ;
-        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
-        promo:internalID "V_17" ;
-        promo:latex "{A_xy}" ;
-        promo:network "geometry" ;
-        promo:portVariable false ;
-        promo:unitVector "[0, 2, 0, 0, 0, 0, 0, 0]" .
 
     <https://w3id.org/promo/ontology#V_21> a promo:Variable ;
         rdfs:label "to" ;
@@ -1076,6 +1051,9 @@
         promo:branch "physical" ;
         promo:name "reactions" ;
         promo:parent <https://w3id.org/promo/ontology#domain_physical> .
+
+    <https://w3id.org/promo/ontology#eqclass_generic> a promo:EquationClass ;
+        rdfs:label "generic" .
 
     <https://w3id.org/promo/ontology#etype_charge_transport> a promo:EntityType ;
         rdfs:label "Charge Transport" ;
@@ -1256,11 +1234,6 @@
         promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> ;
         promo:parent <https://w3id.org/promo/ontology#term_function_state> .
 
-    <https://w3id.org/promo/ontology#term_function_geometry> a promo:AxisTerm ;
-        rdfs:label "geometry" ;
-        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> ;
-        promo:parent <https://w3id.org/promo/ontology#term_function_parameter> .
-
     <https://w3id.org/promo/ontology#term_info_role_state> a promo:AxisTerm ;
         rdfs:label "state" ;
         promo:hasAxis <https://w3id.org/promo/ontology#axis_role_information> .
@@ -1282,14 +1255,6 @@
     <https://w3id.org/promo/ontology#axis_extensity> a promo:ClassificationAxis ;
         promo:hasDomain <https://w3id.org/promo/ontology#domain_physical> ;
         promo:name "Extensity" .
-
-    <https://w3id.org/promo/ontology#domain_geometry> a promo:Domain ;
-        promo:branch "physical" ;
-        promo:name "geometry" ;
-        promo:parent <https://w3id.org/promo/ontology#domain_physical> .
-
-    <https://w3id.org/promo/ontology#eqclass_generic> a promo:EquationClass ;
-        rdfs:label "generic" .
 
     <https://w3id.org/promo/ontology#eqclass_instantiate> a promo:EquationClass ;
         rdfs:label "instantiate" .
@@ -1587,22 +1552,16 @@
         promo:name "physical" ;
         promo:parent <https://w3id.org/promo/ontology#domain_universe> .
 
-    _:nf744672d8588499a8e70e44c763357ddb1 rdf:first <https://w3id.org/promo/ontology#V_5> ;
-        rdf:rest _:nf744672d8588499a8e70e44c763357ddb5 .
+    _:nba4392ead9d94d628ca115e39a863ec2b1 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:nba4392ead9d94d628ca115e39a863ec2b4 .
 
-    _:nf744672d8588499a8e70e44c763357ddb2 rdf:first <https://w3id.org/promo/library#V_128> ;
-        rdf:rest _:nf744672d8588499a8e70e44c763357ddb6 .
-
-    _:nf744672d8588499a8e70e44c763357ddb3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:nba4392ead9d94d628ca115e39a863ec2b2 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:nf744672d8588499a8e70e44c763357ddb4 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:nba4392ead9d94d628ca115e39a863ec2b3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:nf744672d8588499a8e70e44c763357ddb5 rdf:first <https://w3id.org/promo/ontology#V_7> ;
-        rdf:rest () .
-
-    _:nf744672d8588499a8e70e44c763357ddb6 rdf:first <https://w3id.org/promo/library#V_129> ;
+    _:nba4392ead9d94d628ca115e39a863ec2b4 rdf:first <https://w3id.org/promo/ontology#V_7> ;
         rdf:rest () .
 }
 
@@ -1827,6 +1786,11 @@
         promo:branch "information" ;
         promo:name "control" ;
         promo:parent <https://w3id.org/promo/ontology#domain_information> .
+
+    <https://w3id.org/promo/ontology#domain_geometry> a promo:Domain ;
+        promo:branch "physical" ;
+        promo:name "geometry" ;
+        promo:parent <https://w3id.org/promo/ontology#domain_physical> .
 
     <https://w3id.org/promo/ontology#domain_macroscopic> a promo:Domain ;
         promo:branch "physical" ;
@@ -2082,6 +2046,9 @@
         promo:name "properties" ;
         promo:parent <https://w3id.org/promo/ontology#domain_physical> .
 
+    <https://w3id.org/promo/ontology#eqclass_generic> a promo:EquationClass ;
+        rdfs:label "generic" .
+
     <https://w3id.org/promo/ontology#idx_arc_convection> a promo:Index ;
         rdfs:label "convection arc" ;
         promo:aliases "{\"global_ID\": \"I_7\", \"internal_code\": \"A_conv\"}" ;
@@ -2151,18 +2118,10 @@
         rdfs:label "state" ;
         promo:hasAxis <https://w3id.org/promo/ontology#axis_role_information> .
 
-    <https://w3id.org/promo/ontology#domain_geometry> a promo:Domain ;
-        promo:branch "physical" ;
-        promo:name "geometry" ;
-        promo:parent <https://w3id.org/promo/ontology#domain_physical> .
-
     <https://w3id.org/promo/ontology#domain_reactions> a promo:Domain ;
         promo:branch "physical" ;
         promo:name "reactions" ;
         promo:parent <https://w3id.org/promo/ontology#domain_physical> .
-
-    <https://w3id.org/promo/ontology#eqclass_generic> a promo:EquationClass ;
-        rdfs:label "generic" .
 
     <https://w3id.org/promo/ontology#eqclass_instantiate> a promo:EquationClass ;
         rdfs:label "instantiate" .
@@ -2422,11 +2381,6 @@
         promo:hasDomain <https://w3id.org/promo/ontology#domain_information> ;
         promo:name "role" .
 
-    <https://w3id.org/promo/ontology#domain_information> a promo:Domain ;
-        promo:branch "information" ;
-        promo:name "information" ;
-        promo:parent <https://w3id.org/promo/ontology#domain_universe> .
-
     <https://w3id.org/promo/ontology#idx_node> a promo:Index ;
         rdfs:label "node" ;
         promo:aliases "{\"global_ID\": \"I_2\", \"internal_code\": \"N\"}" ;
@@ -2435,6 +2389,11 @@
         promo:internalID "I_2" ;
         promo:network "physical" ;
         promo:shortName "N" .
+
+    <https://w3id.org/promo/ontology#domain_information> a promo:Domain ;
+        promo:branch "information" ;
+        promo:name "information" ;
+        promo:parent <https://w3id.org/promo/ontology#domain_universe> .
 
     <https://w3id.org/promo/ontology#idx_arc> a promo:Index ;
         rdfs:label "arc" ;
