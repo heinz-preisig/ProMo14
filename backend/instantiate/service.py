@@ -88,6 +88,7 @@ from .distribute import (
     distribute,
 )
 from .plan import CodePlan, plan, code_plan_from_dict, sub_plan_slice
+from .structure import structural_diagnostics
 from .scheduler import schedule
 from .resolver import (
     ArcInfo,
@@ -1441,6 +1442,10 @@ def _plan_for(graph_iri: str, vars: Optional[str],
     cp = plan(report, sched, inc, equations, indices, values=values,
               canonicals=canonicals, occurrences=occurrences,
               variables=variables)
+    # structural bipartite check — residual×unknown maximum matching
+    # flags overdetermined equations / underdetermined variables at
+    # plan time rather than as a runtime residual floor.
+    report.problems.extend(structural_diagnostics(cp))
     return cp, report, store
 
 

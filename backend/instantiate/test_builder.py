@@ -30,6 +30,7 @@ from backend.instantiate.builder import (
     EqInfo,
     IndexInfo,
     Instantiation,
+    PortBinding,
     VarBinding,
     VarInfo,
     build,
@@ -58,6 +59,7 @@ from backend.instantiate.emit_common import emit_data
 from backend.instantiate.emit_julia import _Julia, emit_julia
 from backend.instantiate.emit_matlab import _Matlab, emit_matlab
 from backend.instantiate.emit_python import _Python, emit_python
+from backend.instantiate.structure import structural_diagnostics
 from backend.instantiate.fbuilder import build as fbuild
 from backend.instantiate.plan import (
     CodePlan,
@@ -362,6 +364,28 @@ def test_parameter_and_constant_bindings():
     cap = _entity(rep, _et("lumped_capacity"))
     h = _binding(cap, _var("half"))
     assert h.binding == "constant" and h.value == "0.5"
+
+
+def test_sequence_lhs_beats_class_parameter_fallback():
+    """A parameter-classed variable that survives as a sequence lhs is
+    COMPUTED by the entity — the assignment's computation plan outranks
+    the library-level BOUND_KINDS fallback (charge_05: H and ahq are
+    var_class 'parameter' yet equation-defined on the thermal lumps;
+    class-first ordering emitted dead par reads in derivative() and
+    stale closure captures in the t0 solve)."""
+    equations = dict(EQUATIONS)
+    equations[_eq("kcal")] = EqInfo(_eq("kcal"), _var("k"), [_var("m")],
+                                    "E_4", rhs="V_1")
+    asg = {**ASSIGNMENTS,
+           _et("diffusion_transport"): replace(
+               ASSIGNMENTS[_et("diffusion_transport")],
+               sequence=[_eq("kcal"), _eq("flow")],
+               instantiated=[])}
+    rep = _build(assignments=asg, equations=equations)
+    tr = _entity(rep, _et("diffusion_transport"))
+    k = _binding(tr, _var("k"))
+    assert k.role == "defined"
+    assert k.binding == "local"
 
 
 def test_unresolved_index_stays_symbolic():
@@ -1039,6 +1063,38 @@ def test_schedule_unbound_port_no_edge():
     assert sched.loops == []
 
 
+def test_schedule_multi_contact_port_edges_all_peers():
+    """A port whose contacts bind DIFFERENT peers must edge to every
+    peer producer — charge_05's load gathers the conductor's effort at
+    one contact and the environment pin at the other.  Collapsing the
+    port to one (node, var) entry kept whichever binding wrote last —
+    when that was the data pin, the edge to the real producer vanished
+    and the load's equations mis-scheduled before their input."""
+    ue, out = _var("Ue"), _var("out")
+    e_uecap, e_use = _eq("uecap"), _eq("use")
+    producer = EntityInstantiation(
+        entity_type=_et("conductor"), nodes=["pn"],
+        variables=[VarBinding(ue, "defined", "local", "inst")],
+        equations=[EqBinding(e_uecap, ue, inputs=[_var("q")])])
+    env = EntityInstantiation(
+        entity_type=_et("environment"), nodes=["envn"],
+        variables=[VarBinding(ue, "parameter", "parameter", "inst")])
+    consumer = EntityInstantiation(
+        entity_type=_et("load"), nodes=["cn"],
+        variables=[VarBinding(out, "defined", "local", "inst"),
+                   VarBinding(ue, "port", "port", "inst")],
+        equations=[EqBinding(e_use, out, inputs=[ue])])
+    # env binding written LAST — the overwrite order that hid the edge.
+    rep = Instantiation(
+        entity_types=[producer, env, consumer],
+        ports=[PortBinding(node="cn", var=ue, status="bound",
+                           peer_node="pn", peer_var=ue),
+               PortBinding(node="cn", var=ue, status="bound",
+                           peer_node="envn", peer_var=ue)])
+    lvl, sched = _levels(rep)
+    assert lvl[e_uecap] < lvl[e_use]
+
+
 # ---------------------------------------------------------------------------
 # Codegen plan
 # ---------------------------------------------------------------------------
@@ -1235,11 +1291,11 @@ def test_emit_python():
     # level 0: p = m
     assert "V_2 = V_1" in src
     # level 1: p_in gathers p at peer nodes; J = k ⊙ p_in
-    assert "V_6 = V_2[[0, 1]]" in src
+    assert "V_6 = V_2.flat[[0, 1]]" in src
     assert "V_3_diffusion_transport = V_5 * V_6" in src
     # level 2: J gather (identity over A_diff); dm = F·J
     assert ("V_3_lumped_capacity = "
-            "V_3_diffusion_transport[[0, 1]]"
+            "V_3_diffusion_transport.flat[[0, 1]]"
             in src)
     assert ("dy[0:2] = np.ravel(_d(V_4 @ V_3_lumped_capacity))" in src)
     assert "return dy" in src
@@ -2238,7 +2294,7 @@ def test_emit_python_instantiated_pressure():
     src = emit_python(cp, _emit_space())
     assert 'V_2 = par["V_2"]' in src      # p is a parameter now
     assert "V_2 = V_1" not in src         # no prop block
-    assert "V_6 = V_2[[0, 1]]" in src
+    assert "V_6 = V_2.flat[[0, 1]]" in src
     assert "V_3_diffusion_transport = V_5 * V_6" in src
     assert ("dy[0:2] = np.ravel(_d(V_4 @ V_3_lumped_capacity))" in src)
 
@@ -2525,7 +2581,7 @@ def test_code_endpoint(client):
     assert "def derivative(t, y, par, out=None):" in src
     assert "V_1 = y[0:2]" in src
     assert 'V_5 = par["V_5"]' in src
-    assert "V_6 = V_2[[0, 1]]" in src
+    assert "V_6 = V_2.flat[[0, 1]]" in src
     assert "V_3_diffusion_transport = V_5 * V_6" in src
     assert ("dy[0:2] = np.ravel(_d(V_4 @ V_3_lumped_capacity))" in src)
     # §21 outputs — p (lumped, V_2) and j (transport export,
@@ -3486,10 +3542,10 @@ def test_invariant_gathers_hoist_out_of_residuals():
     bal = src.index("def _balance(u):")
     init = src.index("def initial")
     t0 = src.index("def _t0(u):")
-    assert src.index("V_9 = V_5[0]") < bal           # hoisted
-    assert bal < src.index("V_10 = V_3[0]")          # stays inside
-    assert init < src.index("V_9 = V_5[0]", init) < t0
-    assert t0 < src.index("V_10 = V_3[0]", init)
+    assert src.index("V_9 = V_5.flat[0]") < bal           # hoisted
+    assert bal < src.index("V_10 = V_3.flat[0]")          # stays inside
+    assert init < src.index("V_9 = V_5.flat[0]", init) < t0
+    assert t0 < src.index("V_10 = V_3.flat[0]", init)
 
     src = emit_julia(cp, _emit_space())
     assert src.index("V_9 = V_5[1]") < src.index("function _balance(u)")
@@ -3548,6 +3604,63 @@ def test_diagonal_port_gather_scatters_by_slot():
                                lhs_name="V_1", rhs="V_3")])
     src = emit_python(cp2, _emit_space())
     assert "bincount" not in src
+
+
+def test_structural_overdetermination_flags_competing_constraints():
+    """Two equations defining the same variable's slots: the emitted
+    residual×unknown matching can't give each row a distinct unknown —
+    the surplus rows surface as ``overdetermined-equation``."""
+    cp = CodePlan(
+        states=[StateSlot(var=_var("m"), instance="V_1@et",
+                          entity_type="et", name="V_1", size=1)],
+        levels=[[
+            PlanBlock(entity_type="et", equation="eq_a",
+                      lhs=_var("x"), lhs_instance="V_2@et",
+                      lhs_name="V_2", rhs="V_1"),
+            PlanBlock(entity_type="et", equation="eq_b",
+                      lhs=_var("x"), lhs_instance="V_2@et",
+                      lhs_name="V_2", rhs="V_1")]])
+    kinds = [p.kind for p in structural_diagnostics(cp)]
+    assert "overdetermined-equation" in kinds
+    # a well-posed plan reports no structural problems
+    assert structural_diagnostics(_plan(_build())) == []
+
+
+def test_gather_waits_for_its_own_peer():
+    """Two instances of the same var IRI: an early level consuming
+    instance A must not drag instance B's gather before its peer is
+    produced (charge_03 regression — the level-0 consumption of the
+    zero-contact fe@lumped_electrolyte instance emitted fe@dl_metal's
+    gather ahead of fe@conduction_transport → UnboundLocalError)."""
+    fe = _var("fe")
+    g_zero = Gather(var=fe, instance="V_z@et_z",
+                    peer_instance="V_z_src@et_z", name="V_z",
+                    peer_name="V_z_src", map=[], scalar=True)
+    g_late = Gather(var=fe, instance="V_port@et_cons",
+                    peer_instance="V_p@et_prod", name="V_port",
+                    peer_name="V_p", map=[0], scalar=True)
+    cp = CodePlan(
+        states=[StateSlot(var=_var("m"), instance="V_1@et_cons",
+                          entity_type="et_cons", name="V_1", size=1)],
+        gathers=[g_zero, g_late],
+        names={"": {"et_z": {fe: "V_z"},
+                    "et_cons": {fe: "V_port"},
+                    "et_prod": {_var("p"): "V_p"}}},
+        levels=[
+            [PlanBlock(entity_type="et_z", equation="ez",
+                       lhs=_var("z2"), lhs_instance="V_z2@et_z",
+                       lhs_name="V_z2", inputs=[fe], rhs="V_1")],
+            [PlanBlock(entity_type="et_prod", equation="ep",
+                       lhs=_var("p"), lhs_instance="V_p@et_prod",
+                       lhs_name="V_p", rhs="V_1")],
+            [PlanBlock(entity_type="et_cons", equation="ec",
+                       lhs=_var("c"), lhs_instance="V_c@et_cons",
+                       lhs_name="V_c", inputs=[fe], rhs="V_1")]])
+    src = emit_python(cp, _emit_space())
+    # the zero-contact gather still emits at level 0 (nothing to
+    # read); the peer-fed gather waits for V_p's producing level.
+    assert src.index("V_z =") < src.index("V_p =")
+    assert src.index("V_p =") < src.index("V_port =")
 
 
 @contextmanager

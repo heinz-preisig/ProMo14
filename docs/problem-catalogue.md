@@ -307,6 +307,43 @@ contacts over-cover the slots | slots left unbound`
   sub-index membership or a port's bound extent changed after values
   or assignments were authored.
 
+### `overdetermined-equation`
+**Message:** `<solve> solve: equation <eq> contributes <n> surplus
+residual row(s) for [<lhs names>] — declared constraints compete for
+the same unknown slots`
+
+- **Cause.** The emitted solve's residual×unknown bipartite graph has
+  more independent residual rows than free unknown slots — a maximum
+  matching cannot give every residual row a distinct unknown slot to
+  determine, so the surplus rows are surplus constraints. Physically:
+  declared equations over-determine the same variable's slots (the
+  charge_03 case — `E_dqeldt` pins `qel` to the `dqeldt` state while
+  the capacitance/potential channel already determines `qel` through
+  the flux chain). The solve keeps the consistent minimum-residual
+  solution, but the state is algebraically constrained — an index-1
+  DAE an explicit integrator cannot hold.
+- **Remedy.** Find which declared constraint should own the variable.
+  Common fixes: drop a redundant "reading" equation (`V := V_state`),
+  let an effort/potential float to maintain the constraint instead of
+  pinning it through the flux channel, or re-scope which variable is
+  the state. This is the ruled overdetermination contract — declared
+  constraints creating algebraic dependencies between independently
+  declared variables.
+
+### `underdetermined-variable`
+**Message:** `<solve> solve: unknown slots with no claiming residual
+— <names>`
+
+- **Cause.** The emitted solve's bipartite graph leaves unknown
+  columns unclaimed — no residual row's matching can pin that slot,
+  so its value is a free direction (a gauge). The matching is
+  structural; a structurally-covered system can still be numerically
+  rank-deficient, so a quiet report does not prove a full-rank solve.
+- **Remedy.** Usually benign — a physically meaningful gauge (e.g. an
+  absolute-potential reference, an unconstrained species-flux split).
+  If the variable should be determined, look for a missing equation
+  or a gather that should have bound it.
+
 ## Port-typing problems (§32)
 
 Port variables bound on an entity type get typed by the mechanism that

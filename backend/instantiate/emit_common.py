@@ -639,6 +639,13 @@ def emit_plan(cp: CodePlan, space: CompileSpace, d: Dialect) -> str:
 
     state_lhs = {(s.occurrence, s.entity_type, s.var): s for s in cp.states}
     emitted_gathers = set()
+    gather_grps = gather_groups(cp)
+    # names bound so far — a gather may only emit once every piece's
+    # peer is in scope; starts with the prologue's binds and grows
+    # with each level's produced lhs names.
+    bound = {st.name or inst_name(st.instance) for st in cp.states}
+    bound.update(p.name or inst_name(p.instance)
+                 for p in cp.params + cp.inputs)
 
     # §22 call-style markers: contiguous block runs labelled by the
     # occurrence that owns them — the artefact boundary shows up in
@@ -709,15 +716,31 @@ def emit_plan(cp: CodePlan, space: CompileSpace, d: Dialect) -> str:
     extractable = d.occ_fns and bool(occ_paths)
     for level, lvl in enumerate([] if cp.constraints else cp.levels):
         body.append(d.level_comment(level))
-        consumed = {v for b in lvl for v in b.inputs}
-        for g in cp.gathers:
-            if g.var in consumed and g.instance not in emitted_gathers:
-                emitted_gathers.add(g.instance)
-                sibs = [s for s in cp.gathers
-                        if s.instance == g.instance]
-                body.append(d.gather(sibs[0], space)
-                            if len(sibs) == 1
-                            else d.gather_multi(sibs, space))
+        # gather consumption is by EMITTED NAME, not var IRI — a var
+        # instanced on several entity types shares the IRI, and an
+        # early level consuming one instance must not drag siblings'
+        # gathers ahead of their peers (charge_03: fe on dl_metal vs
+        # on conduction_transport, produced at a later level).
+        consumed = set()
+        for b in lvl:
+            nm_ = name_map(cp, b.occurrence, b.entity_type)
+            consumed.update(nm_.get(v) or _name_of(b, v)
+                            for v in b.inputs)
+        for sibs in gather_grps:
+            g = sibs[0]
+            gn = g.name or inst_name(g.instance)
+            if g.instance in emitted_gathers or gn not in consumed:
+                continue
+            # peer readiness — pieces with mapped positions read the
+            # peer; empty (zero-contact) gathers read nothing.
+            if any(s.map and (s.peer_name or inst_name(s.peer_instance))
+                   not in bound for s in sibs):
+                continue
+            emitted_gathers.add(g.instance)
+            body.append(d.gather(g, space)
+                        if len(sibs) == 1
+                        else d.gather_multi(sibs, space))
+            bound.add(gn)
         loops_here: Dict[int, List[PlanBlock]] = {}
         groups: Dict[str, List[PlanBlock]] = {}
         inlines: List[PlanBlock] = []
@@ -792,6 +815,8 @@ def emit_plan(cp: CodePlan, space: CompileSpace, d: Dialect) -> str:
                             occ_label.get(p, p) for p in span)))
                     current_occ = None
             d.loop(body, loop_id, blocks, space, cp)
+        for b in lvl:
+            bound.add(b.lhs_name or inst_name(b.lhs_instance))
     if cp.outputs:
         d.output_tap(body, cp, space)
     body.extend(d.fn_close())

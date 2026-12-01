@@ -195,8 +195,16 @@ class _Python(Dialect):
     def gather(self, g, space: CompileSpace) -> str:
         gn = g.name or inst_name(g.instance)
         pn = g.peer_name or inst_name(g.peer_instance)
+        if not g.map:
+            # zero-contact port — no peer supplies a value
+            if g.scalar:
+                return "    %s = 0.0  # port gather" % gn
+            dims = tuple(len(els or []) for els in g.indices.values())
+            return "    %s = np.zeros(%s)  # port gather" % (
+                gn, "%d" % dims[0] if len(dims) == 1 else repr(dims))
         if g.scalar:
-            return "    %s = %s[%d]  # port gather" % (gn, pn, g.map[0])
+            return "    %s = %s.flat[%d]  # port gather" % (
+                gn, pn, g.map[0])
         size = _flat_size(g.indices)
         if g.scatter and g.scatter != list(range(len(g.scatter))):
             # diagonal binding — each peer value lands on its own
@@ -232,7 +240,8 @@ class _Python(Dialect):
             return "    %s = %s  # port gather" % (
                 gn, self._fill([(pn, m) for m in g.map], size,
                                self._shape(g.indices)))
-        return "    %s = %s[%s]  # port gather" % (gn, pn, g.map)
+        return "    %s = %s.flat[%s]%s  # port gather" % (
+            gn, pn, g.map, self._shape(g.indices))
 
     def gather_multi(self, pieces, space: CompileSpace) -> str:
         gn = pieces[0].name or inst_name(pieces[0].instance)
@@ -271,13 +280,15 @@ class _Python(Dialect):
             return "    %s = %s  # port gather" % (
                 gn, self._fill(pairs, size,
                                self._shape(pieces[0].indices)))
-        sel = ", ".join(
-            "np.ravel(%s[%s])" % (
-                s.peer_name or inst_name(s.peer_instance),
-                [i for i in s.map])
-            for s in pieces)
+        sels = ["np.ravel(%s.flat[%s])" % (
+                    s.peer_name or inst_name(s.peer_instance),
+                    [i for i in s.map])
+                for s in pieces if s.map]
+        if not sels:
+            return "    %s = np.zeros(%d)%s  # port gather" % (
+                gn, size, self._shape(pieces[0].indices))
         return "    %s = np.concatenate([%s])%s  # port gather" % (
-            gn, sel, self._shape(pieces[0].indices))
+            gn, ", ".join(sels), self._shape(pieces[0].indices))
 
     def _den(self, expr: str) -> str:
         """``_d(expr)`` when sparse values can reach this file —
@@ -363,7 +374,8 @@ class _Python(Dialect):
             out.append("        _r%d = np.ravel((%s) - %s)" % (i, self._den(rhs), term))
         out.append("        return np.concatenate([%s])" % ", ".join(
             "_r%d" % i for i in range(len(spec.residuals))))
-        out.append("    _u = _solve_balance(_balance, %d)" % offset)
+        out.append("    _u = _solve_balance(_balance, %d, 'balance')"
+                   % offset)
         offset = 0
         for name, size, idx in unknowns:
             out.append("    %s = _u[%d:%d]%s" % (
@@ -412,17 +424,28 @@ class _Python(Dialect):
 
     @staticmethod
     def balance_helpers() -> List[str]:
-        return ["", "def _solve_balance(fun, size):",
-                "    guess = np.zeros(size)",
+        return ["", "_BAL_PREV = {}", "",
+                "def _solve_balance(fun, size, key=''):",
+                "    # warm-start: the previous solution at this callsite is",
+                "    # near the next eval's answer along the trajectory",
+                "    guess = _BAL_PREV.get(key, np.zeros(size))",
                 "    if size == 0:",
                 "        if not np.allclose(fun(guess), 0, atol=1e-8):",
                 "            raise ValueError('prescribed balance is inconsistent')",
                 "        return guess",
-                "    result = scipy.optimize.least_squares(fun, guess, ftol=1e-12, xtol=1e-12, gtol=1e-12)",
+                "    result = scipy.optimize.least_squares(fun, guess, "
+                "ftol=1e-12, xtol=1e-12, gtol=1e-12, max_nfev=20000)",
                 "    if not result.success or not np.all(np.isfinite(result.fun)) or np.max(np.abs(result.fun), initial=0) > 1e-8:",
                 "        raise ValueError('prescribed balance solve failed: ' + result.message)",
+                "    _BAL_PREV[key] = result.x",
                 "    if np.linalg.matrix_rank(result.jac) < size:",
-                "        raise ValueError('prescribed balance system is underdetermined')",
+                "        # rank-deficient but consistent — the model leaves gauge",
+                "        # directions open; least_squares' solution satisfies all",
+                "        # residuals and is a valid point on the solution manifold.",
+                "        print('balance solve: rank-deficient '",
+                "              '(rank %d < %d) — accepting consistent '",
+                "              'minimum-residual solution'",
+                "              % (np.linalg.matrix_rank(result.jac), size))",
                 "    return result.x"]
 
     def pin_term(self, st, space: CompileSpace) -> str:
@@ -502,7 +525,7 @@ class _Python(Dialect):
         out.append("        return np.concatenate(_rs) "
                    "if _rs else np.zeros_like(u)")
         if cp.constraints:
-            out.append("    _u = _solve_balance(_t0, %d)"
+            out.append("    _u = _solve_balance(_t0, %d, 't0')"
                        % sum(sz for _, sz, _ in spec.unknowns))
         else:
             out.append("    _u = fsolve(_t0, np.zeros(%d))"
@@ -547,9 +570,15 @@ def python_run_script(name: str, cp: CodePlan) -> str:
             "# solves for a der=0 steady state — only for models that",
             "# have one (a pure integrator does not).",
             "y0 = model.initial(par, False)",
+            "# Radau, not default RK45: lumped physical models are",
+            "# routinely stiff (near-ideal transport legs make some",
+            "# modes relax ~instantly) — an explicit method then takes",
+            "# ~1/|lambda_max| steps and never finishes, and LSODA's",
+            "# corrector still dies on the harder transients.  Radau",
+            "# is L-stable implicit — costly per step but survives.",
             "sol = solve_ivp(lambda t, y: model.derivative(t, y, par),",
-            "                (0, 1), y0, rtol=1e-6, atol=1e-8,",
-            "                dense_output=True)",
+            "                (0, 1), y0, method='Radau',",
+            "                rtol=1e-6, atol=1e-8, dense_output=True)",
             "t = np.linspace(0, 1, 21)",
             'print("t:", np.array2string(t, precision=3))',
             'print("y:", np.array2string(sol.sol(t).T, precision=6,',

@@ -283,7 +283,8 @@ class Renderer:
                 % (index_iri, checked.indices)
             )
 
-    def _align(self, src: str, c: Checked, result: List[str]) -> str:
+    def _align(self, src: str, c: Checked, result: List[str],
+               dense: bool = False) -> str:
         """Lay an element-wise operand out on the result's axes.
 
         numpy and julia broadcast by *position*, the checker by index
@@ -291,10 +292,11 @@ class Renderer:
         insert singletons for result axes it lacks (leading ones are
         implicit in numpy, trailing ones in julia).  Matlab's
         MultiDimVar aligns by label, sparse operands keep scipy's own
-        broadcasting.
+        broadcasting — pass ``dense=True`` after densifying one.
         """
         ops = c.indices
-        if (not ops or ops == result or self._is_sparse(c)
+        if (not ops or ops == result
+                or (self._is_sparse(c) and not dense)
                 or self.target not in ("python", "julia")):
             return src
         perm = [ops.index(i) for i in result if i in ops]
@@ -388,21 +390,24 @@ class Renderer:
 
         if isinstance(node, Add):
             left, right = self.render(ch[0]), self.render(ch[1])
+            lf, rf = False, False
             if self.target == "python":
                 # sparse ± dense is unsupported by scipy — densify
                 # the sparse operand.
                 ls, rs = (self._is_sparse(x) for x in ch)
                 if ls and not rs:
                     left = "%s.toarray()" % left
+                    lf = True
                 elif rs and not ls:
                     right = "%s.toarray()" % right
+                    rf = True
             # Same-set different-order operands are legal — lay each on
             # the result's axes (permute for python/julia; matlab and
             # latex bind by name/order already).
             return "%s %s %s" % (
-                self._align(left, ch[0], c.indices),
+                self._align(left, ch[0], c.indices, dense=lf),
                 node.op,
-                self._align(right, ch[1], c.indices),
+                self._align(right, ch[1], c.indices, dense=rf),
             )
 
         if isinstance(node, Expand):
@@ -423,10 +428,21 @@ class Renderer:
                 ls, rs = (self._is_sparse(x) for x in ch)
                 if ls and rs:
                     return "%s.multiply(%s)" % (left, right)
+                # sparse × dense: scipy.sparse.multiply can't broadcast
+                # >2-D partners — densify the sparse and lay it out on
+                # the result's axes, then plain np.multiply.
                 if ls:
-                    return "%s.multiply(np.asarray(%s))" % (left, right)
+                    return "np.multiply(%s, %s)" % (
+                        self._align("%s.toarray()" % left, ch[0],
+                                    c.indices, dense=True),
+                        self._align("np.asarray(%s)" % right, ch[1],
+                                    c.indices))
                 if rs:
-                    return "%s.multiply(np.asarray(%s))" % (right, left)
+                    return "np.multiply(%s, %s)" % (
+                        self._align("np.asarray(%s)" % left, ch[0],
+                                    c.indices),
+                        self._align("%s.toarray()" % right, ch[1],
+                                    c.indices, dense=True))
                 return "%s * %s" % (self._align(left, ch[0], c.indices),
                                      self._align(right, ch[1], c.indices))
             if self.target == "matlab":

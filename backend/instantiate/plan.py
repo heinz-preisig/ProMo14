@@ -583,6 +583,22 @@ def plan(report: Instantiation, sched: Schedule,
             run.append(b)
         _flush()
 
+    # Zero-contact ports: a port var whose contact domain resolved to
+    # zero elements (e.g. a mechanism sub-index with no arcs on the
+    # instance) produces no PortBinding records — no gather — but the
+    # residual still names it.  Emit a zero-valued gather; the
+    # F-masked product never reads the value anyway.
+    for (occ, et, var), vb in bindings.items():
+        if vb.binding != "port" or (occ, et, var) in by_type:
+            continue
+        out.gathers.append(Gather(
+            var=var, instance=vb.instance,
+            peer_instance=vb.instance,
+            name=names[occ][et][var],
+            elements=[], map=[], scatter=[],
+            scalar=not vb.indices, indices=vb.indices,
+            occurrence=occ))
+
     # Coverage: a bound port var should gather exactly one value per
     # bound element — contacts fill slots positionally, so several
     # contacts on the same slot is an ambiguous (over-bound) binding.
@@ -594,7 +610,10 @@ def plan(report: Instantiation, sched: Schedule,
     gvar: Dict[str, str] = {}
     for g in out.gathers:
         # Flat-position maps: every entry supplies exactly one peer
-        # element into the local bound product.
+        # element into the local bound product.  Zero-contact gathers
+        # (empty map) are fills, not bindings — nothing to cover.
+        if not g.map:
+            continue
         supplied[g.instance] = (supplied.get(g.instance, 0)
                                 + len(g.map))
         gname[g.instance] = g.name or g.instance

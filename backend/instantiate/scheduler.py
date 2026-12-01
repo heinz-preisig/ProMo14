@@ -75,11 +75,17 @@ def schedule(report: Instantiation) -> Schedule:
             if q.lhs not in e.state_variables and not q.constraint:
                 defines[(e.occurrence, e.entity_type, q.lhs)] = q.equation
 
-    # Bound ports: (node, port var) → (peer node, peer var).
-    port_peer: Dict[Tuple[str, str], Tuple[str, str]] = {}
+    # Bound ports: (node, port var) → peer (node, var) pairs.  One
+    # port's contacts may bind DIFFERENT peers (the load's two
+    # contacts gather the upstream conductor's effort and the
+    # environment pin) — a flat dict would keep only the last write,
+    # and if that survivor is a data pin the dependency edge to the
+    # real producer vanishes and the consumer mis-schedules.
+    port_peer: Dict[Tuple[str, str], List[Tuple[str, str]]] = {}
     for p in report.ports:
         if p.status == "bound" and p.peer_node and p.peer_var:
-            port_peer[(p.node, p.var)] = (p.peer_node, p.peer_var)
+            port_peer.setdefault((p.node, p.var), []).append(
+                (p.peer_node, p.peer_var))
 
     # Edges: dep → consumer (dep must evaluate first).
     succ: Dict[_Node, Set[_Node]] = {n: set() for n in lhs_of}
@@ -95,19 +101,18 @@ def schedule(report: Instantiation) -> Schedule:
                     continue
                 # Cross-occurrence only via bound ports — an
                 # occurrence's other inputs resolve occurrence-local.
+                # Every bound peer contributes its producer edge;
+                # repeat edges dedupe in the succ set.
                 for n in e.nodes:
-                    peer = port_peer.get((n, v))
-                    if peer is None:
-                        continue
-                    peer_inst = node_inst.get(peer[0])
-                    if peer_inst is None:
-                        continue
-                    dep_eq = defines.get(
-                        (peer_inst[0], peer_inst[1], peer[1]))
-                    if dep_eq is not None:
-                        succ[(peer_inst[0], peer_inst[1],
-                              dep_eq)].add(consumer)
-                    break   # same var, same peer var — one edge suffices
+                    for peer in port_peer.get((n, v), []):
+                        peer_inst = node_inst.get(peer[0])
+                        if peer_inst is None:
+                            continue
+                        dep_eq = defines.get(
+                            (peer_inst[0], peer_inst[1], peer[1]))
+                        if dep_eq is not None:
+                            succ[(peer_inst[0], peer_inst[1],
+                                  dep_eq)].add(consumer)
 
     loops = _sccs(succ)
     loop_id = {n: i for i, scc in enumerate(loops) for n in scc}

@@ -717,16 +717,27 @@ def build(nodes: Dict[str, NodeInfo],
                     entity_type=et))
                 continue
 
-            # Role within this entity type's assignment.
+            # Role within this entity type's assignment.  The
+            # sequence is the entity's explicit computation plan: a
+            # variable surviving as an equation lhs is COMPUTED here
+            # (fixed vars already drop their defining equation — the
+            # fix-conflict path — so anything still in ``defined``
+            # is meant to be produced, never data).  The class-level
+            # BOUND_KINDS fallback only classifies vars the sequence
+            # does not define; it must not override the plan — a
+            # parameter-classed equation lhs (H, ahq) would otherwise
+            # collapse to a data binding, emitting dead par reads in
+            # derivative() and stale closure captures in the t0 solve.
             if v_iri in asg.state_variables:
                 role = "state"
             elif v_iri in asg.ports:
                 role = "port"
-            elif v_iri in asg.instantiated \
-                    or var.var_class in BOUND_KINDS:
+            elif v_iri in asg.instantiated:
                 role = "parameter"
             elif v_iri in defined:
                 role = "defined"
+            elif var.var_class in BOUND_KINDS:
+                role = "parameter"
             else:
                 role = "input"
 
