@@ -120,11 +120,19 @@ closure tests, full suite 524 green — amended 2026-11-10, was 421).  Design is
   problem report
   (untyped nodes, missing/open assignments, unbound/ambiguous/
   effort-unavailable ports, unmarked inputs).
+  Role precedence (amended 2026-12-01): a variable surviving as a
+  sequence lhs is `defined` — the assignment's computation plan
+  outranks the class-level `BOUND_KINDS` fallback, which only
+  classifies what the sequence does not define.
   `GET /api/instantiate/model?graph=&vars=`
   serves the report incl. the incidence matrices.
 - `scheduler.py` — §19 evaluation scheduling (new, 2026-09-22):
   dependency DAG over `(entity_type, equation)` blocks — intra-type
-  edges from lhs→consumers, cross-type edges via bound ports;
+  edges from lhs→consumers, cross-type edges via bound ports
+  (amended 2026-12-01: *every* bound peer contributes its producer
+  edge — one port's contacts may bind different peers, and
+  collapsing to a single entry drops the edge to the real producer
+  whenever the survivor is a data pin);
   state vars are sources (integrator output, not the balance's
   product).  Output: `levels` (condensation-DAG depth — same level =
   parallelisable) + `loops` (SCCs = algebraic loops, reported as

@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-11-30.
+Living — realigned to rulings through 2026-12-01.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -671,9 +671,20 @@ ionic `kEl := F²·inv(R·T)·Σ z²·D·c` are all the same form.
   from `etype_lumped` (dead cone), `v_str` joins `ports` on
   both lump assignments, and `etype_lumped_qss` carries the
   full energy wiring (`dEmdt` diagnostic, no `v`/`P`).
-- Overdetermination check — designed (§5), unimplemented.
-  Overdetermination = **declared constraints creating algebraic
-  dependencies between vars declared independently**.  Sources:
+- Overdetermination check — **structural form landed 2026-12-01**
+  (`structure.py`): maximum bipartite matching of each emitted
+  solve's residual×unknown incidence — surplus independent residual
+  rows report `overdetermined-equation` (the constraints compete;
+  the solve keeps a minimum-residual solution but the state is
+  algebraically constrained — index-1 shape), unclaimed unknown
+  columns report `underdetermined-variable` (a free gauge direction
+  — usually benign; structural cover does not prove full numeric
+  rank).  Diagnostics only — no automatic rewriting, matching the
+  CONTROL-semantics posture.  The deeper **declared-constraint**
+  layer below (constancy pins, closures, normalization) remains
+  designed-not-built.  Overdetermination = **declared constraints
+  creating algebraic dependencies between vars declared
+  independently**.  Sources:
   constancy constraints (`V` const → `m = ρV` links mass/density),
   constitutive closures (EOS, incompressibility), normalization
   (`Σ x_i = 1`), token granularity (`mass = Σ n_i·M_i`).
@@ -732,6 +743,35 @@ ionic `kEl := F²·inv(R·T)·Σ z²·D·c` are all the same form.
   `r_et` kinetics).  `model-charge-4` is its first artefact; the
   electrode stays single-paired per side, so the pairing resolver
   is still unconsumed by real ambiguity.
+  *§58 progress 2026-12-01:* `model-charge-5` (discharge through a
+  heating wire + room) instantiates clean in all three dialects and
+  is the **first electrochemical model numerically run** — the t0
+  solve converges, Radau integrates, and series-current continuity
+  establishes correctly through the transient.  Three rulings:
+  - **The sequence is the entity's computation plan.**  A variable
+    surviving as a sequence lhs is *computed* there — the
+    class-level `BOUND_KINDS` fallback (`constant`/`parameter`)
+    only classifies what the sequence does not define.  `H`/`ahq`
+    are var_class `parameter` yet equation-defined on the thermal
+    lumps; class-first ordering emitted dead `par` reads in
+    `derivative()` and stale closure captures in the t0 solve.
+  - **Every bound peer contributes its producer edge.**  One
+    port's contacts may bind *different* peers (the load gathers
+    the conductor's effort at one contact, the environment pin at
+    the other); collapsing the port to one entry drops the edge to
+    the real producer whenever the survivor is a data pin, and the
+    consumer mis-schedules before its gather exists.
+  - **X↔A_el stays open — write join-free physics instead.**
+    Direct probe: sub-index reduction itself is correct
+    (`reduceSum(fe, A_el) → [N]`); the per-contact `Ue*fe` form
+    still cannot emit because `Ue` binds `[X]` against `fe`'s
+    `[A_el,N]` — the §32/§45 contract gap unchanged.  For a
+    resistive element the correct spelling needs no join:
+    `Pel := Gel·(reduceSum(σ·Ue, X))²` (element conductance ×
+    contact-voltage-drop²).  Scripting trap: equation records key
+    on durable IRI — the server mints numeric `internal_id`s
+    (`E_Pel_tot`'s record is `E_108`), so `internal_id`-matched
+    rewrites silently never fire.
 - Seed-derived vs ruled drift — floor migrations can silently
   re-implement superseded semantics (found 2026-11-06: F_* token
   decls resurrected post-strip).  Review audits the seed layer
