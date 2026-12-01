@@ -32,6 +32,8 @@
 
     promo:Version a rdfs:Class .
 
+    promo:alignedComponent a rdf:Property .
+
     promo:arcCounter a rdf:Property .
 
     promo:arcType a rdf:Property .
@@ -43,6 +45,8 @@
 
     promo:coordinate a rdf:Property ;
         promo:doc "On a promo:ValueCell: JSON list of index-element IRIs ordered by the variable's indexStructure — the authoritative cell coordinate.  Flat enumerations of a table walk the coordinate product last-index-fastest (C order).  See docs/value-cells.md." .
+
+    promo:dissolvedFrom a rdf:Property .
 
     promo:doc a rdf:Property .
 
@@ -66,6 +70,8 @@
     promo:occurrencePath a rdf:Property .
 
     promo:overrides a rdf:Property .
+
+    promo:parent a rdf:Property .
 
     promo:publishedOn a rdf:Property .
 
@@ -172,22 +178,6 @@
         promo:source <https://w3id.org/promo/model-charge-4/Node_16> ;
         promo:target <https://w3id.org/promo/model-charge-4/Node_13> .
 
-    <https://w3id.org/promo/model-charge-4/Arc_17> a promo:ModelArc ;
-        promo:arcType <https://w3id.org/promo#ArcType/token-flow> ;
-        promo:internalID "Arc_17" ;
-        promo:referenceFrom <https://w3id.org/promo/model-charge-4/Node_21> ;
-        promo:referenceTo <https://w3id.org/promo/model-charge-4/Node_22> ;
-        promo:source <https://w3id.org/promo/model-charge-4/Node_21> ;
-        promo:target <https://w3id.org/promo/model-charge-4/Node_22> .
-
-    <https://w3id.org/promo/model-charge-4/Arc_18> a promo:ModelArc ;
-        promo:arcType <https://w3id.org/promo#ArcType/token-flow> ;
-        promo:internalID "Arc_18" ;
-        promo:referenceFrom <https://w3id.org/promo/model-charge-4/Node_22> ;
-        promo:referenceTo <https://w3id.org/promo/model-charge-4/Node_23> ;
-        promo:source <https://w3id.org/promo/model-charge-4/Node_22> ;
-        promo:target <https://w3id.org/promo/model-charge-4/Node_23> .
-
     <https://w3id.org/promo/model-charge-4/Arc_2> a promo:ModelArc ;
         promo:arcType <https://w3id.org/promo#ArcType/token-flow> ;
         promo:internalID "Arc_2" ;
@@ -250,29 +240,16 @@
         promo:source <https://w3id.org/promo/model-charge-4/Node_14> ;
         promo:target <https://w3id.org/promo/model-charge-4/Node_15> .
 
-    <https://w3id.org/promo/model-charge-4/Composite_20> a promo:Composite ;
-        rdfs:label "test_01" ;
-        promo:children "[{\"id\": 21, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_21\"}, {\"id\": 22, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_22\"}, {\"id\": 23, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_23\"}, {\"id\": 24, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_24\"}]" ;
-        promo:dissolvedFrom <https://w3id.org/promo/model> ;
-        promo:internalID 20 ;
-        promo:layout "{\"21\": {\"x\": -139.5, \"y\": -197.5}, \"22\": {\"x\": 8.666671752929688, \"y\": -195.5}, \"23\": {\"x\": 139.5, \"y\": -200.5}, \"24\": {\"x\": 24.7557003257329, \"y\": -280.0}}" ;
-        promo:parent <https://w3id.org/promo/model-charge-4/Composite_0> .
-
     <https://w3id.org/promo/model-charge-4/Model> a promo:Model ;
         promo:arcCounter 19 ;
         promo:nextTreeId 24 ;
         promo:rootComposite <https://w3id.org/promo/model-charge-4/Composite_0> .
 
-    <https://w3id.org/promo/model-charge-4/Node_24> a promo:ModelNode ;
-        rdfs:label "Node 24" ;
-        promo:entityType <https://w3id.org/promo/ontology#etype_lumped_qss> ;
-        promo:internalID "Node_24" .
-
     <https://w3id.org/promo/model-charge-4/Composite_0> a promo:Composite ;
         rdfs:label "Root" ;
-        promo:children "[{\"id\": 1, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_1\"}, {\"id\": 2, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_2\"}, {\"id\": 3, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_3\"}, {\"id\": 4, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_4\"}, {\"id\": 5, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_5\"}, {\"id\": 6, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_6\"}, {\"id\": 7, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_7\"}, {\"id\": 8, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_8\"}, {\"id\": 9, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_9\"}, {\"id\": 10, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_10\"}, {\"id\": 11, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_11\"}, {\"id\": 12, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_12\"}, {\"id\": 13, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_13\"}, {\"id\": 14, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_14\"}, {\"id\": 15, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_15\"}, {\"id\": 16, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_16\"}, {\"id\": 17, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_17\"}, {\"id\": 20, \"iri\": null}]" ;
+        promo:children "[{\"id\": 1, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_1\"}, {\"id\": 2, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_2\"}, {\"id\": 3, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_3\"}, {\"id\": 4, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_4\"}, {\"id\": 5, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_5\"}, {\"id\": 6, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_6\"}, {\"id\": 7, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_7\"}, {\"id\": 8, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_8\"}, {\"id\": 9, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_9\"}, {\"id\": 10, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_10\"}, {\"id\": 11, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_11\"}, {\"id\": 12, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_12\"}, {\"id\": 13, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_13\"}, {\"id\": 14, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_14\"}, {\"id\": 15, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_15\"}, {\"id\": 16, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_16\"}, {\"id\": 17, \"iri\": \"https://w3id.org/promo/model-charge-4/Node_17\"}]" ;
         promo:internalID 0 ;
-        promo:layout "{\"1\": {\"x\": -580.0, \"y\": -60.0}, \"2\": {\"x\": -470.0, \"y\": -60.0}, \"3\": {\"x\": -360.0, \"y\": -60.0}, \"4\": {\"x\": -250.0, \"y\": -60.0}, \"5\": {\"x\": -140.0, \"y\": -60.0}, \"6\": {\"x\": 140.0, \"y\": -60.0}, \"7\": {\"x\": 250.0, \"y\": -60.0}, \"8\": {\"x\": 360.0, \"y\": -60.0}, \"9\": {\"x\": 470.0, \"y\": -60.0}, \"10\": {\"x\": 580.0, \"y\": -60.0}, \"11\": {\"x\": -140.0, \"y\": 140.0}, \"12\": {\"x\": -70.0, \"y\": 140.0}, \"13\": {\"x\": 0.0, \"y\": 140.0}, \"14\": {\"x\": 70.0, \"y\": 140.0}, \"15\": {\"x\": 140.0, \"y\": 140.0}, \"16\": {\"x\": 0.504854368932115, \"y\": 268.52427184466035}, \"17\": {\"x\": -160.0, \"y\": 270.0}, \"20\": {\"x\": 18.979370249728618, \"y\": -280.0}}" .
+        promo:layout "{\"1\": {\"x\": -580.0, \"y\": -60.0}, \"2\": {\"x\": -470.0, \"y\": -60.0}, \"3\": {\"x\": -360.0, \"y\": -60.0}, \"4\": {\"x\": -250.0, \"y\": -60.0}, \"5\": {\"x\": -140.0, \"y\": -60.0}, \"6\": {\"x\": 140.0, \"y\": -60.0}, \"7\": {\"x\": 250.0, \"y\": -60.0}, \"8\": {\"x\": 360.0, \"y\": -60.0}, \"9\": {\"x\": 470.0, \"y\": -60.0}, \"10\": {\"x\": 580.0, \"y\": -60.0}, \"11\": {\"x\": -140.0, \"y\": 140.0}, \"12\": {\"x\": -70.0, \"y\": 140.0}, \"13\": {\"x\": 0.0, \"y\": 140.0}, \"14\": {\"x\": 70.0, \"y\": 140.0}, \"15\": {\"x\": 140.0, \"y\": 140.0}, \"16\": {\"x\": 0.504854368932115, \"y\": 268.52427184466035}, \"17\": {\"x\": -160.0, \"y\": 270.0}}" .
 
     <https://w3id.org/promo/model-charge-4/Node_1> a promo:ModelNode ;
         rdfs:label "minus" ;
@@ -289,16 +266,6 @@
         promo:entityType <https://w3id.org/promo/ontology#etype_environment> ;
         promo:internalID "Node_17" ;
         promo:speciesAllocation <https://w3id.org/promo/species/Allocation_mufi5tl5> .
-
-    <https://w3id.org/promo/model-charge-4/Node_21> a promo:ModelNode ;
-        rdfs:label "Node 1" ;
-        promo:entityType <https://w3id.org/promo/ontology#etype_environment> ;
-        promo:internalID "Node_21" .
-
-    <https://w3id.org/promo/model-charge-4/Node_23> a promo:ModelNode ;
-        rdfs:label "Node 3" ;
-        promo:entityType <https://w3id.org/promo/ontology#etype_lumped> ;
-        promo:internalID "Node_23" .
 
     <https://w3id.org/promo/model-charge-4/Node_11> a promo:ModelNode ;
         rdfs:label "DL-elyte −" ;
@@ -339,12 +306,6 @@
         rdfs:label "lead1" ;
         promo:entityType <https://w3id.org/promo/ontology#etype_conduction_transport> ;
         promo:internalID "Node_2" .
-
-    <https://w3id.org/promo/model-charge-4/Node_22> a promo:ModelNode ;
-        rdfs:label "Node 2" ;
-        promo:alignedComponent "x" ;
-        promo:entityType <https://w3id.org/promo/ontology#etype_convection_transport> ;
-        promo:internalID "Node_22" .
 
     <https://w3id.org/promo/model-charge-4/Node_3> a promo:ModelNode ;
         rdfs:label "anode" ;
