@@ -639,6 +639,109 @@ def test_access_arc_shared_vars_bind_by_identity():
                if p.var in (_var("phi"), _var("i")))
 
 
+def test_access_arc_surface_triple_binds_once_per_identity():
+    """charge_07 — the electrode surface is a triple's middle node:
+    TWO access arcs (metal contact + elyte contact).  Each shared
+    variable must bind exactly once, from whichever peer exports it —
+    phi comes only from the metal, Apart_e only from the elyte.
+    Per-contact emission would report effort-unavailable on the
+    contact that cannot supply the var, and substitute-ambiguity
+    where only token-comparable vars are visible; the access-carrier
+    path binds by identity across the access channel instead."""
+    nodes = {
+        "m": NodeInfo("m", _et("dl_metal")),
+        "s": NodeInfo("s", _et("dl_surface")),
+        "e": NodeInfo("e", _et("dl_elyte")),
+    }
+    arcs = {
+        "ams": ArcInfo("ams", "m", "s", "reference"),
+        "aes": ArcInfo("aes", "e", "s", "reference"),
+    }
+    variables = {
+        _var("phi"): VarInfo(_var("phi"), "surface potential", "V_ph",
+                             index_structures=[_idx("idx_node")],
+                             tokens=[_tok("signal")],
+                             port_variable=True, effort=True),
+        _var("apm"): VarInfo(_var("apm"), "metal partial", "V_am",
+                             index_structures=[_idx("idx_node")],
+                             tokens=[_tok("signal")],
+                             port_variable=True),
+        _var("ape"): VarInfo(_var("ape"), "elyte partial", "V_ae",
+                             index_structures=[_idx("idx_node")],
+                             tokens=[_tok("signal")],
+                             port_variable=True),
+        _var("xi"): VarInfo(_var("xi"), "extent", "V_xi",
+                            index_structures=[_idx("idx_node")],
+                            tokens=[_tok("signal")],
+                            port_variable=True),
+        _var("q"): VarInfo(_var("q"), "charge", "V_q",
+                           index_structures=[_idx("idx_node")],
+                           tokens=[_tok("mass")]),
+    }
+    equations = {
+        _eq("phi"): EqInfo(_eq("phi"), _var("phi"), [_var("q")],
+                           "E_phi", rhs="V_q"),
+        _eq("apm"): EqInfo(_eq("apm"), _var("apm"), [_var("q")],
+                           "E_apm", rhs="V_q"),
+        _eq("ape"): EqInfo(_eq("ape"), _var("ape"), [_var("q")],
+                           "E_ape", rhs="V_q"),
+        _eq("xi"): EqInfo(_eq("xi"), _var("xi"), [_var("q")],
+                          "E_xi", rhs="V_q"),
+    }
+    assignments = {
+        _et("dl_metal"): AssignmentInfo(
+            entity_type=_et("dl_metal"),
+            sequence=[_eq("phi"), _eq("apm")],
+            outputs=[_var("phi"), _var("apm")],
+            ports=[_var("xi")],
+            closed=True),
+        _et("dl_elyte"): AssignmentInfo(
+            entity_type=_et("dl_elyte"),
+            sequence=[_eq("ape")],
+            outputs=[_var("ape")],
+            ports=[_var("xi")],
+            closed=True),
+        _et("dl_surface"): AssignmentInfo(
+            entity_type=_et("dl_surface"),
+            sequence=[_eq("xi")],
+            outputs=[_var("xi")],
+            ports=[_var("phi"), _var("apm"), _var("ape")],
+            closed=True),
+    }
+    rep = _build(nodes, arcs, assignments, variables, equations)
+    ports = rep.ports
+
+    # phi on the surface — only the metal exports it: exactly one
+    # binding, no effort-unavailable ghost on the elyte contact.
+    phi_pbs = [p for p in ports if p.var == _var("phi")]
+    assert len(phi_pbs) == 1
+    assert phi_pbs[0].status == "bound"
+    assert phi_pbs[0].peer_node == "m"
+    assert phi_pbs[0].peer_var == _var("phi")
+
+    # Apart_e — only the elyte exports it.  The metal contact exposes
+    # token-comparable substitutes (Apart_m): substitutes must not
+    # render the identity match ambiguous.
+    ape_pbs = [p for p in ports if p.var == _var("ape")]
+    assert len(ape_pbs) == 1
+    assert ape_pbs[0].status == "bound"
+    assert ape_pbs[0].peer_node == "e"
+    assert ape_pbs[0].peer_var == _var("ape")
+
+    # xi — exported by the surface, read back on BOTH phase nodes:
+    # one binding per reading node.
+    xi_pbs = [p for p in ports if p.var == _var("xi")]
+    assert len(xi_pbs) == 2
+    assert all(p.status == "bound" for p in xi_pbs)
+    assert {p.node for p in xi_pbs} == {"m", "e"}
+    assert all(p.peer_node == "s" for p in xi_pbs)
+
+    # no access port may surface as a problem
+    access_probs = [p for p in rep.problems
+                    if "port" in p.kind and p.node == "s"]
+    assert not access_probs
+
+
 _COMPONENT_INDICES = {
     **INDICES,
     _idx("idx_component"): IndexInfo(

@@ -1027,6 +1027,45 @@ def build(nodes: Dict[str, NodeInfo],
                     node_indexed = any(
                         _node_like(indices.get(i), indices)
                         for i in var.index_structures)
+                    access_only = bool(carrier_ok) and all(
+                        arcs[a].carrier == "reference" for a in carrier_ok)
+                    if access_only:
+                        # Access-carrier read (§57): the variable is
+                        # shared by continuity — the arcs are plumbing,
+                        # not transport contacts.  Bind ONCE across all
+                        # reference contacts; identity candidates hoist
+                        # above token-comparable substitutes globally,
+                        # not per contact.  Per-contact emission would
+                        # spuriously demand every port at every contact
+                        # of a multi-access node (the electrode
+                        # surface's metal+elyte pair of access arcs).
+                        allc = [(a_iri, peer, w_iri)
+                                for a_iri, (contact, _h) in zip(
+                                    carrier_ok, per_contact)
+                                for peer, w_iri in contact]
+                        hidden = any(h for _c, h in per_contact)
+                        ident = [c for c in allc if c[2] == v_iri]
+                        pool = ident or allc
+                        pb = PortBinding(node=n, var=v_iri,
+                                         status="unbound",
+                                         candidates=pool)
+                        unique = {(c[1], c[2]) for c in pool}
+                        if len(unique) == 1:
+                            a_iri, peer, w_iri = pool[0]
+                            w = variables[w_iri]
+                            pb.status = "bound"
+                            pb.arc = a_iri
+                            pb.peer_node = peer
+                            pb.peer_var = w_iri
+                            pb.element = peer
+                        elif len(unique) > 1:
+                            pb.status = "ambiguous"
+                        elif var.effort:
+                            pb.status = "effort-unavailable"
+                        if pb.status == "unbound" and var.flow:
+                            continue
+                        emit_port(pb, var, state_hidden=hidden)
+                        continue
                     if node_indexed:
                         # A node-indexed port reads a value at EACH
                         # contact — emit one binding per arc, like the
