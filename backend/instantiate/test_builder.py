@@ -2098,7 +2098,7 @@ def test_emit_python_initial():
     assert "total_diff = lambda x, y: np.zeros_like(x)" in src
     assert "_rs += [np.ravel(dV_1)]  # der = 0" in src
     assert '_e0 = (par["ic0_V_1"]) - V_1  # IC pin' in src
-    assert "_u = fsolve(_t0, np.zeros(8))" in src
+    assert "_u = fsolve(_t0, _seed)" in src
     assert "return np.concatenate([np.ravel(V_1)])" in src
 
 
@@ -2112,7 +2112,7 @@ def test_emit_python_initial_steady_square():
     # non-steady pins are guarded — steady mode never reads par.ic0_*
     pin = src.index('_e0 = (par["ic0_V_1"]) - V_1')
     assert src.rindex("else:", 0, pin) > src.index("if steady_state:")
-    assert "_u = fsolve(_t0, np.zeros(8))" in src  # 6 runtime + 2 pin
+    assert "_u = fsolve(_t0, _seed)" in src  # 6 runtime + 2 pin
 
 
 def test_emit_python_initial_cells():
@@ -2122,6 +2122,7 @@ def test_emit_python_initial_cells():
         _plan(_build(), values={_var("m"): {"c1": 1.0, "c2": 2.0}}),
         _emit_space())
     assert '_e0 = (_ictab("V_1")) - V_1  # IC pin' in src
+    assert '_seed[0:2] = np.ravel(_ictab("V_1"))' in src  # IC-seeded
     assert 'par["ic0_V_1"]' not in src
     assert "V_1 = u[0:2]" in src            # state — always unknown
     assert "V_1 = _u[0:2]" in src
@@ -2139,7 +2140,7 @@ def test_emit_python_initial_equation():
     assert "dV_1 = u[6:8]" in src
     assert "_e0 = (V_2) - V_1" in src       # initialise residual first
     assert 'par["ic0_V_1"]' not in src     # init-covered — no par pin
-    assert "_u = fsolve(_t0, np.zeros(8))" in src
+    assert "_u = fsolve(_t0, _seed)" in src
     assert "V_1 = _u[0:2]" in src           # y0 pulls the solved slice
 
 

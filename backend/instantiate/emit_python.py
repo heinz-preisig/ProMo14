@@ -425,10 +425,13 @@ class _Python(Dialect):
     @staticmethod
     def balance_helpers() -> List[str]:
         return ["", "_BAL_PREV = {}", "",
-                "def _solve_balance(fun, size, key=''):",
+                "def _solve_balance(fun, size, key='', seed=None):",
                 "    # warm-start: the previous solution at this callsite is",
                 "    # near the next eval's answer along the trajectory",
-                "    guess = _BAL_PREV.get(key, np.zeros(size))",
+                "    if seed is not None and key not in _BAL_PREV:",
+                "        guess = seed",
+                "    else:",
+                "        guess = _BAL_PREV.get(key, np.zeros(size))",
                 "    if size == 0:",
                 "        if not np.allclose(fun(guess), 0, atol=1e-8):",
                 "            raise ValueError('prescribed balance is inconsistent')",
@@ -524,12 +527,25 @@ class _Python(Dialect):
             "np.ravel(_e%d)" % i for i in range(ne)))
         out.append("        return np.concatenate(_rs) "
                    "if _rs else np.zeros_like(u)")
+        # Seed the solve from the IC pins: nonlinear residuals can be
+        # unevaluable at a zero start (e.g. ln of inventory-derived
+        # quantities) and the pinned state is the physically
+        # meaningful neighbourhood of the solution regardless.
+        total = sum(sz for _, sz, _ in spec.unknowns)
+        pin_names = {st.name or inst_name(st.instance)
+                     for st in spec.pins if st.ic_source == "cells"}
+        out.append("    _seed = np.zeros(%d)  # IC-pin seeded" % total)
+        off = 0
+        for nm, sz, idx in spec.unknowns:
+            if nm in pin_names:
+                out.append("    _seed[%d:%d] = np.ravel(_ictab(\"%s\"))"
+                           % (off, off + sz, nm))
+            off += sz
         if cp.constraints:
-            out.append("    _u = _solve_balance(_t0, %d, 't0')"
-                       % sum(sz for _, sz, _ in spec.unknowns))
+            out.append("    _u = _solve_balance(_t0, %d, 't0', _seed)"
+                       % total)
         else:
-            out.append("    _u = fsolve(_t0, np.zeros(%d))"
-                       % sum(sz for _, sz, _ in spec.unknowns))
+            out.append("    _u = fsolve(_t0, _seed)")
         y_names = {s.name or inst_name(s.instance) for s in cp.states}
         off = 0
         for nm, sz, idx in spec.unknowns:
