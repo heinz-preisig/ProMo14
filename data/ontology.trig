@@ -1129,7 +1129,7 @@
         promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" .
 
     <https://w3id.org/promo/ontology#V_115> a promo:Variable ;
-        rdfs:label "r" ;
+        rdfs:label "position" ;
         promo:aliases "{\"latex\": \"{r}\", \"global_ID\": \"https://w3id.org/promo/ontology#V_115\"}" ;
         promo:axisValue <https://w3id.org/promo/ontology#term_function_frame> ;
         promo:doc "position vector — folds r_x/r_y/r_z per §41 component index C={x,y,z}; component extraction via reduceSum(e_i*r, C)" ;

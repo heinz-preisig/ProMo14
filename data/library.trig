@@ -180,7 +180,7 @@
         promo:rhsLatex "\\left( \\left( {{k}^{et}}_{S} \\circ {\\theta}_{N,S} \\right) \\circ {\\eta}_{N} \\right)" .
 
     <https://w3id.org/promo/library#E_104/expression> a promo:Expression ;
-        promo:hasArguments _:Na6b0b1bc36a14070ab9fa49b112438ff ;
+        promo:hasArguments _:Nca047c35ca594a7cbbf1ff562570f579 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/library#E_105> a promo:Equation ;
@@ -929,7 +929,7 @@
         promo:rhsLatex "\\left( {V}_{N} \\circ \\sum_{K} \\left( {N}_{K,S} \\circ \\left( {K}_{N,K} \\circ {\\xi}_{N,K} \\right) \\right) \\right)" .
 
     <https://w3id.org/promo/library#E_49/expression> a promo:Expression ;
-        promo:hasArguments _:N8fcdc08742494c2dabce4d3f80257963 ;
+        promo:hasArguments _:N173d892fb0ea4e69b95c2da79724f298 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/library#E_5> a promo:Equation ;
@@ -1934,7 +1934,7 @@
         promo:rhsLatex "\\left( \\left( {\\eta}_{N} \\circ {{k}^{ct}}_{S} \\right) - \\left( \\left( {\\mu}_{N,S} \\circ {\\left( {{z}_{s}^{el}}_{S} \\circ \\mathcal{F} \\right)}^{-1} \\right) \\circ {{k}^{ct}}_{S} \\right) \\right)" .
 
     <https://w3id.org/promo/library#E_r_ct/expression> a promo:Expression ;
-        promo:hasArguments _:Nc223b622e4544910aad48b34c20d5342 ;
+        promo:hasArguments _:Nbebf25a31c0f4b1b8eec9638c04c2759 ;
         promo:hasOperation promolg:Subtract .
 
     <https://w3id.org/promo/library#E_r_ct_halfcell> a promo:Equation ;
@@ -1950,7 +1950,7 @@
         promo:rhsLatex "\\left( {{k}^{ct}}_{S} \\circ \\left( {\\eta}_{N} - {{\\eta}^{eq}}_{N} \\right) \\right)" .
 
     <https://w3id.org/promo/library#E_r_ct_halfcell/expression> a promo:Expression ;
-        promo:hasArguments _:N530eb00a5e4241629a06e1d93079b4ef ;
+        promo:hasArguments _:Neafbf55404254e908d5a249004b29631 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/library#E_r_nu_xi> a promo:Equation ;
@@ -1966,7 +1966,7 @@
         promo:rhsLatex "\\left( {\\nu}_{N,S} \\circ {\\xi}_{N} \\right)" .
 
     <https://w3id.org/promo/library#E_r_nu_xi/expression> a promo:Expression ;
-        promo:hasArguments _:N64442ed5f6ff4158bdac65d09339104c ;
+        promo:hasArguments _:Nefbd82a76a564d979ab834974b518a6f ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/library#E_v> a promo:Equation ;
@@ -4338,7 +4338,7 @@
         promo:unitVector "[0, -3, 0, 1, 0, 0, 0, 0]" .
 
     <https://w3id.org/promo/library#V_93> a promo:Variable ;
-        rdfs:label "r" ;
+        rdfs:label "reacRate" ;
         promo:aliases "{\"latex\": \"r\", \"global_ID\": \"https://w3id.org/promo/library#V_93\"}" ;
         promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
             <https://w3id.org/promo/ontology#term_function_reaction> ;
@@ -4500,161 +4500,161 @@
     _:N022e5db5fb064e2eb4aeb5a18d8d1558 rdf:first _:N71f36c84bc8d4810a717787daaf94b17 ;
         rdf:rest _:N42124bb46c6a4b199479678df69943b4 .
 
-    _:N050d5f97578d4d8ab4df08d5f486d1ac rdf:first <https://w3id.org/promo/library#V_147> ;
+    _:N0b71cc8dbdbc46d480481b12c70b0136 rdf:first <https://w3id.org/promo/library#V_86> ;
+        rdf:rest _:Ne96d360c41bb4ff5a19d2ef11a7b663f .
+
+    _:N0baa65126e014dbcb7e1ea9c302df75e rdf:first _:Naed8564a802546c99b7bce440c4ffb20 ;
         rdf:rest () .
 
-    _:N0974f5ce32d94e73989ae09f377af3f9 a promo:Expression ;
-        promo:hasArguments _:N0c64eda14bd54f61affb1d806893d589 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:N0b244d51705647e8a2de1565d3824cd5 a promo:Expression ;
-        promo:hasArguments _:N7c4597f9275f4d50abf697e17afab00e ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:N0c364c92d14d4e5d8ca1ff18d946d58e a promo:Expression ;
-        promo:hasArguments _:N9d184962283d4611bddbe811b70334ba ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:N0c64eda14bd54f61affb1d806893d589 rdf:first <https://w3id.org/promo/library#V_92> ;
-        rdf:rest _:Nfb732da900e4421ab6a46e05126877af .
-
-    _:N0c7b7cbfd9974f339007e0561c25e507 a promo:Expression ;
-        promo:hasArguments _:Nfc54c3dcf7a24fc18cfbf33ef2ee144c ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:N0da1acbb59814bcebeefec497722f055 rdf:first <https://w3id.org/promo/library#V_149> ;
+    _:N16abb88795824da48aee6c76bd7e03f8 rdf:first <https://w3id.org/promo/library#V_149> ;
         rdf:rest () .
 
-    _:N0e291cf6e5af43bfa0f0b72a4c400e5e rdf:first <https://w3id.org/promo/library#V_147> ;
-        rdf:rest _:Ne152a30b2dc94e6abc3ec086f92fe216 .
+    _:N173d892fb0ea4e69b95c2da79724f298 rdf:first <https://w3id.org/promo/library#V_23> ;
+        rdf:rest _:Necaf1f9473594d8eb01b008d2612d3b2 .
 
-    _:N1ecb487fa2fe4c7baaa88052848a161e a promo:Expression ;
-        promo:hasArguments _:N42a8a60ed6734b8d88ca74acf0789e99 ;
-        promo:hasOperation promolg:inv .
+    _:N28429983a6954c43bebed17e2233a1e8 a promo:Expression ;
+        promo:hasArguments _:Nc21e331e4ae5462583a1b8f8d5b89142 ;
+        promo:hasOperation promolg:SumOverIndex .
 
-    _:N26dd905effac4a4595d4304fa86283e9 rdf:first _:N8c6d7d5e5a704963a3a4305352ace852 ;
-        rdf:rest _:N7f8d50c11b3b4e6a871b398245e8af22 .
+    _:N2bd57aa35af941c1aefff474fffd7974 rdf:first <https://w3id.org/promo/library#V_138> ;
+        rdf:rest () .
 
     _:N2c0dda7c9ef24ff59c0a54e7514baeb9 rdf:first <https://w3id.org/promo/library#V_139> ;
         rdf:rest () .
 
-    _:N2fa37812e26b435c837433185f7b0249 rdf:first _:N0974f5ce32d94e73989ae09f377af3f9 ;
+    _:N2e0e14d14573457093ba56e87d8791c8 rdf:first <https://w3id.org/promo/library#V_156> ;
+        rdf:rest _:N9f2dc6febdb8488da25bad7d1d82d4b7 .
+
+    _:N3ad6957c17584ea490d0fed1cf358e44 rdf:first _:N5be7ea8f4f5849b8a3f626cbd77531b2 ;
         rdf:rest () .
 
-    _:N36814aa0cf2246db97d89c00220ff4bf rdf:first <https://w3id.org/promo/library#V_149> ;
-        rdf:rest () .
-
-    _:N3810daa2a82a4d6c83d4c7da3c06a30e a promo:Expression ;
-        promo:hasArguments _:Ncc9ccbd2e9e64397b297a4808f8f2559 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:N4151ac1c67e14312b253dac46358fbc7 rdf:first _:N1ecb487fa2fe4c7baaa88052848a161e ;
+    _:N4002f50c561947b788599298e599339e rdf:first _:Na6e70f5d0bae408995eece5888f8cf12 ;
         rdf:rest () .
 
     _:N42124bb46c6a4b199479678df69943b4 rdf:first <https://w3id.org/promo/ontology#idx_species> ;
         rdf:rest () .
 
-    _:N42a8a60ed6734b8d88ca74acf0789e99 rdf:first _:N0c364c92d14d4e5d8ca1ff18d946d58e ;
-        rdf:rest () .
-
-    _:N4a82a616b50d466b8239c27e20b6ac0d a promo:Expression ;
-        promo:hasArguments _:Nfd377b0db1164a58a7fc55658a588323 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
     _:N4d72a5a9a1534b4db6def4e2cf1731c3 rdf:first <https://w3id.org/promo/library#V_164> ;
         rdf:rest _:N2c0dda7c9ef24ff59c0a54e7514baeb9 .
 
-    _:N530eb00a5e4241629a06e1d93079b4ef rdf:first <https://w3id.org/promo/library#V_149> ;
-        rdf:rest _:Na17ef48e52e34c9eb5a5041d6519836a .
+    _:N4f0155b4038c4075811f62de84e693e6 a promo:Expression ;
+        promo:hasArguments _:N2e0e14d14573457093ba56e87d8791c8 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:N6023dc96dfa140f5bf0f7a766acb3db8 rdf:first <https://w3id.org/promo/library#V_138> ;
+    _:N50e56cc8a5da40598be226975e8c7732 rdf:first <https://w3id.org/promo/library#V_149> ;
         rdf:rest () .
 
-    _:N64442ed5f6ff4158bdac65d09339104c rdf:first <https://w3id.org/promo/library#V_164> ;
-        rdf:rest _:Nb74ce576d5274dfbb6570e98765c58a9 .
+    _:N5be7ea8f4f5849b8a3f626cbd77531b2 a promo:Expression ;
+        promo:hasArguments _:N62625b05056c490783b7cdc93dc03152 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:N6f166fda67d34571b30bcebd60d7c2a5 rdf:first <https://w3id.org/promo/library#V_86> ;
-        rdf:rest _:N2fa37812e26b435c837433185f7b0249 .
+    _:N62625b05056c490783b7cdc93dc03152 rdf:first <https://w3id.org/promo/library#V_137> ;
+        rdf:rest _:N2bd57aa35af941c1aefff474fffd7974 .
+
+    _:N6a9b6daba4a340729bdae9f038e56703 a promo:Expression ;
+        promo:hasArguments _:Neaed3c1659274ef5b8550e3ce735144a ;
+        promo:hasOperation promolg:IndexPreservingProduct .
 
     _:N71f36c84bc8d4810a717787daaf94b17 a promo:Expression ;
         promo:hasArguments _:N9bda7c5a64c4441b933e6d4d7e980dbb ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:N7c4597f9275f4d50abf697e17afab00e rdf:first <https://w3id.org/promo/library#V_156> ;
-        rdf:rest _:N80bba85e437b432a8b142953736cf9b3 .
-
-    _:N7f8d50c11b3b4e6a871b398245e8af22 rdf:first <https://w3id.org/promo/ontology#idx_reaction_q> ;
+    _:N7773a1ecba7f4a55b7cb9c103b79ad43 rdf:first <https://w3id.org/promo/ontology#idx_reaction_q> ;
         rdf:rest () .
 
-    _:N80bba85e437b432a8b142953736cf9b3 rdf:first <https://w3id.org/promo/library#V_150> ;
+    _:N7f43ddd2d5764ef0a25d5259b52182a3 rdf:first <https://w3id.org/promo/library#V_161> ;
         rdf:rest () .
 
-    _:N82d15d5503374ab1b356c96ab5890771 a promo:Expression ;
-        promo:hasArguments _:N26dd905effac4a4595d4304fa86283e9 ;
-        promo:hasOperation promolg:SumOverIndex .
-
-    _:N8381cd34231e4ed0b13458e4317a772f rdf:first _:N82d15d5503374ab1b356c96ab5890771 ;
+    _:N91815cfc6d4246bfad8afceb7c3a6165 rdf:first <https://w3id.org/promo/library#V_170> ;
         rdf:rest () .
-
-    _:N83bf32d6c4524e339daf04a63a951fb4 rdf:first _:N0c7b7cbfd9974f339007e0561c25e507 ;
-        rdf:rest () .
-
-    _:N8c6d7d5e5a704963a3a4305352ace852 a promo:Expression ;
-        promo:hasArguments _:N6f166fda67d34571b30bcebd60d7c2a5 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:N8fcdc08742494c2dabce4d3f80257963 rdf:first <https://w3id.org/promo/library#V_23> ;
-        rdf:rest _:N8381cd34231e4ed0b13458e4317a772f .
-
-    _:N947cb8a796ff4b898f79b283045f55f3 a promo:Expression ;
-        promo:hasArguments _:N0e291cf6e5af43bfa0f0b72a4c400e5e ;
-        promo:hasOperation promolg:Subtract .
 
     _:N9bda7c5a64c4441b933e6d4d7e980dbb rdf:first <https://w3id.org/promo/library#V_164> ;
         rdf:rest _:Na4f0b340f75940dba9e8964ac9ddb8bb .
 
-    _:N9d184962283d4611bddbe811b70334ba rdf:first <https://w3id.org/promo/library#V_137> ;
-        rdf:rest _:N6023dc96dfa140f5bf0f7a766acb3db8 .
+    _:N9c7f5bd3bf894513b42941f0734e432d a promo:Expression ;
+        promo:hasArguments _:Nf4df152485a1436392dac8b81581993e ;
+        promo:hasOperation promolg:Subtract .
 
-    _:Na17ef48e52e34c9eb5a5041d6519836a rdf:first _:N947cb8a796ff4b898f79b283045f55f3 ;
+    _:N9f2dc6febdb8488da25bad7d1d82d4b7 rdf:first <https://w3id.org/promo/library#V_150> ;
         rdf:rest () .
 
     _:Na4f0b340f75940dba9e8964ac9ddb8bb rdf:first <https://w3id.org/promo/library#V_139> ;
         rdf:rest () .
 
-    _:Na6b0b1bc36a14070ab9fa49b112438ff rdf:first _:N0b244d51705647e8a2de1565d3824cd5 ;
-        rdf:rest _:N050d5f97578d4d8ab4df08d5f486d1ac .
+    _:Na6e70f5d0bae408995eece5888f8cf12 a promo:Expression ;
+        promo:hasArguments _:N3ad6957c17584ea490d0fed1cf358e44 ;
+        promo:hasOperation promolg:inv .
 
-    _:Nb74ce576d5274dfbb6570e98765c58a9 rdf:first <https://w3id.org/promo/library#V_170> ;
+    _:Naa26dac837304292a38d34e19e94513d a promo:Expression ;
+        promo:hasArguments _:Nd1920b93c8414b208474907c6a144895 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:Naed8564a802546c99b7bce440c4ffb20 a promo:Expression ;
+        promo:hasArguments _:Nd300e7abe57f4d87ab248c133f9d0727 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:Nba73ef6aa4254a4498610bb4a8a8b16e rdf:first <https://w3id.org/promo/library#V_147> ;
         rdf:rest () .
+
+    _:Nbebf25a31c0f4b1b8eec9638c04c2759 rdf:first _:Naa26dac837304292a38d34e19e94513d ;
+        rdf:rest _:N0baa65126e014dbcb7e1ea9c302df75e .
 
     _:Nc186c4bf8e93416eb957c75bbf725cd5 rdf:first <https://w3id.org/promo/ontology#idx_species> ;
         rdf:rest () .
 
-    _:Nc223b622e4544910aad48b34c20d5342 rdf:first _:N3810daa2a82a4d6c83d4c7da3c06a30e ;
-        rdf:rest _:N83bf32d6c4524e339daf04a63a951fb4 .
+    _:Nc21e331e4ae5462583a1b8f8d5b89142 rdf:first _:Nf25c00ab53734935a43f8a5dab3fd78c ;
+        rdf:rest _:N7773a1ecba7f4a55b7cb9c103b79ad43 .
 
-    _:Ncc9ccbd2e9e64397b297a4808f8f2559 rdf:first <https://w3id.org/promo/library#V_147> ;
-        rdf:rest _:N36814aa0cf2246db97d89c00220ff4bf .
+    _:Nca047c35ca594a7cbbf1ff562570f579 rdf:first _:N4f0155b4038c4075811f62de84e693e6 ;
+        rdf:rest _:Nba73ef6aa4254a4498610bb4a8a8b16e .
 
     _:Ncd30561eaa1148908e596de1b617bfb3 rdf:first _:Nf3644088be134052a741def65d63a2fa ;
         rdf:rest _:Nc186c4bf8e93416eb957c75bbf725cd5 .
 
-    _:Ne152a30b2dc94e6abc3ec086f92fe216 rdf:first <https://w3id.org/promo/library#V_161> ;
+    _:Ncdf75fc6537f4c80945ccdfe3962d375 rdf:first <https://w3id.org/promo/library#V_35> ;
+        rdf:rest _:N4002f50c561947b788599298e599339e .
+
+    _:Ncfdcf2c581d344f488964bc83da9e279 a promo:Expression ;
+        promo:hasArguments _:Ncdf75fc6537f4c80945ccdfe3962d375 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:Nd1920b93c8414b208474907c6a144895 rdf:first <https://w3id.org/promo/library#V_147> ;
+        rdf:rest _:N16abb88795824da48aee6c76bd7e03f8 .
+
+    _:Nd278b2bc93354498865d201619d49d69 rdf:first _:N9c7f5bd3bf894513b42941f0734e432d ;
         rdf:rest () .
+
+    _:Nd300e7abe57f4d87ab248c133f9d0727 rdf:first _:Ncfdcf2c581d344f488964bc83da9e279 ;
+        rdf:rest _:N50e56cc8a5da40598be226975e8c7732 .
+
+    _:Ne4d3a2a400f74e36929469cbb86c07af rdf:first <https://w3id.org/promo/library#V_90> ;
+        rdf:rest () .
+
+    _:Ne96d360c41bb4ff5a19d2ef11a7b663f rdf:first _:N6a9b6daba4a340729bdae9f038e56703 ;
+        rdf:rest () .
+
+    _:Neaed3c1659274ef5b8550e3ce735144a rdf:first <https://w3id.org/promo/library#V_92> ;
+        rdf:rest _:Ne4d3a2a400f74e36929469cbb86c07af .
+
+    _:Neafbf55404254e908d5a249004b29631 rdf:first <https://w3id.org/promo/library#V_149> ;
+        rdf:rest _:Nd278b2bc93354498865d201619d49d69 .
+
+    _:Necaf1f9473594d8eb01b008d2612d3b2 rdf:first _:N28429983a6954c43bebed17e2233a1e8 ;
+        rdf:rest () .
+
+    _:Nefbd82a76a564d979ab834974b518a6f rdf:first <https://w3id.org/promo/library#V_164> ;
+        rdf:rest _:N91815cfc6d4246bfad8afceb7c3a6165 .
+
+    _:Nf25c00ab53734935a43f8a5dab3fd78c a promo:Expression ;
+        promo:hasArguments _:N0b71cc8dbdbc46d480481b12c70b0136 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
 
     _:Nf3644088be134052a741def65d63a2fa a promo:Expression ;
         promo:hasArguments _:N4d72a5a9a1534b4db6def4e2cf1731c3 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:Nfb732da900e4421ab6a46e05126877af rdf:first <https://w3id.org/promo/library#V_90> ;
-        rdf:rest () .
-
-    _:Nfc54c3dcf7a24fc18cfbf33ef2ee144c rdf:first _:N4a82a616b50d466b8239c27e20b6ac0d ;
-        rdf:rest _:N0da1acbb59814bcebeefec497722f055 .
-
-    _:Nfd377b0db1164a58a7fc55658a588323 rdf:first <https://w3id.org/promo/library#V_35> ;
-        rdf:rest _:N4151ac1c67e14312b253dac46358fbc7 .
+    _:Nf4df152485a1436392dac8b81581993e rdf:first <https://w3id.org/promo/library#V_147> ;
+        rdf:rest _:N7f43ddd2d5764ef0a25d5259b52182a3 .
 
     _:nd0a86245708c4deda1351c6dbbeee9e8b1 rdf:first <https://w3id.org/promo/library#V_154> ;
         rdf:rest _:nd0a86245708c4deda1351c6dbbeee9e8b150 .
