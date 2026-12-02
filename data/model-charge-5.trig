@@ -346,13 +346,13 @@
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_15>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_15\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_0baebfd5b716> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_13>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_13\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-04 .
+        promo:value 1e-02 .
 
     <https://w3id.org/promo/model-charge-5#cell_0d0713d5b853> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Arc_11> ;
@@ -363,19 +363,19 @@
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_11>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_11\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_0d26baea2ae2> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_13>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_13\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-04 .
+        promo:value 1e-02 .
 
     <https://w3id.org/promo/model-charge-5#cell_0e0fef15c822> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_13>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_13\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-04 .
+        promo:value 1e-02 .
 
     <https://w3id.org/promo/model-charge-5#cell_100542b38dc7> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_3> ;
@@ -417,7 +417,7 @@
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_14>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_14\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-09 .
+        promo:value 3e-06 .
 
     <https://w3id.org/promo/model-charge-5#cell_2edc231da67b> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Arc_14> ;
@@ -453,19 +453,19 @@
     <https://w3id.org/promo/model-charge-5#cell_3e30abc6c1bc> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_15> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_15\"]" ;
-        promo:value 2e-05 .
+        promo:value 2e-03 .
 
     <https://w3id.org/promo/model-charge-5#cell_454b77a8f915> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_13>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_13\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-04 .
+        promo:value 1e-02 .
 
     <https://w3id.org/promo/model-charge-5#cell_4a9ad3e5b2bb> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_14>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_14\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-09 .
+        promo:value 3e-06 .
 
     <https://w3id.org/promo/model-charge-5#cell_4b9ac37a6bc4> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_3> ;
@@ -475,18 +475,18 @@
     <https://w3id.org/promo/model-charge-5#cell_4ce8cacaa55c> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_19> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_19\"]" ;
-        promo:value 6.5925e+03 .
+        promo:value 2.93e-01 .
 
     <https://w3id.org/promo/model-charge-5#cell_4e90c2691763> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_6> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_6\"]" ;
-        promo:value 2e-05 .
+        promo:value 2e-03 .
 
     <https://w3id.org/promo/model-charge-5#cell_4f3b5d18e4e4> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_15>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_15\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_4f4208147b4e> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_13>,
@@ -497,18 +497,18 @@
     <https://w3id.org/promo/model-charge-5#cell_5021129fe35d> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_20> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_20\"]" ;
-        promo:value 1e-02 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_50b4108e37f2> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_11>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_11\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 5e+03 .
+        promo:value 1.45e+05 .
 
     <https://w3id.org/promo/model-charge-5#cell_55b312aa9be9> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_18> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_18\"]" ;
-        promo:value 1e+00 .
+        promo:value 3.3e-01 .
 
     <https://w3id.org/promo/model-charge-5#cell_57c1a174cc83> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_8> ;
@@ -561,7 +561,7 @@
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_15>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_15\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_6bbedaaaac57> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_21> ;
@@ -571,7 +571,7 @@
     <https://w3id.org/promo/model-charge-5#cell_6c4d3b485f0c> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_5> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_5\"]" ;
-        promo:value 2e-05 .
+        promo:value 2e-03 .
 
     <https://w3id.org/promo/model-charge-5#cell_6df8d3787ecd> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Arc_3> ;
@@ -591,7 +591,7 @@
     <https://w3id.org/promo/model-charge-5#cell_7494b01d9ac6> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_19> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_19\"]" ;
-        promo:value 2.25e+01 .
+        promo:value 1e-03 .
 
     <https://w3id.org/promo/model-charge-5#cell_74ba05569734> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_13>,
@@ -603,19 +603,19 @@
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_11>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_11\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_7a34dea8107a> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_11>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_11\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_7e22b813f7d6> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_13>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_13\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-04 .
+        promo:value 1e-02 .
 
     <https://w3id.org/promo/model-charge-5#cell_7fe75ff953cf> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Arc_4> ;
@@ -625,19 +625,19 @@
     <https://w3id.org/promo/model-charge-5#cell_812f7161cf17> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_11> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_11\"]" ;
-        promo:value 2e-05 .
+        promo:value 2e-03 .
 
     <https://w3id.org/promo/model-charge-5#cell_82d9b5cb33da> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_15>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_15\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_8708bf0788e8> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_12>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_12\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-09 .
+        promo:value 3e-06 .
 
     <https://w3id.org/promo/model-charge-5#cell_8aa82b026888> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_16> ;
@@ -647,7 +647,7 @@
     <https://w3id.org/promo/model-charge-5#cell_8e74acab1ece> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-05 .
+        promo:value 2e-04 .
 
     <https://w3id.org/promo/model-charge-5#cell_900af8d53b77> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_6> ;
@@ -657,35 +657,35 @@
     <https://w3id.org/promo/model-charge-5#cell_92d7bbdaa619> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_20> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_20\"]" ;
-        promo:value 1e+01 .
+        promo:value 3e+01 .
 
     <https://w3id.org/promo/model-charge-5#cell_9991b51a95ff> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_11>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_11\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_9e7c905acfc5> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_16>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_16\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-09 .
+        promo:value 3e-06 .
 
     <https://w3id.org/promo/model-charge-5#cell_a3caf79fea42> a promo:ValueCell ;
         promo:coordinate "[]" ;
-        promo:value 1e+00 .
+        promo:value 6e+02 .
 
     <https://w3id.org/promo/model-charge-5#cell_a6fbc0b45018> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_15>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_15\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_a72b9ae033b6> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_11>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_11\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_a97e984aa57f> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Arc_13> ;
@@ -706,19 +706,19 @@
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_13>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_13\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-04 .
+        promo:value 1e-02 .
 
     <https://w3id.org/promo/model-charge-5#cell_c3e321436c87> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_16>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_16\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-09 .
+        promo:value 3e-06 .
 
     <https://w3id.org/promo/model-charge-5#cell_c49fed590562> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_11>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_11\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value -5e+03 .
+        promo:value -1.45e+05 .
 
     <https://w3id.org/promo/model-charge-5#cell_c4ca11a6114f> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Arc_11> ;
@@ -748,7 +748,7 @@
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_11>,
             <https://w3id.org/promo/species/Component_mufi5qax> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_11\", \"https://w3id.org/promo/species/Component_mufi5qax\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_db865c8e9698> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Arc_12> ;
@@ -790,7 +790,7 @@
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_12>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_12\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-09 .
+        promo:value 3e-06 .
 
     <https://w3id.org/promo/model-charge-5#cell_ed3f14caa8e7> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_13>,
@@ -818,7 +818,7 @@
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_15>,
             <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:coordinate "[\"https://w3id.org/promo/model-charge-5/Node_15\", \"https://w3id.org/promo/species/Component_mufi5olv\"]" ;
-        promo:value 1e-06 .
+        promo:value 1e-05 .
 
     <https://w3id.org/promo/model-charge-5#cell_fa2a0c7ecfd2> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-charge-5/Node_21> ;
