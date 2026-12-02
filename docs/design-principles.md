@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-12-01.
+Living — realigned to rulings through 2026-12-02.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -50,6 +50,21 @@ rejection after an implemented-then-reverted attempt).  Do not re-propose.
   `h` as `instantiated` property data (the `Mm`/`N` pattern).  The
   choice is per-assignment, never per-variable: both the equation
   and the instantiation channel coexist.
+
+- **Corollary (amended 2026-12-02): content-of-state accumulators
+  are bare running integrals; the slot carries the total.**  The
+  form is `x := Integral(dx :: t in [to, t])` — nothing else: the
+  ODE slot *is* the accumulated quantity (slot-is-total), and the
+  initial content enters through the state IC pins, not through an
+  additive datum inside the equation.  `E_51` carried a `+ no`
+  wrapper — the lone anomaly among `qel`/`H`/`P`/`theta`/`m` — and
+  a horizon-form `[to, te]` bound; both defeated the passthrough
+  alias, so species inventories emitted as a re-quadrature of the
+  slot, a factor-(te−to) amplification of all species dynamics.
+  Now bared and running-form.  Companion numerics: the emitted
+  `t=0` solve seeds from the IC pins — nonlinear residuals
+  (inventory-derived quantities) can be unevaluable at a zero
+  start.  Record: `docs/session-handoff-2026-12-02.md`.
 
 ## 3. Tokens describe semantic connectivity, not a second equation algebra
 
@@ -543,6 +558,24 @@ ionic `kEl := F²·inv(R·T)·Σ z²·D·c` are all the same form.
   Everything else should be a recorded derivation, including
   the constants themselves (`R := Boltz·Avo`,
   `F := Avo·const_e`).
+
+- **Amendment (user-ruled 2026-12-02): chemical potentials are
+  concentration-dependent — the mixing entropy is not optional
+  physics.**  `mu := mu0 + R·T·ln(chi)` with `chi` the per-node
+  mole fraction — the ideal-mixture fragment of the entropy of
+  mixing in `U`, the honest path over a classical shortcut.
+  *Rationale (the battery conviction):* with constant `mu`,
+  species redistribution costs nothing, so an electrolyte's
+  internal potential field is a free degree of freedom that
+  absorbs interfacial EMFs wholesale — verified as a true
+  attractor in the charge series (the pocket light blocked).
+  In reality sustaining such a field costs `zF·ΔUe` of
+  Boltzmann concentration gradient — physically impossible
+  with finite inventory — so the EMF must appear at the
+  terminals.  Diffusion also *emerges* from the same term:
+  `mu_el = mu + zF·Ue` gains the chemical driving force.
+  charge_06 verified sustaining discharge once landed.
+  Record: `docs/session-handoff-2026-12-02.md`.
 
 ## Open deviations / known gaps
 

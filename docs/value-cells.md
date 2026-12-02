@@ -3,7 +3,14 @@
 Normative statement of the coordinate-enumeration convention for
 multi-indexed value tables: ν parameter tables and initial-condition
 pins stored on a variable as `promo:ValueCell` resources.  Last updated
-2026-09-28.
+2026-09-28; IC-pin semantics clarified 2026-12-02.
+
+*IC-pin semantics (clarified 2026-12-02, design-principles §2):* a
+state accumulator is slot-is-total — the ODE slot carries the
+accumulated quantity itself — so the IC pin on a state variable is
+the **total initial content**, not a deviation.  Content-of-state
+equations are bare running integrals; initial content enters only
+through pins.
 
 ## Contract
 
