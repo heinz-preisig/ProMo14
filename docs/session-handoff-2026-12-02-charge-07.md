@@ -114,3 +114,59 @@ Scripts: `author_charge_07_species.py`, `_library.py`, `_surface.py`,
 - Value-cell ergonomics: the union-fill requirement (zero/epsilon
   rows for absent species) is machinery the user shouldn't have to
   know about — candidate for a fill-rule pattern default.
+
+---
+
+## Addendum — the `r` disambiguation and label safeguarding (same evening)
+
+The postmortem conversation ruled that the `r` collision itself had to
+go, plus two safeguarding gaps had to close.  All landed:
+
+### The rename
+
+Two genuinely different quantities shared the label `r` — the
+**position vector** (`V_115`, physical, geometry foundation) and the
+**reaction production rate** (`V_93`, reactions).  Renamed per user
+ruling: `position` and `reacRate`.  The exercise surfaced a fact worth
+remembering: **references are IRI-keyed, not label-keyed** — the
+stored equation bodies re-render with current labels, so the rename
+propagated to all seven referencing equations (`E_6`, `E_78`, `E_79`,
+`E_80` → `position`; `E_50`, `E_99`, `E_102` → `reacRate`) with zero
+manual equation edits.  charge_07 re-verified clean after the rename
+(0 instantiation problems, initial solve ok, audit 0 errors).
+
+### The safeguarding (both pieces user-approved)
+
+1. **Audit advisory** — the consistency report gains
+   `label_overlaps`: same label across *different* networks.  Legal
+   by design (network qualification disambiguates) but treacherous —
+   unqualified references resolve by network-tree distance, and
+   label-keyed tooling outside the resolver picks one arbitrarily.
+   Distinct from the forbidden same-`(network,label)` `collisions`.
+2. **Write-path warning** — variable POST/PUT returns an
+   `X-Label-Overlap` header naming the conflicting variables when the
+   label already exists in another network.  Non-blocking, visible to
+   scripts exactly at authoring time — the moment the incident could
+   have been prevented.  (Fixture subtlety: `root` canonicalises to
+   `universe` at write time; warnings cite canonical networks.)
+
+Both regression-tested; 610 backend tests pass.
+
+### What the audit now permanently shows
+
+Two remaining heritage overlaps, visible for future ruling:
+`N` (physical `V_85` / reactions `V_86`) and `y` (control `V_76` /
+physical `V_129`).  Same treatment applies if ruled — scan
+referencing equations first for blast radius, though the IRI-keying
+makes renames cheap.
+
+### One correction to the record
+
+The design doc's worry that `chemPot0 + R·T·ln(chi)` had become a
+separate variable proved unfounded on inspection: `chemPot` (`V_35`)
+carries both `E_5: ParDiff(U,n)` (fundamental definition) and `E_115`
+(constitutive ideal-mixing alternative) — the equation-alternatives
+discipline held.  `chemPot0`/`chemPot_el` are genuinely distinct
+quantities and correctly separate variables.
+
+Commits: `58577b7` (the rename), `d0223f4` (the safeguarding).
