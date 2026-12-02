@@ -142,8 +142,30 @@ def build_report(ctx, graph_iri: str | None, owners: Callable,
         for (network, label), iris in sorted(by_name.items())
         if len(iris) > 1
     ]
+    # Cross-network label overlaps — legal by design (network
+    # qualification disambiguates) but treacherous: unqualified
+    # references resolve by network-tree distance, and label-keyed
+    # tooling outside the resolver picks one arbitrarily (the
+    # r-as-position vs r-as-reaction-rate incident).  Advisory only —
+    # distinct from ``collisions``, which are forbidden duplicates in
+    # the same domain.
+    by_label: dict = {}
+    for iri, var in variables.items():
+        if var.label:
+            by_label.setdefault(var.label, {}).setdefault(
+                var.network, []).append(iri)
+    label_overlaps = [
+        {"label": label,
+         "networks": {net: sorted(iris)
+                      for net, iris in sorted(nets.items())},
+         "graphs": {iri: owners(iri, True)
+                    for iris in nets.values() for iri in sorted(iris)}}
+        for label, nets in sorted(by_label.items())
+        if len(nets) > 1
+    ]
     report = {"graph": graph_iri, "equations": rows,
               "collisions": collisions,
+              "label_overlaps": label_overlaps,
               "summary": {s: sum(r["status"] == s for r in rows)
                           for s in ("error", "bound-scope", "consistent")}}
     report["revision"] = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()

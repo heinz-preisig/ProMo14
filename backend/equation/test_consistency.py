@@ -180,3 +180,26 @@ def test_scope_label_collisions_reported(client):
 
 def test_token_signature_fix_endpoint_removed(client):
     assert client.post('/api/equation/consistency/fix', json={}).status_code in (404, 405)
+
+
+def test_cross_network_label_overlaps_reported(client):
+    """Same label in *different* networks is legal — network
+    qualification disambiguates — but treacherous: unqualified
+    references resolve by tree-distance and label-keyed tooling picks
+    one arbitrarily (the r-as-position vs r-as-reaction-rate incident).
+    The report flags such overlaps as advisory data; same-network
+    duplicates remain in ``collisions`` and do not double-report here
+    unless they also span networks."""
+    add(client, 'ratepos_a', label='shared', network='universe')
+    add(client, 'ratepos_b', label='shared', network='physical')
+    add(client, 'uniqueone', label='unshared', network='universe')
+    out = report(client)
+    overlaps = {o['label']: o for o in out['label_overlaps']}
+    assert 'shared' in overlaps
+    ov = overlaps['shared']
+    assert sorted(ov['networks']) == ['physical', 'universe']
+    assert ov['networks']['universe'] == [f'{BASE}#ratepos_a']
+    assert ov['networks']['physical'] == [f'{BASE}#ratepos_b']
+    assert 'unshared' not in overlaps
+    # advisory only — nothing enters collisions and nothing fails
+    assert out['collisions'] == []

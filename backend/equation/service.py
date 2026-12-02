@@ -702,6 +702,7 @@ def _attach_canonical_equations(graph, canonical: Dict[str, Argument]) -> None:
 @router.post("/variables", response_model=VariableRecord)
 def create_variable(
     record: VariableRecord,
+    response: Response,
     graph_iri: Optional[str] = Depends(editable_param),
 ) -> VariableRecord:
     """Create a new variable (with nested equations) in the selected
@@ -710,7 +711,9 @@ def create_variable(
     store = get_store()
     _resolve_record_domains(store, graph_iri, record)
     _guard_token_consistency(record)
-    _guard_label_collision(store, graph_iri, record, record.iri)
+    overlaps = _guard_label_collision(store, graph_iri, record, record.iri)
+    if overlaps:
+        response.headers["X-Label-Overlap"] = json.dumps(overlaps)
     scope_graph = resolve_graph(store, graph_iri)
 
     # §26: the store owns minting — a new variable gets
@@ -761,6 +764,7 @@ def create_variable(
 def update_variable(
     iri: str,
     record: VariableRecord,
+    response: Response,
     graph_iri: Optional[str] = Depends(editable_param),
 ) -> VariableRecord:
     """Replace a variable in the selected artefact graph.
@@ -773,7 +777,9 @@ def update_variable(
     store = get_store()
     _resolve_record_domains(store, graph_iri, record)
     _guard_token_consistency(record)
-    _guard_label_collision(store, graph_iri, record, iri)
+    overlaps = _guard_label_collision(store, graph_iri, record, iri)
+    if overlaps:
+        response.headers["X-Label-Overlap"] = json.dumps(overlaps)
     scope_graph = resolve_graph(store, graph_iri)
 
     subject = URIRef(iri)
@@ -1381,7 +1387,7 @@ def _validate_variable_latex(record: VariableRecord) -> None:
 
 def _guard_label_collision(store, graph_iri: Optional[str],
                            record: VariableRecord,
-                           exclude_iri: str) -> None:
+                           exclude_iri: str) -> List[Dict[str, str]]:
     """409 when ``(network, label)`` collides with another variable in
     the artefact's resolution scope.
 
@@ -1391,12 +1397,18 @@ def _guard_label_collision(store, graph_iri: Optional[str],
     applies to creates and updates alike.  Left unguarded, a duplicate
     silently binds ``network!label`` references to whichever subject
     iterates first and leaves unqualified references ambiguous.
+
+    Returns the list of *cross-network* same-label variables — legal
+    by design but treacherous (unqualified references resolve by
+    network-tree distance, and label-keyed tooling outside the
+    resolver picks one arbitrarily).  Callers surface the list as a
+    non-blocking warning.
     """
     if not record.label:
-        return
+        return []
+    scope_vars = scoped_context(store, graph_iri).variables()
     conflicts = [
-        v.iri for iri, v in
-        scoped_context(store, graph_iri).variables().items()
+        v.iri for iri, v in scope_vars.items()
         if iri != exclude_iri
         and v.label == record.label
         and v.network == record.network
@@ -1409,6 +1421,13 @@ def _guard_label_collision(store, graph_iri: Optional[str],
                 % (record.label, record.network)),
             "conflicts": sorted(conflicts),
         })
+    return [
+        {"iri": v.iri, "network": v.network}
+        for iri, v in scope_vars.items()
+        if iri != exclude_iri
+        and v.label == record.label
+        and v.network != record.network
+    ]
 
 
 def _guard_token_consistency(record: VariableRecord) -> None:

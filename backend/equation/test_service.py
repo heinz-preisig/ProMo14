@@ -349,3 +349,34 @@ def test_domain_move_into_existing_label_is_rejected(client):
     assert store.graph(BASE).value(
         URIRef(f"{BASE}#V_q"),
         graph_store.PROMO["network"]) == Literal("physical")
+
+
+def test_cross_network_label_overlap_warns_but_allows(client):
+    """Creating a variable whose label exists in another network is
+    legal (network qualification disambiguates) but the write path
+    surfaces the overlap as a non-blocking X-Label-Overlap header —
+    the treachery class behind the position/reaction-rate r incident."""
+    r = client.post("/api/equation/variables",
+                    json=_var("V_oa", label="ovl", network="root"))
+    assert r.status_code == 200, r.text
+    assert "x-label-overlap" not in {k.lower() for k in r.headers}
+    r = client.post("/api/equation/variables",
+                    json=_var("V_ob", label="ovl", network="physical"))
+    assert r.status_code == 200, r.text
+    import json as jsonlib
+    warn = r.headers.get("x-label-overlap")
+    assert warn, "expected an overlap warning header"
+    entries = jsonlib.loads(warn)
+    # "root" canonicalises to "universe" at write time (legacy alias)
+    assert entries == [{"iri": f"{BASE}#V_oa", "network": "universe"}]
+    # re-saving an unchanged record does not warn about itself
+    r = client.post("/api/equation/variables",
+                    json=_var("V_ob", label="ovl", network="physical"))
+    assert r.status_code == 200, r.text
+    entries = jsonlib.loads(r.headers["x-label-overlap"])
+    assert entries == [{"iri": f"{BASE}#V_oa", "network": "universe"}]
+    # a third variable with a fresh label carries no warning
+    r = client.post("/api/equation/variables",
+                    json=_var("V_oc", label="fresh", network="root"))
+    assert r.status_code == 200, r.text
+    assert not r.headers.get("x-label-overlap")
