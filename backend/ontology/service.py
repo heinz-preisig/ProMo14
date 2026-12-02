@@ -765,6 +765,18 @@ def create_entity_type(
         token=URIRef(record.token) if record.token else None,
         drives=record.drives or None,
     )
+    # capabilities are plain promo:capability triples (inherited via
+    # parent ancestry — _capabilities).  The record carries fragments
+    # ("species_source") or full IRIs; write them or the grant is
+    # silently dropped.
+    if record.capabilities:
+        subj = URIRef(record.iri)
+        graph.remove((subj, PROMO["capability"], None))
+        for cap in record.capabilities:
+            cap_iri = cap if cap.startswith("http") else \
+                f"{str(PROMO)[:-1]}#cap_{cap}" if str(PROMO).endswith("#") \
+                else f"{PROMO}#cap_{cap}"
+            graph.add((subj, PROMO["capability"], URIRef(cap_iri)))
     return record
 
 
