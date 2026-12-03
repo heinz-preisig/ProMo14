@@ -144,3 +144,138 @@ def test_derived_tree_validates():
     result = _diff("sqrt(N) + ln(N)", "http://promo.example/var/N")
     # units: sqrt(N)+ln(N) — both dimensionless, valid
     assert validate_expression(result) is result
+
+
+# ---------------------------------------------------------------------------
+# Indexed differentiation — Kronecker collapse semantics
+# ---------------------------------------------------------------------------
+
+SPECIES_INDEX = "http://promo.example/index/N"
+
+
+def _diff_indexed(source, var_iri, indices):
+    return differentiate(_canonical(source), var_iri, frozenset(indices))
+
+
+def _no_delta(tree):
+    from backend.equation.differentiate import KroneckerDelta
+    if isinstance(tree, KroneckerDelta):
+        return False
+    if isinstance(tree, Expression):
+        return all(_no_delta(c) for c in tree.arguments)
+    return True
+
+
+def test_indexed_bare_variable_resolves_to_one():
+    # dx_k/dx_k — the uncollapsed delta is the identity diagonal → 1
+    assert _diff_indexed("rho", RHO, {SPECIES_INDEX}) == ONE
+
+
+def test_sum_collapse_direct_dependence():
+    # d/drho[S] reduceSum(rho * v, S): the delta collapses the sum,
+    # leaving the cofactor v — no reduction survives.
+    result = _diff_indexed("reduceSum(rho * v, N)", RHO, {SPECIES_INDEX})
+    assert result == VariableReference("http://promo.example/var/v")
+
+
+def test_normaliser_derivative_is_one():
+    # d/dN[S] reduceSum(N, S): inner collapse of the bare occurrence
+    # gives exactly 1 — the rank-one normaliser response.
+    result = _diff_indexed("reduceSum(N, N)", NVAR, {SPECIES_INDEX})
+    assert result == ONE
+
+
+def test_ideal_mixing_structure():
+    # The mixture benchmark: U_mix = Σ n·ln(n/Σn).  The derivative
+    # must combine the collapsed direct part with the summed indirect
+    # (rank-one) part — and carry no residual delta tokens.
+    from .canonical import SUM_OVER_INDEX, validate_expression
+    source = "reduceSum(N * ln(N * inv(reduceSum(N, N))), N)"
+    result = _diff_indexed(source, NVAR, {SPECIES_INDEX})
+    assert validate_expression(result) is result
+    assert _no_delta(result)
+    # Both parts present: a collapsed elementwise piece (ln term) and
+    # a surviving reduction (the indirect normaliser response).
+    text = repr(result)
+    assert "ln" in text
+    assert SUM_OVER_INDEX in text
+
+
+def test_scalar_and_indexed_agree_without_reductions():
+    # Outside reductions the indexed derivative reduces to the
+    # elementwise diagonal — same tree as the scalar treatment.
+    scalar = _diff("rho * M", RHO)
+    indexed = _diff_indexed("rho * M", RHO, {SPECIES_INDEX})
+    assert scalar == indexed
+
+
+# ---------------------------------------------------------------------------
+# Numerical verification against finite differences
+# ---------------------------------------------------------------------------
+
+def _evaluate(tree, env):
+    """Tiny numeric evaluator for canonical trees (numpy vectorised)."""
+    import numpy as np
+    from .canonical import (
+        ADD, EXPAND_PRODUCT, INDEX_PRESERVING_PRODUCT, POWER, SUBTRACT,
+        SUM_OVER_INDEX,
+    )
+    if isinstance(tree, NumericConstant):
+        return float(tree.value)
+    if isinstance(tree, VariableReference):
+        return env[tree.iri]
+    args = tree.arguments
+    if tree.operation_iri == ADD:
+        return _evaluate(args[0], env) + _evaluate(args[1], env)
+    if tree.operation_iri == SUBTRACT:
+        return _evaluate(args[0], env) - _evaluate(args[1], env)
+    if tree.operation_iri in (INDEX_PRESERVING_PRODUCT, EXPAND_PRODUCT):
+        return _evaluate(args[0], env) * _evaluate(args[1], env)
+    if tree.operation_iri == POWER:
+        return _evaluate(args[0], env) ** _evaluate(args[1], env)
+    if tree.operation_iri == SUM_OVER_INDEX:
+        return np.sum(_evaluate(args[0], env))
+    label = tree.operation_iri.rsplit("#", 1)[-1]
+    value = _evaluate(args[0], env)
+    if label == "ln":
+        return np.log(value)
+    if label == "exp":
+        return np.exp(value)
+    if label == "inv":
+        return 1.0 / value
+    if label == "neg":
+        return -value
+    if label == "sqrt":
+        return np.sqrt(value)
+    raise AssertionError("evaluator: unsupported " + label)
+
+
+def test_ideal_mixing_matches_finite_differences():
+    # THE mixture correctness proof: d/dn_k Σ n ln(n/Σn) evaluated
+    # numerically must match finite differences of the original
+    # expression for every species component k.
+    import numpy as np
+    source = "reduceSum(N * ln(N * inv(reduceSum(N, N))), N)"
+    tree = _canonical(source)
+    derivative = _diff_indexed(source, NVAR, {SPECIES_INDEX})
+
+    rng = np.random.default_rng(42)
+    n = rng.uniform(0.5, 2.0, size=4)
+    eps = 1e-7
+
+    def energy(vec):
+        return _evaluate(tree, {NVAR: vec})
+
+    numeric = np.array([
+        (energy(n + eps * np.eye(4)[k]) - energy(n - eps * np.eye(4)[k]))
+        / (2 * eps)
+        for k in range(4)
+    ])
+    symbolic = _evaluate(derivative, {NVAR: n})
+    assert np.allclose(symbolic, numeric, rtol=1e-5, atol=1e-7), (
+        symbolic, numeric)
+
+    # And the physically expected closed form: mu_k = ln(chi_k)
+    chi = n / n.sum()
+    assert np.allclose(symbolic, np.log(chi), rtol=1e-9, atol=1e-9), (
+        symbolic, np.log(chi))
