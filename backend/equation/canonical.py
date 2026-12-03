@@ -26,12 +26,26 @@ class IndexReference:
 
 
 @dataclass(frozen=True)
+class NumericConstant:
+    """A literal number in a *machinery-derived* canonical tree.
+
+    Authored equations are purely symbolic (R-EQ) — ``from_checked``
+    never produces this node and the parser cannot express it.  It
+    exists because symbolic differentiation is irreducibly
+    constant-producing (``dx/dx = 1``, the 2 in ``d sqrt(x)``,
+    ``ln 10`` in ``d log(x)``); derived trees must carry those
+    constants, and codegen emits them as target-language literals.
+    """
+    value: str
+
+
+@dataclass(frozen=True)
 class Expression:
     operation_iri: str
     arguments: Tuple["Argument", ...]
 
 
-Argument = Union[Expression, VariableReference, IndexReference]
+Argument = Union[Expression, VariableReference, IndexReference, NumericConstant]
 
 
 def _operation(name: str) -> str:
@@ -99,7 +113,7 @@ def operation_arguments(operation_iri: str) -> Tuple[ArgumentKind, ...]:
 
 def validate_expression(argument: Argument) -> Argument:
     """Validate canonical argument types recursively and return ``argument``."""
-    if isinstance(argument, (VariableReference, IndexReference)):
+    if isinstance(argument, (VariableReference, IndexReference, NumericConstant)):
         return argument
     signature = operation_arguments(argument.operation_iri)
     if len(argument.arguments) != len(signature):
@@ -108,7 +122,7 @@ def validate_expression(argument: Argument) -> Argument:
             % (_operation_name(argument.operation_iri), len(signature))
         )
     expected_type = {
-        "expression": (Expression, VariableReference),
+        "expression": (Expression, VariableReference, NumericConstant),
         "variable": (VariableReference,),
         "index": (IndexReference,),
     }
@@ -170,6 +184,10 @@ def from_checked(checked: Checked, space: CompileSpace) -> Argument:
 
 
 def to_source(argument: Argument, space: CompileSpace) -> str:
+    if isinstance(argument, NumericConstant):
+        # Derived-only node: source regeneration exists for diagnostics,
+        # not for re-parsing (the language has no literal syntax).
+        return "#%s" % argument.value
     if isinstance(argument, VariableReference):
         return _variable_source(argument, space)
     if isinstance(argument, IndexReference):
