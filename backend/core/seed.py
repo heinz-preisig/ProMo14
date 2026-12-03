@@ -19,6 +19,7 @@ from rdflib.namespace import RDF, RDFS
 from .iri import f_factor_iri
 from .vocab import (
     PROMO, SEED_CONSTANTS, SEED_EQUATION_CLASSES, SEED_FLOOR,
+    SEED_PROVENANCE_AXES,
 )
 
 
@@ -390,7 +391,29 @@ class SeedMixin:
         self._seed_component(g, base)
         self._seed_basis(g, base)
         self._seed_alignment(g, base)
+        self._seed_provenance_axes(g, base)
         g.set((g.identifier, PROMO["seedFloor"], Literal(SEED_FLOOR)))
+
+    def _seed_provenance_axes(self, g: Graph, base: str) -> None:
+        """R-DATA-6: seed the provenance query axes — sourceType,
+        extractionFidelity, fitQuality value instances.
+
+        Idempotent by deterministic IRI.  These are cross-artefact
+        query axes: identity must be shared, so new shades enter only
+        through ontology edits (here), never ad hoc in data graphs.
+        Each axis is a plain class (``provclass_*``) whose instances
+        carry labels — RDFS only."""
+        for cls_frag, cls_label, instances in SEED_PROVENANCE_AXES:
+            cls_iri = self.mint_iri(base, cls_frag)
+            if (cls_iri, RDF.type, RDFS.Class) not in g:
+                g.add((cls_iri, RDF.type, RDFS.Class))
+                g.add((cls_iri, RDFS.label, Literal(cls_label)))
+            for frag, label in instances:
+                iri = self.mint_iri(base, frag)
+                if (iri, RDF.type, cls_iri) in g:
+                    continue
+                g.add((iri, RDF.type, cls_iri))
+                g.add((iri, RDFS.label, Literal(label)))
 
     def _seed_constants(self, g: Graph, base: str) -> None:
         """Add the universal constants (``zero``, ``one``, ``half``).
@@ -1129,3 +1152,4 @@ class SeedMixin:
         for frag in ("etype_point", "etype_transport_system"):
             g.remove((self.mint_iri(base, frag),
                       PROMO["hasScaleValue"], molecular_time))
+

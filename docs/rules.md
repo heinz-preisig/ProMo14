@@ -244,6 +244,21 @@ Citation format in code reviews, tests, and commit messages:
 - **R-DATA-4** Unit transformation happens at the import boundary,
   never in models or equations — ProMo content is standard-units
   only.  (§20)
+- **R-DATA-5** Artefacts pin (`promo:usesDataSource`) every data
+  source their provenance links reference — data sources join the
+  pin discipline like ontologies and species schemes.  (ruled
+  2026-12-03, docs/provenance-proposal.md)
+- **R-DATA-6** Provenance value sets (`promo:fitQuality`,
+  `promo:extractionFidelity`, `promo:sourceType`) are ontology-seeded
+  instances, extensible only through ontology edits — they are
+  cross-artefact query axes, never ad hoc data-graph instances.
+  (ruled 2026-12-03)
+- **R-DATA-7** `promo:SourceLocation` carries a `promo:locator`
+  string; no Table/Figure subclasses.  Granularity comes from
+  minting more locations, not type structure.  (ruled 2026-12-03)
+- **R-DATA-8** `promo:provenance` applies uniformly to variables,
+  equations, networks and value cells; `promo:DataSource` covers
+  experimental records as well as literature.  (ruled 2026-12-03)
 
 ## PROC — process & documentation
 

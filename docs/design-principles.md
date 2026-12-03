@@ -703,14 +703,46 @@ databases for the physical data used in instantiation.  The shape:
   time; emitted bundles stay self-contained (§11).  A database
   update means importing a new version of the artefact line — the
   pinning model already provides the mechanics.
-- **No new artefact kind.**  Species artefacts take identity and
-  pure-component scalar data; library artefacts take EOS equation
-  records (expression trees) and coefficient constants; value cells
-  carry the numbers at instantiation, as today.
+- **No new artefact kind for payload.**  Species artefacts take
+  identity and pure-component scalar data; library artefacts take EOS
+  equation records (expression trees) and coefficient constants;
+  value cells carry the numbers at instantiation, as today.  (The
+  `DataSource` artefact ruled below is a *citation record*, not a
+  payload kind — payload shape is unchanged.)
 - **Provenance is the one ontology extension** (§1 machinery):
   source, retrieval date, upstream version/citation, license — a
   light PROV-shaped vocabulary on imported records.  This is what
-  makes imported data scientifically defensible.
+  makes imported data scientifically defensible.  **Ruled shape
+  2026-12-03** (docs/provenance-proposal.md, rules R-DATA-5..8):
+  three layers of ordinary graph content, no new machinery —
+  - `promo:DataSource` artefacts are named graphs representing one
+    publication, database snapshot, *or experimental record* — the
+    last because instantiation-time provenance (value-cell
+    justification) is where experimental calibration lands, and one
+    mechanism serving both beats two parallel schemes.  Sources are
+    content, not vocabulary: they freeze, version and pin like
+    everything else (R-DATA-2).
+  - `promo:SourceLocation` instances point inside a source by a
+    `promo:locator` string ("Table II, p. 19") and carry
+    `extractionFidelity` — OCR-garbled extractions stay honest as
+    *queryable data* until print-verified.  No Table/Figure
+    subclasses: granularity comes from minting more locations, and
+    subclassing can be added later without invalidating instances.
+  - `promo:provenance` links variables, equations, networks *and
+    value cells* to locations; network-level is the default,
+    per-variable overrides — the 78-constant methane EOS costs one
+    link.  Multiple links per record let re-fits (2024 vs 1994
+    generations) coexist; the artefact version chooses.
+  - Query axes (`fitQuality`, `extractionFidelity`, `sourceType`) are
+    ontology-seeded instances extensible only through ontology edits:
+    cross-artefact queries ("what traces to unverified OCR?") only
+    work when identity is shared, so the friction of an ontology edit
+    for a new shade is deliberate — the same extend-the-ontology
+    discipline as index classes and token kinds.  Proliferation lives
+    in sources and locations, which are instance data.
+  - Data sources join the pin discipline (`promo:usesDataSource`) so
+    the eventual dependency-closure validation treats a missing
+    source pin exactly like a missing ontology pin.
 - **CoolProp first** (user-ruled 2026-12-03): its pure-fluid EOS are
   Helmholtz-energy-explicit — the fundamental relation in exactly
   the contact-geometry form §19 requires, so coefficient extraction

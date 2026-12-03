@@ -58,6 +58,7 @@ def _new_line(iri: str) -> Dict[str, Any]:
         "usesLibrary": [],
         "usesAssignment": [],
         "usesSpecies": [],
+        "usesDataSource": [],
         "usesModel": [],
         "referencedBy": [],
         "seedFloor": None,
@@ -103,6 +104,8 @@ def catalogue() -> Dict[str, Any]:
                 str(o) for o in g.objects(gid, PROMO["usesAssignment"])]
             line["usesSpecies"] = [
                 str(o) for o in g.objects(gid, PROMO["usesSpecies"])]
+            line["usesDataSource"] = [
+                str(o) for o in g.objects(gid, PROMO["usesDataSource"])]
             line["usesModel"] = [
                 str(o) for o in g.objects(gid, PROMO["usesModel"])]
             if atype == "ontology":
@@ -174,6 +177,7 @@ class PinsRequest(BaseModel):
     usesLibrary: Optional[List[str]] = None
     usesAssignment: Optional[List[str]] = None
     usesSpecies: Optional[List[str]] = None
+    usesDataSource: Optional[List[str]] = None
 
 
 @router.put("/pins")
@@ -198,6 +202,7 @@ def update_pins(req: PinsRequest) -> Dict[str, Any]:
         (PROMO["usesLibrary"], req.usesLibrary),
         (PROMO["usesAssignment"], req.usesAssignment),
         (PROMO["usesSpecies"], req.usesSpecies),
+        (PROMO["usesDataSource"], req.usesDataSource),
     ):
         if targets is None:
             continue
@@ -229,6 +234,7 @@ def delete_artefact(iri: str) -> Dict[str, str]:
             continue
         for predicate in (PROMO["usesOntology"], PROMO["usesLibrary"],
                           PROMO["usesAssignment"], PROMO["usesSpecies"],
+                          PROMO["usesDataSource"],
                           PROMO["usesModel"], PROMO["versionOf"]):
             if (None, predicate, gid) in candidate:
                 references.append(str(candidate.identifier))

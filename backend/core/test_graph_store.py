@@ -696,3 +696,76 @@ def test_fork_canonicalises_iris(tmp_path):
     assert str(new) == ONT2
     assert len(store.dataset.get_context(URIRef(ONT2)))
     assert not len(store.dataset.get_context(URIRef(ONT2 + "/")))
+
+
+def test_provenance_vocabulary_and_datasource_pin(tmp_path):
+    """R-DATA-5..8 regression: DataSource is an artefact type;
+    usesDataSource pins stamp at creation, survive fork, stay out of
+    resolution scope (resource pin, not vocabulary); the provenance
+    vocabulary declares itself on artefact graphs."""
+    store = RdfStore(tmp_path)
+    store.load()
+    src = "https://example.org/ds/podlaha94"
+    # A DataSource artefact is creatable and typed.
+    store.create_artefact_graph(src, "DataSource", label="Podlaha 1994")
+    gs = store.dataset.get_context(URIRef(src))
+    assert (URIRef(src), RDF.type, PROMO["DataSource"]) in gs
+    # Source metadata + a location inside it.
+    loc = URIRef(f"{src}#tableII")
+    gs.add((URIRef(src), PROMO["sourceCitation"],
+            Literal("Podlaha & Cheh, JES 141(1) 15 (1994)")))
+    gs.add((loc, RDF.type, PROMO["SourceLocation"]))
+    gs.add((loc, PROMO["inSource"], URIRef(src)))
+    gs.add((loc, PROMO["locator"], Literal("Table II, p. 19")))
+    # Provenance link on a model record + the pin.
+    store.create_artefact_graph(
+        MODEL, "Model", uses=[str(store.ONTOLOGY_GRAPH_IRI)],
+        uses_data_source=[src])
+    g = store.dataset.get_context(URIRef(MODEL))
+    assert str(g.value(URIRef(MODEL), PROMO["usesDataSource"])) == src
+    rec = URIRef(f"{MODEL}#V_1")
+    g.add((rec, PROMO["provenance"], loc))
+    # Resource pin: stays out of resolution scope (like usesSpecies).
+    scope = {str(i) for i in store.resolution_scope(MODEL)}
+    assert scope == {MODEL, str(store.ONTOLOGY_GRAPH_IRI)}
+    # Fork carries the pin.
+    fork = store.fork_graph(MODEL, "https://example.org/model2")
+    gf = store.dataset.get_context(fork)
+    assert str(gf.value(fork, PROMO["usesDataSource"])) == src
+    # Vocabulary self-declares: predicates and classes are typed.
+    for term in ("usesDataSource", "provenance", "inSource",
+                 "locator", "sourceCitation"):
+        assert (PROMO[term], RDF.type, RDF.Property) in g, term
+    assert (PROMO["DataSource"], RDF.type, RDFS.Class) in gs
+    assert (PROMO["SourceLocation"], RDF.type, RDFS.Class) in g
+
+
+def test_seed_provenance_axes(tmp_path):
+    """R-DATA-6 regression: the seed floor carries the provenance
+    query axes — sourceType / extractionFidelity / fitQuality
+    instances typed under their axis classes, idempotent."""
+    store = RdfStore(tmp_path)
+    store.load()  # seeds the default ontology incl. seed floor
+    g = store.ontology_graph
+    base = str(store.ONTOLOGY_GRAPH_IRI)
+    for cls_frag, _label, instances in (
+            ("provclass_source_type", None, (
+                "provsrc_journal_article", "provsrc_database_snapshot",
+                "provsrc_thesis", "provsrc_experimental_record")),
+            ("provclass_extraction_fidelity", None, (
+                "provfid_verified", "provfid_ocr_unverified",
+                "provfid_manual_transcription")),
+            ("provclass_fit_quality", None, (
+                "provfit_measured", "provfit_fitted",
+                "provfit_fitted_high_uncertainty", "provfit_reviewed",
+                "provfit_derived"))):
+        cls = store.mint_iri(base, cls_frag)
+        assert (cls, RDF.type, RDFS.Class) in g, cls_frag
+        for frag in instances:
+            iri = store.mint_iri(base, frag)
+            assert (iri, RDF.type, cls) in g, frag
+            assert g.value(iri, RDFS.label) is not None
+    # Idempotent: re-applying the floor changes nothing.
+    before = len(g)
+    store.apply_seed_floor(g, base)
+    assert len(g) == before

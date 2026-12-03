@@ -22,7 +22,7 @@ QUDT = Namespace("http://qudt.org/schema/qudt/")
 # artefact graph carries ``<graphIRI> a promo:<Type>`` so the catalogue
 # can classify it.  ``promo:Version`` marks frozen graphs separately.
 ARTEFACT_TYPES = ("Ontology", "Library", "Assignment", "Model", "Glass",
-                  "Species", "Instantiation")
+                  "Species", "Instantiation", "DataSource")
 
 # Convention docs on self-describing vocabulary terms, applied by
 # ``RdfStore.declare_vocabulary`` wherever the term is declared so every
@@ -89,6 +89,55 @@ VOCAB_DOCS = {
         "that axis.  The most specific matching selector wins; equal-"
         "specificity overlaps are fill-conflict problems.  See "
         "docs/value-fill.md.",
+    "DataSource":
+        "Artefact type: a named graph representing one external data "
+        "source — publication, database snapshot, or experimental "
+        "record (R-DATA-8).  Carries promo:sourceCitation, "
+        "promo:sourceDOI, promo:sourceType, promo:sourceLicense, "
+        "promo:retrievalDate.  Sources freeze/version/pin like any "
+        "artefact.  See docs/provenance-proposal.md.",
+    "SourceLocation":
+        "A location inside a promo:DataSource — table, figure, page, "
+        "equation.  Carries promo:inSource, promo:locator (string, "
+        "R-DATA-7: no subclasses) and promo:extractionFidelity.",
+    "provenance":
+        "Record → promo:SourceLocation: where this content was "
+        "extracted from.  Attaches to variables, equations, networks "
+        "AND value cells uniformly (R-DATA-8); network-level is the "
+        "default, per-record links override.  Multiple links allowed.",
+    "usesDataSource":
+        "Artefact pin: the data sources this artefact's provenance "
+        "links reference (R-DATA-5) — joins the pin discipline like "
+        "usesOntology/usesSpecies for dependency-closure validation.",
+    "inSource":
+        "promo:SourceLocation → promo:DataSource: the source this "
+        "location points into.",
+    "locator":
+        "On a promo:SourceLocation: human-readable locator string "
+        "(e.g. 'Table II, p. 19').  Granularity by minting more "
+        "locations, not type structure (R-DATA-7).",
+    "sourceCitation": "On a promo:DataSource: full citation string.",
+    "sourceDOI":
+        "On a promo:DataSource: DOI / PI / URL string — never "
+        "resolved at runtime (R-DATA-1).",
+    "sourceType":
+        "On a promo:DataSource: one of the ontology-seeded type "
+        "instances (JournalArticle, DatabaseSnapshot, Thesis, "
+        "ExperimentalRecord, …) — extensible only via ontology edits "
+        "(R-DATA-6).",
+    "sourceLicense":
+        "On a promo:DataSource: license/permissions note — citations "
+        "and extracted facts only, never reproduced text.",
+    "retrievalDate":
+        "On a promo:DataSource: ISO date the source was retrieved.",
+    "extractionFidelity":
+        "On a promo:SourceLocation: ontology-seeded instance "
+        "(Verified, OcrUnverified, ManualTranscription) — the honest "
+        "uncertainty channel, queryable (R-DATA-6).",
+    "fitQuality":
+        "On a record or location: ontology-seeded instance "
+        "(Measured, Fitted, FittedHighUncertainty, Reviewed, Derived) "
+        "qualifying parameter epistemics (R-DATA-6).",
 }
 
 # Universal constants seeded into every ontology (ADR-008): pre-bound
@@ -110,7 +159,32 @@ SEED_CONSTANTS = (
 # migratable seed sequence (``apply_seed_floor``) has run against.
 # Bump when any ``_seed_*`` step's content changes so the catalogue can
 # flag draft ontology forks that predate the current floor.
-SEED_FLOOR = "2026-11-25"
+SEED_FLOOR = "2026-12-03"
+
+
+# R-DATA-6 provenance query axes: ontology-seeded instances, extension
+# only through ontology edits.  (axis class fragment, class label,
+# [(instance frag, label), ...])
+SEED_PROVENANCE_AXES = (
+    ("provclass_source_type", "SourceType", (
+        ("provsrc_journal_article", "journal article"),
+        ("provsrc_database_snapshot", "database snapshot"),
+        ("provsrc_thesis", "thesis"),
+        ("provsrc_experimental_record", "experimental record"),
+    )),
+    ("provclass_extraction_fidelity", "ExtractionFidelity", (
+        ("provfid_verified", "verified"),
+        ("provfid_ocr_unverified", "OCR unverified"),
+        ("provfid_manual_transcription", "manual transcription"),
+    )),
+    ("provclass_fit_quality", "FitQuality", (
+        ("provfit_measured", "measured"),
+        ("provfit_fitted", "fitted"),
+        ("provfit_fitted_high_uncertainty", "fitted high uncertainty"),
+        ("provfit_reviewed", "reviewed"),
+        ("provfit_derived", "derived"),
+    )),
+)
 
 # Top-level equation-class hierarchy, seeded by
 # ``seed._seed_equation_classes``.  ``instantiate`` is auto-set for

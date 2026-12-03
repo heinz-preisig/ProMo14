@@ -173,6 +173,12 @@ class RdfStore(PersistenceMixin, SeedMixin):
         # which live outside the ontology's own instance data.
         for term in (PROMO["usesOntology"], PROMO["usesLibrary"],
                      PROMO["usesAssignment"], PROMO["usesSpecies"],
+                     PROMO["usesDataSource"],
+                     PROMO["provenance"], PROMO["inSource"],
+                     PROMO["locator"], PROMO["sourceCitation"],
+                     PROMO["sourceDOI"], PROMO["sourceType"],
+                     PROMO["sourceLicense"], PROMO["retrievalDate"],
+                     PROMO["extractionFidelity"], PROMO["fitQuality"],
                      PROMO["generatedFrom"],
                      PROMO["versionOf"], PROMO["versionInfo"],
                      PROMO["publishedOn"], PROMO["seedFloor"],
@@ -186,7 +192,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
                 graph.add((term, RDF.type, RDF.Property))
                 added += 1
         for term in ([PROMO["Version"], PROMO["ValueCell"],
-                      PROMO["ValueFill"]]
+                      PROMO["ValueFill"], PROMO["SourceLocation"]]
                      + [PROMO[t] for t in ARTEFACT_TYPES]):
             if (term, RDF.type, RDFS.Class) not in graph:
                 graph.add((term, RDF.type, RDFS.Class))
@@ -256,6 +262,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
         uses_library: Optional[List[Union[str, URIRef]]] = None,
         uses_assignment: Optional[List[Union[str, URIRef]]] = None,
         uses_species: Optional[List[Union[str, URIRef]]] = None,
+        uses_data_source: Optional[List[Union[str, URIRef]]] = None,
     ) -> URIRef:
         """Create an empty artefact graph with type marker and pins.
 
@@ -266,10 +273,15 @@ class RdfStore(PersistenceMixin, SeedMixin):
         depends on.  ``uses_assignment`` stamps ``promo:usesAssignment``
         pins — the assignment artefacts the artefact depends on.
         ``uses_species`` stamps ``promo:usesSpecies`` pins — the §20 reaction
-        scheme the artefact draws its species vocabulary from.  Raises
-        ``ValueError`` if the graph already exists or the type is unknown.
+        scheme the artefact draws its species vocabulary from.
+        ``uses_data_source`` stamps ``promo:usesDataSource`` pins — the
+        external data sources the artefact's provenance links reference
+        (R-DATA-5).  Raises ``ValueError`` if the graph already exists
+        or the type is unknown.
         """
-        if artefact_type.lower() not in {t.lower() for t in ARTEFACT_TYPES}:
+        canonical_type = {t.lower(): t for t in ARTEFACT_TYPES}.get(
+            artefact_type.lower())
+        if canonical_type is None:
             raise ValueError(
                 f"unknown artefact type: {artefact_type} "
                 f"(expected one of {ARTEFACT_TYPES})")
@@ -280,8 +292,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
         g = self.dataset.graph(iri)
         if len(g):
             raise ValueError(f"graph already exists: {iri}")
-        g.add((iri, RDF.type,
-               PROMO[artefact_type.lower().capitalize()]))
+        g.add((iri, RDF.type, PROMO[canonical_type]))
         if label:
             g.add((iri, RDFS.label, Literal(label)))
         for pin in uses or []:
@@ -295,6 +306,9 @@ class RdfStore(PersistenceMixin, SeedMixin):
                    URIRef(canonical_graph_iri(pin))))
         for pin in uses_species or []:
             g.add((iri, PROMO["usesSpecies"],
+                   URIRef(canonical_graph_iri(pin))))
+        for pin in uses_data_source or []:
+            g.add((iri, PROMO["usesDataSource"],
                    URIRef(canonical_graph_iri(pin))))
         self.declare_vocabulary(g)
         return iri
@@ -350,7 +364,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
                     and t != PROMO["Version"]):
                 dst.add((new, RDF.type, t))
         for predicate in ("usesOntology", "usesLibrary", "usesAssignment",
-                          "usesSpecies"):
+                          "usesSpecies", "usesDataSource"):
             for pin in src.objects(source, PROMO[predicate]):
                 dst.add((new, PROMO[predicate], pin))
         # The seed-floor stamp is content-accurate on a fork: the copy
