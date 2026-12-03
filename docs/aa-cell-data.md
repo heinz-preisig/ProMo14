@@ -5,7 +5,7 @@ pdftotext OCR noise is cleaned where legible; dubious digits are
 flagged `[?]`.  Units as published (cgs).  Sources: see
 `docs/electrochem-references.md`.
 
-## Podlaha & Cheh 1994, JES 141(1) 15 — Part I base parameter set
+## Podlaha & Cheh 1994, JES 141(1) 15 — Part V base parameter set
 
 Reference cell: Duracell AA, discharges at 1 / 0.75 / 0.5 A.
 

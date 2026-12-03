@@ -141,6 +141,7 @@ class NewArtefactRequest(BaseModel):
     uses_library: List[str] = []
     uses_assignment: List[str] = []
     uses_species: List[str] = []
+    uses_data_source: List[str] = []
 
 
 class ForkRequest(BaseModel):
@@ -162,7 +163,8 @@ def new_artefact(req: NewArtefactRequest) -> Dict[str, Any]:
             req.iri, req.type, label=req.label, uses=req.uses,
             uses_library=req.uses_library,
             uses_assignment=req.uses_assignment,
-            uses_species=req.uses_species)
+            uses_species=req.uses_species,
+            uses_data_source=req.uses_data_source)
     except ValueError as exc:
         detail = str(exc)
         code = 422 if "unknown artefact type" in detail else 409

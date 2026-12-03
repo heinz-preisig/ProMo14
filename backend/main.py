@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from backend.behaviour import router as behaviour_router
 from backend.core.catalogue import router as catalogue_router
 from backend.core.graph_store import get_store
+from backend.core.provenance import router as provenance_router
 from backend.equation.service import router as equation_router
 from backend.instantiate import router as instantiate_router
 from backend.modeller import router as modeller_router
@@ -58,6 +59,7 @@ app.include_router(behaviour_router, prefix="/api/behaviour", tags=["behaviour"]
 app.include_router(modeller_router, prefix="/api/modeller", tags=["modeller"])
 app.include_router(instantiate_router, prefix="/api/instantiate", tags=["instantiate"])
 app.include_router(catalogue_router, prefix="/api/catalogue", tags=["catalogue"])
+app.include_router(provenance_router, prefix="/api/provenance", tags=["provenance"])
 app.include_router(species_router, prefix="/api/species", tags=["species"])
 
 

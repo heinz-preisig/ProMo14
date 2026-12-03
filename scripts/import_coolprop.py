@@ -37,16 +37,19 @@ Architecture notes:
     shape is generic but coefficients are fluid-specific; the
     species-indexed generalisation (one chain, [S]-indexed
     coefficients) is the endgame, not milestone 1.
-  - Provenance: R-DATA-3's ontology vocabulary does not exist yet;
-    source/citation/retrieval date go into the doc strings of every
-    authored record.  The vocabulary extension is a follow-up.
+  - Provenance: human detail stays in doc strings; pass ``--source``
+    to attach the ruled machine-queryable provenance links (R-DATA-3/8).
+    The flag accepts a SourceLocation IRI, or a DataSource artefact IRI
+    when that artefact carries exactly one location.
   - Coefficients dedup by exact value across the whole fluid.
 
 Idempotent — safe to re-run (existing labels are skipped).
 
 Usage:  python3 scripts/import_coolprop.py [FluidName] [--dry-run]
+        [--source SOURCE_OR_LOCATION_IRI]
 """
 
+import argparse
 import json
 import sys
 import urllib.error
@@ -111,6 +114,93 @@ def req(method, path, body=None):
 def fail(tag, st, out):
     print(f"FAIL {tag}: {st} {str(out)[:600]}", file=sys.stderr)
     sys.exit(1)
+
+
+def fail_text(message):
+    print(f"FAIL {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def resolve_source_location(source):
+    """Resolve ``--source`` to the SourceLocation IRI links point at.
+
+    Provenance edges point to locations, not to the source artefact itself.
+    For ergonomics the flag also accepts the artefact IRI when it carries
+    exactly one location; zero or multiple locations are ambiguous and
+    refuse honestly.
+    """
+    if "#" in source:
+        return source
+    graph = urllib.parse.quote(source, safe="")
+    st, out = req("GET", f"/api/provenance/source?graph={graph}")
+    if st != 200:
+        fail("source metadata read", st, out)
+    locations = out.get("locations") or []
+    if len(locations) != 1:
+        fail_text(
+            f"--source {source} has {len(locations)} locations; pass the "
+            "intended SourceLocation IRI explicitly")
+    return locations[0]["iri"]
+
+
+def validate_source_location(source_location):
+    """Validate an explicit location before any mutation is attempted."""
+    source = source_location.split("#", 1)[0]
+    graph = urllib.parse.quote(source, safe="")
+    st, out = req("GET", f"/api/provenance/source?graph={graph}")
+    if st != 200:
+        fail("source metadata read", st, out)
+    locations = {x.get("iri") for x in out.get("locations") or []}
+    if source_location not in locations:
+        fail_text(f"no such SourceLocation in {source}: {source_location}")
+
+
+def ensure_library_source_pin(source_location):
+    """Ensure LIB pins the DataSource owning ``source_location`` (R-DATA-5)."""
+    source = source_location.split("#", 1)[0]
+    st, catalogue = req("GET", "/api/catalogue")
+    if st != 200:
+        fail("catalogue read", st, catalogue)
+    line = next((x for x in catalogue.get("lines", [])
+                 if x.get("iri") == LIB), None)
+    if line is None:
+        fail_text(f"library artefact not in catalogue: {LIB}")
+    pins = list(line.get("usesDataSource") or [])
+    if source in pins:
+        return
+    pins.append(source)
+    st, out = req("PUT", "/api/catalogue/pins", {
+        "iri": LIB, "usesDataSource": pins,
+    })
+    if st != 200:
+        fail("usesDataSource pin", st, out)
+    print(f"library: pinned data source {source}")
+
+
+def provenance_linker(source_location):
+    """Return a merge-and-write provenance linking closure, or None."""
+    if not source_location:
+        return None
+    validate_source_location(source_location)
+    ensure_library_source_pin(source_location)
+    graph = urllib.parse.quote(LIB, safe="")
+
+    def link(record_iri):
+        query = urllib.parse.urlencode({"graph": LIB, "record": record_iri})
+        st, current = req("GET", f"/api/provenance/links?{query}")
+        if st != 200:
+            fail(f"provenance read {record_iri}", st, current)
+        locations = list(current.get("locations") or [])
+        if source_location in locations:
+            return
+        locations.append(source_location)
+        st, out = req("PUT", f"/api/provenance/links?graph={graph}", {
+            "record": record_iri, "locations": locations,
+        })
+        if st != 200:
+            fail(f"provenance link {record_iri}", st, out)
+
+    return link
 
 
 class ConstantBank:
@@ -236,8 +326,16 @@ def build_alphar(terms, bank, tau, delta):
 
 
 def main():
-    fluid = sys.argv[1] if len(sys.argv) > 1 else "Methane"
-    dry = "--dry-run" in sys.argv
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("fluid", nargs="?", default="Methane")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--source",
+        help="SourceLocation IRI, or a DataSource artefact IRI carrying "
+             "exactly one location")
+    args = parser.parse_args()
+    fluid = args.fluid
+    dry = args.dry_run
     prefix_map = {"Methane": "me", "HydrogenSulfide": "hs",
                   "Nitrogen": "ni", "Oxygen": "ox"}
     fp = prefix_map.get(fluid, fluid[:2].lower())
@@ -281,6 +379,9 @@ def main():
         return
 
     # --- write through the API ---
+    source_location = (resolve_source_location(args.source)
+                       if args.source else None)
+    link_provenance = provenance_linker(source_location)
     gl = urllib.parse.quote(LIB, safe="")
     st, ctx = req("GET", f"/api/equation/context?graph={gl}")
     if st != 200:
@@ -301,13 +402,28 @@ def main():
 
     def post_var(rec):
         label = rec["label"]
-        if label in labels:
+        existing = labels.get(label)
+        if existing is not None:
             print(f"{label}: exists — skipped")
-            return
-        st, out = req("POST", f"/api/equation/variables?graph={gl}", rec)
-        if st not in (200, 201):
-            fail(f"{label} POST", st, out)
-        print(f"{rec['internal_id']} {label}: POST {st}")
+            record_iri = existing["iri"]
+            equation_iris = [
+                eq.get("iri") for eq in (existing.get("equations") or {}).values()
+                if eq.get("iri")
+            ]
+        else:
+            st, out = req("POST", f"/api/equation/variables?graph={gl}", rec)
+            if st not in (200, 201):
+                fail(f"{label} POST", st, out)
+            print(f"{rec['internal_id']} {label}: POST {st}")
+            record_iri = rec["iri"]
+            equation_iris = [
+                eq.get("iri") for eq in (rec.get("equations") or {}).values()
+                if eq.get("iri")
+            ]
+        if link_provenance is not None:
+            link_provenance(record_iri)
+            for equation_iri in equation_iris:
+                link_provenance(equation_iri)
 
     def var_record(frag, label, doc, *, cls, units, value=None,
                    index_structures=None, equations=None):

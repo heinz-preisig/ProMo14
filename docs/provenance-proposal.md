@@ -102,9 +102,13 @@ ontology instances, extensible without code change (R-ONT-x spirit).
 
 - **CoolProp methane** (V_171..V_346): one `DataSource` record for
   the CoolProp fluid JSON (type `DatabaseSnapshot`, upstream version
-  = CoolProp 8.1.0), one network-level `provenance` link.  The doc
-  strings stay — they carry human detail; the links carry the queryable
-  structure.  Migration is one small script.
+  = CoolProp 8.1.0).  The first implementation uses record-level
+  `provenance` links on the methane variables and equations: the
+  shared library's `physical` network also contains unrelated records,
+  so a network-level default would over-attribute them.  Network-level
+  links remain the default only when every record in that network scope
+  genuinely shares the source.  The doc strings stay — they carry human
+  detail; the links carry the queryable structure.
 - **AA cell curation**: three `DataSource` records (Podlaha-94,
   Zhang-99, ChemElectroChem-2024), `SourceLocation` per table,
   `OcrUnverified` fidelity until print-checked.
