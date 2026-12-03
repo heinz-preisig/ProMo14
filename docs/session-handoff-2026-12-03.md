@@ -79,3 +79,20 @@ Commits: `de97af6`/`64dd590`/`6877ea0` (differentiation machinery),
 - Carried from before: reaction-domain equations, SHACL at publish
   boundary, behaviour-linker UI, multi-pin usesSpecies, cross-artefact
   consistency review when all apps are operational.
+
+## Late addition — CoolProp import adapter BUILT (commits 6173a4c, 4b72be2)
+
+The §20 database interface exists.  `scripts/import_coolprop.py`
+materialised the methane Helmholtz EOS as library content (V_171..V_346):
+78 coefficient constants + reducing-state constants + the
+ntot/tau/rho/delta/alpha0/alphar/alpha/A chain, all through the API.
+`scripts/verify_coolprop_import.py` VERIFIED: alpha machine-exact
+(7e-16), mu = ParDiff(A,n) vs finite differences 3e-9, mu vs EOS-native
+Gibbs 2e-6.  Design lessons recorded in the adapter docstring: EOS-fitted
+R is fluid data not the universal constant; totalise first
+(reduceSum n over S) for uniform [N] indexing; unsupported term types
+(NonAnalytic — water/CO2, ideal Power/PlanckEinsteinGeneralized — air)
+refuse honestly; provenance rides in doc strings until the R-DATA-3
+ontology vocabulary lands.  Flashlight answer: CoolProp covers pure
+fluids (air/water thermal side yes) but nothing electrochemical —
+the battery core stays a curation workflow as §20 ruled.
