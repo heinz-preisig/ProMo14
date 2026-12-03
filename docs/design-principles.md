@@ -610,6 +610,47 @@ ionic `kEl := F²·inv(R·T)·Σ z²·D·c` are all the same form.
   charge_06 verified sustaining discharge once landed.
   Record: `docs/session-handoff-2026-12-02.md`.
 
+## 20. External data: import materialises artefact content; databases are never runtime dependencies
+
+Direction ruled 2026-12-03: the suite needs interfaces to public
+databases for the physical data used in instantiation.  The shape:
+
+- **Import is an authoring-time act.**  An adapter fetches from the
+  external source and *materialises* the result as ordinary artefact
+  content — species data, equation records, coefficient constants.
+  After import the data is just ProMo content: frozen, versioned,
+  pinned, reproducible.  Nothing fetches at codegen or execution
+  time; emitted bundles stay self-contained (§11).  A database
+  update means importing a new version of the artefact line — the
+  pinning model already provides the mechanics.
+- **No new artefact kind.**  Species artefacts take identity and
+  pure-component scalar data; library artefacts take EOS equation
+  records (expression trees) and coefficient constants; value cells
+  carry the numbers at instantiation, as today.
+- **Provenance is the one ontology extension** (§1 machinery):
+  source, retrieval date, upstream version/citation, license — a
+  light PROV-shaped vocabulary on imported records.  This is what
+  makes imported data scientifically defensible.
+- **CoolProp first** (user-ruled 2026-12-03): its pure-fluid EOS are
+  Helmholtz-energy-explicit — the fundamental relation in exactly
+  the contact-geometry form §19 requires, so coefficient extraction
+  yields complete energy surfaces ready for symbolic
+  differentiation.  Electrolyte data comes later and is a curation
+  workflow (no adequate public database exists), producing the same
+  artefact content.  ThermoML is raw measurements, not fitted
+  models — deferred; DIPPR is commercial — adapter-neutral.
+- **Scripts first, UI later** (user-ruled 2026-12-03): import starts
+  as offline scripts writing through the API; long-term the suite
+  needs data UIs — including database choice and **unit
+  transformation elements**, since ProMo works in standard units and
+  sources do not always.  Unit transformation is an import-boundary
+  duty, never a modelling concern.
+- **Two kinds of payload:** parameter data (scalars/tables →
+  constant records, value cells) and empirical equations of state
+  (functional forms + fitted coefficients → symbolic equation
+  records).  The EOS path is the strategic one: it is exactly the
+  input the §19 differentiation machinery consumes.
+
 ## Open deviations / known gaps
 
 - Transport **interface arity** — opened 2026-11-10; ruled: derive,

@@ -201,6 +201,22 @@ Citation format in code reviews, tests, and commit messages:
   among token-comparable substitutes.  (§22 lumped-balance rulings —
   gather tests)
 
+## DATA — external data import
+
+- **R-DATA-1** Import is an authoring-time act: adapters fetch and
+  *materialise* artefact content (species data, EOS equation
+  records, coefficient constants).  Nothing fetches at codegen or
+  execution time; databases are never runtime dependencies.  (§20)
+- **R-DATA-2** Imported data is ordinary ProMo content — frozen,
+  versioned, pinned.  A database update means importing a new
+  artefact version, never mutating in place.  (§20)
+- **R-DATA-3** Imported records carry provenance — source, retrieval
+  date, upstream version/citation, license — via the ontology's
+  provenance vocabulary.  (§20)
+- **R-DATA-4** Unit transformation happens at the import boundary,
+  never in models or equations — ProMo content is standard-units
+  only.  (§20)
+
 ## PROC — process & documentation
 
 - **R-PROC-1** Every ruled semantic rule gets a regression test in the
