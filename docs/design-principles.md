@@ -713,9 +713,19 @@ ionic `kEl := F²·inv(R·T)·Σ z²·D·c` are all the same form.
   columns report `underdetermined-variable` (a free gauge direction
   — usually benign; structural cover does not prove full numeric
   rank).  Diagnostics only — no automatic rewriting, matching the
-  CONTROL-semantics posture.  The deeper **declared-constraint**
-  layer below (constancy pins, closures, normalization) remains
-  designed-not-built.  Overdetermination = **declared constraints
+  CONTROL-semantics posture.  **Placement ruled 2026-12-03**: the
+  check is *computed* at plan time — slot extents, the role
+  partition and value pins only exist once binding is complete, so
+  no earlier stage can state it truthfully (an intra-assignment
+  check is impossible by construction: the closure write path
+  dedupes same-lhs equations, so overdetermination can only arrive
+  cross-entity or as stale/pre-guard data) — but it is *surfaced*
+  at report time: `/model` runs the full assembly including
+  `plan()` + the bipartite diagnostics, sharing one assembly path
+  (`_assemble_instantiation`) with `/code` and `/initial`.
+  Modelling-stage information must not be an export-time surprise.
+  The deeper **declared-constraint** layer below (constancy pins,
+  closures, normalization) remains designed-not-built.  Overdetermination = **declared constraints
   creating algebraic dependencies between vars declared
   independently**.  Sources:
   constancy constraints (`V` const → `m = ρV` links mass/density),

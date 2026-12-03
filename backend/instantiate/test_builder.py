@@ -18,7 +18,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from rdflib import RDF, RDFS, Literal, URIRef
+from rdflib import RDF, RDFS, BNode, Literal, URIRef
+from rdflib.collection import Collection
 from scipy.integrate import solve_ivp
 
 from backend.core import graph_store
@@ -2641,6 +2642,78 @@ def test_model_endpoint(client):
 def test_model_endpoint_requires_graph(client):
     r = client.get("/api/instantiate/model")
     assert r.status_code == 400
+
+
+def test_model_endpoint_surfaces_structural_diagnostics(client):
+    """The /model report runs plan() + the structural bipartite check
+    (ruled 2026-12-03): overdetermination is modelling-stage
+    information, not an export-time surprise.  A redundant second
+    equation competing for the same variable's slots must surface as
+    ``overdetermined-equation`` in the report's problems; the
+    well-posed seeded model carries no structural kinds."""
+    store = graph_store.get_store()
+    ids = _seed_endpoint_model(store)
+    graph = str(store.ONTOLOGY_GRAPH_IRI)
+
+    # A redundant equation competing with e_prop for p's slots.
+    g = store.dataset.graph(URIRef(graph))
+    extra = URIRef(_eq("prop_redundant"))
+    g.add((extra, RDF.type, PROMO["Equation"]))
+    g.add((extra, PROMO["internalID"], Literal("E_9")))
+    g.add((extra, PROMO["incidenceList"],
+           Literal(json.dumps([ids["m"]]))))
+    g.add((extra, PROMO["rhs"], Literal("V_1")))
+    g.add((URIRef(ids["p"]), PROMO["hasEquation"], extra))
+
+    # The guarded write path dedupes same-lhs equations out of the
+    # sequence (closure._reclose) — overdetermination cannot be
+    # authored intra-assignment; it arrives as stale/pre-guard data
+    # or through cross-entity coupling.  Simulate the stale case:
+    # write the clean assignment, then append the redundant equation
+    # to the persisted rdf:List directly.
+    _seed_assignments(client, ids)
+    ag = store.dataset.graph(
+        URIRef(f"{graph}/assignments"))
+    res = next(ag.subjects(PROMO["forEntityType"],
+                           URIRef(_et("lumped_capacity"))))
+    head = ag.value(res, PROMO["hasEquationSequence"])
+    seq = [str(i) for i in Collection(ag, head)]
+    from backend.behaviour.service import _drop_list
+    _drop_list(ag, head)
+    ag.remove((res, PROMO["hasEquationSequence"], None))
+    new_head = BNode()
+    Collection(ag, new_head,
+               [URIRef(e) for e in seq] + [extra])
+    ag.add((res, PROMO["hasEquationSequence"], new_head))
+
+    r = client.get("/api/instantiate/model",
+                   params={"graph": graph, "vars": graph})
+    assert r.status_code == 200, r.text
+    kinds = [p["kind"] for p in r.json()["problems"]]
+    assert "overdetermined-equation" in kinds
+
+    # /code sees the same problem list — one assembly path.
+    r = client.get("/api/instantiate/code",
+                   params={"graph": graph, "vars": graph,
+                           "target": "python"})
+    assert r.status_code == 200, r.text
+    assert "overdetermined-equation" in r.json()["problems"]
+
+
+def test_model_endpoint_wellposed_has_no_structural_problems(client):
+    """The seeded two-assignment model is structurally well-posed —
+    no overdetermined/underdetermined kinds in the report."""
+    store = graph_store.get_store()
+    ids = _seed_endpoint_model(store)
+    _seed_assignments(client, ids)
+    graph = str(store.ONTOLOGY_GRAPH_IRI)
+
+    r = client.get("/api/instantiate/model",
+                   params={"graph": graph, "vars": graph})
+    assert r.status_code == 200, r.text
+    kinds = [p["kind"] for p in r.json()["problems"]]
+    assert "overdetermined-equation" not in kinds
+    assert "underdetermined-variable" not in kinds
 
 
 def _seed_assignments(client, ids):

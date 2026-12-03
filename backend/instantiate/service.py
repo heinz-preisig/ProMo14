@@ -32,7 +32,7 @@ import io
 import json
 import re
 import zipfile
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -1188,24 +1188,40 @@ def _filter_fixed_unbound(store, model_graph, report) -> None:
                 and store.value_cells(model_graph.identifier, p.var))]
 
 
-@router.get("/model", response_model=InstantiationReportOut)
-def model_instantiation(
-    graph_iri: Optional[str] = Depends(graph_param),
-    vars: Optional[str] = None,
-    species: Optional[str] = None,
-) -> InstantiationReportOut:
-    """§19 instantiation report for a model artefact.
+@dataclass
+class _Assembly:
+    """The full instantiate pipeline's intermediate products — shared
+    by ``/model`` (report surface), ``/code`` and ``/initial`` (plan
+    consumers) so there is exactly one assembly path."""
+    store: Any
+    model_graph: Any
+    library: Optional[str]
+    labels: Dict[str, str]
+    boundary: Any
+    report: Any
+    sched: Any
+    inc: Any
+    cp: Any
+    canonicals: Dict[str, Any]
+    values: Dict[Tuple[str, str], Dict[str, Any]]
+    occurrences: List[Dict[str, Any]]
+    cell_source: Dict[Tuple[str, str], Any]
+    equations: Dict[str, Any]
 
-    ``graph`` is the model artefact (required); ``vars`` the var/expr
-    artefact supplying variables, equations and the assignment graph
-    (default: dataset-wide scope + the default assignment graph);
-    ``species`` the species artefact supplying the §20 distribution
-    vocabulary (optional — without it species indices stay symbolic).
-    """
-    if not graph_iri:
-        raise HTTPException(
-            status_code=400,
-            detail="graph= (model artefact IRI) is required")
+
+def _assemble_instantiation(graph_iri: str, vars: Optional[str],
+                            species: Optional[str]) -> _Assembly:
+    """Resolve a model artefact end to end: topology collect →
+    phantom boundary → memberships/incidence → species distribution →
+    occurrence contexts → behaviour binding → schedule → value cells
+    → ``plan()`` → structural diagnostics.
+
+    The structural bipartite check needs the *plan* — slot extents,
+    role partition and value pins only exist once binding is complete
+    — but the report surface is where modelling decisions are made,
+    so the assembly always carries it: overdetermined equations and
+    underdetermined variables surface in ``/model``'s problem list
+    exactly as they do for ``/code``."""
     store = get_store()
     model_graph = resolve_graph(store, graph_iri)
     library, assignment_graph = _model_dependencies(model_graph, vars)
@@ -1293,19 +1309,61 @@ def model_instantiation(
             message=(f"algebraic loop {i}: "
                      + ", ".join(_frag(q) for _o, _t, q in scc))))
     _filter_fixed_unbound(store, model_graph, report)
-    # value-table problems (bad-fill/fill-conflict) arise at plan()
-    # time — lower once so the report carries them for the cell
-    # editor; the plan itself is discarded.
-    plan(report, sched, inc, equations, indices,
-         values={(v.occurrence, v.var): _binding_cells(
-                     store, model_graph, cell_source,
-                     v.occurrence, v.var)
-                 for e in report.entity_types for v in e.variables},
-         canonicals=canonicals, variables=variables)
+    # §20 ν channel: stored value-cell tables keyed (occurrence,
+    # var) — the occurrence's own source overlaid by host pins;
+    # plan() expands them over each binding's element sets;
+    # emitters render them as literals.
+    values = {(v.occurrence, v.var): _binding_cells(
+                  store, model_graph, cell_source,
+                  v.occurrence, v.var)
+              for e in report.entity_types for v in e.variables}
+    # Value-table problems (bad-fill/fill-conflict) arise at plan()
+    # time; the structural bipartite check needs the plan's slot
+    # extents and role partition.  Both surface in the shared report.
+    cp = plan(report, sched, inc, equations, indices,
+              values=values, canonicals=canonicals,
+              occurrences=occurrences, variables=variables)
+    report.problems.extend(structural_diagnostics(cp))
+    return _Assembly(
+        store=store, model_graph=model_graph, library=library,
+        labels=labels, boundary=boundary, report=report, sched=sched,
+        inc=inc, cp=cp, canonicals=canonicals, values=values,
+        occurrences=occurrences, cell_source=cell_source,
+        equations=equations)
+
+
+@router.get("/model", response_model=InstantiationReportOut)
+def model_instantiation(
+    graph_iri: Optional[str] = Depends(graph_param),
+    vars: Optional[str] = None,
+    species: Optional[str] = None,
+) -> InstantiationReportOut:
+    """§19 instantiation report for a model artefact.
+
+    ``graph`` is the model artefact (required); ``vars`` the var/expr
+    artefact supplying variables, equations and the assignment graph
+    (default: dataset-wide scope + the default assignment graph);
+    ``species`` the species artefact supplying the §20 distribution
+    vocabulary (optional — without it species indices stay symbolic).
+
+    The report runs the full assembly including ``plan()`` and the
+    structural bipartite diagnostics — overdetermined equations and
+    underdetermined variables are modelling-stage information, not
+    export-time surprises.
+    """
+    if not graph_iri:
+        raise HTTPException(
+            status_code=400,
+            detail="graph= (model artefact IRI) is required")
+    asm = _assemble_instantiation(graph_iri, vars, species)
+    store, model_graph = asm.store, asm.model_graph
+    report, sched, inc = asm.report, asm.sched, asm.inc
+    labels, boundary = asm.labels, asm.boundary
+    canonicals, values = asm.canonicals, asm.values
 
     return InstantiationReportOut(
         model=str(model_graph.identifier),
-        vars_graph=library,
+        vars_graph=asm.library,
         indices=report.indices,
         node_alignments=report.node_alignments,
         entity_types=[EntityInstantiationOut(
@@ -1320,8 +1378,7 @@ def model_instantiation(
                 var=v.var, role=v.role, binding=v.binding,
                 instance=v.instance, indices=v.indices,
                 matrix=v.matrix, value=v.value,
-                values=_binding_cells(store, model_graph, cell_source,
-                                      v.occurrence, v.var))
+                values=values.get((v.occurrence, v.var)) or {})
                 for v in e.variables],
             equations=[EqBindingOut(
                 equation=q.equation, lhs=q.lhs, inputs=q.inputs, constraint=q.constraint)
@@ -1348,10 +1405,9 @@ def model_instantiation(
         problems=[_problem_out(p) for p in report.problems],
         ic_needs=_ic_needs(
             report, canonicals,
-            {q.lhs for q in equations.values()
+            {q.lhs for q in asm.equations.values()
              if is_initialise_class(q.equation_class)},
-            lambda v, occ: bool(_binding_cells(
-                store, model_graph, cell_source, occ, v))),
+            lambda v, occ: bool(values.get((occ, v)))),
         labels=labels,
     )
 
@@ -1375,78 +1431,12 @@ def _plan_for(graph_iri: str, vars: Optional[str],
     """The shared ``/code`` + ``/initial`` assembly: resolve the
     model artefact, build the instantiation report and schedule, then
     ``plan()`` lowers them (with stored value cells and canonical RHS
-    trees) to a ``CodePlan``.  Returns ``(cp, report, store)``."""
-    store = get_store()
-    model_graph = resolve_graph(store, graph_iri)
-    library, assignment_graph = _model_dependencies(model_graph, vars)
-    nodes, arcs, sub_indices, parents, temporal_types, labels, occurrences = _collect(
-        store, model_graph)
+    trees) to a ``CodePlan``.  Returns ``(cp, report, store)``.
 
-    variables, equations, indices, var_labels, canonicals = \
-        _vars_collect(store, library)
-    labels.update(var_labels)
-    token_parents, token_kinds = _token_taxonomy(store, model_graph)
-    assignments = _assignments_collect(store, assignment_graph, labels)
-
-    # §33 standalone boundary (see model_instantiation): the phantom
-    # overlay must precede resolve/build or the closed arcs miss the
-    # incidence pass.
-    _phantom_overlay(model_graph, nodes, arcs, assignments,
-                     variables, equations, labels)
-
-    memberships = resolve(nodes, arcs, sub_indices, parents)
-    inc = build(nodes, arcs, memberships, sub_indices)
-
-    # §20 species distribution → bind the species index.  The
-    # ?species= param overrides the artefact's usesSpecies pin.
-    dist = _species_distribution(
-        store, model_graph, species or _species_pin(model_graph))
-
-    # §22 per-occurrence context merge (see model_instantiation).
-    occ_ctx, cell_source = _occurrence_contexts(
-        store, model_graph, occurrences,
-        variables, equations, indices, assignments,
-        labels, canonicals, dist, arcs)
-    dist = occ_ctx["dist"]
-
-    species_index = _species_index_iri(store, model_graph) \
-        if dist is not None else None
-    reaction_index = _reaction_index_iri(store, model_graph) \
-        if dist is not None else None
-
-    report = build_model(
-        nodes, arcs, memberships, sub_indices, indices,
-        assignments, variables, equations,
-        token_parents, token_kinds,
-        species=dist, species_index=species_index,
-        reaction_index=reaction_index,
-        temporal_types=temporal_types,
-        parents=parents,
-        occurrence_paths=[o["path"] for o in occurrences],
-        drives={et: mechanism_drives(store, model_graph.identifier, et)
-                for et in assignments})
-    for msg in graph_violations(store, model_graph):
-        report.problems.append(Problem(
-            kind="inadmissible-gesture", message=msg))
-    report.problems.extend(occ_ctx["problems"])
-    sched = schedule(report)
-    _filter_fixed_unbound(store, model_graph, report)
-    # §20 ν channel: stored value-cell tables keyed (occurrence,
-    # var) — the occurrence's own source overlaid by host pins;
-    # plan() expands them over each binding's element sets;
-    # emitters render them as literals.
-    values = {(v.occurrence, v.var): _binding_cells(
-                  store, model_graph, cell_source,
-                  v.occurrence, v.var)
-              for e in report.entity_types for v in e.variables}
-    cp = plan(report, sched, inc, equations, indices, values=values,
-              canonicals=canonicals, occurrences=occurrences,
-              variables=variables)
-    # structural bipartite check — residual×unknown maximum matching
-    # flags overdetermined equations / underdetermined variables at
-    # plan time rather than as a runtime residual floor.
-    report.problems.extend(structural_diagnostics(cp))
-    return cp, report, store
+    Delegates to ``_assemble_instantiation`` — one assembly path for
+    the report surface (``/model``) and the plan consumers alike."""
+    asm = _assemble_instantiation(graph_iri, vars, species)
+    return asm.cp, asm.report, asm.store
 
 
 def _pinned_plan(store, instantiation: str):
