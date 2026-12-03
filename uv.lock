@@ -67,6 +67,42 @@ wheels = [
 ]
 
 [[package]]
+name = "coolprop"
+version = "8.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c5/35/3e53cc6e0ba616d6ffce5fa38288bc78c5270075b8c7151688314135a991/coolprop-8.1.0.tar.gz", hash = "sha256:35ac95eaecdb86ae60572db90af8af1e50dee94479ae088838cfd6a5704617da", size = 15697226, upload-time = "2026-11-23T01:20:59.85Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/44/ef/1e5efdb70b894423abeab9a2f89f8d70a4ef6a4a4460dd512b9ef4e5b532/coolprop-8.1.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:a1439288fd1429a2fcabc9ea05f403732a5beeea3a4ace63c13cbe711896f8d7", size = 11100307, upload-time = "2026-11-23T01:19:55.987Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/5f/6ae9d25b5ac279fee4b1f9930e915df20375bde0330bc148b6a773da3514/coolprop-8.1.0-cp310-cp310-macosx_11_0_x86_64.whl", hash = "sha256:2396958efad4a6827093410ca1470d0e82712625eef02527311156a9b06f8b8d", size = 11223200, upload-time = "2026-11-23T01:19:58.599Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/40/b37e2a6327f2f840761032647725594992fbbc769baeabff5821d50dc0bd/coolprop-8.1.0-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:5e67c6f036889b618a1306e73bb87017241790b417db53f67ae122187a444875", size = 11279644, upload-time = "2026-11-23T01:20:00.507Z" },
+    { url = "https://files.pythonhosted.org/packages/51/50/a791f80397a2609bf242b5cd1144f300856575a44f53576f43a4d2ba991d/coolprop-8.1.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:692523f40d88f729440d8cd5e894ff0a8c854ff4dc1909812853c43ecf158644", size = 11368291, upload-time = "2026-11-23T01:20:02.779Z" },
+    { url = "https://files.pythonhosted.org/packages/76/db/61364b0374f1ac514120960f0a85342da887abf42c9de2f01d6465080e92/coolprop-8.1.0-cp310-cp310-win32.whl", hash = "sha256:78318dc76a5f886849868ffe656dc6df8cfaafac71c39dd4546ed3a028c5910a", size = 11157496, upload-time = "2026-11-23T01:20:04.767Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/ca/cf415bba3f8dd7dc815343c6f4598cf5e111d667a3b89165bfbada5c364b/coolprop-8.1.0-cp310-cp310-win_amd64.whl", hash = "sha256:5b7095f83dbf997ddf25ff0f489cb5c8ca90180e6695428faabee4d83cfd5225", size = 11384369, upload-time = "2026-11-23T01:20:06.876Z" },
+    { url = "https://files.pythonhosted.org/packages/33/8c/36b85230c722ac334413bf83adecd1ddfb55ef8304a5c9c8870203212746/coolprop-8.1.0-cp310-cp310-win_arm64.whl", hash = "sha256:93184e230c4f4bd4dbc038d9e1cf122139c89f07718b0ad41820fdd5ae0b7ed3", size = 11120726, upload-time = "2026-11-23T01:20:09.008Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/11/c1ae4ba4512f4b494caff718b50dc9b1e1f1104610975e6dd1319c7ad1af/coolprop-8.1.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:0af775147424587011ee78075d6f267ff6796e38c79d475f9134c9a35969eec4", size = 11100114, upload-time = "2026-11-23T01:20:10.926Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/52/5a64be6fac7286f9e6c030d7e907c05b0fc0446b6c1584176c5f486d8e29/coolprop-8.1.0-cp311-cp311-macosx_11_0_x86_64.whl", hash = "sha256:877d8370594dabe54917491051baa37c98df863b4b23370b6dbf5366794f41c8", size = 11223074, upload-time = "2026-11-23T01:20:13.065Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/f5/753b7102238ec847c7f5dfb9c9728c1827fd29080d203e8675787f8e19c1/coolprop-8.1.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:9b0f6883f198047dc180a03a45e8bc7982d9e5c363d139c49487b3a89a43f7f4", size = 11279499, upload-time = "2026-11-23T01:20:15.439Z" },
+    { url = "https://files.pythonhosted.org/packages/08/37/fb474aa743dfb40864ee893a2356e6f4f0506c2f39c1e2d9a475546a7212/coolprop-8.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:81a0db304206f45915db35eaf5bcc2219d9e9c77523b7ee9d6c41c6edb7b1dfa", size = 11370081, upload-time = "2026-11-23T01:20:17.318Z" },
+    { url = "https://files.pythonhosted.org/packages/78/fd/8c67c7301ea2a8372b54882ada81f8d9f5d1b1fe587dc09551621fcd0906/coolprop-8.1.0-cp311-cp311-win32.whl", hash = "sha256:2957a59232a0c6b39ec2698a8037b2287bc4ecf75d14e5c2eae944e458181920", size = 11157189, upload-time = "2026-11-23T01:20:19.402Z" },
+    { url = "https://files.pythonhosted.org/packages/71/e7/39ba64a3bb0079dce2425995669b6acf05299a4224e8c40b36698d1f0ed5/coolprop-8.1.0-cp311-cp311-win_amd64.whl", hash = "sha256:84c370bfcd976d1b42bc2ce15dcd4b313cbdfe780ecce1599ca65db4104d421a", size = 11384462, upload-time = "2026-11-23T01:20:21.281Z" },
+    { url = "https://files.pythonhosted.org/packages/85/da/5b96a8aa843aaeeec30418f1d13241b1e92c1ce9959892f2e3d6b3935ef9/coolprop-8.1.0-cp311-cp311-win_arm64.whl", hash = "sha256:b05a03298935960842205648f545dab73b3659e04d7c87b534db57ccb54cb07c", size = 11481726, upload-time = "2026-11-23T01:20:23.641Z" },
+    { url = "https://files.pythonhosted.org/packages/98/a5/b17a5982125f00cd0057cd3a08125fa6cf80f1703bf4159c5f0007e2807c/coolprop-8.1.0-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:ff2bfa1bc8ab2313dc878d5f5f541d7322716603b0971d896c869c9f2e34927d", size = 11085245, upload-time = "2026-11-23T01:20:25.943Z" },
+    { url = "https://files.pythonhosted.org/packages/08/93/92a60ab60e7afbcebb2f8b4219dbd43a6d1a2b04cae7d5359ed28548695a/coolprop-8.1.0-cp312-abi3-macosx_11_0_x86_64.whl", hash = "sha256:41adb1633cddfa3f215cc3245d4c7056ac9cacd34b8fded0bebd0cf4f504961a", size = 11208612, upload-time = "2026-11-23T01:20:27.875Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/c4/5ab01740ef06bc129bac6ea4d0e94de08a968b52a3f9eb8cd104e59b4d77/coolprop-8.1.0-cp312-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:7e76886a4b0787816b8c17641cf9dac4de70d0a1bf0ecc0de8efe02916b514e4", size = 11257688, upload-time = "2026-11-23T01:20:29.751Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/29/03e730c795b9fe33c7bba894f71779554c293ae38d00b4bbb0e3a0026400/coolprop-8.1.0-cp312-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:5a2dad58145d9990e43839e979c2005a3a4a6c11f7d576fcca01262c658b58fe", size = 11349541, upload-time = "2026-11-23T01:20:31.61Z" },
+    { url = "https://files.pythonhosted.org/packages/26/7c/96aad2bf1ee8d0087aa71572aebea58e60fb18542c44bcc81be0aef7ef4e/coolprop-8.1.0-cp312-abi3-win32.whl", hash = "sha256:01ebfdc5ed7ef812dcef3b2af090cab280e87f79cdf16b5d0cec1ac4d132d796", size = 11144913, upload-time = "2026-11-23T01:20:33.558Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/32/83a73ae29602c62187079859d889e857cb765f2fcbf245799b40d27430a8/coolprop-8.1.0-cp312-abi3-win_amd64.whl", hash = "sha256:f71cb7222280b5bf80f5da899be19b92c79c72e66110f9784d5c012989424b56", size = 11371747, upload-time = "2026-11-23T01:20:35.783Z" },
+    { url = "https://files.pythonhosted.org/packages/38/0f/cc6acd6ff03b46d3de09591a60920fc760768a959ad59a936a0ff7cce795/coolprop-8.1.0-cp312-abi3-win_arm64.whl", hash = "sha256:822b3bd66880711239d0610cedd33e4109a887eda2a6154d606ddcbf8db1e639", size = 11468753, upload-time = "2026-11-23T01:20:38.213Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/cc/00b4996b161a39cf0851228edd58e2176bae0dda34aafa2da3cc674ed913/coolprop-8.1.0-cp313-cp313-pyemscripten_2025_0_wasm32.whl", hash = "sha256:c1d192afc5932f8a83db8e1da948745e86089c30f2f737fdf1c34db7ad9d2b84", size = 10426357, upload-time = "2026-11-23T01:20:40.626Z" },
+    { url = "https://files.pythonhosted.org/packages/46/b1/09f6ba4114e3545a56539c3ce69bfa00d6e46c10410bcb09235f63b3426d/coolprop-8.1.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:7dbff800fa3308fabe44fa30a791b08f1a9caa90c89428340c1d53184f558ee4", size = 10425480, upload-time = "2026-11-23T01:20:42.35Z" },
+]
+
+[[package]]
 name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -576,6 +612,7 @@ name = "promo-suite"
 version = "0.0.1"
 source = { virtual = "." }
 dependencies = [
+    { name = "coolprop" },
     { name = "fastapi" },
     { name = "jinja2" },
     { name = "markdown", version = "3.10.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -598,6 +635,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "coolprop", specifier = ">=8.1.0" },
     { name = "fastapi", specifier = ">=0.110" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
     { name = "jinja2", specifier = ">=3.1" },
