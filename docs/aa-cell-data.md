@@ -84,17 +84,55 @@ intended dimensional convention.
 
 ### Table III — binary system correlations (KOH–H2O)
 
-Solution conductivity (S/cm, c in mol/cm³):
+Concentrations `C` are in mol/cm³; `m` is molality as fitted below.
+
+Solution conductivity `κ`:
 ```
-K = 0.31057 + 13.388·c + 2.8905×10⁴·c² − 4.8581×10⁵·c³ + 2.1437×10⁷·c⁴   [?exponents]
+κ = 0.31057 + 13.388·C_OH− + 2.8905×10⁴·C²_OH−
+    − 4.8581×10⁶·C³_OH− + 2.1437×10⁸·C⁴_OH−
 ```
+
 Diffusion coefficient:
 ```
-D_KOH = exp[−10.464 − 0.411·(c/…) + 2.9182×10⁻¹·c − 0.091543·c² + 5.9489×10⁻³·c^(5/2)?]   [garbled — verify]
+D_KOH = exp[
+    −10.464
+    − 0.411·(C^0.5_OH−/(1 + C^0.5_OH−))
+    + 2.9182×10⁻¹·C_OH−
+    − 0.091543·C^1.5_OH−
+    + 5.9489×10⁻³·C²_OH−
+]
 ```
-Activity coefficient: polynomial-in-ionic-strength form, constants
-per Debye–Hückel fit (see printed Table III; also Northeastern
-thesis Tables 3–7 for the cleaner retypeset versions).
+
+Activity-coefficient conversion and density:
+```
+f_KOH = (ρ₀/(ρ − MW_KOH·C_OH−))·γ_KOH
+
+ρ₀ = 0.997
+ρ = 0.99668742 + 5.0065284×10¹·C_OH− − 2.006849·C²_OH−
+    + 2.2577517×10⁻¹·C³_OH−
+    − 2.276481×10⁻²·C⁴_OH− + 1.3081735×10⁻³·C⁵_OH−
+    − 3.012443×10⁻⁵·C⁶_OH−
+```
+
+Activity coefficient and molality fit:
+```
+γ_KOH = exp[
+    −1.1762·m^0.5/(1 + 1.15·m^0.5)
+    + 0.2302·m + 6.0489×10⁻³·m²
+    − 2.9934×10⁻⁴·m³ + 3.9144×10⁻⁷·m⁴
+]
+
+m = 4.0074878×10⁻⁶ + 1.002374947×10³·C_OH− + 7.4141713·C²_OH−
+    + 1.3054688·C³_OH−
+    − 1.478333×10⁻²·C⁴_OH− + 2.3063735×10⁻⁴·C⁵_OH−
+    + 3.562232×10⁻⁵·C⁶_OH−
+```
+
+Table III was visually checked on 2026-12-03 against a 400-dpi render
+of printed page 20 (PDF page 7).  Important corrections from the
+original OCR extraction: the conductivity cubic/quartic coefficients
+are `4.8581×10⁶` and `2.1437×10⁸`, and the diffusion exponent uses
+`C^1.5_OH−` and `C²_OH−` in its final two concentration terms.
 
 ### Table IV — ternary system correlations (KOH–K2Zn(OH)4–H2O)
 
@@ -166,11 +204,14 @@ inequalities in the conductivity correlation: equality at exactly
 |---|---|
 | T_A ambient | 298.2 K |
 | ΔH_rxn precipitation | −2.023×10⁴ J/mol |
-| C_p heat capacity per area | 13 J·K⁻¹·cm⁻² [?] |
+| C_p heat capacity per area | 13 J·K⁻¹·cm⁻² |
 | β thermal expansion | 0.00293 K⁻¹ |
 | k air thermal conductivity | 2.95×10⁻⁴ W·cm⁻¹·K⁻¹ |
 | ν kinematic viscosity air | 0.189 cm²/s |
 | Pr | 0.7 |
+
+Table V was visually checked on 2026-12-03 against a 400-dpi render
+of printed page 20 (PDF page 7); all values above match the print.
 
 ## Zhang & Cheh 1999, JES 146(10) 3566 — Part IX sensitivity results
 

@@ -114,10 +114,20 @@
         promo:inSource <https://w3id.org/promo/source-podlaha-1994> ;
         promo:locator "Table II, pp. 19–20" .
 
+    <https://w3id.org/promo/source-podlaha-1994#tableIII> a promo:SourceLocation ;
+        promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;
+        promo:inSource <https://w3id.org/promo/source-podlaha-1994> ;
+        promo:locator "Table III, p. 20" .
+
     <https://w3id.org/promo/source-podlaha-1994#tableIV> a promo:SourceLocation ;
         promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;
         promo:inSource <https://w3id.org/promo/source-podlaha-1994> ;
         promo:locator "Table IV, p. 20" .
+
+    <https://w3id.org/promo/source-podlaha-1994#tableV> a promo:SourceLocation ;
+        promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;
+        promo:inSource <https://w3id.org/promo/source-podlaha-1994> ;
+        promo:locator "Table V, p. 20" .
 
     <https://w3id.org/promo/source-podlaha-1994> a promo:DataSource ;
         rdfs:label "Podlaha & Cheh 1994 — High Discharge Rates" ;
