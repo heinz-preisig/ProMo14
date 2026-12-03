@@ -26,50 +26,61 @@ Reference cell: Duracell AA, discharges at 1 / 0.75 / 0.5 A.
 
 | parameter | value |
 |---|---|
-| a_a (specific surface area anode) | 50.0 1/cm |
-| C_OH− initial | 0.007 mol/cm³ (7 M KOH) |
-| C_Zn(OH)4²− initial | 0.00053 mol/cm³ |
-| D_H+ [?label] | 6×10⁻¹⁰ cm²/s [?] |
-| D_solid,cathode | 6.9×10⁻⁶ [?units/digits] |
-| E⁰ reference | 1.34 V |
-| (separator-related) | 0.0063 [?] |
-| i0_ref,anode | 0.06 A/cm² |
-| i0_ref,cathode | 2.0×10⁻⁷ A/cm² |
-| K_KOH (mass transfer) | 0.003 cm/s |
-| K_K2Zn(OH)4 (mass transfer) | 0.001 cm/s |
-| k_x precipitation rate const | 0.9 cm/s [?] |
-| K_eq precipitation constant | 0.0232 mol/cm³ [?units] |
-| n (electrons) | 2 |
-| Q0 capacity | 3.6 A·h [?digits] |
-| r0 particle outer radius | 20 µm [?] |
-| t_OH− (KOH electrolyte) | 0.78 |
-| t_OH− (KOH + K2Zn(OH)4 electrolyte) | 0.74 |
-| t_Zn(OH)4²− | 0.04 |
-| V_KOH molar volume | 17.8 cm³/mol |
-| V_K2Zn(OH)4 | 67.0 cm³/mol |
-| V_MnO2 | 17.29 cm³/mol |
-| V_MnOOH | 20.45 cm³/mol |
-| V_H2O | 18.07 cm³/mol |
-| V_Zn | 9.15 cm³/mol |
-| V_ZnO | 14.51 cm³/mol |
-| W active mass | cathode 8.9 g [?], anode 3.71 g |
-| alpha transfer coeff | cathode 0.9, anode 0.9 [?] |
-| alpha second | cathode 0.5, anode 0.25 |
-| ε_a anode porosity | 0.74 [?] |
-| ε separator | 0.251 [?] |
-| ε_ZnO initial | 0.009 |
-| ε_Zn initial | 0.8 [?] |
-| ε_s separator porosity | 0.8 [?] |
-| ε cathode | 0.24 [?] |
-| ρ_MnO2 | 3.4 g/cm³ [?] |
-| σ_cathode matrix conductivity | 19.8 (Ω·cm)⁻¹ |
-| σ_Zn | 1.83×10⁵ (Ω·cm)⁻¹ |
-| σ_ZnO | 0.01 (Ω·cm)⁻¹ |
-| σ_separator matrix | 1.06×10⁴ [?units/digits] |
+| a⁰_a — initial specific interfacial area, anode | 50.0 cm⁻¹ |
+| C⁰_OH− — initial hydroxyl concentration | 0.007 mol/cm³ |
+| C⁰_Zn(OH)4²− — initial zincate concentration | 0.00053 mol/cm³ |
+| D_H+ — proton diffusion coefficient | 6×10⁻¹⁰ cm²/s |
+| D_b,b — printed symbol; potassium zincate diffusion coefficient (cf. Fig. 22) | 6.9×10⁻⁶ cm²/s |
+| E₀ — reference potential | 1.34 V |
+| f⁰ — initial extent of discharge | 0.0063 |
+| i₀,ref,a — reference exchange current density, anode | 0.06 A/cm² |
+| i₀,ref,c — reference exchange current density, cathode | 2.0×10⁻⁷ A/cm² |
+| K⁰_KOH — mass-transfer coefficient | 0.003 cm/s |
+| K⁰_K2Zn(OH)4 — mass-transfer coefficient | 0.001 cm/s |
+| k⁰_x — precipitation rate constant | 0.005 cm/s |
+| K_eq — precipitation equilibrium constant | 0.0232; see unit caveat below |
+| n — number of points compared in sensitivity analysis | 236 |
+| Q₀ — capacity | 2.59 A·h |
+| r₀ — particle radius | 20 µm |
+| t^v_OH− — KOH electrolyte | 0.78 |
+| t^v_OH− — KOH + K2Zn(OH)4 electrolyte | 0.74 |
+| t^v_Zn(OH)4²− | 0.04 |
+| V̄_KOH — partial molar volume | 17.8 cm³/mol |
+| V̄_K2Zn(OH)4 — partial molar volume | 67.0 cm³/mol |
+| V̄_MnO2 — partial molar volume | 17.29 cm³/mol |
+| V̄_MnOOH — partial molar volume | 20.45 cm³/mol |
+| V̄_H2O — partial molar volume | 18.07 cm³/mol |
+| V̄_Zn — partial molar volume | 9.15 cm³/mol |
+| V̄_ZnO — partial molar volume | 14.51 cm³/mol |
+| W — active mass | cathode 8.39 g, anode 3.71 g |
+| α_a — anodic transfer coefficient | cathode reaction 0.5, anode reaction 0.75 |
+| α_c — cathodic transfer coefficient | cathode reaction 0.5, anode reaction 0.25 |
+| ε⁰_a — initial anode porosity | 0.74 |
+| ε⁰_Zn — initial zinc volume fraction | 0.251 |
+| ε⁰_ZnO — initial zinc-oxide volume fraction | 0 |
+| ε⁰_Hg — initial mercury volume fraction | 0.009 |
+| ε⁰_s — initial separator porosity | 0.8 |
+| ε⁰_c — initial cathode porosity | 0.24 |
+| ρ_MnO2 | 3.4 g/cm³ |
+| σ_cathode — cathode matrix conductivity | 19.8 (Ω·cm)⁻¹ |
+| σ_Zn — zinc conductivity | 1.83×10⁵ (Ω·cm)⁻¹ |
+| σ_ZnO — zinc-oxide conductivity | 0.01 (Ω·cm)⁻¹ |
+| σ_Hg — mercury conductivity | 1.06×10⁴ (Ω·cm)⁻¹ |
 
-OCR quality of Table II is poor — treat every value as needing
-verification against the printed PDF before curation.  Rows marked
-`[?]` are guesses from garbled digits.
+Table II was visually checked on 2026-12-03 against a 400-dpi render
+of printed page 19 (PDF page 6).  Important corrections from the
+original OCR extraction: `k⁰_x = 0.005` (not 0.9), `Q₀ = 2.59` (not
+3.6), `W_cathode = 8.39` (not 8.9), anode-reaction `α_a = 0.75` (not
+0.9), `n = 236` is the sensitivity-analysis comparison count (not an
+electron count), and the final conductivity/volume-fraction rows are
+mercury (`Hg`), not separator-matrix values.  Table II prints the
+zincate diffusion coefficient as `D_b,b`; Fig. 22 writes it as
+`D_K2Zn(OH)4` and uses the same `6.9×10⁻⁶` cm²/s reference value.
+
+Unit caveat: Table II prints `K_eq (mol/cm³)`, while the List of
+Symbols prints `(mol/cm³)²`.  Do not resolve this silently during
+curation; use the precipitation-rate equation to determine the
+intended dimensional convention.
 
 ### Table III — binary system correlations (KOH–H2O)
 
