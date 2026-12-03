@@ -98,26 +98,67 @@ thesis Tables 3–7 for the cleaner retypeset versions).
 
 ### Table IV — ternary system correlations (KOH–K2Zn(OH)4–H2O)
 
-Zincate solubility (piecewise in OH− concentration, mol/cm³):
+Concentrations `C` are in mol/cm³; molalities `m` follow the printed
+conversion below.  Endpoint strictness is transcribed exactly as
+printed.
+
+Zincate solubility:
 ```
-c_OH− ≤ 2.1×10⁻³:                c*_Zn(OH)4²− = 1.0×10⁻⁶ [?]
-2.1×10⁻³ < c_OH− < 9.0×10⁻³:    c* = −2.1×10⁻⁴ + 9.75×10⁻²·c_OH− + 1.25·c_OH−²
-c_OH− ≥ 9.0×10⁻³:               c* = 1.0×10⁻⁴ + 3.0×10⁻²·c_OH− + 5.0·c_OH−²
+C_OH− ≤ 2.1×10⁻³:
+    Ceq_Zn(OH)4²− = 1.0×10⁻⁶
+
+2.1×10⁻³ < C_OH− < 9.0×10⁻³:
+    Ceq_Zn(OH)4²− = −2.1×10⁻⁴ + 9.75×10⁻²·C_OH− + 1.25·C²_OH−
+
+C_OH− ≥ 9.0×10⁻³:
+    Ceq_Zn(OH)4²− = 1.0×10⁻⁴ + 3.0×10⁻²·C_OH− + 5.0·C²_OH−
 ```
-Conductivity (piecewise):
+
+Solution conductivity `κ`:
 ```
-c ≤ 1.5×10⁻³:          K = 0.03655 + 195.34·(c − 1.513×10⁻⁴)
-1.5×10⁻³ < c < 3.7×10⁻³: K = 0.3 + 134.10·(c − 1.5×10⁻³)
-3.7×10⁻³ < c < 9.0×10⁻³: K = 0.6572·cos[π/2·(c − 0.00645)/0.0105]  [garbled — verify]
-c > 9.0×10⁻³:          K = 0.61 − 57.805·(c − 0.009)
+C_OH− ≤ 1.5×10⁻³:
+    κ = 0.03655 + 195.34·(C_OH− − 1.513×10⁻⁴)
+
+1.5×10⁻³ < C_OH− < 3.7×10⁻³:
+    κ = 0.3 + 134.10·(C_OH− − 1.5×10⁻³)
+
+3.7×10⁻³ < C_OH− < 9.0×10⁻³:
+    κ = 0.6572·cos[(π/2)·((C_OH− − 0.00645)/0.0105)]
+
+C_OH− > 9.0×10⁻³:
+    κ = 0.61 − 57.805·(C_OH− − 0.009)
 ```
+
 Activity coefficients:
 ```
-ln γ_KOH = 1.1762·√I/(1 + √I) + 0.26·(m_OH + m_zincate) − 0.01425·m_zincate  [garbled]
-ln γ_K2Zn(OH)4 = −1.158·√I/(1 + √I) + 0.13 − 0.0095·(m_OH + 4·m_zincate)² [garbled]
-I = ½ Σ z_i² m_i
+f_i = (ρ₀/(ρ − MW_i·C_i))·γ_i,    i = KOH, K2Zn(OH)4
+
+ln γ_KOH =
+    1.1762·I^0.5/(1 + I^0.5)
+    + 0.26·(m_OH− + m_Zn(OH)4²−)
+    − 0.01425·m_Zn(OH)4²−
+
+ln γ_K2Zn(OH)4 =
+    −2.3524·I^0.5/(1 + 1.158·I^0.5)
+    + 0.13·(4·m_OH−/3)
+    − 0.0095·(m_OH− + 4·m_Zn(OH)4²−)
+
+I = (1/2)·Σ_i z_i²·m_i
+m_i = C_i/(ρ − C_i·MW_i)
 ```
-Density: ρ = 1 + 46.70·c_OH − 625.90·c²_OH + 128.475·c_zincate − 401.68·c²_zincate [?]
+
+Density:
+```
+ρ = 1 + 46.70·C_OH− − 625.90·C²_OH−
+      + 128.475·C_Zn(OH)4²− − 401.68·C²_Zn(OH)4²−
+```
+
+Table IV was visually checked on 2026-12-03 against a 400-dpi render
+of printed page 20 (PDF page 7).  The earlier OCR extraction of the
+activity-coefficient equations was materially wrong; the transcription
+above follows the printed table.  Note the strict interior endpoint
+inequalities in the conductivity correlation: equality at exactly
+`3.7×10⁻³` or `9.0×10⁻³` is not assigned by the printed branches.
 
 ### Table V — heat-transfer parameters
 
