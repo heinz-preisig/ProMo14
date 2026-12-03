@@ -8,6 +8,9 @@
 
     promo:Composite a rdfs:Class .
 
+    promo:DataSource a rdfs:Class ;
+        promo:doc "Artefact type: a named graph representing one external data source — publication, database snapshot, or experimental record (R-DATA-8).  Carries promo:sourceCitation, promo:sourceDOI, promo:sourceType, promo:sourceLicense, promo:retrievalDate.  Sources freeze/version/pin like any artefact.  See docs/provenance-proposal.md." .
+
     promo:Glass a rdfs:Class .
 
     promo:Instantiation a rdfs:Class .
@@ -21,6 +24,9 @@
     promo:ModelNode a rdfs:Class .
 
     promo:Ontology a rdfs:Class .
+
+    promo:SourceLocation a rdfs:Class ;
+        promo:doc "A location inside a promo:DataSource — table, figure, page, equation.  Carries promo:inSource, promo:locator (string, R-DATA-7: no subclasses) and promo:extractionFidelity." .
 
     promo:Species a rdfs:Class .
 
@@ -48,12 +54,21 @@
 
     promo:entityType a rdf:Property .
 
+    promo:extractionFidelity a rdf:Property ;
+        promo:doc "On a promo:SourceLocation: ontology-seeded instance (Verified, OcrUnverified, ManualTranscription) — the honest uncertainty channel, queryable (R-DATA-6)." .
+
     promo:fillPattern a rdf:Property ;
         promo:doc "On a promo:ValueFill: JSON list like promo:coordinate but with '*' allowed per segment — '*' matches every element on that axis.  The most specific matching selector wins; equal-specificity overlaps are fill-conflict problems.  See docs/value-fill.md." .
+
+    promo:fitQuality a rdf:Property ;
+        promo:doc "On a record or location: ontology-seeded instance (Measured, Fitted, FittedHighUncertainty, Reviewed, Derived) qualifying parameter epistemics (R-DATA-6)." .
 
     promo:generatedFrom a rdf:Property .
 
     promo:hasSubPlan a rdf:Property .
+
+    promo:inSource a rdf:Property ;
+        promo:doc "promo:SourceLocation → promo:DataSource: the source this location points into." .
 
     promo:instantiates a rdf:Property .
 
@@ -61,11 +76,17 @@
 
     promo:layout a rdf:Property .
 
+    promo:locator a rdf:Property ;
+        promo:doc "On a promo:SourceLocation: human-readable locator string (e.g. 'Table II, p. 19').  Granularity by minting more locations, not type structure (R-DATA-7)." .
+
     promo:nextTreeId a rdf:Property .
 
     promo:occurrencePath a rdf:Property .
 
     promo:overrides a rdf:Property .
+
+    promo:provenance a rdf:Property ;
+        promo:doc "Record → promo:SourceLocation: where this content was extracted from.  Attaches to variables, equations, networks AND value cells uniformly (R-DATA-8); network-level is the default, per-record links override.  Multiple links allowed." .
 
     promo:publishedOn a rdf:Property .
 
@@ -73,17 +94,35 @@
 
     promo:referenceTo a rdf:Property .
 
+    promo:retrievalDate a rdf:Property ;
+        promo:doc "On a promo:DataSource: ISO date the source was retrieved." .
+
     promo:rootComposite a rdf:Property .
 
     promo:seedFloor a rdf:Property .
 
     promo:source a rdf:Property .
 
+    promo:sourceCitation a rdf:Property ;
+        promo:doc "On a promo:DataSource: full citation string." .
+
+    promo:sourceDOI a rdf:Property ;
+        promo:doc "On a promo:DataSource: DOI / PI / URL string — never resolved at runtime (R-DATA-1)." .
+
+    promo:sourceLicense a rdf:Property ;
+        promo:doc "On a promo:DataSource: license/permissions note — citations and extracted facts only, never reproduced text." .
+
+    promo:sourceType a rdf:Property ;
+        promo:doc "On a promo:DataSource: one of the ontology-seeded type instances (JournalArticle, DatabaseSnapshot, Thesis, ExperimentalRecord, …) — extensible only via ontology edits (R-DATA-6)." .
+
     promo:speciesAllocation a rdf:Property .
 
     promo:target a rdf:Property .
 
     promo:usesAssignment a rdf:Property .
+
+    promo:usesDataSource a rdf:Property ;
+        promo:doc "Artefact pin: the data sources this artefact's provenance links reference (R-DATA-5) — joins the pin discipline like usesOntology/usesSpecies for dependency-closure validation." .
 
     promo:usesLibrary a rdf:Property .
 

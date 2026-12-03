@@ -8,6 +8,9 @@
 
     promo:BehaviourAssignment a rdfs:Class .
 
+    promo:DataSource a rdfs:Class ;
+        promo:doc "Artefact type: a named graph representing one external data source — publication, database snapshot, or experimental record (R-DATA-8).  Carries promo:sourceCitation, promo:sourceDOI, promo:sourceType, promo:sourceLicense, promo:retrievalDate.  Sources freeze/version/pin like any artefact.  See docs/provenance-proposal.md." .
+
     promo:Glass a rdfs:Class .
 
     promo:Instantiation a rdfs:Class .
@@ -17,6 +20,9 @@
     promo:Model a rdfs:Class .
 
     promo:Ontology a rdfs:Class .
+
+    promo:SourceLocation a rdfs:Class ;
+        promo:doc "A location inside a promo:DataSource — table, figure, page, equation.  Carries promo:inSource, promo:locator (string, R-DATA-7: no subclasses) and promo:extractionFidelity." .
 
     promo:Species a rdfs:Class .
 
@@ -38,8 +44,14 @@
 
     promo:doc a rdf:Property .
 
+    promo:extractionFidelity a rdf:Property ;
+        promo:doc "On a promo:SourceLocation: ontology-seeded instance (Verified, OcrUnverified, ManualTranscription) — the honest uncertainty channel, queryable (R-DATA-6)." .
+
     promo:fillPattern a rdf:Property ;
         promo:doc "On a promo:ValueFill: JSON list like promo:coordinate but with '*' allowed per segment — '*' matches every element on that axis.  The most specific matching selector wins; equal-specificity overlaps are fill-conflict problems.  See docs/value-fill.md." .
+
+    promo:fitQuality a rdf:Property ;
+        promo:doc "On a record or location: ontology-seeded instance (Measured, Fitted, FittedHighUncertainty, Reviewed, Derived) qualifying parameter epistemics (R-DATA-6)." .
 
     promo:forEntityType a rdf:Property .
 
@@ -59,17 +71,44 @@
 
     promo:hasSubPlan a rdf:Property .
 
+    promo:inSource a rdf:Property ;
+        promo:doc "promo:SourceLocation → promo:DataSource: the source this location points into." .
+
     promo:instantiates a rdf:Property .
+
+    promo:locator a rdf:Property ;
+        promo:doc "On a promo:SourceLocation: human-readable locator string (e.g. 'Table II, p. 19').  Granularity by minting more locations, not type structure (R-DATA-7)." .
 
     promo:occurrencePath a rdf:Property .
 
     promo:overrides a rdf:Property .
 
+    promo:provenance a rdf:Property ;
+        promo:doc "Record → promo:SourceLocation: where this content was extracted from.  Attaches to variables, equations, networks AND value cells uniformly (R-DATA-8); network-level is the default, per-record links override.  Multiple links allowed." .
+
     promo:publishedOn a rdf:Property .
+
+    promo:retrievalDate a rdf:Property ;
+        promo:doc "On a promo:DataSource: ISO date the source was retrieved." .
 
     promo:seedFloor a rdf:Property .
 
+    promo:sourceCitation a rdf:Property ;
+        promo:doc "On a promo:DataSource: full citation string." .
+
+    promo:sourceDOI a rdf:Property ;
+        promo:doc "On a promo:DataSource: DOI / PI / URL string — never resolved at runtime (R-DATA-1)." .
+
+    promo:sourceLicense a rdf:Property ;
+        promo:doc "On a promo:DataSource: license/permissions note — citations and extracted facts only, never reproduced text." .
+
+    promo:sourceType a rdf:Property ;
+        promo:doc "On a promo:DataSource: one of the ontology-seeded type instances (JournalArticle, DatabaseSnapshot, Thesis, ExperimentalRecord, …) — extensible only via ontology edits (R-DATA-6)." .
+
     promo:usesAssignment a rdf:Property .
+
+    promo:usesDataSource a rdf:Property ;
+        promo:doc "Artefact pin: the data sources this artefact's provenance links reference (R-DATA-5) — joins the pin discipline like usesOntology/usesSpecies for dependency-closure validation." .
 
     promo:usesLibrary a rdf:Property .
 
@@ -98,7 +137,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_conduction_transport> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_dqeldt> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab1 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b1 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_131>,
             <https://w3id.org/promo/library#V_135>,
             <https://w3id.org/promo/library#V_136>,
@@ -110,7 +149,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_convection_transport> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_29> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab2 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b2 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_123>,
             <https://w3id.org/promo/library#V_124>,
             <https://w3id.org/promo/library#V_125>,
@@ -126,7 +165,7 @@
     <https://w3id.org/promo/library/assignments-ct#assignment_etype_diffusion_ionic> a promo:BehaviourAssignment ;
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_diffusion_ionic> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab3 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b3 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_42>,
             <https://w3id.org/promo/library#V_54>,
             <https://w3id.org/promo/ontology#F_diff> ;
@@ -136,7 +175,7 @@
     <https://w3id.org/promo/library/assignments-ct#assignment_etype_diffusion_transport> a promo:BehaviourAssignment ;
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_diffusion_transport> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab4 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b4 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_42>,
             <https://w3id.org/promo/library#V_54>,
             <https://w3id.org/promo/ontology#F_diff> ;
@@ -147,7 +186,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_dl_elyte> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_50> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab5 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b5 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_134>,
             <https://w3id.org/promo/library#V_154>,
             <https://w3id.org/promo/library#V_155>,
@@ -170,7 +209,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_dl_metal> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_dqel_dl> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab6 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b6 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_134>,
             <https://w3id.org/promo/ontology#V_11> ;
         promo:hasOutputVariable <https://w3id.org/promo/library#V_133>,
@@ -191,7 +230,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_lumped> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_29> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab8 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b8 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/ontology#V_11>,
             <https://w3id.org/promo/ontology#V_115>,
             <https://w3id.org/promo/ontology#V_34> ;
@@ -210,7 +249,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_lumped_conductor> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_dqeldt> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab9 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b9 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_134>,
             <https://w3id.org/promo/ontology#V_11> ;
         promo:hasOutputVariable <https://w3id.org/promo/library#V_133>,
@@ -222,7 +261,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_lumped_electrolyte> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_50> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab10 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b10 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_134>,
             <https://w3id.org/promo/library#V_35>,
             <https://w3id.org/promo/library#V_93>,
@@ -240,7 +279,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_lumped_qss> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_29> ;
-        promo:hasEquationSequence _:n20e7ffb054444e06bde9225b75cc2b6ab11 ;
+        promo:hasEquationSequence _:n4fcd4483d37a4fb09093632ee1892071b11 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/ontology#V_11>,
             <https://w3id.org/promo/ontology#V_115>,
             <https://w3id.org/promo/ontology#V_34> ;
@@ -254,202 +293,202 @@
             <https://w3id.org/promo/library#V_56> ;
         promo:hasStateVariable <https://w3id.org/promo/library#V_57> .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab1 rdf:first <https://w3id.org/promo/library#E_fe_ohm> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab12 .
+    _:n4fcd4483d37a4fb09093632ee1892071b1 rdf:first <https://w3id.org/promo/library#E_fe_ohm> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b12 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab10 rdf:first <https://w3id.org/promo/library#E_51> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab13 .
+    _:n4fcd4483d37a4fb09093632ee1892071b10 rdf:first <https://w3id.org/promo/library#E_51> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b13 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab11 rdf:first <https://w3id.org/promo/library#E_m_def> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab14 .
+    _:n4fcd4483d37a4fb09093632ee1892071b11 rdf:first <https://w3id.org/promo/library#E_m_def> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b14 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab12 rdf:first <https://w3id.org/promo/library#E_dqeldt> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b12 rdf:first <https://w3id.org/promo/library#E_dqeldt> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab13 rdf:first <https://w3id.org/promo/library#E_qel_species> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab15 .
+    _:n4fcd4483d37a4fb09093632ee1892071b13 rdf:first <https://w3id.org/promo/library#E_qel_species> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b15 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab14 rdf:first <https://w3id.org/promo/library#E_F_g> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab16 .
+    _:n4fcd4483d37a4fb09093632ee1892071b14 rdf:first <https://w3id.org/promo/library#E_F_g> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b16 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab15 rdf:first <https://w3id.org/promo/library#E_Ue_cap> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab17 .
+    _:n4fcd4483d37a4fb09093632ee1892071b15 rdf:first <https://w3id.org/promo/library#E_Ue_cap> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b17 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab16 rdf:first <https://w3id.org/promo/library#E_dPdt> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab18 .
+    _:n4fcd4483d37a4fb09093632ee1892071b16 rdf:first <https://w3id.org/promo/library#E_dPdt> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b18 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab17 rdf:first <https://w3id.org/promo/library#E_mu_el> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab19 .
+    _:n4fcd4483d37a4fb09093632ee1892071b17 rdf:first <https://w3id.org/promo/library#E_mu_el> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b19 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab18 rdf:first <https://w3id.org/promo/library#E_z> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab20 .
+    _:n4fcd4483d37a4fb09093632ee1892071b18 rdf:first <https://w3id.org/promo/library#E_z> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b20 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab19 rdf:first <https://w3id.org/promo/library#E_40> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab21 .
+    _:n4fcd4483d37a4fb09093632ee1892071b19 rdf:first <https://w3id.org/promo/library#E_40> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b21 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab2 rdf:first <https://w3id.org/promo/library#E_4> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab22 .
+    _:n4fcd4483d37a4fb09093632ee1892071b2 rdf:first <https://w3id.org/promo/library#E_4> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b22 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab20 rdf:first <https://w3id.org/promo/library#E_fKin> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab23 .
+    _:n4fcd4483d37a4fb09093632ee1892071b20 rdf:first <https://w3id.org/promo/library#E_fKin> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b23 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab21 rdf:first <https://w3id.org/promo/library#E_42> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab24 .
+    _:n4fcd4483d37a4fb09093632ee1892071b21 rdf:first <https://w3id.org/promo/library#E_42> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b24 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab22 rdf:first <https://w3id.org/promo/library#E_v_str> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab25 .
+    _:n4fcd4483d37a4fb09093632ee1892071b22 rdf:first <https://w3id.org/promo/library#E_v_str> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b25 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab23 rdf:first <https://w3id.org/promo/library#E_fPot> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab26 .
+    _:n4fcd4483d37a4fb09093632ee1892071b23 rdf:first <https://w3id.org/promo/library#E_fPot> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b26 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab24 rdf:first <https://w3id.org/promo/library#E_dqeldt> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab27 .
+    _:n4fcd4483d37a4fb09093632ee1892071b24 rdf:first <https://w3id.org/promo/library#E_dqeldt> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b27 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab25 rdf:first <https://w3id.org/promo/library#E_fmom> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab28 .
+    _:n4fcd4483d37a4fb09093632ee1892071b25 rdf:first <https://w3id.org/promo/library#E_fmom> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b28 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab26 rdf:first <https://w3id.org/promo/library#E_fPflow> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab29 .
+    _:n4fcd4483d37a4fb09093632ee1892071b26 rdf:first <https://w3id.org/promo/library#E_fPflow> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b29 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab27 rdf:first <https://w3id.org/promo/library#E_50> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b27 rdf:first <https://w3id.org/promo/library#E_50> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab28 rdf:first <https://w3id.org/promo/library#E_fP> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab30 .
+    _:n4fcd4483d37a4fb09093632ee1892071b28 rdf:first <https://w3id.org/promo/library#E_fP> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b30 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab29 rdf:first <https://w3id.org/promo/library#E_aw> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab31 .
+    _:n4fcd4483d37a4fb09093632ee1892071b29 rdf:first <https://w3id.org/promo/library#E_aw> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b31 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab3 rdf:first <https://w3id.org/promo/library#E_fnd_el> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b3 rdf:first <https://w3id.org/promo/library#E_fnd_el> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab30 rdf:first <https://w3id.org/promo/library#E_fl> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab32 .
+    _:n4fcd4483d37a4fb09093632ee1892071b30 rdf:first <https://w3id.org/promo/library#E_fl> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b32 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab31 rdf:first <https://w3id.org/promo/library#E_al> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab33 .
+    _:n4fcd4483d37a4fb09093632ee1892071b31 rdf:first <https://w3id.org/promo/library#E_al> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b33 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab32 rdf:first <https://w3id.org/promo/library#E_29> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b32 rdf:first <https://w3id.org/promo/library#E_29> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab33 rdf:first <https://w3id.org/promo/library#E_amech> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab34 .
+    _:n4fcd4483d37a4fb09093632ee1892071b33 rdf:first <https://w3id.org/promo/library#E_amech> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b34 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab34 rdf:first <https://w3id.org/promo/library#E_dEmdt> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab35 .
+    _:n4fcd4483d37a4fb09093632ee1892071b34 rdf:first <https://w3id.org/promo/library#E_dEmdt> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b35 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab35 rdf:first <https://w3id.org/promo/library#E_29> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b35 rdf:first <https://w3id.org/promo/library#E_29> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab36 rdf:first <https://w3id.org/promo/library#E_40> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab37 .
+    _:n4fcd4483d37a4fb09093632ee1892071b36 rdf:first <https://w3id.org/promo/library#E_40> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b37 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab37 rdf:first <https://w3id.org/promo/library#E_42> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab38 .
+    _:n4fcd4483d37a4fb09093632ee1892071b37 rdf:first <https://w3id.org/promo/library#E_42> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b38 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab38 rdf:first <https://w3id.org/promo/library#E_dqel_ion> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab39 .
+    _:n4fcd4483d37a4fb09093632ee1892071b38 rdf:first <https://w3id.org/promo/library#E_dqel_ion> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b39 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab39 rdf:first <https://w3id.org/promo/library#E_50> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b39 rdf:first <https://w3id.org/promo/library#E_50> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab4 rdf:first <https://w3id.org/promo/library#E_41> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b4 rdf:first <https://w3id.org/promo/library#E_41> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab40 rdf:first <https://w3id.org/promo/library#E_F_g> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab41 .
+    _:n4fcd4483d37a4fb09093632ee1892071b40 rdf:first <https://w3id.org/promo/library#E_F_g> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b41 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab41 rdf:first <https://w3id.org/promo/library#E_dPdt> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab42 .
+    _:n4fcd4483d37a4fb09093632ee1892071b41 rdf:first <https://w3id.org/promo/library#E_dPdt> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b42 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab42 rdf:first <https://w3id.org/promo/library#E_fKin> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab43 .
+    _:n4fcd4483d37a4fb09093632ee1892071b42 rdf:first <https://w3id.org/promo/library#E_fKin> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b43 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab43 rdf:first <https://w3id.org/promo/library#E_z> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab44 .
+    _:n4fcd4483d37a4fb09093632ee1892071b43 rdf:first <https://w3id.org/promo/library#E_z> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b44 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab44 rdf:first <https://w3id.org/promo/library#E_fPot> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab45 .
+    _:n4fcd4483d37a4fb09093632ee1892071b44 rdf:first <https://w3id.org/promo/library#E_fPot> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b45 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab45 rdf:first <https://w3id.org/promo/library#E_fPflow> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab46 .
+    _:n4fcd4483d37a4fb09093632ee1892071b45 rdf:first <https://w3id.org/promo/library#E_fPflow> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b46 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab46 rdf:first <https://w3id.org/promo/library#E_aw> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab47 .
+    _:n4fcd4483d37a4fb09093632ee1892071b46 rdf:first <https://w3id.org/promo/library#E_aw> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b47 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab47 rdf:first <https://w3id.org/promo/library#E_al> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab48 .
+    _:n4fcd4483d37a4fb09093632ee1892071b47 rdf:first <https://w3id.org/promo/library#E_al> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b48 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab48 rdf:first <https://w3id.org/promo/library#E_amech> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab49 .
+    _:n4fcd4483d37a4fb09093632ee1892071b48 rdf:first <https://w3id.org/promo/library#E_amech> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b49 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab49 rdf:first <https://w3id.org/promo/library#E_dEmdt> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab50 .
+    _:n4fcd4483d37a4fb09093632ee1892071b49 rdf:first <https://w3id.org/promo/library#E_dEmdt> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b50 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab5 rdf:first <https://w3id.org/promo/library#E_51> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab51 .
+    _:n4fcd4483d37a4fb09093632ee1892071b5 rdf:first <https://w3id.org/promo/library#E_51> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b51 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab50 rdf:first <https://w3id.org/promo/library#E_29> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b50 rdf:first <https://w3id.org/promo/library#E_29> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab51 rdf:first <https://w3id.org/promo/library#E_qel_species> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab52 .
+    _:n4fcd4483d37a4fb09093632ee1892071b51 rdf:first <https://w3id.org/promo/library#E_qel_species> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b52 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab52 rdf:first <https://w3id.org/promo/library#E_Ue_cap> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab53 .
+    _:n4fcd4483d37a4fb09093632ee1892071b52 rdf:first <https://w3id.org/promo/library#E_Ue_cap> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b53 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab53 rdf:first <https://w3id.org/promo/library#E_mu_el> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab54 .
+    _:n4fcd4483d37a4fb09093632ee1892071b53 rdf:first <https://w3id.org/promo/library#E_mu_el> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b54 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab54 rdf:first <https://w3id.org/promo/library#E_eta> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab55 .
+    _:n4fcd4483d37a4fb09093632ee1892071b54 rdf:first <https://w3id.org/promo/library#E_eta> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b55 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab55 rdf:first <https://w3id.org/promo/library#E_theta> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab56 .
+    _:n4fcd4483d37a4fb09093632ee1892071b55 rdf:first <https://w3id.org/promo/library#E_theta> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b56 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab56 rdf:first <https://w3id.org/promo/library#E_r_ads> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab57 .
+    _:n4fcd4483d37a4fb09093632ee1892071b56 rdf:first <https://w3id.org/promo/library#E_r_ads> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b57 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab57 rdf:first <https://w3id.org/promo/library#E_r_des> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab58 .
+    _:n4fcd4483d37a4fb09093632ee1892071b57 rdf:first <https://w3id.org/promo/library#E_r_des> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b58 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab58 rdf:first <https://w3id.org/promo/library#E_r_ct_ads> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab59 .
+    _:n4fcd4483d37a4fb09093632ee1892071b58 rdf:first <https://w3id.org/promo/library#E_r_ct_ads> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b59 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab59 rdf:first <https://w3id.org/promo/library#E_dtheta> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab60 .
+    _:n4fcd4483d37a4fb09093632ee1892071b59 rdf:first <https://w3id.org/promo/library#E_dtheta> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b60 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab6 rdf:first <https://w3id.org/promo/library#E_qel_def> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab61 .
+    _:n4fcd4483d37a4fb09093632ee1892071b6 rdf:first <https://w3id.org/promo/library#E_qel_def> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b61 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab60 rdf:first <https://w3id.org/promo/library#E_iF> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab36 .
+    _:n4fcd4483d37a4fb09093632ee1892071b60 rdf:first <https://w3id.org/promo/library#E_iF> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b36 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab61 rdf:first <https://w3id.org/promo/library#E_phi> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab62 .
+    _:n4fcd4483d37a4fb09093632ee1892071b61 rdf:first <https://w3id.org/promo/library#E_phi> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b62 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab62 rdf:first <https://w3id.org/promo/library#E_Ue_cap> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab63 .
+    _:n4fcd4483d37a4fb09093632ee1892071b62 rdf:first <https://w3id.org/promo/library#E_Ue_cap> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b63 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab63 rdf:first <https://w3id.org/promo/library#E_dqel_dl> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b63 rdf:first <https://w3id.org/promo/library#E_dqel_dl> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab64 rdf:first <https://w3id.org/promo/library#E_dqeldt> ;
+    _:n4fcd4483d37a4fb09093632ee1892071b64 rdf:first <https://w3id.org/promo/library#E_dqeldt> ;
         rdf:rest () .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab65 rdf:first <https://w3id.org/promo/library#E_Ue_cap> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab66 .
+    _:n4fcd4483d37a4fb09093632ee1892071b65 rdf:first <https://w3id.org/promo/library#E_Ue_cap> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b66 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab66 rdf:first <https://w3id.org/promo/library#E_apel> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab67 .
+    _:n4fcd4483d37a4fb09093632ee1892071b66 rdf:first <https://w3id.org/promo/library#E_apel> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b67 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab67 rdf:first <https://w3id.org/promo/library#E_dUdt> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab64 .
+    _:n4fcd4483d37a4fb09093632ee1892071b67 rdf:first <https://w3id.org/promo/library#E_dUdt> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b64 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab8 rdf:first <https://w3id.org/promo/library#E_m_def> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab40 .
+    _:n4fcd4483d37a4fb09093632ee1892071b8 rdf:first <https://w3id.org/promo/library#E_m_def> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b40 .
 
-    _:n20e7ffb054444e06bde9225b75cc2b6ab9 rdf:first <https://w3id.org/promo/library#E_qel_def> ;
-        rdf:rest _:n20e7ffb054444e06bde9225b75cc2b6ab65 .
+    _:n4fcd4483d37a4fb09093632ee1892071b9 rdf:first <https://w3id.org/promo/library#E_qel_def> ;
+        rdf:rest _:n4fcd4483d37a4fb09093632ee1892071b65 .
 }
 
