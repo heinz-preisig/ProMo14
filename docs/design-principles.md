@@ -246,6 +246,50 @@ ontology-seeded `index_source` alias (`node`/`arc`/`coordinate`),
 never on `F_*` names; arc-like includes `subIndexOf` sub-indices.
 Bound-scope recheck at instantiation remains the backstop.
 
+Amended 2026-12-03 (**same-element-space copies ruled** — promoting
+the behaviour-linker §42 proposal, driven by the SRK EOS analysis in
+`eos-worked-example.md`): an object carrying the same element space
+on two axes (mixing matrix `k_ij`, Hessian `f_rr`, stress `σ_ij`) is
+indexed by *copies* — distinct index IRIs (`S`, `S'`, …) over the
+same element set, linked by an ontology same-element-space predicate.
+Positional tags are rejected (symmetric tensors make positions
+interchangeable; the unique-IRI invariant is what keeps contraction
+unambiguous).  Three findings shaped the ruling:
+
+- **No naked outer product is ever needed.**  Every EOS construction
+  operation decomposes: the mixing quadratic form
+  `ΣΣ n_i n_j √(a_i a_j)(1−k_ij)` is a quadratic form in the matrix
+  `(1−k)` with the vector `n·√a` — two nested single-axis
+  matrix-vector contractions.  Non-factorizable combining rules
+  (van der Waals one-fluid `b_ij`, Wong–Sandler) produce pair
+  constructions only *inside contraction bodies*, never as
+  standalone materialized outer products.  There is no
+  outer-product operator.
+- **The matrix type is unavoidable regardless** — `k_ij` is
+  irreducibly pair-interaction *data*, valued at instantiation;
+  copies answer storage/typing.  But copies alone cannot do the
+  algebra: exact-IRI pairing means a vector declared over `S` never
+  binds a matrix's `S'` axis elementwise, and implicit compatibility
+  is intrinsically ambiguous (both axes match).  Hence `view(x, I,
+  I')` — a linear pass-through in the `left`/`right` selector
+  family, the only axis-moving construct, expression-local.  Matrix
+  axes get durable IRIs (copies, ontology data); vectors move
+  between axes explicitly (view).
+- **Differentiation interacts**: `∂view(n)/∂n` is a delta straddling
+  two axes, so Kronecker deltas carry axis-copy identity and
+  collapse binds the side matching the reduction's axis.  This is
+  what makes the Hessian `∂²A/∂n∂n` — naturally `[S,S']` — sound,
+  which is the Legendre layer's forcing case (§19, Appendix A of
+  the Løvfall thesis: `g_σσ = −f_rr⁻¹` needs same-set Hessian
+  blocks at second order).
+
+One mechanism serves both known consumers — mixture EOS mixing rules
+and the §42 tensor layer (stress/strain, stiffness rank-4 as copies
+`C, C', C'', C'''`, seeded `δ`/`ε` scheme objects).  §42 Stage B
+(frame/variance semantics) stays out of scope: additive ontology
+metadata later, not a different algebra.  Implementation deferred to
+the first consumer; regression tests land with it.
+
 ## 9. Species distribution is computed, not declared
 
 The §20 fixpoint engine (`instantiate/distribute.py`) computes per-node/

@@ -4318,6 +4318,14 @@ it:
 
 ## 42. Tensor-index layer for sheet mechanics — DESIGN PROPOSAL (deferred)
 
+> **Promoted to ruling 2026-12-03:** the primed-copy leaning is now
+> R-EQ-15/16/17 (`rules.md`, rationale `design-principles.md` §8) —
+> same-element-space copies + the `view` axis operator + axis-aware
+> Kronecker deltas.  The EOS analysis added the one piece this
+> proposal missed: matrix-vector contraction needs `view`, since
+> exact-IRI pairing never binds a base-axis vector to a copy axis.
+> Stage B (frame semantics) remains deferred.
+
 ### Motivation
 
 A coming project — deforming sheets driven in a controlled way —

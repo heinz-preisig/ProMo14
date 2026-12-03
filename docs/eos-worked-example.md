@@ -54,27 +54,43 @@ authoring takes in the library: the EOS is symbolic algebra over
 declared constants; the numbers live in the constant records /
 instantiation data.
 
-## Open design question — the indexed quadratic form
+## The indexed quadratic form — RULED 2026-12-03 (R-EQ-15/16/17)
 
 The test writes the binary mixture scalar-per-component (`n_c`,
 `n_h`).  The general mixture form is the quadratic sum
 
     A2 = Σ_i Σ_j n_i n_j √(a_i a_j) (1 − k_ij)     k_ij indexed [S,S]
 
-which the current index algebra cannot express: the product `n·n` is
-elementwise over the *shared* index (R-EQ-7), and a `[S,S]` matrix
-carries the *same* index IRI on both axes — ordered-union semantics
-cannot distinguish row from column, and there is no outer-product or
-axis-renaming construct.  Options when this is ruled:
+which the index algebra could not express before the ruling: the
+product `n·n` is elementwise over the *shared* index (R-EQ-7), and a
+`[S,S]` matrix carries the *same* index IRI on both axes.
 
-- distinct row/column index structures over the same species set
-  (compare ν indexed `[Q,S]` — different indices compose fine);
-- an explicit `outer(a, b)` or contraction operation naming both axes;
-- index algebra extended with renaming.
+**Ruled: same-element-space copies + `view`, no outer product.**  The
+analysis that shaped the ruling:
 
-This is a language design decision, not a machinery limitation —
-flagged here so it is ruled deliberately before mixture EOS authoring
-goes beyond binaries.
+- **No naked outer product is needed.**  `√(a_i a_j) = √a_i·√a_j`
+  factorizes exactly, so with `y = n·√a` (elementwise) the form is a
+  quadratic form in the matrix `(1−k)`: `y·((1−k)·y)` — two nested
+  single-axis matrix-vector contractions, no rank-3 object.  The
+  factorization is a property of the geometric-mean combining rule,
+  but even non-factorizable rules (van der Waals one-fluid,
+  Wong–Sandler) produce pair constructions only *inside contraction
+  bodies*.
+- **`k_ij` is irreducibly matrix-typed data** — one number per
+  species pair, valued at instantiation — so two distinguishable
+  same-set axes are required regardless of the algebra.
+- The matrix is declared over copies `S`, `S'` (distinct IRIs, same
+  element set, ontology same-element-space predicate — R-EQ-15);
+  vectors move between axes through `view(y, S, S')` (R-EQ-16), and
+  the contractions are ordinary `reduceSum`s — zero new contraction
+  machinery.
+- Differentiating the form w.r.t. `n` must produce the correct
+  Hessian structure (`[S,S']` by construction) — Kronecker deltas
+  carry axis-copy identity (R-EQ-17).
+
+Implementation is deferred to the first consumer (mixture EOS beyond
+binaries or the Legendre Hessian layer); rationale in
+`design-principles.md` §8.
 
 ## Authoring warnings (from the thesis read-out)
 

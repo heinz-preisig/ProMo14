@@ -96,6 +96,18 @@ Citation format in code reviews, tests, and commit messages:
 - **R-EQ-14** An index-free operand in `+`/`−` broadcasts over the
   other operand's axes; units must still match.  Non-scalar index
   mismatch stays rejected.  (§19 — checker)
+- **R-EQ-15** Repeated element spaces in one object are indexed by
+  *copies*: distinct index IRIs (`S`, `S'`, `S''`, …) declared over
+  the same element set and linked by the ontology same-element-space
+  predicate — ontology data, not code.  Positional axis tags
+  (`C@1`-style) are rejected.  (§8)
+- **R-EQ-16** `view(x, I, I')` re-expresses a variable on a
+  same-element-space copy — a linear pass-through, the only
+  axis-moving construct.  There is no outer-product operator;
+  contraction pairing stays by exact IRI.  (§8)
+- **R-EQ-17** Kronecker deltas carry axis-copy identity; collapse
+  binds the delta side matching the reduction's axis.  (§19 — lands
+  with the first consumer: mixture EOS or Legendre Hessian)
 
 ## TOK — token model
 
