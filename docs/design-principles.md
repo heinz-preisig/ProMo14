@@ -551,14 +551,20 @@ generic framework carries no material-specific content.
   — conjugates (`∂U/∂x`), curvatures, content ratios — folded with
   geometry and carrier motion.  The library's goal is that **every
   quantity is a determination from the fundamental relation**.
+  The transformations themselves need no machinery: they are
+  ordinary equations in the var/expr graph — the library already
+  carries `H := U + p_term·V` (E_18), `A := U − T·S` (E_19),
+  `G := H − T·S` as authored content, and `ParDiff` is a
+  first-class expression node used throughout.
 - **The application layer injects empirical equations of state** to
   construct a material's surface.  The EOS is pluggable content —
   one generic framework serves all materials.
 - **Codegen differentiates symbolically:** derivatives of the
   surface are computed symbolically at generation time and inserted
   as functions into the emitted code.  Machinery-to-build:
-  `ParDiff` exists in the expression language as notation; nothing
-  yet evaluates it against an EOS tree.  The approach is generic
+  `ParDiff` is notation and codegen target today, but nothing
+  evaluates it against an EOS tree — emitted `par_diff(x, y)`
+  calls have no runtime definition.  The approach is generic
   and modular.
 
 Transport coefficients are the showcase: they share the
