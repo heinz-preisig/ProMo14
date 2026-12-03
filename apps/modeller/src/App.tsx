@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo, useReducer, useCallback, useRef } from 'react'
+import { useState, useEffect, useMemo, useReducer, useCallback, useRef, Fragment } from 'react'
+import type { ReactNode } from 'react'
 import { Stage, Layer, Line, Group, Rect } from 'react-konva'
 import type Konva from 'konva'
 import type { NodeType, ArcType, OpenArc } from './types'
@@ -28,7 +29,7 @@ import type { SceneObject } from './scene/types'
 
 const TOOLBAR_HEIGHT = 40
 const BOTTOM_BAR_HEIGHT = 24
-const PALETTE_WIDTH = 140
+const PALETTE_WIDTH = 176
 
 function reducer(state: AppState, cmd: Command): AppState {
   // console.log('Command:', cmd)
@@ -309,6 +310,49 @@ export default function App() {
       return { id: entity.iri, label: entity.label, fill: g?.fill ?? '#eee', stroke: g?.stroke ?? '#333', shape: g?.shape, dash: g?.strokeDash }
     }), [catalogue, behaviourEntityTypes])
 
+  // Palette tree (ruled 2026-12-03 — option A): the ontology's
+  // promo:parent hierarchy organises selection.  Interior entity types
+  // (transport groupings, lumped/distributed) are collapsible group
+  // headers; only behaviour-bearing leaves are selectable.  Nodes with
+  // no selectable descendants are pruned.
+  const paletteTree = useMemo(() => {
+    const all = catalogue.getBaseEntities()
+    const selectable = new Set(NODE_TYPES.map((t) => t.id))
+    const byIri = new Map(all.map((e) => [e.iri, e]))
+    const children = new Map<string, string[]>()
+    const roots: string[] = []
+    for (const e of all) {
+      if (e.parentIri && byIri.has(e.parentIri)) {
+        children.set(e.parentIri, [...(children.get(e.parentIri) ?? []), e.iri])
+      } else {
+        roots.push(e.iri)
+      }
+    }
+    const keep = new Set<string>()
+    const mark = (iri: string): boolean => {
+      let has = selectable.has(iri)
+      for (const c of children.get(iri) ?? []) {
+        if (mark(c)) has = true
+      }
+      if (has) keep.add(iri)
+      return has
+    }
+    roots.forEach(mark)
+    const labelOf = (iri: string) => byIri.get(iri)?.label ?? iri
+    const byLabel = (a: string, b: string) => labelOf(a).localeCompare(labelOf(b))
+    const sortKids = (iri: string): string[] =>
+      (children.get(iri) ?? []).filter((k) => keep.has(k)).sort(byLabel)
+    return {
+      roots: roots.filter((r) => keep.has(r)).sort(byLabel),
+      sortKids,
+      labelOf,
+    }
+  }, [catalogue, NODE_TYPES])
+
+  const nodeTypeByIri = useMemo(
+    () => new Map(NODE_TYPES.map((t) => [t.id, t])),
+    [NODE_TYPES])
+
   const ARC_TYPES = useMemo(() => catalogue.getArcTypes().map((arcType) => {
     const g = catalogue.getGraphicalDefinition(arcType.graphicalDefinitionIri!) as ArcGraphicalDefinition | undefined
     return { id: arcType.iri, label: arcType.label, stroke: g?.stroke ?? '#333', dash: g?.dash }
@@ -317,6 +361,17 @@ export default function App() {
   // --- Palette state (UI only, not part of model) ---
   const [activeNodeType, setActiveNodeType] = useState<NodeType>('https://w3id.org/promo#TypeA')
   const [activeArcType, setActiveArcType] = useState<ArcType>('https://w3id.org/promo#ArcType1')
+  // Palette search (option B) + collapsed group IRIs (expanded by default).
+  const [paletteSearch, setPaletteSearch] = useState('')
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
+  const toggleGroup = useCallback((iri: string) => {
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev)
+      if (next.has(iri)) next.delete(iri)
+      else next.add(iri)
+      return next
+    })
+  }, [])
   // §33 phantom pick: entity type the user imagines on a terminal's
   // missing end; the connection rules derive the contract's arc kind.
   const [phantomPeer, setPhantomPeer] = useState('')
@@ -667,6 +722,90 @@ export default function App() {
     return conn?.matchedTokens ?? []
   })()
 
+  // Palette rendering — recursive tree (option A) with search
+  // override (option B).  Group rows toggle collapse; selectable rows
+  // carry the type button.  Arrow clicks stopPropagation so collapsing
+  // never selects.
+  const renderNodeButton = (t: (typeof NODE_TYPES)[number], depth: number, arrow?: ReactNode) => {
+    const isActive = activeNodeType === t.id
+    return (
+      <button
+        key={t.id}
+        onClick={() => setActiveNodeType(t.id)}
+        style={{
+          fontSize: 12,
+          padding: '6px 8px',
+          textAlign: 'left',
+          cursor: 'pointer',
+          background: isActive ? '#fff' : '#e8e8e8',
+          border: isActive ? `2px solid ${t.stroke}` : '1px solid #bbb',
+          borderRadius: 4,
+          marginLeft: depth * 12,
+          width: `calc(100% - ${depth * 12}px)`,
+        }}
+      >
+        {arrow ?? <span style={{ display: 'inline-block', width: 12 }} />}
+        <span
+          style={{
+            display: 'inline-block',
+            width: t.shape === 'ellipse' || t.shape === 'halfCircle' ? 14 : 10,
+            height: t.shape === 'halfCircle' ? 7 : 10,
+            borderRadius: t.shape === 'diamond' || t.shape === 'rectangle' ? 1
+              : t.shape === 'halfCircle' ? '7px 7px 0 0'
+              : t.shape === 'roundedRectangle' ? 3 : '50%',
+            transform: t.shape === 'diamond' ? 'rotate(45deg)' : undefined,
+            background: t.shape === 'ring' ? 'transparent' : t.fill,
+            border: t.shape === 'ring'
+              ? `3px ${t.dash ? 'dashed' : 'solid'} ${t.stroke}`
+              : `1.5px ${t.dash ? 'dashed' : 'solid'} ${t.stroke}`,
+            borderBottom: t.shape === 'halfCircle' ? 'none' : undefined,
+            marginRight: 6,
+            verticalAlign: 'middle',
+          }}
+        />
+        {t.label}
+      </button>
+    )
+  }
+
+  const renderPaletteNode = (iri: string, depth: number): ReactNode => {
+    const t = nodeTypeByIri.get(iri)
+    const kids = paletteTree.sortKids(iri)
+    const collapsed = collapsedGroups.has(iri)
+    const arrow = kids.length
+      ? <span
+          onClick={(e) => { e.stopPropagation(); toggleGroup(iri) }}
+          style={{ cursor: 'pointer', display: 'inline-block', width: 12, fontSize: 10, color: '#666', userSelect: 'none' }}
+        >{collapsed ? '▸' : '▾'}</span>
+      : undefined
+    const row = t
+      ? renderNodeButton(t, depth, arrow ?? <span style={{ display: 'inline-block', width: 12 }} />)
+      : (
+        <div
+          key={iri}
+          onClick={() => kids.length && toggleGroup(iri)}
+          style={{
+            fontSize: 11,
+            fontWeight: 600,
+            color: '#555',
+            cursor: kids.length ? 'pointer' : 'default',
+            padding: '4px 2px',
+            marginLeft: depth * 12,
+            userSelect: 'none',
+          }}
+        >
+          {arrow ?? <span style={{ display: 'inline-block', width: 12 }} />}
+          {paletteTree.labelOf(iri)}
+        </div>
+      )
+    return (
+      <Fragment key={iri}>
+        {row}
+        {!collapsed && kids.map((k) => renderPaletteNode(k, depth + 1))}
+      </Fragment>
+    )
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}>
       {/* Top bar */}
@@ -769,50 +908,32 @@ export default function App() {
           }}
         >
           <strong style={{ fontSize: 12 }}>Palette</strong>
+          <input
+            value={paletteSearch}
+            onChange={(e) => setPaletteSearch(e.target.value)}
+            placeholder="Filter…"
+            style={{
+              fontSize: 12,
+              padding: '3px 6px',
+              border: '1px solid #bbb',
+              borderRadius: 4,
+              width: '100%',
+              boxSizing: 'border-box',
+            }}
+          />
           <div style={{ fontSize: 11, color: '#666', marginBottom: 4 }}>Select type, then click canvas</div>
-          {NODE_TYPES.map((t) => {
-            const isActive = activeNodeType === t.id
-            return (
-              <button
-                key={t.id}
-                onClick={() => setActiveNodeType(t.id)}
-                style={{
-                  fontSize: 12,
-                  padding: '6px 8px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  background: isActive ? '#fff' : '#e8e8e8',
-                  border: isActive ? `2px solid ${t.stroke}` : '1px solid #bbb',
-                  borderRadius: 4,
-                }}
-              >
-                <span
-                  style={{
-                    display: 'inline-block',
-                    width: t.shape === 'ellipse' || t.shape === 'halfCircle' ? 14 : 10,
-                    height: t.shape === 'halfCircle' ? 7 : 10,
-                    borderRadius: t.shape === 'diamond' || t.shape === 'rectangle' ? 1
-                      : t.shape === 'halfCircle' ? '7px 7px 0 0'
-                      : t.shape === 'roundedRectangle' ? 3 : '50%',
-                    transform: t.shape === 'diamond' ? 'rotate(45deg)' : undefined,
-                    background: t.shape === 'ring' ? 'transparent' : t.fill,
-                    border: t.shape === 'ring'
-                      ? `3px ${t.dash ? 'dashed' : 'solid'} ${t.stroke}`
-                      : `1.5px ${t.dash ? 'dashed' : 'solid'} ${t.stroke}`,
-                    borderBottom: t.shape === 'halfCircle' ? 'none' : undefined,
-                    marginRight: 6,
-                    verticalAlign: 'middle',
-                  }}
-                />
-                {t.label}
-              </button>
-            )
-          })}
+          {paletteSearch
+            ? NODE_TYPES
+                .filter((t) => t.label.toLowerCase().includes(paletteSearch.toLowerCase()))
+                .map((t) => renderNodeButton(t, 0))
+            : paletteTree.roots.map((iri) => renderPaletteNode(iri, 0))}
 
           <div style={{ marginTop: 8, borderTop: '1px solid #ccc', paddingTop: 8 }}>
             <strong style={{ fontSize: 12 }}>Arc type</strong>
             <div style={{ fontSize: 11, color: '#666', marginBottom: 4 }}>Select type, then connect nodes</div>
-            {ARC_TYPES.map((t) => {
+            {ARC_TYPES
+              .filter((t) => !paletteSearch || t.label.toLowerCase().includes(paletteSearch.toLowerCase()))
+              .map((t) => {
               const isActive = activeArcType === t.id
               return (
                 <button
