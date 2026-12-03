@@ -141,6 +141,26 @@ def test_add_incompatible_units():
     raise AssertionError("expected UnitError")
 
 
+def test_add_scalar_broadcasts():
+    # R-EQ-14: an index-free operand spreads over the other's axes —
+    # N is dimensionless [N], one a dimensionless scalar.
+    space = _space()
+    c = check(parse("N + one"), space)
+    assert c.indices == ["http://promo.example/index/N"]
+    c = check(parse("one + N"), space)
+    assert c.indices == ["http://promo.example/index/N"]
+
+
+def test_add_scalar_broadcast_requires_matching_units():
+    space = _space()
+    # rho is kg/m³, one is dimensionless — broadcast never rescues units
+    try:
+        check(parse("rho + one"), space)
+    except UnitError:
+        return
+    raise AssertionError("expected UnitError")
+
+
 def test_add_incompatible_indices():
     space = _space()
     # same units, different indices -> IndexStructureError

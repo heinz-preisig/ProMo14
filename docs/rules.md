@@ -80,6 +80,22 @@ Citation format in code reviews, tests, and commit messages:
 - **R-EQ-11** Equation records key on durable IRI.  Scripts must never
   match records by `internal_id` — the server mints numeric ids that
   diverge from display names.  (§58 lesson)
+- **R-EQ-12** `ParDiff` evaluation is a codegen-time act: the surface
+  is inlined from the defining equations in scope, differentiated by
+  the scalar-symbol chain rule with Kronecker collapse (δ collapses
+  shared-index reductions; indirect normaliser paths stay summed),
+  and rendered through the canonical path — never a runtime stub.
+  A surface variable with no defining equation in scope passes
+  through as opaque notation.  Non-differentiable constructs refuse
+  honestly; they never guess.  (§19 — `differentiate`/`evaluate`
+  tests)
+- **R-EQ-13** `NumericConstant`/`Number` nodes exist only in
+  machinery-derived trees; the parser never produces them, so
+  authored content stays purely symbolic (R-EQ-1 is unaffected).
+  (§19)
+- **R-EQ-14** An index-free operand in `+`/`−` broadcasts over the
+  other operand's axes; units must still match.  Non-scalar index
+  mismatch stays rejected.  (§19 — checker)
 
 ## TOK — token model
 

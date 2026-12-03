@@ -559,13 +559,49 @@ generic framework carries no material-specific content.
 - **The application layer injects empirical equations of state** to
   construct a material's surface.  The EOS is pluggable content —
   one generic framework serves all materials.
-- **Codegen differentiates symbolically:** derivatives of the
-  surface are computed symbolically at generation time and inserted
-  as functions into the emitted code.  Machinery-to-build:
-  `ParDiff` is notation and codegen target today, but nothing
-  evaluates it against an EOS tree — emitted `par_diff(x, y)`
-  calls have no runtime definition.  The approach is generic
-  and modular.
+- **Codegen differentiates symbolically** (machinery built
+  2026-12-03): at assembly time `ParDiff(U, n)` is evaluated against
+  the defining equations in scope — the surface is inlined by
+  substitution (`evaluate.substitute`, cycle-guarded), differentiated
+  (`differentiate.differentiate`), and the derived tree replaces the
+  differential node.  Blocks carrying evaluated trees render through
+  the canonical path (`canonical.to_syntax` → check → render) —
+  never a runtime stub.  The semantics:
+
+  - **Scalar-symbol chain rule with Kronecker collapse.**  Variables
+    are atomic symbols regardless of index structure; every quantity
+    other than the differentiated component is held constant — which
+    *is* the partial derivative.  For an indexed differentiation
+    variable, bare occurrences yield a Kronecker delta that
+    propagates linearly through the chain rule and collapses any
+    enclosing `reduceSum` over a shared index (`Σᵢ δᵢₖ hᵢ = hₖ`),
+    while indirect dependence through normaliser sums
+    (`∂n_tot/∂n_k = 1`, no delta) stays summed.  This is what
+    mixtures require: `d/dn Σ n·ln(n/Σn)` separates into the
+    collapsed direct part and the rank-one indirect part —
+    numerically verified against finite differences *and* the closed
+    form `mu = ln(chi)` to 1e-9.  Products distribute over
+    additions before the collapse split so mixed factors separate
+    correctly; uncollapsed deltas resolve to the identity diagonal.
+  - **`NumericConstant` is a derived-only canonical node.**
+    Differentiation is irreducibly constant-producing (`dx/dx = 1`,
+    the 2 in `d√x`, `ln 10` in `d log`).  The parser cannot express
+    literals, so authored content stays purely symbolic (R-EQ-1
+    untouched); derived trees re-enter the pipeline as syntax
+    through the machinery-only `Number` node.
+  - **Scalar broadcast in addition.**  The indirect part of a
+    collapsed derivative is a scalar beside indexed direct terms;
+    an index-free operand in `+`/`−` spreads over the other's axes
+    (units must still match).  Every emit target broadcasts scalars
+    natively.
+  - **Opaque notation passes through.**  `ParDiff(H, n)` where `H`
+    has no defining equation in scope stays unevaluated — the
+    sanctioned instantiation-data workflow (`h` as a valued
+    parameter).  Silently differentiating a terminal to zero would
+    be wrong every time.
+  - **Honest refusals:** `max`/`min` kinks, integrals, root solves,
+    index products, and differentials introduced through definition
+    chains raise rather than guess.
 
 Transport coefficients are the showcase: they share the
 skeleton
