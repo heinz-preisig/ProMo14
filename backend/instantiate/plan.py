@@ -193,6 +193,12 @@ class PlanBlock:
     #: artefact's own content; non-empty = a `comp/inner` instance
     #: path.  Emission grouping only — scheduling stays global.
     occurrence: str = ""
+    #: §19 evaluated canonical RHS: present when codegen-time
+    #: differentiation rewrote ``ParDiff`` nodes against the defining
+    #: equations in scope.  Derived trees carry ``NumericConstant``
+    #: nodes (unparseable as source), so emitters must render this
+    #: tree through the canonical path instead of re-parsing ``rhs``.
+    evaluated: Any = None
 
 
 @dataclass
@@ -265,7 +271,8 @@ def plan(report: Instantiation, sched: Schedule,
          values: Optional[Dict[Tuple[str, str], Dict[str, Any]]] = None,
          canonicals: Optional[Dict[str, Any]] = None,
          occurrences: Optional[List[Dict[str, Any]]] = None,
-         variables: Optional[Dict[str, VarInfo]] = None
+         variables: Optional[Dict[str, VarInfo]] = None,
+         evaluated: Optional[Dict[str, Any]] = None
          ) -> CodePlan:
     """Lower an instantiation report + schedule into a CodePlan.
 
@@ -290,6 +297,7 @@ def plan(report: Instantiation, sched: Schedule,
          "pins": o.get("pins", {})}
         for o in (occurrences or []) if not o.get("cycle")]
     canonicals = canonicals or {}
+    evaluated = evaluated or {}
     # element-class selectors: sub-index IRI → its element set, so a
     # fill-pattern segment can name a sub-index and match the members
     # (docs/value-fill.md).
@@ -714,6 +722,7 @@ def plan(report: Instantiation, sched: Schedule,
                     (b.occurrence, b.entity_type), {}),
                 guess=needs_guess,
                 alias_of=alias_of,
+                evaluated=evaluated.get(b.equation),
                 # §22 Option A: ownership is the instantiation's, not
                 # element-inferred — a bound boundary arc (host-IRI)
                 # stays inside the occurrence's extent.

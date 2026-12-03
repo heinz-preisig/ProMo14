@@ -1351,6 +1351,39 @@ def _emit_space():
                         expression_definition_network="")
 
 
+def test_render_rhs_evaluated_pardiff_emits_derived_math():
+    """§19 wiring end to end: a block whose canonical tree was
+    evaluated at assembly time renders the *derived* expression —
+    never a ``par_diff`` runtime stub.  The EOS here is ``U := m*m``
+    (dimensionless fixture units), ``mu = ParDiff(U, m)`` evaluates
+    to ``2·m``-form math carrying machinery NumericConstants."""
+    from backend.equation.evaluate import evaluate_pardiffs
+    from backend.equation.canonical import (
+        PARTIAL_DERIVATIVE, from_checked, to_syntax)
+    from backend.equation.checker import check
+    from backend.equation.parser import parse
+
+    space = _emit_space()
+    energy = from_checked(check(parse("V_1 * V_1"), space), space)
+    defs = {"ir:U": energy}
+    tree = Expression(
+        PARTIAL_DERIVATIVE,
+        (VariableReference("ir:U"), VariableReference(_var("m"))))
+    evaluated = evaluate_pardiffs(tree, defs)
+    assert not isinstance(evaluated, Expression) \
+        or evaluated.operation_iri != PARTIAL_DERIVATIVE
+
+    block = PlanBlock(
+        entity_type="et", equation="e:mu", lhs="v:mu",
+        lhs_instance="v:mu@et", rhs="ParDiff(U, m)",
+        evaluated=evaluated)
+    src = _Python().render_rhs(block, space, {})
+    assert "par_diff" not in src
+    # d(m·m)/dm = 1·m + m·1, simplified to m + m — correct derived
+    # math through the canonical path, no runtime stub.
+    assert src == "V_1 + V_1"
+
+
 def test_render_rhs_uses_equation_network():
     """Stored ``promo:rhs`` text is scope-relative to the equation's
     authoring network — bare labels stay local.  The emit path

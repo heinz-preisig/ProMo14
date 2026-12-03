@@ -287,7 +287,7 @@ def port_satisfaction_endpoint(
     store = get_store()
     model_graph = resolve_graph(store, graph_iri)
     library, assignment_graph = _model_dependencies(model_graph, vars)
-    variables, equations, _idx, var_labels, _c = _vars_collect(
+    variables, equations, _idx, var_labels, _c, _ev = _vars_collect(
         store, library)
     assignments = _assignments_collect(
         store, assignment_graph, var_labels)

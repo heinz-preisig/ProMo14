@@ -41,8 +41,8 @@ from .compile_space import BOUND_KINDS, CompileSpace
 from .errors import IndexStructureError, UnitError, VarError
 from .syntax import (
     Add, Call, Expand, Group, IndexPreservingProduct, Instantiate, Integral,
-    MaxMin, Node, ParDiff, Power, Product, ReduceSum, Root, TotalDiff,
-    UFunc, Var,
+    MaxMin, Node, Number, ParDiff, Power, Product, ReduceSum, Root,
+    TotalDiff, UFunc, Var,
 )
 from .units import Units
 
@@ -204,6 +204,16 @@ def check(node: Node, space: CompileSpace, lhs: Optional[Var] = None) -> Checked
             incidence=frozenset([var.iri]) if var.iri else frozenset(),
         )
 
+    if isinstance(node, Number):
+        # Machinery-derived literal (never parsed from authored
+        # source) — dimensionless, index-free, no incidence.
+        return Checked(
+            node=node,
+            units=Units(),
+            indices=[],
+            label=space.new_temp(),
+        )
+
     if isinstance(node, Group):
         inner = check(node.body, space, lhs)
         return Checked(
@@ -219,19 +229,31 @@ def check(node: Node, space: CompileSpace, lhs: Optional[Var] = None) -> Checked
         left = check(node.left, space, lhs)
         right = check(node.right, space, lhs)
         units = left.units + right.units  # UnitError on mismatch (old order)
+        indices = left.indices
         if left.index_set() != right.index_set():
-            raise IndexStructureError(
-                "add incompatible index structures %s %s %s"
-                % (
-                    space.pretty_index_list(left.indices),
-                    node.op,
-                    space.pretty_index_list(right.indices),
+            # Scalar broadcast: an index-free operand spreads over the
+            # other's axes — mathematically the same value at every
+            # element, and every emit target broadcasts scalars
+            # natively.  Forced by the differentiation algebra: the
+            # indirect (rank-one) part of a collapsed derivative is a
+            # scalar while the direct part is indexed.
+            if not left.indices:
+                indices = right.indices
+            elif not right.indices:
+                indices = left.indices
+            else:
+                raise IndexStructureError(
+                    "add incompatible index structures %s %s %s"
+                    % (
+                        space.pretty_index_list(left.indices),
+                        node.op,
+                        space.pretty_index_list(right.indices),
+                    )
                 )
-            )
         return Checked(
             node=node,
             units=units,
-            indices=left.indices,
+            indices=indices,
             label=space.new_temp(),
             incidence=left.incidence | right.incidence,
             children=[left, right],

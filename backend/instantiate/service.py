@@ -885,7 +885,35 @@ def _vars_collect(store, vars_graph: Optional[str]):
                     canonicals[eq_iri] = read_rhs_expression(g, eq_node)
                 except VarError:
                     pass
-    return variables, equations, indices, labels, canonicals
+    # §19 codegen differentiation: evaluate ParDiff nodes against the
+    # defining equations in scope.  Definitions are keyed by lhs
+    # variable; the index resolver reads declared index structures.
+    # Trees that change are the evaluated set — blocks carrying them
+    # render through the canonical path (derived trees contain
+    # NumericConstant nodes, unparseable as source).  Evaluation
+    # failures leave the tree untouched: an unevaluated ParDiff is the
+    # legacy notation path, never a silent wrong answer.
+    from backend.equation.evaluate import evaluate_pardiffs
+    definitions = {
+        eq.lhs: canonicals[eq_iri]
+        for eq_iri, eq in equations.items()
+        if eq_iri in canonicals and eq.lhs
+    }
+    index_of = {
+        iri: frozenset(v.index_structures)
+        for iri, v in variables.items()
+    }
+    evaluated: Dict[str, Argument] = {}
+    for eq_iri, tree in canonicals.items():
+        try:
+            result = evaluate_pardiffs(
+                tree, definitions,
+                lambda iri: index_of.get(iri, frozenset()))
+        except VarError:
+            continue
+        if result != tree:
+            evaluated[eq_iri] = result
+    return variables, equations, indices, labels, canonicals, evaluated
 
 
 def _ic_needs(report, canonicals: Dict[str, Argument],
@@ -987,7 +1015,7 @@ def _merged_arc_key(k: str, occ: Dict[str, Any],
 def _occurrence_contexts(store, model_graph, occurrences,
                          variables, equations,
                          indices, assignments, labels, canonicals,
-                         dist, arcs=None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+                         dist, arcs=None, evaluated=None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """§22 per-occurrence context merge.
 
     Each referenced-composite occurrence resolves its content under
@@ -1023,12 +1051,14 @@ def _occurrence_contexts(store, model_graph, occurrences,
         # var/expr + assignment scope: the submodel's pins re-pointed
         # by the occurrence's override map
         lib2, asg2 = _model_dependencies(sub_graph, ov.get("library"))
-        v2, e2, i2, l2, c2 = _vars_collect(store, lib2)
+        v2, e2, i2, l2, c2, ev2 = _vars_collect(store, lib2)
         variables.update(v2)
         equations.update(e2)
         indices.update(i2)
         labels.update(l2)
         canonicals.update(c2)
+        if evaluated is not None:
+            evaluated.update(ev2)
         assignments.update(
             _assignments_collect(store, asg2, labels))
 
@@ -1228,7 +1258,7 @@ def _assemble_instantiation(graph_iri: str, vars: Optional[str],
     nodes, arcs, sub_indices, parents, temporal_types, labels, occurrences = _collect(
         store, model_graph)
 
-    variables, equations, indices, var_labels, canonicals = \
+    variables, equations, indices, var_labels, canonicals, evaluated = \
         _vars_collect(store, library)
     labels.update(var_labels)
     token_parents, token_kinds = _token_taxonomy(store, model_graph)
@@ -1255,7 +1285,7 @@ def _assemble_instantiation(graph_iri: str, vars: Optional[str],
     occ_ctx, cell_source = _occurrence_contexts(
         store, model_graph, occurrences,
         variables, equations, indices, assignments,
-        labels, canonicals, dist, arcs)
+        labels, canonicals, dist, arcs, evaluated=evaluated)
     dist = occ_ctx["dist"]
 
     species_index = _species_index_iri(store, model_graph) \
@@ -1322,7 +1352,8 @@ def _assemble_instantiation(graph_iri: str, vars: Optional[str],
     # extents and role partition.  Both surface in the shared report.
     cp = plan(report, sched, inc, equations, indices,
               values=values, canonicals=canonicals,
-              occurrences=occurrences, variables=variables)
+              occurrences=occurrences, variables=variables,
+              evaluated=evaluated)
     report.problems.extend(structural_diagnostics(cp))
     return _Assembly(
         store=store, model_graph=model_graph, library=library,
@@ -1963,7 +1994,7 @@ def entity_variables(
     store = get_store()
     model_graph = resolve_graph(store, graph_iri)
     library, assignment_graph = _model_dependencies(model_graph, vars)
-    variables, equations, _idx, var_labels, _c = _vars_collect(
+    variables, equations, _idx, var_labels, _c, _ev = _vars_collect(
         store, library)
     assignments = _assignments_collect(
         store, assignment_graph, var_labels)

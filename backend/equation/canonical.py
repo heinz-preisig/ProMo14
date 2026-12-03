@@ -244,6 +244,60 @@ def to_source(argument: Argument, space: CompileSpace) -> str:
     raise VarError("canonical expression: unknown operation IRI %s" % operation)
 
 
+def to_syntax(argument: Argument, space: CompileSpace):
+    """Convert a canonical tree back to a ``syntax.Node`` tree.
+
+    Inverse of ``from_checked`` — needed so machinery-derived trees
+    (evaluated ``PartialDerivative`` results carrying
+    ``NumericConstant`` nodes, hence unparseable as source text) can
+    flow through the existing check/render pipeline.  ``Number`` nodes
+    appear exactly where the canonical tree holds constants; the
+    parser still never produces them, so authored content is
+    unaffected.
+    """
+    from . import syntax as sx
+    from .symbols import DEFAULT_TABLE
+
+    if isinstance(argument, NumericConstant):
+        return sx.Number(argument.value)
+    if isinstance(argument, VariableReference):
+        return sx.Var(_variable_source(argument, space))
+    if isinstance(argument, IndexReference):
+        return sx.Var(space.index_alias(argument.iri))
+
+    args = [to_syntax(child, space) for child in argument.arguments]
+    operation = argument.operation_iri
+    if operation in (ADD, SUBTRACT):
+        return sx.Add("+" if operation == ADD else "-", args[0], args[1])
+    if operation == EXPAND_PRODUCT:
+        return sx.Expand(args[0], args[1])
+    if operation == INDEX_PRESERVING_PRODUCT:
+        return sx.IndexPreservingProduct(args[0], args[1])
+    if operation == POWER:
+        return sx.Power(args[0], args[1])
+    if operation == INSTANTIATE:
+        return sx.Instantiate(args[0])
+    if operation == DEFINITE_INTEGRAL:
+        return sx.Integral(args[0], args[1], args[2], args[3])
+    if operation == PRODUCT_OVER_INDEX:
+        return sx.Product(args[0], args[1])
+    if operation == SUM_OVER_INDEX:
+        return sx.ReduceSum(args[0], args[1])
+    if operation == SOLVE_ROOT:
+        return sx.Root(args[0])
+    if operation == TOTAL_DERIVATIVE:
+        return sx.TotalDiff(args[0], args[1])
+    if operation == PARTIAL_DERIVATIVE:
+        return sx.ParDiff(args[0], args[1])
+
+    name = _operation_name(operation)
+    if name in DEFAULT_TABLE.maxmin:
+        return sx.MaxMin(name, args[0], args[1])
+    if name in DEFAULT_TABLE.ufuncs:
+        return sx.UFunc(name, args[0])
+    raise VarError("canonical expression: unknown operation IRI %s" % operation)
+
+
 def _children(children: list[Checked], space: CompileSpace) -> Tuple[Argument, ...]:
     return tuple(from_checked(child, space) for child in children)
 

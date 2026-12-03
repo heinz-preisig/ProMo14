@@ -400,7 +400,17 @@ class Dialect:
             eq_network,
             space.table, space.accessible_networks,
             space.network_tree)
-        checked = check(parse(block.rhs), check_space, lhs)
+        if block.evaluated is not None:
+            # §19 evaluated canonical tree — the ParDiff nodes were
+            # differentiated away at plan time.  Derived trees carry
+            # NumericConstant nodes, which the parser cannot express,
+            # so they re-enter the pipeline as syntax directly.
+            from backend.equation.canonical import to_syntax
+            checked = check(
+                to_syntax(block.evaluated, check_space), check_space,
+                lhs)
+        else:
+            checked = check(parse(block.rhs), check_space, lhs)
         rnd = Renderer(check_space, self.target, lhs=lhs.name,
                        names=names, sparse=self.sparse_names)
         src = rnd.render(checked)

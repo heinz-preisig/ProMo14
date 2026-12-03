@@ -37,8 +37,8 @@ from .compile_space import CompileSpace
 from .errors import VarError
 from .syntax import (
     Add, Call, Expand, Group, IndexPreservingProduct, Instantiate, Integral,
-    MaxMin, ParDiff, Power, Product, ReduceSum, Root, TotalDiff, UFunc,
-    Var,
+    MaxMin, Number, ParDiff, Power, Product, ReduceSum, Root, TotalDiff,
+    UFunc, Var,
 )
 
 TARGETS = ("python", "matlab", "julia", "latex")
@@ -381,6 +381,11 @@ class Renderer:
                     and node.name != self.lhs):
                 return var.value
             return self._var_name(node)
+
+        if isinstance(node, Number):
+            # Machinery-derived literal — renders as the target
+            # language's numeric literal in every dialect.
+            return node.value
 
         if isinstance(node, Group):
             inner = self.render(ch[0])

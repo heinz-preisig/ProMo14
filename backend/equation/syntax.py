@@ -18,6 +18,21 @@ class Var:
 
 
 @dataclass(frozen=True)
+class Number:
+    """A numeric literal — **never produced by the parser**.
+
+    The expression language is purely symbolic by ruling (R-EQ):
+    authored equations carry no numeric literals.  This node exists
+    exclusively so *machinery-derived* trees (symbolic differentiation
+    is irreducibly constant-producing) can flow through the check and
+    render pipeline; ``to_syntax`` emits it for canonical
+    ``NumericConstant`` nodes.  Write-path content never contains it
+    because the parser cannot express it.
+    """
+    value: str
+
+
+@dataclass(frozen=True)
 class Group:
     """Parenthesised expression — kept so token streams round-trip exactly."""
     body: "Node"
@@ -133,6 +148,7 @@ class Call:
 
 
 Node = Union[
-    Var, Group, Add, Expand, IndexPreservingProduct, Power, Instantiate,
+    Var, Number, Group, Add, Expand, IndexPreservingProduct, Power,
+    Instantiate,
     Integral, Product, Root, MaxMin, TotalDiff, ParDiff, ReduceSum, UFunc, Call,
 ]
