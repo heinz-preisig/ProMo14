@@ -21,6 +21,13 @@ dev = [
     "pytest>=8.0",
     "httpx>=0.27",
 ]
+ocr = [
+    # Python wrapper for the system Tesseract executable used in the
+    # offline data-curation workflow.  Ubuntu also needs the
+    # tesseract-ocr and ocrmypdf apt packages.
+    "pytesseract>=0.3.13",
+    "pillow>=11.0",
+]
 
 [tool.uv]
 package = false
