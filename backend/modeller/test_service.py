@@ -693,3 +693,24 @@ def test_put_clamps_layout_to_panel(client):
     root = next(c for c in got["composites"] if c["treeId"] == 0)
     assert root["layout"]["1"] == {"x": 580.0, "y": -280.0}
     assert root["layout"]["ancestor-9"] == {"x": -700.0, "y": 0.0}
+
+
+def test_put_assigns_positions_to_children_missing_layout(client):
+    """Script-written documents may add children without layout entries
+    (charge-5/6/7 nodes 18-21, 2026-12-03).  PUT must assign in-panel
+    positions so nothing falls back to the unbounded frontend row.
+    Positions must not collide with existing entries."""
+    doc = _doc()
+    root = doc["composites"][0]
+    # children 1 and 2 have positions in _doc(); add a third without one
+    root["children"].append({"id": 4})
+    assert client.put("/api/modeller/model", json=doc).status_code == 200
+    got = client.get(f"/api/modeller/model?graph={MODEL}").json()
+    root_out = next(c for c in got["composites"] if c["treeId"] == 0)
+    pos = root_out["layout"]["4"]
+    assert abs(pos["x"]) <= 580.0 and abs(pos["y"]) <= 280.0
+    # no collision with the pre-existing entries
+    for k in ("1", "2"):
+        other = root_out["layout"][k]
+        assert abs(pos["x"] - other["x"]) >= 55.0 \
+            or abs(pos["y"] - other["y"]) >= 55.0

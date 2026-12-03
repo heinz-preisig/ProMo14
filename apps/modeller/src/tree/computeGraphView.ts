@@ -1,6 +1,6 @@
 import type { Tree, ModelNode, ModelArc, GraphView, VisibleNode, VisibleArc, VisibleArcType, OpenArc, Knot } from '../types'
 import { TreeOps } from './Tree'
-import { MARGIN_X_LEFT, MARGIN_X_RIGHT, MARGIN_TOP, CONNECTOR_Y } from '../scene/panel'
+import { MARGIN_X_LEFT, MARGIN_X_RIGHT, MARGIN_TOP, CONNECTOR_Y, PANEL, STORED_INSET } from '../scene/panel'
 
 /**
  * Compute a GraphView for the given tree node.
@@ -44,13 +44,22 @@ export function computeGraphView(
   }
 
   // --- Center panel: children of current tree node ---
+  // Fallback for children without a stored position: row-wrapped grid
+  // inside the panel — never spill into the margins.  The backend
+  // assigns positions on write (backend/modeller/service.py
+  // _complete_layout); this is defence in depth for legacy data.
   const children = viewNode.children
-  const centerStartX = -((children.length - 1) * 100) / 2
+  const fbX = PANEL.right - STORED_INSET
+  const fbY = PANEL.bottom - STORED_INSET
+  const fbStep = 110
+  const fbCols = Math.max(1, Math.floor((2 * fbX) / fbStep) + 1)
   children.forEach((childId: number, i: number) => {
     const child = tree.nodes.get(childId)!
     const isLeaf = child.iri !== undefined
     const id = String(childId)
-    const pos = getPosition(viewNodeId, id, centerStartX + i * 100, 0)
+    const pos = getPosition(viewNodeId, id,
+      -fbX + (i % fbCols) * fbStep,
+      -fbY + Math.floor(i / fbCols) * fbStep)
     const modelNode = isLeaf ? modelNodes.get(child.iri!) : undefined
     const visibleNode: VisibleNode = {
       id,

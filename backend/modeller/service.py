@@ -456,12 +456,47 @@ def _clamp_layout(composites: List["CompositeDoc"]) -> None:
             p["y"] = max(-yb, min(yb, p.get("y", 0.0)))
 
 
+_LAYOUT_STEP = 110.0  # grid spacing — comfortably exceeds the widest leaf glyph
+
+
+def _complete_layout(composites: List["CompositeDoc"]) -> None:
+    """Assign in-panel positions to children lacking a layout entry.
+
+    Script-written documents (and any client that adds children without
+    positions) otherwise leave the frontend fallback to spread them
+    across an unbounded row — outside the dedicated panel.  Positions
+    are grid slots filled top-left first, skipping slots already
+    occupied by existing entries."""
+    xb, yb = PANEL_X - PANEL_INSET, PANEL_Y - PANEL_INSET
+    for c in composites:
+        missing = [ch for ch in c.children if str(ch.id) not in c.layout]
+        if not missing:
+            continue
+        taken = [(p.get("x", 0.0), p.get("y", 0.0))
+                 for k, p in c.layout.items() if str(k).isdigit()]
+        cols = max(1, int(2 * xb // _LAYOUT_STEP) + 1)
+        rows = max(1, int(2 * yb // _LAYOUT_STEP) + 1)
+        slots = [(-xb + ci * _LAYOUT_STEP, -yb + r * _LAYOUT_STEP)
+                 for r in range(rows) for ci in range(cols)]
+
+        def free(slot: tuple) -> bool:
+            return all(abs(slot[0] - tx) >= _LAYOUT_STEP / 2
+                       or abs(slot[1] - ty) >= _LAYOUT_STEP / 2
+                       for tx, ty in taken)
+
+        for ch in missing:
+            slot = next((s for s in slots if free(s)), (0.0, 0.0))
+            c.layout[str(ch.id)] = {"x": slot[0], "y": slot[1]}
+            taken.append(slot)
+
+
 @router.put("/model", response_model=ModelDocument)
 def put_model(
     doc: ModelDocument,
     graph_iri: Optional[str] = Depends(editable_param),
 ) -> ModelDocument:
     """Replace the artefact graph's model content with ``doc``."""
+    _complete_layout(doc.composites)
     _clamp_layout(doc.composites)
     store = get_store()
     graph = resolve_graph(store, graph_iri)
