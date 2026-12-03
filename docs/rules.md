@@ -137,11 +137,20 @@ Citation format in code reviews, tests, and commit messages:
   artefact-graph.  Referenced artefacts render read-only with strict
   declared-port boundary; copy/dissolve is private editable reuse.
   (§12)
-- **R-MOD-8** Physical quantities derive from the base relation
-  `U(S, V, n, qel, …)`; only kinetic datums (bulk `v`, diffusivity,
-  relaxation, carrier density) are primitive.  Chemical potentials are
-  concentration-dependent — `mu := mu0 + R·T·ln(chi)`; constant-mu
-  shortcuts are ruled out.  (§19)
+- **R-MOD-8** Mathematical physics is the foundation in every
+  discipline: contact geometry — `U(S, V, n, qel, …)` in natural
+  variables — for thermodynamics, Hamiltonian/Lagrangian structure
+  for mechanics.  Material properties are formulated from the energy
+  surface through Legendre transformation and differentiation.
+  `V` and `n` are never transformed away (the mass–space
+  connection); no ensemble switching.  Empirical equations of state
+  are application-injected content, never part of the generic
+  framework.  (§19)
+- **R-MOD-9** Only kinetic datums (bulk `v`, diffusivity,
+  relaxation, carrier density) are primitive; everything else is a
+  recorded derivation.  Chemical potentials are concentration-
+  dependent by construction (`mu := mu0 + R·T·ln(chi)`);
+  constant-mu shortcuts are ruled out.  (§19)
 
 ## ART — artefacts & persistence
 

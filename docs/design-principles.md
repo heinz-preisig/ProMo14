@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-12-02.
+Living — realigned to rulings through 2026-12-03.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -530,13 +530,38 @@ basis-vector projection or algebraic fragment does not.
   Leave it inline — named fragments multiply the variable count
   without adding meaning.
 
-## 19. Physical quantities derive from the base relation; only kinetic data are primitive
+## 19. Mathematical physics is the foundation; empirical models are application content
 
-Ruled in principle 2026-11-25 (BL §57): the library's goal is
-that **every quantity is a determination from the fundamental
-relation** `U(S, V, n, qel, …)` — conjugates (`∂U/∂x`),
-curvatures, content ratios — folded with geometry and carrier
-motion.  Transport coefficients are the showcase: they share the
+Ruled in principle 2026-11-25 (BL §57), consolidated and extended
+2026-12-03: the framework's physics rests on **contact geometry** —
+the fundamental relation `U(S, V, n, qel, …)` for thermodynamics,
+the Hamiltonian/Lagrangian structure for mechanics — in **every**
+discipline.  Empirical models enter only at application time; the
+generic framework carries no material-specific content.
+
+- **Natural variables stay** (user-ruled 2026-12-03): `U` and `S`
+  are exchangeable representations, but `V` and `n` are never
+  transformed away — they are the clean connection between mass and
+  space, and the dynamic model's state *is* the inventory of the
+  control volumes.  No ensemble switching to intensive coordinates;
+  Legendre transformation belongs to property *derivation*, not to
+  representation.
+- **The pattern:** material properties are formulated from the
+  energy surface through Legendre transformation and differentiation
+  — conjugates (`∂U/∂x`), curvatures, content ratios — folded with
+  geometry and carrier motion.  The library's goal is that **every
+  quantity is a determination from the fundamental relation**.
+- **The application layer injects empirical equations of state** to
+  construct a material's surface.  The EOS is pluggable content —
+  one generic framework serves all materials.
+- **Codegen differentiates symbolically:** derivatives of the
+  surface are computed symbolically at generation time and inserted
+  as functions into the emitted code.  Machinery-to-build:
+  `ParDiff` exists in the expression language as notation; nothing
+  yet evaluates it against an EOS tree.  The approach is generic
+  and modular.
+
+Transport coefficients are the showcase: they share the
 skeleton
 
     k = (content-per-effort density — a ∂U-response, from U)
@@ -559,11 +584,13 @@ ionic `kEl := F²·inv(R·T)·Σ z²·D·c` are all the same form.
   the constants themselves (`R := Boltz·Avo`,
   `F := Avo·const_e`).
 
-- **Amendment (user-ruled 2026-12-02): chemical potentials are
-  concentration-dependent — the mixing entropy is not optional
-  physics.**  `mu := mu0 + R·T·ln(chi)` with `chi` the per-node
-  mole fraction — the ideal-mixture fragment of the entropy of
-  mixing in `U`, the honest path over a classical shortcut.
+- **Corollary (user-ruled 2026-12-02, elevated 2026-12-03):
+  chemical potentials are concentration-dependent by construction.**
+  `mu = ∂U/∂n` is a function of `n` — the intensive measure
+  inherits composition dependence from the differentiation itself;
+  constant-`mu` is not a simplification of the right equation but
+  a refusal to differentiate.  The ideal-mixture fragment gives
+  `mu := mu0 + R·T·ln(chi)` with `chi` the per-node mole fraction.
   *Rationale (the battery conviction):* with constant `mu`,
   species redistribution costs nothing, so an electrolyte's
   internal potential field is a free degree of freedom that
