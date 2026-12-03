@@ -9,7 +9,7 @@ everything added since.
 | Tier | Contents | Edit rule |
 |------|----------|-----------|
 | **A — Records** | `session-handoff-*`, `*-design-discussion-*`, `ADR-*`, `*-review-*`, `*-ticket.md`, dated status snapshots | **Append-only, never rewritten.** When superseded, add *one* banner line at the top (`> **Superseded:** §N of design-principles.md (ruled YYYY-MM-DD)`) and stop. The old phrasing *is* the history. |
-| **B — Living truth** | `design-principles.md`, `concepts-and-architecture.md`, `*-overview.md`, `*-status.md`, normative contracts (`value-cells`, `value-fill`, `versioning-and-session-design`, `equation-context-contract`, `modeller-gestures`) | **Body reads as current truth.** A superseded claim is rewritten, not stacked with corrections; traceability moves to a paragraph-level `(amended YYYY-MM-DD)` marker. Each carries a header line `Living — realigned to rulings through YYYY-MM-DD`. |
+| **B — Living truth** | `rules.md`, `design-principles.md`, `concepts-and-architecture.md`, `*-overview.md`, `*-status.md`, normative contracts (`value-cells`, `value-fill`, `versioning-and-session-design`, `equation-context-contract`, `modeller-gestures`) | **Body reads as current truth.** A superseded claim is rewritten, not stacked with corrections; traceability moves to a paragraph-level `(amended YYYY-MM-DD)` marker. Each carries a header line `Living — realigned to rulings through YYYY-MM-DD`. |
 | **C — User guidance** | `problem-catalogue.md`, `what-am-i-authoring.md`, `worked-example.md` | **Derives from Tier B, may never contradict it.** Guarded mechanically (`test_problem_catalogue_coverage`). |
 
 ## Stepping back
@@ -40,9 +40,11 @@ The chain is always: **ruling → record → commit.**
 
 ## Where things are
 
+- The enforceable contract → `rules.md` (normative extract, citable
+  rule IDs; audited by the design-review workflow)
 - Concepts, artefact model, pipeline, worked example →
   `concepts-and-architecture.md`, `worked-example.md`
-- Rulings and open gaps → `design-principles.md` (+ `## Open
+- Rulings, rationale and open gaps → `design-principles.md` (+ `## Open
   deviations / known gaps` at its foot)
 - Per-tool state → `docs/<tool>-overview.md` + `docs/<tool>-status.md`
 - Problem causes/remedies → `problem-catalogue.md`

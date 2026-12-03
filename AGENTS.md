@@ -1,10 +1,13 @@
 # ProMo14 — agent bootstrap
 
-**Read `docs/design-principles.md` first.**  It records the suite's
-global ideas and deliberate deviations from mainstream modelling —
-symbolic-only equations, semantics-in-ontology, the three-layer token
-model, artefact-line graph architecture.  The rationale lives there;
-enforcement lives in the ontology and the test suite.
+**Read `docs/rules.md` first** — the normative extract: numbered,
+enforceable rules (`R-ONT-1`…`R-PROC-7`) citable in reviews, tests
+and commits.  Then `docs/design-principles.md` for the *why*: the
+suite's global ideas and deliberate deviations from mainstream
+modelling — symbolic-only equations, semantics-in-ontology, the
+three-layer token model, artefact-line graph architecture.  The
+rationale lives in the principles doc; enforcement lives in the
+rules, the ontology, and the test suite.
 
 ## Environment
 
@@ -43,9 +46,9 @@ enforcement lives in the ontology and the test suite.
 ## Design review
 
 Run `.devin/workflows/design-review.md` on a regular cadence (~weekly
-or every ~10 semantic commits): audits the repo against
-`design-principles.md`, keeps the principles doc refined, and
-realigns the living docs.
+or every ~10 semantic commits): audits the repo against `rules.md`
+and `design-principles.md`, keeps both refined and mutually
+consistent, and realigns the living docs.
 
 ## Docs
 

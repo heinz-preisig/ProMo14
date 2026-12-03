@@ -1,0 +1,223 @@
+# Rules — ProMo suite
+
+Living — realigned to rulings through 2026-12-03.
+
+**The normative extract.** Every rule below is imperative, citable by
+ID, and — where machinery exists — enforced by a guard or test named
+in the margin.  Rationale, history, and rejected alternatives live in
+`design-principles.md` (§ references below); this document carries
+only *what must hold*.  If a rule here contradicts a principle entry,
+the rule is stale — fix it in the same commit as the ruling that
+moved.  Format discipline: one line per rule, no narrative, no dates
+except in citations; bloat and vagueness are review findings.
+
+Citation format in code reviews, tests, and commit messages:
+`R-ONT-3`, `R-EQ-1`, …
+
+---
+
+## ONT — semantics & ontology
+
+- **R-ONT-1** Semantics lives in the ontology.  Code reads
+  ontology-declared categories (indexClass, token, capability, drives,
+  etype ancestry); a missing semantic means *extend the ontology*,
+  never special-case code.  (§1 — audit: no hardcoded
+  mechanism/token/domain names in backend logic)
+- **R-ONT-2** `promo#` is vocabulary only; instance IRIs live under
+  `{graphIRI}#`.  (§1)
+- **R-ONT-3** RDFS only — no OWL.  `promo:parent` ancestry supplies
+  hierarchy; richer inference is resolved in code over declared
+  predicates.  (§10 — audit: `grep 'owl:' data/*.trig` empty)
+- **R-ONT-4** The seed floor carries machinery, not physics: seeded
+  constants are the algebraic numerals (`zero`/`one`/`half`) only;
+  physical constants are authored library content.  Seed migrations
+  must never resurrect superseded semantics.  (§17)
+- **R-ONT-5** Roles are declared in the ontology (grouping supertypes,
+  `requiresMechanism`, `targetEntityType`), never derived from scale
+  signatures or hardcoded per-gesture exceptions.  (§14, §16)
+
+## EQ — equations
+
+- **R-EQ-1** Equations are purely symbolic — no numeric literals in
+  `promo:rhs` or expression trees.  Digits are legal only in
+  `promo:value`, value-cell literals, and constant records.  (§2 —
+  audit per design-review §2)
+- **R-EQ-2** Computed values and initial conditions are
+  `initialise`-class equations.  Expression-valued cells are rejected
+  (user-ruled 2026-10-28) — do not re-propose.  (§2)
+- **R-EQ-3** A recorded equation must be a true relation.  State
+  accumulation is `x := Integral(dx :: t in [to, t])` — bare running
+  integral, slot-is-total, initial content via IC pins, never an
+  additive datum inside the equation.  (§2 corollaries;
+  `test_builder` IC/alias tests)
+- **R-EQ-4** Write-path checkability: a new or edited `rhs` that fails
+  check rejects the whole save (422, no mutation); an unchanged `rhs`
+  is carried and can never fail the save.  (§15 — equation service
+  tests)
+- **R-EQ-5** `(domain, label)` is unique per resolution scope;
+  variable writes 409 on collision.  Pin-imported duplicates surface
+  in the report's `collisions` — detection, not a gate.  (§15)
+- **R-EQ-6** A foreign-referenced variable keeps its units and index
+  structures; only `via="rhs"/"incidence"` uses in *other* equations
+  lock.  (§7 — write path 409s)
+- **R-EQ-7** `a * b` is the index-preserving product (elementwise over
+  shared indices, ordered union otherwise); contractions are always
+  explicit and name the eliminated index:
+  `reduceSum(body, K)`/`Product(body, K)`.  `.` is retired.  (§8)
+- **R-EQ-8** A bare incidence factor's node axis is never a
+  contraction index in linear position (`effort * F` forms are
+  rejected); the through-drop spelling is `reduceSum(σ * effort, X)`.
+  Nonlinear selectors (the upwind `half·(F − d·|F|)` pattern) are
+  exempt.  Detection keys on `index_source`, never on `F_*` names.
+  (§8 — checker tests)
+- **R-EQ-9** Index conformity is by IRI *set* (ordered union;
+  `permute` normalizes order); differing sets bind positionally
+  (flat).  Element-wise `+`/`-` conform by set, result order follows
+  the left operand.  (§8)
+- **R-EQ-10** A contraction extracting a physical quantity gets its
+  own named variable; a basis-vector projection or algebraic fragment
+  stays inline.  (§18)
+- **R-EQ-11** Equation records key on durable IRI.  Scripts must never
+  match records by `internal_id` — the server mints numeric ids that
+  diverge from display names.  (§58 lesson)
+
+## TOK — token model
+
+- **R-TOK-1** Three layers, no more: `sharedToken` = what may flow
+  between domains; `promo:token` on mechanism groupings = family
+  moved; `promo:drives` on leaves = driving effort; `carriesToken` on
+  variables = connection licensing.  **Arcs declare no token.**  (§3)
+- **R-TOK-2** Neutrality: extensives, rates/flows, and efforts carry
+  tokens; frames, coefficients, constants, geometry, incidence factors
+  (`F_*`), and direction flags stay token-free.  (§4 —
+  `test_graph_store` neutrality assertions)
+- **R-TOK-3** Token declarations license connectivity only.  They
+  carry no algebraic exponent semantics; equation checking uses units
+  and indices.  Legacy `tokenVector` metadata is inert.  (§3, §4)
+- **R-TOK-4** Additive token declarations (superset additions) are
+  exempt from the structural lock; altering or removing `carriesToken`
+  on an equation-referenced variable 409s.  (§7)
+- **R-TOK-5** Effort pairing is derived at connect time from
+  `promo:drives` comparability — never stored on the arc.  Missing
+  effort reports `effort-unavailable`.  (§3)
+- **R-TOK-6** Export is classification-driven: a `function:flow` var
+  is peer-readable without `portVariable`; a declared flow port that
+  binds nothing is *absent* (no emitted term), while an unconnected
+  non-flow demand is `unbound-port`.  (§3 — §43/§44 amendments)
+- **R-TOK-7** Mass granularity is a per-model choice: species grain is
+  the basic one; all-species-tracked *plus* total mass is a redundant
+  balance; partial species + total is a valid closure.  (§5)
+
+## MOD — model structure
+
+- **R-MOD-1** Every token flow between two capacities requires a
+  transport system between them — including flows to and from the
+  environment.  (§14 — `requiresMechanism` licensing)
+- **R-MOD-2** Arcs bind only leaf entities; the composite tree is an
+  overlaid view, never a parallel node layer.  At artefact scope an
+  open arc end is a declared port (the interface), never an
+  incomplete arc.  (§13)
+- **R-MOD-3** Time-scale regime is per-assignment via sibling entity
+  types (`etype_lumped_qss`), never a runtime flag — emitted state
+  count differs, so the binding is modelling-time.  (§14)
+- **R-MOD-4** Manipulation acts on transport systems only, never
+  directly on capacities; observation may read state, secondary state,
+  or flow; control signals are unidirectional, normalised,
+  dimensionless.  (§16)
+- **R-MOD-5** Surfaces are volumes (`point` kinetic wall or `lumped`
+  thin film); a phase interface is two point volumes plus a jump
+  relation.  `environment` is the generic source/sink for all token
+  forms and never hosts reactions.  (§17)
+- **R-MOD-6** Species distribution is computed by the fixpoint engine
+  — never hand-declared in model artefacts.  ν is a parameter-class
+  variable indexed `[S,K]`, valued at instantiation.  (§9 — audit:
+  no hand-declared S/K membership)
+- **R-MOD-7** Composition stays two-tier: occurrence = tree node
+  (label, layout, boundary wiring); definition in-doc or
+  artefact-graph.  Referenced artefacts render read-only with strict
+  declared-port boundary; copy/dissolve is private editable reuse.
+  (§12)
+- **R-MOD-8** Physical quantities derive from the base relation
+  `U(S, V, n, qel, …)`; only kinetic datums (bulk `v`, diffusivity,
+  relaxation, carrier density) are primitive.  Chemical potentials are
+  concentration-dependent — `mu := mu0 + R·T·ln(chi)`; constant-mu
+  shortcuts are ruled out.  (§19)
+
+## ART — artefacts & persistence
+
+- **R-ART-1** Everything is a named graph in one `rdflib.Dataset`;
+  pins (`usesOntology`/`usesLibrary`/`usesSpecies`/`usesAssignment`/
+  `usesModel`) form a dependency DAG; resolution is self-first then
+  pins breadth-first.  (§6 — audit: slash-free IRIs, acyclic pins)
+- **R-ART-2** `data/*.trig` is serialized persistence — mutations go
+  through APIs only, never hand-edits.  (§7)
+- **R-ART-3** Writes require `?graph=` (`editable_param`) and land in
+  the editable graph only; reads resolve leniently across the
+  artefact's scope.  (§6)
+- **R-ART-4** Frozen (`promo:frozen`) resources are proven — unfreeze
+  before editing.  (§7)
+- **R-ART-5** In-memory store: un-saved mutations die on reload.
+  Order is always: store mutations → save → backend edits / restarts.
+  (AGENTS.md hard rule)
+
+## INS — instantiation & codegen
+
+- **R-INS-1** The use site is the unit of instantiation: each
+  (occurrence, entity type) pair instantiates independently — nodes,
+  arcs, var instances, schedule nodes, plan blocks, emitted names all
+  carry occurrence ownership.  (§22 — Option A)
+- **R-INS-2** The assignment sequence is the entity's computation
+  plan: a sequence lhs is *computed* there; the class-level
+  `BOUND_KINDS` fallback only classifies what the sequence does not
+  define.  (§58 — `test_builder` builder tests)
+- **R-INS-3** Every bound peer contributes its producer scheduling
+  edge — ports may bind different peers per contact; collapsing to one
+  edge mis-schedules consumers.  (§58 — scheduler tests)
+- **R-INS-4** Instantiation is numeric-only: literal numbers in value
+  cells (selectors `*`/sub-index per `value-fill` contract); anything
+  computed is an equation (R-EQ-2).  (§2)
+- **R-INS-5** The suite emits; the user runs.  No server-side
+  simulation execution beyond the `POST /initial` t=0 verification;
+  exports are self-contained bundles per target.  (§11)
+- **R-INS-6** Structural over/underdetermination is *computed* at
+  plan time and *surfaced* in the `/model` report — one assembly path
+  (`_assemble_instantiation`) shared with `/code` and `/initial`.
+  Diagnostics only; structure is never auto-rewritten.  (ruled
+  2026-12-03 — `test_model_endpoint_surfaces_structural_diagnostics`)
+- **R-INS-7** Donated variables are declared `outputs`; ports are
+  declared demand.  Undeclared structure is invisible to peers and
+  closure — declarations are the contract.  (§21)
+- **R-INS-8** Port gathers are axis-takes along the peer's bound axis,
+  not flat picks; identity pairing wins at ports, ambiguity is only
+  among token-comparable substitutes.  (§22 lumped-balance rulings —
+  gather tests)
+
+## PROC — process & documentation
+
+- **R-PROC-1** Every ruled semantic rule gets a regression test in the
+  same change.  (house style)
+- **R-PROC-2** Rulings land twice: `design-principles.md` plus the
+  living docs they touch, in the same commit.  Tier A records are
+  append-only; guidance docs never contradict the living tier.
+  (`docs/README.md`)
+- **R-PROC-3** A newly emitted problem `kind` gets a
+  `problem-catalogue.md` section in the same commit.  (enforced:
+  `test_problem_catalogue_coverage`)
+- **R-PROC-4** Minimal upstream fixes over downstream workarounds;
+  root cause first.  (house style)
+- **R-PROC-5** Commit messages are conventional
+  (`feat(scope): …`).  (house style)
+- **R-PROC-6** Authored equations and declarations are never
+  rewritten by tooling to silence errors — reports diagnose; the user
+  decides.  (§15)
+- **R-PROC-7** Frontend source edits require a dist rebuild before
+  the user refreshes (`npm run build -w @promo/<app>`); the hub serves
+  `dist`, not Vite sources.  (AGENTS.md)
+
+---
+
+*Maintenance:* rules enter this file only by user ruling (moved here
+from `design-principles.md` when a principle stabilises) or by
+design-review proposal accepted by the user.  The `/design-review`
+workflow audits repo against these rules and flags any rule lacking a
+stated enforcement path.
