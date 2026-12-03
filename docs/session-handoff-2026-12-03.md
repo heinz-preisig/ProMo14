@@ -96,3 +96,73 @@ refuse honestly; provenance rides in doc strings until the R-DATA-3
 ontology vocabulary lands.  Flashlight answer: CoolProp covers pure
 fluids (air/water thermal side yes) but nothing electrochemical —
 the battery core stays a curation workflow as §20 ruled.
+
+## Late addition 2 — provenance vocabulary RULED + BUILT (commits 39a481e, a979ce1)
+
+The afternoon session closed the R-DATA-3 follow-up.  Trigger: AA-cell
+electrochemistry literature extraction (below) made the recurring
+need obvious — provenance was riding in doc strings.
+
+**Ruled (docs/provenance-proposal.md, rules R-DATA-5..8, rationale
+design-principles §20):**  three layers of ordinary graph content —
+`promo:DataSource` artefacts (one per publication/database snapshot/
+*experimental record*), `promo:SourceLocation` (locator string, no
+subclasses, extractionFidelity as queryable honesty), and uniform
+`promo:provenance` links on variables/equations/networks/value cells
+(network-level default, per-record override).  Data sources join the
+pin discipline (`promo:usesDataSource`, R-DATA-5).  Query axes
+(sourceType/extractionFidelity/fitQuality) are ontology-seeded
+instances, extensible only via ontology edits (R-DATA-6) — friction
+is a feature for shared query axes.
+
+**Built:** DataSource artefact type; pin machinery mirroring
+usesSpecies (creation kwarg, fork, /pins endpoint, delete-guard;
+resource pin — correctly out of resolution_scope); vocabulary
+self-declares with VOCAB_DOCS; seed floor 2026-12-03 carries the
+15 axis instances; upstream bug fixed (type marker
+lower().capitalize() mangled camelCase).  660 tests green incl. 2
+regression tests; live store saved.
+
+## Late addition 3 — AA-cell literature extraction (docs/aa-cell-data.md, docs/electrochem-references.md)
+
+User downloaded three PDFs to `~/R-new/`; extracted with pdftotext:
+
+- **Podlaha & Cheh 1994 (Part I)** — full parameter set captured:
+  geometry (L 4.15, racc 0.09, ra 0.43, rs 0.45, rc 0.66 cm),
+  Tables II–V (physical params, binary/ternary electrolyte
+  correlations, heat transfer).  **Table II digits are OCR-garbled —
+  every value flagged `[?]`, must verify against print before
+  curation.**
+- **Zhang & Cheh 1999 (Part IX)** — sensitivity rankings: L_eff and
+  discharge current dominate CCP (60% relative sensitivity to L_eff);
+  kinetics matter mostly transiently.  Curation priorities follow.
+- **ChemElectroChem 2024** — image-only PDF, no OCR tools on this
+  machine; only abstract-level values (i0 → 1e-4 A/cm², H+ → 1e-7
+  cm²/s, high-uncertainty fits).
+- Reference corrections: zincate-equilibrium PI is
+  S0378775399002992; porosity DOI 10.1016/S0378-7753(98)00185-2;
+  Northeastern thesis URL is neu:m044pd995 (open, has KOH polynomial
+  property correlations); CET 2022 (10.3303/CET2294050) is an
+  open-access restatement with region thicknesses.
+- **Design gap surfaced:** Table IV correlations are piecewise in
+  OH− concentration — the expression language has no piecewise/clip
+  construct.  Needs a ruling before electrolyte-property curation.
+
+## Open / next (updated)
+
+- **Author first DataSource artefacts**: Podlaha-94 (+Table II/IV
+  locations, OcrUnverified fidelity) — the first real use of the
+  provenance machinery; then CoolProp DatabaseSnapshot backfill with
+  network-level link on the methane chain.
+- **`import_coolprop.py --source`** argument so adapters always
+  attach provenance.
+- **Verify Table II digits** against the printed PDF (pages 19–20)
+  before any become library constants; then flip fidelity to
+  Verified.
+- **Piecewise/clip construct ruling** — blocks electrolyte-property
+  curation (Table IV).
+- ChemElectroChem 2024 Table S4 — read in browser, or install
+  ocrmypdf/tesseract.
+- Carried: R-EQ-15/16/17 implementation on first consumer, Legendre
+  gaps, reaction-domain equations, SHACL, behaviour-linker UI,
+  cross-artefact consistency review.
