@@ -245,3 +245,46 @@ Physics validation:
 
 Script: `scripts/sweep_aa_01_resistance.py` (idempotent, restores
 the 0.7 S lamp at the end).
+
+## aa-fv3 — finite-volume radial cathode chain: machinery boundary found (2026-12-04)
+
+Built `model-aa-fv3` (33 nodes / 35 arcs): cathode subdivided into
+three radial shells (r thirds of the annulus, volumes
+0.885/1.013/1.141 cm3), each a full metal/surface/elyte triple,
+chained electronically (matrix legs) and ionically (pore diffusion
+legs).  Anode untouched.  /model reports **0 problems**; species
+distribution, port binding, value tables all correct; export
+succeeds; 31-state system integrates.
+
+**The circuit freezes.**  Within ~0.1 s the double layers charge,
+xi collapses to ~1e-16, potentials lock, and no current flows —
+the spurious dead equilibrium.  Diagnosis trail:
+
+- aa_01 regression clean — fault inside fv3 structure.
+- All 12 leg currents uniform ~2e-11 despite metal potential
+  differences of ~1 V across the matrix legs with kEl = 1e5.
+- **Root cause: `V_132_conduction_transport` emits as
+  `V_135 * sum(sigma * V_133_gathered, axis=0)` — a single scalar
+  summed over ALL arcs of the network, broadcast to every leg.**
+  sigma_conduction_transport is one-dimensional (per arc, no
+  per-leg scoping).  aa_01 emits the identical form — invisible
+  there because the circuit is a pure series loop, where
+  network-wide sum = loop voltage and uniform current is correct.
+  fv3 is the first *branching* network ever instantiated: current
+  entering M3 must split between conversion at S3 and continuation
+  to M2/M1.  The series-scalar semantics cannot represent that.
+
+This is a **library/index-binding boundary**, not a model bug:
+finite-volume networks need per-leg Kirchhoff semantics — each leg
+carrying its own current from its own endpoint potential
+difference, coupled by nodal charge balances.  The same question
+applies to the diffusion legs (their flux emission has the same
+network-wide structure).  Options: (a) occurrence-scoped arc
+indices so transport equations bind only the leg's own arcs;
+(b) re-authored library equations with explicit per-leg port
+structure; (c) user ruling on the intended semantics.  Work
+suspended here pending that decision — the model, values, and
+builder scripts are committed as-is with this analysis.
+
+Reproduction: `python3 scripts/run_fv3.py 4200` (frozen; compare
+`run_discharge.py` on aa_01 which discharges normally).
