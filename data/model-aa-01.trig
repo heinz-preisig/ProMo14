@@ -543,7 +543,7 @@
     <https://w3id.org/promo/model-aa-01#cell_3b53e953f0e8> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-aa-01/Node_22> ;
         promo:coordinate "[\"https://w3id.org/promo/model-aa-01/Node_22\"]" ;
-        promo:value 5e-10 .
+        promo:value 5e-09 .
 
     <https://w3id.org/promo/model-aa-01#cell_3d10e2c6c405> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-aa-01/Arc_14> ;
@@ -938,7 +938,7 @@
     <https://w3id.org/promo/model-aa-01#cell_d5ded6f45cd8> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-aa-01/Node_23> ;
         promo:coordinate "[\"https://w3id.org/promo/model-aa-01/Node_23\"]" ;
-        promo:value 5e-10 .
+        promo:value 5e-09 .
 
     <https://w3id.org/promo/model-aa-01#cell_d7cc46fa569c> a promo:ValueCell ;
         promo:atIndexElement <https://w3id.org/promo/model-aa-01/Node_13>,
