@@ -45,21 +45,46 @@ numbered installments I–IX (1994–1999).  Verified entries:
 
 ### Kriegsmann & Cheh follow-ups (J. Power Sources, 1999)
 
+All three now downloaded; file mapping verified against print first
+pages (in the Dropbox folder):
+
 - **"The importance of the equilibrium zincate ion concentration in
-  modeling a cylindrical alkaline cell"** — CORRECTED PI:
-  [S0378775399002992](https://www.sciencedirect.com/science/article/pii/S0378775399002992)
-  (the earlier note's ...198-2 was wrong).  ZnO-vs-Zn(OH)2 equilibrium
-  distinction: new expression models solid ZnO equilibrium, gives
-  lower/more uniform zincate profiles; voltage fluctuations at end of
-  discharge are numerical artefacts of zero-zincate regions.
+  modeling a cylindrical alkaline cell"**, JPS **84** (1999) 52–62 —
+  file `Kriegsmann_Che_1999.pdf` — PI
+  [S0378775399002992](https://www.sciencedirect.com/science/article/pii/S0378775399002992).
+  ZnO-vs-Zn(OH)2 equilibrium distinction: new expression models solid
+  ZnO equilibrium, gives lower/more uniform zincate profiles; voltage
+  fluctuations at end of discharge are numerical artefacts of
+  zero-zincate regions.
 - **"The effect of cathode porosity on the performance of a
-  cylindrical alkaline cell"**, 77(2), 127–135 — CORRECTED DOI:
+  cylindrical alkaline cell"**, JPS **77** (1999) 127–135 — file
+  `Kriegsmann_Che_1999_2.pdf` — DOI
   [10.1016/S0378-7753(98)00185-2](https://doi.org/10.1016/S0378-7753(98)00185-2).
 - **"The importance of the cathode specific interfacial area in
-  modeling a cylindrical alkaline cell"** — PI
-  [S0378-7753(99)00311-0](https://doi.org/10.1016/s0378-7753(99)00311-0).
+  modeling a cylindrical alkaline cell"**, JPS **84** (1999) 114–125 —
+  file `Kriegsmann_Che_1999_3.pdf` — DOI
+  [10.1016/S0378-7753(99)00311-0](https://doi.org/10.1016/s0378-7753(99)00311-0).
   Corrects low initial-voltage predictions via cathode interfacial
   area reformulation.
+
+### Anode kinetics source — now downloaded
+
+- **Z. Mao & R. E. White, "Mathematical Modeling of a Primary
+  Zinc/Air Battery"**, *J. Electrochem. Soc.* **139(4)** 1105–1113
+  (1992), DOI [10.1149/1.2069348](https://doi.org/10.1149/1.2069348) —
+  file `Mao_1992_J._Electrochem._Soc._139_1105.pdf`.  Ternary
+  electrolyte KOH/K2Zn(OH)4/H2O, zincate solubility vs hydroxide,
+  precipitation of both ZnO and solid K2Zn(OH)4 — the anode-side
+  chemistry the AA-cell series inherits.
+
+### Butler–Volmer fundamentals — new addition (2026-12-04)
+
+- **D. N. Buckley & J. Leddy, "The Butler–Volmer Equation Revisited:
+  Effect of Metal Work Function on Electron Transfer Kinetics"**,
+  *J. Electrochem. Soc.* **171** 116503 (2024) — OPEN ACCESS,
+  file `Buckley_2024_J._Electrochem._Soc._171_116503.pdf`.
+  Not yet read; potentially relevant to how transfer coefficients and
+  exchange current densities are curated as kinetic datums.
 
 ## Free mirrors of the parameter tables
 
