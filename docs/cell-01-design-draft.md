@@ -1,0 +1,108 @@
+# cell-01 — minimal electrochemical cell on the entity foundation
+
+**Status: design draft (2026-12-04).**  First model built on
+`entity-foundation-draft.md`; intended as a demonstration of the
+architecture's ability to model interfacial structure explicitly.
+Not yet implemented.
+
+## 1. Purpose and scope
+
+The simplest system that exercises every architectural mechanism:
+one electrolyte, two electrodes, reactions, thermal effects.
+Deliberately a *demonstration* — entity-level honesty over compactness.
+
+In scope: species, charge, dynamic energy (temperature emerges),
+interfacial double layers as explicit three-point structures,
+discharge through an external load.
+Out of scope: momentum, pressure dynamics, spatial resolution
+(single lumps everywhere — refinement ladder comes after).
+
+## 2. Entity inventory
+
+Per electrode `x ∈ {a (anode), c (cathode)}`:
+
+| entity | class | state inventory | role |
+|---|---|---|---|
+| metal bulk `Mx` | volume | n (solid species), Z_mx, U | electron reservoir, plate supply |
+| left plate `Px_m` | point capacity | n (small), Z, U | double-layer metal plate |
+| middle `Xx` | point capacity | n (small), Z, U | conversion locus / reaction plane |
+| right plate `Px_e` | point capacity | n (small), Z, U | double-layer electrolyte plate |
+| electrolyte bulk `E` | volume (one, shared) | n (ions), Z, U | ion reservoir |
+
+Circuit and boundary:
+
+| entity | class | role |
+|---|---|---|
+| electronic leg `Lx` ×2 | transport | metal bulk → plate electron supply |
+| ionic leg `Dx` ×2 | transport | electrolyte bulk → plate ion supply |
+| external legs ×2 | transport | metal bulks → external circuit |
+| load | conversion/transport | dissipative resistance, the drain |
+| ground | environment | potential reference + charge closure |
+| room | environment | thermal reference |
+| heat leg | transport | cell → room heat removal |
+
+## 3. Topology
+
+```
+        external circuit:  Ma — leg — load — leg — Mc
+                          |                        |
+                        ground (reference)        room (thermal, via heat legs)
+
+anode:    Ma —La— Pa_m ~~ Xa ~~ Pa_e —Da— E —Dc— Pc_e ~~ Xc ~~ Pc_m —Lc— Mc  :cathode
+                (~~ = conversion arcs through the middle capacity)
+```
+
+- the interface triple `Px_m — Xx — Px_e` is the explicit double layer
+- each plate couples to its bulk through a short transport leg
+- species transport carries charge in all legs; conversion only in
+  the middle capacities; no naked charge flux anywhere
+
+## 4. State inventory per capacity (the audit checklist)
+
+Every capacity carries {nᵢ (moles), Z, U} — ruled moles primitive,
+Z symbol, charge derived-in-principle / primitive-at-interfaces.
+Balance equations: dn/dt, dZ/dt, dU/dt = sums of fluxes/conversions.
+Intensities T, μᵢ, φ derived from the energy surface, never primitive.
+
+## 5. Energy surface — minimal honest content
+
+- electrolyte: ideal mixing + formation terms + caloric (cp) +
+  temperature-dependent transport (Podlaha Table III fits where
+  applicable)
+- solids: formation energies/entropies + caloric
+- plates + middle: same structure, small inventories; capacitor term
+  on the two plates jointly (charge separation energy)
+- dissipation: legs ohmic (flux × driving force), interfaces
+  affinity × conversion rate; reversible T·ΔS reaction heat emerges
+  from formation entropies — not patched
+
+## 6. Verification ladder (each rung a regression test)
+
+1. **structure**: /model clean, species distribute, all ports bound
+2. **inert**: no reactions — conservation of every species, charge,
+   energy under any transient perturbation
+3. **thermal**: reaction off, temperature perturbation — heat flows
+   to room correctly
+4. **reactions on**: EMF appears at zero current (Nernst limit —
+   affinity zero at equilibrium); discharge through load — terminal
+   voltage, inventories deplete stoichiometrically, heat generation
+   matches dissipation+reversible analysis
+5. **refinement rungs**: subdivide electrolyte (ionic chain
+   semantics test), then electrodes — the per-leg Kirchhoff question
+   gets its minimal failing/passing cases here
+
+## 7. Open choices for the user
+
+- **chemistry**: reuse AA species (data exists, Podlaha-verified) vs
+  a simpler pedagogical couple?  AA reuse costs nothing structurally
+  and keeps the demonstration aimed at the real target.
+- **external circuit detail**: minimal (metal—leg—load—leg—metal
+  with ground in loop) vs any additional rails — recommend minimal.
+- numeric scale of plate/middle capacities — order-of-magnitude
+  initial guesses from physical double-layer values (µF/cm²).
+
+## Provenance
+
+Design session 2026-12-04 continuing the entity-foundation rulings.
+Predecessor analysis: `lumped-aa-model.md` (aa_01 calibration,
+aa-fv3 machinery boundary).
