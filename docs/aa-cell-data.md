@@ -213,6 +213,81 @@ inequalities in the conductivity correlation: equality at exactly
 Table V was visually checked on 2026-12-03 against a 400-dpi render
 of printed page 20 (PDF page 7); all values above match the print.
 
+## Zhang & Cheh 1999, JES 146(3) 850 — Part VIII, DAE solution + model refinements
+
+Extraction verified visually against print (2026-12-04).  This is
+the paper carrying the operational form of the cell model that Part
+IX analyses — but **the nominal parameter values are NOT here
+either**: print states "all equations and parameters can be found in
+paper V".  The full nominal set therefore traces back to **Podlaha
+Part V Tables I–II**, already extracted.  What Part VIII adds is
+three model refinements plus the DAE machinery.
+
+### Eq (8) — modified OCP correlation (PIECEWISE, verified glyph-by-glyph)
+
+```
+E_OCP(t) = 1.34 + (2RT/F)·ln[ (1 − k1·f) / (k2 + k3·f^k4) ]
+
+f ≤ 0.5:  k1 = 1.2735, k2 = 0.0173, k3 = 0.7119,  k4 = 1.3221
+f > 0.5:  k1 = 1.0340, k2 = 0.6540, k3 = 1.7463×10³, k4 = 2.2679×10¹
+```
+
+k4 is an EXPONENT on f inside the denominator — resolved visually
+after the text layer was ambiguous.  Replaces the purely theoretical
+Tye equation which overpredicts at high DOD; correlated from
+experimental data (ref 27).  Numeric sanity (298 K): f=0 → 1.548 V,
+f=0.5 → 1.349 V, f=0.9 → 0.942 V, f=0.95 → 0.809 V — correct
+sigmoidal decay with the steep end-of-life drop.  Small branch
+discontinuity at f = 0.5 (1.349 vs 1.311).  **Second piecewise
+instance for the design ruling** — and unlike Table IV this one is
+a single-variable two-branch split, the simplest possible case.
+
+### Eq (9) — supersaturation precipitation threshold
+
+```
+R_i,B = −s_i,B·a·ks·(C_zincate − ξ·C^eq_zincate)    ξ = 3.0
+```
+
+The 300% critical concentration requirement (ref 28) — this is the
+ORIGIN of the supersaturation factor that Kriegsmann later set back
+to 1.0.  Zincate precipitation is inactive until concentration
+reaches 3× equilibrium — another piecewise/clip semantic.
+
+### Eqs (11–13) — cathode kinetics and the effective discharge factor
+
+```
+j = ∇·i2 = ac·i0,ref,c·[ exp((1−αc)Fη/RT) − (C_H+,s/C_H+,b)^γ·exp(−αc·Fη/RT) ]  (11)
+j_eff = Ds·j                                                                       (12)
+Ds = 1.24×10² / (R/R0)^0.74 − 2.31                    R0 = 1 Ω                     (13)
+```
+
+- Eq 11: Butler–Volmer with proton-diffusion ratio ONLY in the
+  backward direction, superficial reaction order γ = 1.
+- Ds lumps pore-structure and discharge-rate effects on cathode
+  charge transfer — the de facto `ac` adjustment the
+  interfacial-area paper later replaces with a physical argument.
+- Fitted anchors: Ds ≈ 75.0 at 3.9 and 6.4 Ω constant-resistance
+  discharge, 15.0 at 24 Ω, 6.5 at 62 Ω (within 5–10% prediction
+  error).  Eq 13 correlation transcribed as printed; it
+  underpredicts the anchors somewhat (43 vs 75 at 3.9 Ω) — treat
+  as a rough empirical fit, verify against Fig. 6 if ever curated.
+- Without Ds the model significantly underpredicts cell voltage,
+  even with the modified OCP.
+
+### Eq (10) — surface area estimate
+
+`a0 = 3(1−ε)/r` — spherical-particle estimate modified to include
+porosity, used when no specific area data is available.
+
+### DAE machinery (for reference, not curation)
+
+9 independent variables × 3 cell regions; semi-explicit index-one
+DAE after spatial discretization; E-DASSL (BDF multistep);
+HYBRD1 Powell-hybrid for consistent initial profiles of i2, η, v;
+24 boundary conditions.  Assumption (v): precipitation inactive
+below 300% of equilibrium — see Eq 9.  Separator pores modelled as
+cylindrical cavities treated as part of the cathode.
+
 ## Zhang & Cheh 1999, JES 146(10) 3566 — Part IX sensitivity results
 
 Extraction verified visually against print (2026-12-04).
@@ -226,11 +301,11 @@ height 4.15 cm, 1 A discharge.  17 system variables × 21 parameters
 + 6 initial conditions → **459 time-varying sensitivity
 coefficients** computed as functions of time and position.
 
-**IMPORTANT — the nominal parameter values are NOT in this paper.**
-Print states they "have been presented previously" in ref 17:
-**Zhang & Cheh, JES 146, 850 (1999)** — the preceding series paper
-with the DAE formulation.  That paper is not yet in the collection;
-it is a required download for the full parameter set.
+**The nominal parameter values are NOT in this paper.**  Print
+states they "have been presented previously" in ref 17 (Part VIII) —
+and Part VIII in turn defers to paper V.  The full nominal set
+therefore traces back to **Podlaha Part V Tables I–II**, already
+extracted above; no further download is needed for it.
 
 **Ranking of average relative sensitivity of CCP (Fig. 3, verified
 visually):** 27 numbered abscissa entries: 1–2 i0,ref a/c; 3 ξ

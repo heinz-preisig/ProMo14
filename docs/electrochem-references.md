@@ -39,15 +39,14 @@ numbered installments I–IX (1994–1999).  Verified entries:
   constant-current discharge.  Extracted 2026-12-04 — the paper
   does NOT carry the nominal parameter list itself; print states
   nominal values "have been presented previously" in ref 17:
-- **Zhang & Cheh, JES 146, 850 (1999)** — the preceding series
-  paper (DAE formulation, E-DASSL solver).  **Required download —
-  not yet in the collection**; it holds the full nominal parameter
-  set the sensitivity analysis refers to: i0 anodic/cathodic,
-  zincate & H+ diffusivities, mass-transfer coefficients,
-  precipitation rate constant & threshold, specific surface areas
-  (anode/separator), transference numbers, transfer coefficients,
-  cathode matrix conductivity, region radii rac/ra/rs/rc, discharge
-  length.
+- **Part VIII — Zhang & Cheh, JES 146, 850 (1999)**, DOI
+  [10.1149/1.1391691](https://doi.org/10.1149/1.1391691) — NOW
+  DOWNLOADED and extracted (2026-12-04), file
+  `Zhang_1999_J._Electrochem._Soc._146_850.pdf`.  DAE formulation,
+  E-DASSL solver, piecewise modified OCP, effective discharge
+  factor Ds.  Note: Part VIII itself defers the nominal parameter
+  set to Part V — the full set traces back to Podlaha 1994 Tables
+  I–II, already extracted.
 
 ### Kriegsmann & Cheh follow-ups (J. Power Sources, 1999)
 
