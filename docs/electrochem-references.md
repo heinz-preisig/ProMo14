@@ -36,12 +36,18 @@ numbered installments I–IX (1994–1999).  Verified entries:
 - **Part IX — A Rigorous Mathematical Model for Sensitivity
   Analysis**, [iopscience.iop.org/article/10.1149/1.1392515/pdf](https://iopscience.iop.org/article/10.1149/1.1392515/pdf).
   AA reference geometry: **radius 0.66 cm, height 4.15 cm**, 1 A
-  constant-current discharge.  Full nominal parameter list: i0
-  anodic/cathodic, zincate & H+ diffusivities, mass-transfer
-  coefficients, precipitation rate constant & threshold, specific
-  surface areas (anode/separator), transference numbers, transfer
-  coefficients, cathode matrix conductivity, region radii
-  rac/ra/rs/rc, discharge length.
+  constant-current discharge.  Extracted 2026-12-04 — the paper
+  does NOT carry the nominal parameter list itself; print states
+  nominal values "have been presented previously" in ref 17:
+- **Zhang & Cheh, JES 146, 850 (1999)** — the preceding series
+  paper (DAE formulation, E-DASSL solver).  **Required download —
+  not yet in the collection**; it holds the full nominal parameter
+  set the sensitivity analysis refers to: i0 anodic/cathodic,
+  zincate & H+ diffusivities, mass-transfer coefficients,
+  precipitation rate constant & threshold, specific surface areas
+  (anode/separator), transference numbers, transfer coefficients,
+  cathode matrix conductivity, region radii rac/ra/rs/rc, discharge
+  length.
 
 ### Kriegsmann & Cheh follow-ups (J. Power Sources, 1999)
 

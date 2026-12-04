@@ -215,19 +215,33 @@ of printed page 20 (PDF page 7); all values above match the print.
 
 ## Zhang & Cheh 1999, JES 146(10) 3566 — Part IX sensitivity results
 
-Method: rigorous sensitivity equations (DAE system differentiated
-w.r.t. parameters) solved simultaneously with the cell model — NOT
+Extraction verified visually against print (2026-12-04).
+
+Method: rigorous sensitivity equations derived from the DAE form of
+the cell model — the algebraic sensitivity matrix S2 is eliminated
+into the ODE system for S1 (Eqs 5–8), solved sequentially per
+parameter inside the E-DASSL solver with exact Jacobians — NOT
 finite-difference perturbation.  AA reference: radius 0.66 cm,
-height 4.15 cm, 1 A discharge.
+height 4.15 cm, 1 A discharge.  17 system variables × 21 parameters
++ 6 initial conditions → **459 time-varying sensitivity
+coefficients** computed as functions of time and position.
 
-**Ranking of average relative sensitivity of closed-circuit
-potential (Fig. 3):**
+**IMPORTANT — the nominal parameter values are NOT in this paper.**
+Print states they "have been presented previously" in ref 17:
+**Zhang & Cheh, JES 146, 850 (1999)** — the preceding series paper
+with the DAE formulation.  That paper is not yet in the collection;
+it is a required download for the full parameter set.
 
-1. **L_eff effective discharge length** and **I discharge current**
-   dominate by far.
-2. Particle size and active-material amounts (geometrical), then
-   charge-transfer parameters — smaller but noticeable.
-3. All remaining parameters — little average influence.
+**Ranking of average relative sensitivity of CCP (Fig. 3, verified
+visually):** 27 numbered abscissa entries: 1–2 i0,ref a/c; 3 ξ
+supersaturation; 4 D_K2Zn(OH)4; 5 D_H+; 6–7 K_KOH, K_K2Zn(OH)4
+mass-transfer; 8 k_x; 9–10 a_a, a_s; 11–12 transference numbers;
+13–14 α_a, α_c; 15 σ; 16 L_eff; 17–20 r_acc, r_a, r_s, r_c; 21–22
+initial concentrations; 23–25 initial porosities; 26 r_o⁰; 27 I.
+Two bars dominate: **#16 L_eff ≈ +65%** and **#27 I ≈ +35%**; a
+handful of small negative bars (≈ −10…−20%) among the physical
+parameters; most physical parameters near zero on the average
+measure.
 
 Key quantitative findings:
 
@@ -235,18 +249,28 @@ Key quantitative findings:
   ≈ 70% of cell physical length; the 1-D model carries ~9% average
   uncertainty from this alone.  L_eff = geometric mean of cell
   length and nail length (model fix, trial-and-error fitted).
-- CCP sensitivity to I: at 0.75 h, −20.5 V/A [?sign] with nominal
-  CCP 0.98 V — a 10% current fluctuation at 1 A drops CCP from
-  0.98 to 0.93 V; sensitivity grows toward end of discharge.
-- i0_ref,cathode: low *average* sensitivity but significant
-  *transient* effect early in discharge — the paper's caution:
-  average rankings hide transient/spatial importance.
+- CCP sensitivity to I: at 0.75 h the coefficient is **−0.5 V/A**
+  (print verified — the earlier note's −20.5 V/A was a misread);
+  nominal CCP 0.98 V; a 10% current increase drops CCP 0.98 →
+  0.93 V.  Consistent arithmetic: −0.05 V per +0.1 A.  Sensitivity
+  grows toward end of discharge — at the 0.8 V cutoff the variation
+  is more than twice that at 0.75 h (Fig. 6 axis reaches −1.5 V/A).
+- i0,ref,c: low *average* sensitivity but significant *transient*
+  effect early in discharge — positive coefficient that decays as
+  control shifts from kinetics to transport/ohmic.  100% parameter
+  uncertainty maps to |Δη|/η ≈ 0.11–0.34 over the spatial
+  overpotential distribution −0.45…−0.15 V (Fig. 9).
+- Spatial sensitivity structure (Fig. 10): OH⁻ response to i0,ref,c
+  is positive near the separator/cathode interface, negative near
+  the cathode collector, positive in the anode — higher exchange
+  current → less uniform current distribution.
 
 Parameter categories analysed: physical (i0 a/c, precipitation
-threshold j, D_K2Zn(OH)4, D_H+, mass-transfer coeffs, k_x, a_a,
+threshold ξ, D_K2Zn(OH)4, D_H+, mass-transfer coeffs, k_x, a_a,
 a_s, transference numbers, transfer coefficients, cathode matrix
 conductivity), geometrical (L_eff, r_acc, r_a, r_s, r_c),
-operational (I).
+operational (I); initial conditions (C⁰_OH, C⁰_zincate, ε⁰_a/s/c,
+r_o⁰).
 
 ## Mao & White 1992, JES 139(4) 1105 — Zn/air primary cell, anode machinery
 
