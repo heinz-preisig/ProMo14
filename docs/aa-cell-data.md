@@ -447,6 +447,159 @@ reference concentration state.
   property of the expression, not the physics — how we represent
   the c1→0 limit is a design question.**
 
+## Kriegsmann & Cheh 1999, JPS 77, 127–135 — cathode porosity optimization
+
+Extraction verified visually against print (2026-12-04).  This
+paper's Table 1 is **the most complete single-source AA base-case
+parameter list** — the primary curation target for cell geometry
+and inventory.
+
+### Table 1 — base case system quantities (verified glyph-by-glyph)
+
+Geometry/inventory:
+- `L = 4.15 cm` cell height; radii: `r_ac = 0.09` (anode current
+  collector), `r_a = 0.43`, `r_s = 0.45`, `r_c = 0.66 cm`
+- `c2⁰ = 0.007 mol/cm³` KOH, `c1⁰ = 5.3×10⁻⁴ mol/cm³` zincate
+- `w_act = 8.39 g` cathode active material — matches the corrected
+  Podlaha Table II value; anode active material `3.71 g`
+- volume fractions: anode `ε_a⁰ = 0.74`, `ε_Zn⁰ = 0.251`,
+  `ε_ZnO⁰ = 0`, `ε_Hg⁰ = 0.009`; separator `ε_s⁰ = 0.8`; cathode
+  `ε_c⁰ = 0.24`
+- `σc = 19.8 Ω⁻¹cm⁻¹` cathode matrix conductivity (units confirmed
+  in print); `T⁰ = 298.15 K`
+- `i0 cathode = 2.0×10⁻⁷ A/cm²`, `αa = αc = 0.5`,
+  `a_c⁰ = 1200 cm⁻¹` (the pre-revision value — this paper predates
+  the kc=50 correction)
+- `Q = 0.308 Ah/g-MnO2` theoretical cathode capacity;
+  `f⁰ = 0.00631` numerical factor fixing initial OCP at 1.6 V
+
+### Table 2 — additional quantities
+
+`ρG = 2.26 g/cm³` graphite density [ref 18], `V_EMD·ρG = 2.33 cm³`(sic),
+`VG = 0.41 cm³` graphite volume, `vG = 0.10` graphite weight
+fraction of solids, `wG = 0.93 g`, `Vsep = 0.23 cm³`,
+`VZn/Hg = 0.61 cm³`.
+
+### Cell voltage / Tye equation (Eq 9, verified)
+
+```
+E = E0 + (2RT/F)·ln((1−f)/f) + η(r_a⁺) − (η(r_a) + η(r_ac))
+```
+
+`E0 = 1.34 V` at reference f = 0.5; first two terms = the Tye
+equation open-circuit form.  `fd = I·td/(Q·wact) + f⁰` (Eq 20).
+
+### Optimization results (Tables 3–5)
+
+Base-case geometry, graphite removal alone: εc⁰ 0.24→0.307→0.374
+gives td 0.700→0.861→0.939 h — void volume from graphite is
+directly beneficial.
+
+Variable electrode length (radii adjust, separator volume constant,
+capacity ratio constant) — best cases:
+
+| graphite | εc⁰ | εa⁰ | ra | rs | td [h] | fd |
+|----------|-----|-----|----|----|--------|----|
+| none     | 0.290 | 0.714 | 0.414 | 0.435 | 0.755 | 0.298 |
+| half     | 0.310 | 0.739 | 0.432 | 0.452 | 0.861 | 0.339 |
+| all      | 0.320 | 0.765 | 0.455 | 0.474 | 0.972 | 0.382 |
+
+Well-defined discharge-time maxima exist per graphite level
+(competing transport effects); +39% best-case improvement.  **The
+all-graphite-removed case is an idealization** — σc must drop when
+graphite is removed, but EMD conductivity literature spans orders
+of magnitude, so the dependence was left out.
+
+Matrix-conductivity scan (Table 5): counterintuitively LOWER σc
+increases discharge time in the model (forces more uniform reaction
+distribution); δ_base ≈ 4.0.  Dimensionless parameters δ, n2, γ
+(Eqs 21–23) verified — same current-distribution framework as the
+interfacial-area paper.
+
+### Modelling machinery notes
+
+- Effective electrolyte conductivity `κε^1.5` vs effective matrix
+  conductivity σ with porosity internalized — different notation
+  conventions; anode `σa = Σ σi·εi^1.5` over solid species incl.
+  Zn, ZnO, Hg.
+- Molar fluxes (Eqs 7–8): `N1 = −DA·ε^1.5·∇c1 + (t1/(z1F))·i2 +
+  c1·v` — Bruggeman ε^1.5 correction on diffusivity, migration with
+  volume-average-velocity transference numbers.
+
+## Kriegsmann & Cheh 1999, JPS 84, 114–125 — cathode interfacial area revision
+
+Extraction verified visually against print (2026-12-04).  This is
+the paper that produces the revised `a_c⁰ = 6.03×10⁴ cm⁻¹` used in
+the zincate-equilibrium study.
+
+### The problem and the revision
+
+- Base-case model value `a_c⁰ = 1200 cm⁻¹` (from `ac = 4πN(r0)²`,
+  Eq 5) is three orders of magnitude below the literature high-end
+  estimate for EMD: `a_EMD⁰ ≈ 100 m²/g-MnO2`, converted per Eq (6):
+  `a_c⁰×10⁻⁴ = a_EMD⁰·ρ_EMD·ε_EMD⁰` → order `10⁶ cm⁻¹`.  (The
+  conversion factor sits on the LEFT side of the print — verified
+  visually; units: m²/g × g/cm³ → m²/cm³, ×10⁴ → cm⁻¹.)
+- Revision: introduce dimensionless factor `kc` — `ac = kc·4πN(r0)²`
+  (Eq 8).  **Accepted revision: kc = 50 → a_c⁰ = 6.03×10⁴ cm⁻¹.**
+- Result: discharge time 0.700 h → 1.150 h at kc=50 (+64%), initial
+  cell voltage 1.163 → 1.363 V.  Note `a_c⁰ = 6.03×10⁴` is still
+  ~40× below the literature high end — the accepted value is a
+  model-consistent compromise, NOT a match to the EMD literature.
+  Curation fidelity: this is a fitted/revised modelling parameter.
+
+### Table 1 — system quantities (verified)
+
+- `i0 cathode = 2.0×10⁻⁷ A/cm²` [ref 1], `αa = αc = 0.5` cathode
+- `T⁰ = 298.15 K`, `I = 1.0 A`, `Vcath = 3.07 cm³`,
+  `jc,sm = −0.326 A/cm³` (= −I/Vcath)
+- `N = 2.400×10⁷ cm⁻³` MnO2 particle number density [ref 11];
+  `r0⁰ = 20.0×10⁻⁴ cm` initial particle radius [ref 1]
+- `ρEMD = 4.370 g/cm³`; `εEMD⁰ = 0.626`; `εc⁰ = 0.24` initial
+  cathode porosity; `εG⁰ = 0.134` graphite volume fraction
+  (10 wt% of solid material)
+- `Eocp(0) = 1.6 V` [ref 12]; `rs = 0.45 cm` anode/separator
+  interface; `rc = 0.66 cm` cathode current collector
+- `κ0 = 0.6`, `σc = 19.8`, both in Ω⁻¹cm⁻¹ (print renders units as
+  V⁻¹cm⁻¹ with the ampere implicit — consistent with the ~0.67 S/cm
+  Table III conductivity sanity value)
+- initial concentrations: KOH `0.007 mol/cm³`,
+  K2Zn(OH)4 `5.3×10⁻⁴ mol/cm³`
+
+### Simplified cathode model (Eqs 2–4, 9–11)
+
+```
+Tafel:   jc,sm = −ac·i0·exp( −αc·F/(RT)·ηc,sm )                    (2)
+linear:  jc,sm =  ac·i0·(αa+αc)·F/(RT)·ηc,sm                       (3)
+         jc,sm = −I/Vcath    (galvanostatic, spatially uniform)     (4)
+Esm(0) = Eocp(0) + ηc,sm(0)                                        (11)
+```
+
+Simplified model matches full-model initial cathode voltage loss to
+~50 mV across the whole kc range — a usable estimating tool.
+
+### Secondary current distribution (section 5)
+
+Dimensionless parameters: δ = 3.997 (cell current), γ = 2.807×10²
+(matrix/electrolyte conductivity ratio), and n2 ∝ a_c⁰·i0 (Eq 13).
+Raising kc raises n2 by two orders of magnitude → more nonuniform
+reaction distribution, reaction front penetrating deeper but still
+not reaching the cathode collector.  `ac` increases only ~5–7%
+during discharge — paper suggests a CONSTANT ac may be a
+satisfactory simplification.  Also flagged model flaw: `r0` is the
+outer (MnOOH shell) radius, not the shrinking MnO2 core radius.
+
+### Table 2 — kc scan (discharge time / depth of discharge)
+
+| kc | a_c⁰ [cm⁻¹] | ηc,fm(0) [V] | Efm(0) [V] | td [h] | fd |
+|----|-------------|--------------|------------|--------|----|
+| 1  | 1200        | −0.425       | 1.163      | 0.700  | 0.277 |
+| 10 | 1.20×10⁴    | −0.307       | 1.281      | 1.006  | 0.395 |
+| 50 | 6.03×10⁴    | −0.224       | 1.363      | 1.150  | 0.451 |
+| 100| 1.20×10⁵    | −0.189       | 1.399      | —      | — |
+
+(100/1000 columns partially transcribed; the accepted case is 50.)
+
 ## ChemElectroChem 2024 — image-only PDF
 
 `pdftotext` yields only watermarks — the PDF is scanned/image-only.

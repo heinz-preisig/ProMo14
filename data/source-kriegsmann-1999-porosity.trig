@@ -109,6 +109,16 @@
 
     promo:versionOf a rdf:Property .
 
+    <https://w3id.org/promo/source-kriegsmann-1999-porosity#table1> a promo:SourceLocation ;
+        promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;
+        promo:inSource <https://w3id.org/promo/source-kriegsmann-1999-porosity> ;
+        promo:locator "Table 1, p. 129 — AA base case system quantities" .
+
+    <https://w3id.org/promo/source-kriegsmann-1999-porosity#tables3-5> a promo:SourceLocation ;
+        promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;
+        promo:inSource <https://w3id.org/promo/source-kriegsmann-1999-porosity> ;
+        promo:locator "Tables 3-5, pp. 131-133 — optimization results" .
+
     <https://w3id.org/promo/source-kriegsmann-1999-porosity> a promo:DataSource ;
         rdfs:label "Kriegsmann & Cheh 1999 porosity" ;
         promo:retrievalDate "2026-12-04" ;
