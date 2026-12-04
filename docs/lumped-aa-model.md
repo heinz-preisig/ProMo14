@@ -194,3 +194,54 @@ reference curves; Butler–Volmer as the alternative rate law;
 zincate + precipitation as a bulk reaction (machinery exists in
 the Q-frame); the ZnO pure-phase absorption means no ZnO inventory
 bookkeeping (v0 accepted).
+
+## Calibration round 1 — stiffness probe and resistance sweep (2026-12-04)
+
+L_aff probe (initial loaded Vterm at ~1 A, lamp 1.43 Ω):
+
+| L_aff | V @ 5 s | V @ 120 s |
+|---|---|---|
+| 5e-9 | 1.421 | 1.398 |
+| 5e-8 | 1.442 | 1.419 |
+| 5e-7 | 1.445 | 1.421 |
+
+Interfacial kinetic sag converges away above 5e-8 — remaining sag
+is transport/ohmic.  Paper anchor: 1.363 V initial at 1 A.  The
+model sits ~60 mV high at 5e-9; lower stiffness adds sag but moves
+into the kinetic-limited regime charge_07 warned against.  **The
+residual gap is the effective ohmic transport coefficients**
+(kDiffX/Ayz inherited un-calibrated from charge_07) — the proper
+knobs per the derivation-first position, since the extraction
+carries real conductivities.
+
+Known shape limitation: the ideal-mixing Nernst slope is RT/F per
+electron; the paper's Tye fit is 2RT/F — the discharge curve
+composition-slope can at best half match in v0.  Documented, not
+fudged.
+
+### Resistance sweep — the Part VIII test design replicated (2 h windows)
+
+| R | I initial | Vterm initial → 2 h | delivered | MnO2 used |
+|---|---|---|---|---|
+| 3.9 Ω | 390 mA | 1.519 → 1.444 V | 2656 C (0.74 Ah) | 29% |
+| 24 Ω | 67 mA | 1.607 → 1.557 V | 463 C | 5% |
+| 62 Ω | 26 mA | 1.620 → 1.586 V | 182 C | 2% |
+
+Physics validation:
+
+- **Drain ordering correct** — heavier load, lower voltage,
+  monotonic in both level and slope.
+- **Light-load voltage approaches a ~1.62 V OCV** — against the
+  paper's f⁰-fixed initial OCP of 1.6 V.  The formation-data
+  calibration plus the honest-mu mixing boost at chi = f⁰ lands
+  the OCP in the right place *without being fitted to it*.
+- **Effective internal resistance ~0.28 Ω** (0.11 V sag at
+  390 mA) vs real AA alkaline ~0.1–0.24 Ω — inside calibration
+  reach of the transport coefficients, no structural fudge.
+- **No end-of-life knee** — expected: v0 lacks zincate
+  precipitation/passivation, so the curve tapers linearly instead
+  of collapsing.  The knee is the precipitation machinery's job,
+  not a calibration target.
+
+Script: `scripts/sweep_aa_01_resistance.py` (idempotent, restores
+the 0.7 S lamp at the end).
