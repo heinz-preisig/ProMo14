@@ -1,0 +1,149 @@
+# Lumped (0-D) AA alkaline cell — parameter inventory (tier-C guidance)
+
+Written 2026-12-04.  Scope: a spatially lumped surrogate of the
+Podlaha/Cheh AA reference cell, instantiable in ProMo once the
+piecewise ruling exists.  Every parameter is tagged by transfer
+status:
+
+- **DIRECT** — intrinsic physical property, transfers as extracted.
+- **DERIVED** — computed from extracted data by arithmetic/geometry;
+  the derivations below are first-pass and cross-validated where
+  possible.
+- **CALIBRATE** — effective/empirical parameter whose value encodes
+  distributed-model corrections; must be re-fitted against the
+  published distributed-model discharge curves (Part VIII Figs 4,
+  7–13), NOT transferred.
+
+Sources: all values trace to the verified extractions in
+`docs/aa-cell-data.md` (Podlaha Part V Tables I–V, Zhang Parts
+VIII–IX, Kriegsmann JPS 77/84, Mao & White).
+
+## State variables of the lumped model (target)
+
+- extent of cathode utilization `f` (drives OCP)
+- zinc inventory / anode extent
+- lumped zincate and hydroxyl inventory concentrations
+- lumped porosities (anode, cathode) if porosity evolution kept
+- cell voltage (algebraic output)
+
+## DIRECT — intrinsic properties
+
+### Thermodynamics / equilibrium
+
+| parameter | value | source |
+|---|---|---|
+| E₀ reference potential | 1.34 V | Podlaha T.II |
+| piecewise OCP correlation | Eq 8 Part VIII (k1..k4 both branches) | Zhang VIII, verified |
+| zincate equilibrium (revised) | c1,eq = −9.25×10⁻⁵ + 0.0974·c2 − 3.11·c2² + 951·c2³ − 2.86×10⁴·c2⁴ | Kriegsmann Eq 4 — **curate this, not the Isaacson form** |
+| partial molar volumes | Zn 9.15, ZnO 14.51, MnO2 17.29, MnOOH 20.45, H2O 18.07, KOH 17.8, K2Zn(OH)4 67.0 cm³/mol | Podlaha T.II |
+| Q₀ rated capacity | 2.59 Ah | Podlaha T.II |
+
+### Kinetics
+
+| parameter | value | source |
+|---|---|---|
+| i0,ref,c cathode | 2.0×10⁻⁷ A/cm² | Podlaha T.II |
+| i0,ref,a anode | 0.06 A/cm² | Podlaha T.II |
+| αa/αc cathode reaction | 0.5 / 0.5 | Podlaha T.II |
+| αa/αc anode reaction | 0.75 / 0.25 | Podlaha T.II |
+| anode BV concentration exponents | fwd (c1)^0.06·(c2)^2.59; back (c1)^0.94·(c2)^(−0.92) | Kriegsmann Eq 12 (Bockris) |
+| kx precipitation rate constant | 0.005 cm/s | Podlaha T.II, corr. |
+| γ superficial cathode reaction order | 1 | Zhang VIII Eq 11 |
+| proton diffusion D_H+ | 6×10⁻¹⁰ cm²/s — only needed if particle-scale cathode diffusion kept in lumped form | Podlaha T.II |
+
+### Electrolyte correlations (composition-dependent, continuous)
+
+- binary conductivity/density/activity/molality fits — Podlaha
+  Table III (no piecewise needed if the ternary range is avoided).
+- ternary zincate-solubility/conductivity branches — Table IV,
+  **blocked on piecewise ruling**; the revised Kriegsmann
+  equilibrium polynomial is continuous and preferable.
+
+### Thermal (if in scope)
+
+Table V complete: T_A 298.2 K, ΔH_prec −2.023×10⁴ J/mol, Cp/area
+13 J·K⁻¹cm⁻², β 0.00293 K⁻¹.
+
+## DERIVED — computed here, cross-validated
+
+Geometry (Podlaha T.I, verified): L 4.15 cm; radii r_ac 0.09,
+r_a 0.43, r_s 0.45, r_c 0.66 cm.
+
+### Region volumes (annular, π(r_out²−r_in²)L)
+
+| region | volume | check |
+|---|---|---|
+| anode | 2.305 cm³ | — |
+| separator | 0.229 cm³ | ✓ matches printed Vsep 0.23 |
+| cathode | 3.039 cm³ | ✓ vs printed Vcath 3.07 (−1%) |
+
+### Initial inventories (void volumes × porosity)
+
+| quantity | value | derivation |
+|---|---|---|
+| electrolyte volume | 2.619 cm³ | 2.305×0.74 + 0.229×0.80 + 3.039×0.24 |
+| initial KOH | 18.33 mmol | × 0.007 mol/cm³ |
+| initial zincate | 1.388 mmol | × 5.3×10⁻⁴ mol/cm³ |
+| zinc inventory | 56.7 mmol → 3.04 Ah | 3.71 g / 65.38 g/mol, 2 e⁻ |
+| MnO2 inventory | 96.5 mmol → **2.59 Ah** | 8.39 g / 86.94 g/mol, 1 e⁻ — ✓ exactly matches printed Q₀ = 2.59 Ah; cathode is capacity-limiting (anode excess ~17%) |
+
+### Total interfacial areas (a⁰ × V_region)
+
+| electrode | value | note |
+|---|---|---|
+| cathode | 1.83×10⁵ cm² | a_c⁰ = 6.03×10⁴ cm⁻¹ (**revised kc=50 value** — the pre-revision 1200 cm⁻¹ is obsolete) × 3.039 cm³ |
+| anode | 115 cm² | a_a⁰ = 50 cm⁻¹ × 2.305 cm³ |
+
+### Ohmic resistances — FIRST-PASS, crude upper bounds
+
+Radial annular path `R = ln(r_out/r_in)/(2π·κ_eff·L_eff)` with
+Bruggeman κ_eff = κ0·ε^1.5, κ0 = 0.6 S/cm, L_eff ≈ 3.47 cm
+(geometric-mean construction, itself a CALIBRATE-class item):
+
+| path | R |
+|---|---|
+| anode electrolyte | 188 mΩ |
+| separator electrolyte | 5 mΩ |
+| cathode electrolyte | 249 mΩ |
+| cathode matrix (electronic, parallel) | 0.9 mΩ — negligible |
+
+**Caveat: these radial-path values overestimate.**  They assume the
+full current crosses each annulus uniformly; real current
+distribution shortens effective paths.  Cross-check: the distributed
+model at 1 A initial drops 1.6 → 1.363 V, i.e. ≤ 237 mΩ total
+including kinetic overpotentials — so true lumped ohmic resistance
+must be well under the 442 mΩ raw sum.  Treat R_ohm as
+**CALIBRATE with these derivations as priors/scaling laws** (the
+composition dependence via κ(c) is the valuable part, not the
+absolute number).
+
+## CALIBRATE — effective parameters, fit to Part VIII curves
+
+| parameter | role | anchor data |
+|---|---|---|
+| Ds-analogue cathode rate factor | lumps pore-structure/rate effects | Part VIII anchors: 75 @ 3.9–6.4 Ω, 15 @ 24 Ω, 6.5 @ 62 Ω; the Eq 13 correlation underpredicts anchors — refit |
+| L_eff / path-length scaling | absorbs axial nonuniformity (60% sensitivity!) | L_eff = √(L·L_nail), nail ≈ 0.7 L; treat as single global scaling knob |
+| effective R_ohm prefactor | per the derivation caveat above | initial voltage drops in Figs 7–13 |
+| supersaturation ξ | 3.0 (Zhang) vs 1.0 (Kriegsmann) — physically contested, not a fit; pick 1.0 with revised equilibrium, document choice | Kriegsmann zincate paper |
+
+## Drops out entirely in the lumped reduction
+
+Transference numbers, diffusion coefficients, mass-transfer
+coefficients (no spatial transport), σ matrix conductivities except
+as confirmation that electronic paths are negligible, the 24
+boundary conditions, mesh machinery.  Their physics survives only
+lumped into R_ohm and the rate factors above — this is the
+irreducible information loss of the reduction, concentrated at high
+drain and end-of-life per the Part IX sensitivity structure.
+
+## Fidelity/provenance notes
+
+- a_c⁰, Ds, L_eff, f⁰ (0.00631, fixes initial OCP at 1.6 V) are
+  **fitted** modelling parameters — provenance `Fitted`, not
+  `Verified`-as-measurement.
+- i0,ref,c = 2×10⁻⁷ is also effectively fitted (ChemElectroChem
+  2024 revises to 1×10⁻⁴ with high uncertainty — unresolved
+  conflict, keep both recorded).
+- Initial state: f⁰ = 0.00631, cell starts with zincate BELOW the
+  revised equilibrium (1.388 mmol vs equilibrium ~6.9×10⁻⁴×2.619
+  ≈ 1.8 mmol — marginally undersaturated, consistent).
