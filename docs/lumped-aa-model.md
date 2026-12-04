@@ -147,3 +147,50 @@ drain and end-of-life per the Part IX sensitivity structure.
 - Initial state: f⁰ = 0.00631, cell starts with zincate BELOW the
   revised equilibrium (1.388 mmol vs equilibrium ~6.9×10⁻⁴×2.619
   ≈ 1.8 mmol — marginally undersaturated, consistent).
+
+---
+
+## Instantiation record — aa_01 built and verified (2026-12-04)
+
+The lumped cell is instantiated as `model-aa-01`, a species-swap
+clone of the proven charge_07 affinity architecture (triple
+`dl_metal — dl_surface — dl_elyte` per interface, de Donder
+affinity driving a linear NET extent).  No new library equations —
+the machinery is species-agnostic.  Scripts (idempotent):
+`scripts/author_aa_01_species.py`, `_model.py`, `_values.py`;
+verification harness `scripts/run_discharge.py`.
+
+Chemistry as built: electrolyte {OH⁻ shuttle z=−1, K⁺ spectator};
+anode solids {Zn}; cathode solids {MnO2, MnOOH}.  Net reactions
+(zincate bypassed): `Zn + 2OH⁻ → (ZnO) + 2e⁻` z_e=+2;
+`MnO2 + e⁻ → MnOOH + OH⁻` z_e=−1 — full cell
+`Zn + 2MnO2 + H2O → ZnO + 2MnOOH` correct.
+
+**Formation-data bookkeeping lesson** (the one real trap): absorbed
+pure phases (ZnO, H2O) must fold their formation energies into the
+effective values per interface — zeroing them makes the net
+reaction endothermic and the cell literally runs backwards.
+Correct effective values derived in
+`author_aa_01_values.py`: μ′_Zn = +555430, μ′_MnO2 = −465000,
+μ′_MnOOH = −336836 J/mol (interface-equilibrium EMF arithmetic
+verified on paper: +1.55 V).
+
+**Verification (4200 s through the ~1.4 Ω lamp, L_aff = 5e-9):**
+Vterm 1.33 → 1.31 V class sag; Zn depletes 56.7 → 36.2 mmol;
+MnO2 95.9 → 55.0, MnOOH 0.6 → 41.5 — consumption ratio
+exactly 2:1 per stoichiometry; cathode host total MnO2+MnOOH
+conserved exactly (96.5 mmol both ends).  Control: the same
+harness reproduces the verified charge_07 trajectory.
+`/model` report: 0 instantiation problems.
+
+Machinery lessons landed: species propagate from the feed-node
+allocation — swapping chemistry requires re-pointing Node_17
+(`elyte-aa` allocation), not just the electrode allocations;
+`nu` tables need explicit zero rows for every union combination
+(charge_07 pattern).
+
+Open follow-ups: L_aff/ohmic calibration against the Part VIII
+reference curves; Butler–Volmer as the alternative rate law;
+zincate + precipitation as a bulk reaction (machinery exists in
+the Q-frame); the ZnO pure-phase absorption means no ZnO inventory
+bookkeeping (v0 accepted).

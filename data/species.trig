@@ -131,11 +131,28 @@
         promo:internalID "Allocation_anode_solids" ;
         promo:member <https://w3id.org/promo/species/Component_m> .
 
+    <https://w3id.org/promo/species/Allocation_anode_solids_aa> a promo:Allocation ;
+        rdfs:label "anode-solids-aa" ;
+        promo:internalID "Allocation_anode_solids_aa" ;
+        promo:member <https://w3id.org/promo/species/Component_zn> .
+
     <https://w3id.org/promo/species/Allocation_cathode_solids> a promo:Allocation ;
         rdfs:label "cathode-solids" ;
         promo:internalID "Allocation_cathode_solids" ;
         promo:member <https://w3id.org/promo/species/Component_mx>,
             <https://w3id.org/promo/species/Component_x> .
+
+    <https://w3id.org/promo/species/Allocation_cathode_solids_aa> a promo:Allocation ;
+        rdfs:label "cathode-solids-aa" ;
+        promo:internalID "Allocation_cathode_solids_aa" ;
+        promo:member <https://w3id.org/promo/species/Component_mno2>,
+            <https://w3id.org/promo/species/Component_mnooh> .
+
+    <https://w3id.org/promo/species/Allocation_elyte_aa> a promo:Allocation ;
+        rdfs:label "elyte-aa" ;
+        promo:internalID "Allocation_elyte_aa" ;
+        promo:member <https://w3id.org/promo/species/Component_k>,
+            <https://w3id.org/promo/species/Component_oh> .
 
     <https://w3id.org/promo/species/Allocation_mufi5tl5> a promo:Allocation ;
         rdfs:label "feed" ;
@@ -148,11 +165,21 @@
         promo:internalID "Allocation_mufi66z5" ;
         promo:member <https://w3id.org/promo/species/Component_mufi5r89> .
 
+    <https://w3id.org/promo/species/Component_zno> a promo:Component ;
+        rdfs:label "ZnO" ;
+        promo:internalID "Component_zno" .
+
     <https://w3id.org/promo/species/Reaction_R_an> a promo:Reaction ;
         rdfs:label "R_an" ;
         promo:internalID "Reaction_R_an" ;
         promo:product <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:reactant <https://w3id.org/promo/species/Component_m> .
+
+    <https://w3id.org/promo/species/Reaction_R_an_aa> a promo:Reaction ;
+        rdfs:label "R_an_aa" ;
+        promo:internalID "Reaction_R_an_aa" ;
+        promo:reactant <https://w3id.org/promo/species/Component_oh>,
+            <https://w3id.org/promo/species/Component_zn> .
 
     <https://w3id.org/promo/species/Reaction_R_ca> a promo:Reaction ;
         rdfs:label "R_ca" ;
@@ -160,6 +187,13 @@
         promo:product <https://w3id.org/promo/species/Component_mx> ;
         promo:reactant <https://w3id.org/promo/species/Component_mufi5olv>,
             <https://w3id.org/promo/species/Component_x> .
+
+    <https://w3id.org/promo/species/Reaction_R_ca_aa> a promo:Reaction ;
+        rdfs:label "R_ca_aa" ;
+        promo:internalID "Reaction_R_ca_aa" ;
+        promo:product <https://w3id.org/promo/species/Component_mnooh>,
+            <https://w3id.org/promo/species/Component_oh> ;
+        promo:reactant <https://w3id.org/promo/species/Component_mno2> .
 
     <https://w3id.org/promo/species/Reaction_mufi6ep2> a promo:Reaction ;
         rdfs:label "reaction" ;
@@ -174,9 +208,21 @@
         promo:product <https://w3id.org/promo/species/Component_mufi5olv> ;
         promo:reactant <https://w3id.org/promo/species/Component_mufi5r89> .
 
+    <https://w3id.org/promo/species/Component_k> a promo:Component ;
+        rdfs:label "K" ;
+        promo:internalID "Component_k" .
+
     <https://w3id.org/promo/species/Component_m> a promo:Component ;
         rdfs:label "M" ;
         promo:internalID "Component_m" .
+
+    <https://w3id.org/promo/species/Component_mno2> a promo:Component ;
+        rdfs:label "MnO2" ;
+        promo:internalID "Component_mno2" .
+
+    <https://w3id.org/promo/species/Component_mnooh> a promo:Component ;
+        rdfs:label "MnOOH" ;
+        promo:internalID "Component_mnooh" .
 
     <https://w3id.org/promo/species/Component_mufi5qax> a promo:Component ;
         rdfs:label "B" ;
@@ -190,9 +236,17 @@
         rdfs:label "X" ;
         promo:internalID "Component_x" .
 
+    <https://w3id.org/promo/species/Component_zn> a promo:Component ;
+        rdfs:label "Zn" ;
+        promo:internalID "Component_zn" .
+
     <https://w3id.org/promo/species/Component_mufi5r89> a promo:Component ;
         rdfs:label "C" ;
         promo:internalID "Component_mufi5r89" .
+
+    <https://w3id.org/promo/species/Component_oh> a promo:Component ;
+        rdfs:label "OH" ;
+        promo:internalID "Component_oh" .
 
     <https://w3id.org/promo/species/Component_mufi5olv> a promo:Component ;
         rdfs:label "A" ;
