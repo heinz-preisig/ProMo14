@@ -65,3 +65,24 @@ extraction notes live in `docs/aa-cell-data.md` only.
   not yet authored.
 - Open-access downloads still unfetched: Northeastern thesis, Castro
   2022, MDPI Batteries 2024.
+
+## Addendum — late morning: remaining Kriegsmann papers extracted
+
+Commit `65b3166`.  Both follow-up papers extracted and verified:
+
+- **Porosity paper (JPS 77)** — its Table 1 is the most complete
+  single-source AA base-case list: `r_ac = 0.09/0.43/0.45/0.66 cm`,
+  `w_act = 8.39 g` cathode / 3.71 g anode, porosities ε_a⁰ 0.74 /
+  ε_s⁰ 0.8 / ε_c⁰ 0.24, `σc = 19.8 Ω⁻¹cm⁻¹`, `Q = 0.308 Ah/g-MnO2`,
+  `f⁰ = 0.00631`; Tye equation E0 = 1.34 V at f = 0.5.  Optimization
+  tables 3–5 transcribed.
+- **Interfacial-area paper (JPS 84)** — kc=50 revision producing
+  `a_c⁰ = 6.03×10⁴ cm⁻¹` documented with the full scan table; note it
+  is a model-consistent compromise ~40× below the EMD literature
+  high end — fidelity must be `Fitted`, not measured.  Eq (6)
+  conversion-factor placement corrected against print.
+
+Locations authored + persisted: porosity `#table1`, `#tables3-5`;
+area `#table1`, `#table2` — all Verified.  All five Kriegsmann/Mao
+extractions in `docs/aa-cell-data.md` are now visual-verification
+grade.  Main is 3 ahead of origin, unpushed.
