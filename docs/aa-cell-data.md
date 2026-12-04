@@ -248,6 +248,205 @@ a_s, transference numbers, transfer coefficients, cathode matrix
 conductivity), geometrical (L_eff, r_acc, r_a, r_s, r_c),
 operational (I).
 
+## Mao & White 1992, JES 139(4) 1105 — Zn/air primary cell, anode machinery
+
+Extraction verified visually against print (2026-12-04).  This is a
+**Zn/air** cell, not Zn/MnO2 — curate only the zinc-anode and
+electrolyte machinery; the air-electrode equations (23–26, 28–31)
+are irrelevant to the AA cell.  Equation/table numbers are the
+paper's own; species key as before: C1 = zincate, C2 = hydroxyl.
+
+### Butler–Volmer zinc anode (Eq 15) — the ELEMENTARY form
+
+```
+ja = as·i0,ref·{ (C1/C1,ref)^p · exp[ 2αa·F/(RT)·(Φa − Φ − Φa,ref) ]
+               − (C1/C1,ref)     · exp[ −2(1−αa)·F/(RT)·(Φa − Φ − Φa,ref) ] }
+```
+
+Note the contrast with the Podlaha/Bockris non-elementary form
+(Kriegsmann Eq 12): here the forward concentration exponent is a
+fitted parameter `p` and the charge-transfer exponents carry n = 2
+electrons explicitly.  Active area evolves with porosity (Eq 16):
+`as = a0·[(1−ε1)/(1−ε1°)]^γ`, γ a surface-effect factor; zinc
+dissolution shrinks porosity per Eq 17: `∂ε1/∂t = −V̄Zn/(2F)·ja`.
+
+### Precipitation (Eqs 18–22) — the ORIGINAL of the Podlaha mechanism
+
+```
+ΔG* = ξRT·(ln C1 − ln C1,e)                                  (18)
+R_ZnO = kf·{ C1·(C1/C1,e)^ξ − (1/K)·[ap + k0·(ε1° − ε1)]·C2² }  (19)
+R_K   = kn·C1·(C1/C1,e*)^ζ        potassium zincate, forward only (20)
+R1 = −(R_ZnO + R_K)    R2 = 2·R_ZnO                             (21–22)
+```
+
+ξ is a correction coefficient for the oversaturation driving force
+(the ancestor of Zhang & Cheh's supersaturation factor).  Note Eq
+19 has BOTH forward and reverse (dissolution) terms — the reverse
+term is what Podlaha/Kriegsmann later drop for primary discharge.
+C1,e is the zincate equilibrium with solid ZnO, C1,e* with solid
+K2Zn(OH)4.
+
+### Table I — input parameters (verified glyph-by-glyph)
+
+Structure:
+- `a0 = 1.0×10³ cm²/cm³` († arbitrarily chosen — NOT 10⁴; the 10⁴
+  row is `ac`, the cathode area)
+- `δ = 1.0×10⁻² cm` separator-region related thickness (†)
+- `ε° = 0.731` initial anode porosity; `ε°s = 0.6` separator;
+  `εc = 0.5` cathode
+- `xs = 0.4 cm`, `xl = 0.42 cm` (positions; Zn electrode spans
+  x=0..xs, separator xs..xl)
+- `σ = 10⁵ S/cm` matrix conductivity (†)
+
+Reaction kinetic:
+- `i_a,ref = 30.0×10⁻³ A/cm²` († fitted to MATSI 20 mA/cm² data)
+- `αa = 0.5` (ref 15), `φa,ref = −1.353 V` (ref 27)
+- `p = 1.0`, `q = 1.0` († — concentration exponents)
+- `kf = 1.95×10⁻⁵ s⁻¹` (‡ chosen so initial ZnO precipitation rate
+  is zero); `ξ = 1` (†)
+- `ap = K·C1⁰·(C1⁰/C1,e⁰)^ξ/(C2⁰)²` — initial ZnO content, formula
+  from the zero-initial-rate condition (‡)
+- `k0 = 0.2` (†); `K = 3.0×10⁻³ mol/cm³` († — equilibrium constant
+  of reaction [1], the ZnO precipitation)
+- `ke = 0.175×10³ cm³/mol` (ref 22 — oxygen solubility coefficient,
+  cathode only)
+- `kn = 1.8×10⁻⁹ s⁻¹` († — print subscript ambiguous, reads `k_fl`;
+  potassium-zincate precipitation rate constant)
+- `ζ = 3.0` († — potassium zincate supersaturation exponent)
+- stoichiometry: `s1 = −1, s2 = 4, s0 = 0`; cathode `sc,1 = 0,
+  sc,2 = 4`; charges `z1 = −2, z2 = −1`; `n = 2`, `nc = 4`;
+  `ν1A = 1, ν2B = 1`
+
+Transport:
+- `DA = 6.0×10⁻⁶ cm²/s` zincate diffusion (ref 5 — Sunu & Bennion
+  lineage; compare Podlaha Table II `Db,b = 6.9×10⁻⁶`)
+- `DB = 2.19×10⁻⁵ cm²/s` KOH diffusion (ref 5)
+- `κ = 0.45 S/cm` electrolyte conductivity (ref 5)
+- `τ = 0.5` tortuosity exponent-ish (ref 3)
+- `t1 = 0.01` zincate transference number (ref 28);
+  `t2 = 0.78` hydroxyl transference number (ref 3 — matches the
+  Northeastern thesis value)
+- `V̄ZnO = 14.5`, `V̄1 = 20.0`(†), `V̄Zn = 9.16 cm³/mol` (ref 3)
+- `C1,ref = C1⁰ = 2.3811×10⁻⁴ mol/cm³`;
+  `C2,ref = C2⁰ = 8.0×10⁻³ mol/cm³` (≈8 M KOH)
+- **`C1,e = 1.0×10⁻¹·C2` (ref 8) — THE linear zincate-solubility
+  expression.**  This is the one Kriegsmann criticizes as not
+  matching Kordesch's data over a wide KOH range.  `C1,e*` printed
+  identically as `1.0×10⁻¹·C2` († assumed linear, no data) — the
+  two coefficients being equal as printed is suspicious; flagged
+  for re-verification if the potassium-zincate path is ever
+  curated.
+- `T = 298.15 K`
+
+### Curation-relevant observations
+
+- Initial zincate `C1⁰ = 2.38×10⁻⁴` is BELOW the linear equilibrium
+  at 8 M KOH (`0.1 × 8×10⁻³ = 8×10⁻⁴`) — the cell starts
+  undersaturated, consistent with ap being chosen for zero initial
+  precipitation rate.
+- The fitted (`†`/`‡`) provenance flag matters: i_a,ref, kf, kn,
+  p, q, ξ, ζ are all "arbitrarily chosen"/fitted — they are NOT
+  measurements.  Provenance fidelity on these should be `Fitted`,
+  not `Verified`-as-experiment.
+- Footnote: kf, kn, i_a,ref fitted against MATSI Inc. experimental
+  discharge data at 20 mA/cm² — ref 24 is a private communication /
+  company data source.
+
+## Kriegsmann & Cheh 1999, JPS 84, 52–62 — zincate equilibrium revision
+
+Extraction verified visually against print (2026-12-04).  Equation
+numbers are the paper's own.  Species key: c1 = zincate
+Zn(OH)4²⁻, c2 = hydroxyl OH⁻.
+
+### Eq (3) — the OLD (base-case) equilibrium expression
+
+```
+c1,eq = c2² / K_eq        K_eq = 0.0232 mol/cm³     (Isaacson et al.)
+```
+
+The paper states Eq (3) actually models **Zn(OH)2 solubility**, not
+ZnO — hence the revision.  **This resolves the Table II unit caveat
+of Podlaha Part V**: dimensional analysis of `c1,eq = c2²/K_eq`
+requires K_eq in mol/cm³, so the Table II print `mol/cm³` is
+dimensionally consistent and the List of Symbols `(mol/cm³)²` is
+the error (or vice versa the relation is not dimensionally
+homogeneous at all — either way curation must not treat K_eq as a
+dimensionless-free constant without deciding which equation it
+belongs to).
+
+### Eq (4) — the REVISED equilibrium expression (curate this one)
+
+Curve fit of Kordesch's ZnO solubility data, single polynomial in
+c2 [mol/cm³], result in mol/cm³:
+
+```
+c1,eq = −9.25×10⁻⁵ + 0.0974·c2 − 3.11·c2² + 951·c2³ − 2.86×10⁴·c2⁴
+```
+
+Numeric sanity at c2 = 0.007 mol/cm³ (~7 M KOH): c1,eq = 6.94×10⁻⁴
+mol/cm³, vs 2.11×10⁻³ from the old Eq (3) — the revision is
+3–4× lower in the operating range, monotonically increasing.
+Coefficients verified glyph-by-glyph against print (signs, the
+−9.25×10⁻⁵ intercept, the 2.86×10⁴ magnitude).
+
+### Precipitation kinetics (Eqs 5–8)
+
+```
+R_p,a = aa·ks·(c1 − c1,eq)          anode     (5)
+R_p,s = as·kx·(c1 − c1,eq)          separator (7)
+```
+
+- Forward precipitation only; ZnO dissolution forbidden (Rp < 0
+  disallowed) — a piecewise/clip semantic.
+- `kx = 0.005 cm/s` constant — consistent with the corrected
+  Table II value kx0 = 0.005.
+- `ks` combines mass transfer and chemical rate, Eq (6):
+  `ks = [ ln(aa/(aa−am)) / ((am/aa)·K_A⁰) + aa/((aa−am)·kx) ]⁻¹`
+  where K_A⁰ is the initial mass-transfer coefficient of aqueous
+  potassium zincate.
+- Source-term proportionalities (Table 1 of the paper): in both
+  anode and separator — c1: −Rp, c2: +2Rp, v: +Rp, ε: −Rp
+  (stoichiometry of Zn(OH)4²⁻ → ZnO + H2O + 2OH⁻).
+- Generalized driving force Eq (8): `Δc1 = c1 − ξ·c1,eq` with
+  supersaturation factor ξ = 3.0 (Briggs et al. data, used by
+  Zhang & Cheh).  **This study uses ξ = 1.0** to isolate the
+  equilibrium-expression effect.
+
+### Anode Butler–Volmer kinetics (Eq 12, verified glyph-by-glyph)
+
+```
+ja = am·i0·[ (c1,s/c1,ref)^0.06 · (c2,s/c2,ref)^2.59 · exp( αa·F/(RT)·η )
+           − (c1,s/c1,ref)^0.94 · (c2,s/c2,ref)^(−0.92) · exp( −αc·F/(RT)·η ) ]
+```
+
+Bockris et al. data.  Note the positive 0.06 forward exponent on
+zincate and the asymmetric back-reaction exponents 0.94 / −0.92 —
+non-elementary, nonlinear concentration dependence.  i0 is at a
+reference concentration state.
+
+### Electrochemical potentials of the salts (Eqs 10–11)
+
+```
+μA = 3RT·ln(fA·c1·a_A^0)     A = K2Zn(OH)4  (3 ions)
+μB = 2RT·ln(fB·c2·a_B^0)     B = KOH        (2 ions)
+```
+
+### Simulation facts
+
+- AA reference, 1.0 A discharge, 0.8 V cutoff, initial KOH
+  0.007 mol/cm³; revised cathode specific area a_c⁰ = 6.03×10⁴ cm⁻¹
+  (from the interfacial-area paper).
+- Discharge time: base 1.150 h → revised 1.211 h (+5.31%); ~30 mV
+  higher operating voltage throughout.
+- Voltage fluctuations near end of discharge are numerical
+  artefacts of the ternary→binary Ohm's-law switch when c1 → 0
+  locally (logarithmic singularity in the concentration
+  overpotential).  Pseudo-binary remedies remove them but weaken
+  ternary theory — the paper itself deems them not physically
+  acceptable.  **Modelling lesson for ProMo: the singularity is a
+  property of the expression, not the physics — how we represent
+  the c1→0 limit is a design question.**
+
 ## ChemElectroChem 2024 — image-only PDF
 
 `pdftotext` yields only watermarks — the PDF is scanned/image-only.

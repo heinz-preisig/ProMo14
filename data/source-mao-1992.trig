@@ -1,0 +1,131 @@
+@prefix promo: <https://w3id.org/promo#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://w3id.org/promo/source-mao-1992> {
+    promo:Assignment a rdfs:Class .
+
+    promo:DataSource a rdfs:Class ;
+        promo:doc "Artefact type: a named graph representing one external data source — publication, database snapshot, or experimental record (R-DATA-8).  Carries promo:sourceCitation, promo:sourceDOI, promo:sourceType, promo:sourceLicense, promo:retrievalDate.  Sources freeze/version/pin like any artefact.  See docs/provenance-proposal.md." .
+
+    promo:Glass a rdfs:Class .
+
+    promo:Instantiation a rdfs:Class .
+
+    promo:Library a rdfs:Class .
+
+    promo:Model a rdfs:Class .
+
+    promo:Ontology a rdfs:Class .
+
+    promo:SourceLocation a rdfs:Class ;
+        promo:doc "A location inside a promo:DataSource — table, figure, page, equation.  Carries promo:inSource, promo:locator (string, R-DATA-7: no subclasses) and promo:extractionFidelity." .
+
+    promo:Species a rdfs:Class .
+
+    promo:ValueCell a rdfs:Class ;
+        promo:doc "One entry of a variable's value table (§20 ν channel).  The variable links it via promo:valueCell; the cell carries promo:value (literal scalar), promo:coordinate (JSON list of index-element IRIs ordered by the variable's indexStructure) and promo:atIndexElement links.  See docs/value-cells.md." .
+
+    promo:ValueFill a rdfs:Class ;
+        promo:doc "A fill rule covering many cells of a variable's value table at once — the '*' selector mechanism for mostly-uniform tables.  The variable links it via promo:valueFill; the fill carries promo:fillPattern (JSON list of element IRIs and '*' segments in indexStructure order) and promo:value.  Resolved to concrete cells at plan() time.  See docs/value-fill.md." .
+
+    promo:Version a rdfs:Class .
+
+    promo:atIndexElement a rdf:Property ;
+        promo:doc "promo:ValueCell → index element IRI, for graph navigation.  Unordered — the authoritative element order is the cell's promo:coordinate literal." .
+
+    promo:coordinate a rdf:Property ;
+        promo:doc "On a promo:ValueCell: JSON list of index-element IRIs ordered by the variable's indexStructure — the authoritative cell coordinate.  Flat enumerations of a table walk the coordinate product last-index-fastest (C order).  See docs/value-cells.md." .
+
+    promo:doc a rdf:Property .
+
+    promo:extractionFidelity a rdf:Property ;
+        promo:doc "On a promo:SourceLocation: ontology-seeded instance (Verified, OcrUnverified, ManualTranscription) — the honest uncertainty channel, queryable (R-DATA-6)." .
+
+    promo:fillPattern a rdf:Property ;
+        promo:doc "On a promo:ValueFill: JSON list like promo:coordinate but with '*' allowed per segment — '*' matches every element on that axis.  The most specific matching selector wins; equal-specificity overlaps are fill-conflict problems.  See docs/value-fill.md." .
+
+    promo:fitQuality a rdf:Property ;
+        promo:doc "On a record or location: ontology-seeded instance (Measured, Fitted, FittedHighUncertainty, Reviewed, Derived) qualifying parameter epistemics (R-DATA-6)." .
+
+    promo:generatedFrom a rdf:Property .
+
+    promo:hasSubPlan a rdf:Property .
+
+    promo:inSource a rdf:Property ;
+        promo:doc "promo:SourceLocation → promo:DataSource: the source this location points into." .
+
+    promo:instantiates a rdf:Property .
+
+    promo:locator a rdf:Property ;
+        promo:doc "On a promo:SourceLocation: human-readable locator string (e.g. 'Table II, p. 19').  Granularity by minting more locations, not type structure (R-DATA-7)." .
+
+    promo:occurrencePath a rdf:Property .
+
+    promo:overrides a rdf:Property .
+
+    promo:provenance a rdf:Property ;
+        promo:doc "Record → promo:SourceLocation: where this content was extracted from.  Attaches to variables, equations, networks AND value cells uniformly (R-DATA-8); network-level is the default, per-record links override.  Multiple links allowed." .
+
+    promo:publishedOn a rdf:Property .
+
+    promo:retrievalDate a rdf:Property ;
+        promo:doc "On a promo:DataSource: ISO date the source was retrieved." .
+
+    promo:seedFloor a rdf:Property .
+
+    promo:sourceCitation a rdf:Property ;
+        promo:doc "On a promo:DataSource: full citation string." .
+
+    promo:sourceDOI a rdf:Property ;
+        promo:doc "On a promo:DataSource: DOI / PI / URL string — never resolved at runtime (R-DATA-1)." .
+
+    promo:sourceLicense a rdf:Property ;
+        promo:doc "On a promo:DataSource: license/permissions note — citations and extracted facts only, never reproduced text." .
+
+    promo:sourceType a rdf:Property ;
+        promo:doc "On a promo:DataSource: one of the ontology-seeded type instances (JournalArticle, DatabaseSnapshot, Thesis, ExperimentalRecord, …) — extensible only via ontology edits (R-DATA-6)." .
+
+    promo:usesAssignment a rdf:Property .
+
+    promo:usesDataSource a rdf:Property ;
+        promo:doc "Artefact pin: the data sources this artefact's provenance links reference (R-DATA-5) — joins the pin discipline like usesOntology/usesSpecies for dependency-closure validation." .
+
+    promo:usesLibrary a rdf:Property .
+
+    promo:usesOntology a rdf:Property .
+
+    promo:usesSpecies a rdf:Property .
+
+    promo:usesValues a rdf:Property .
+
+    promo:valueCell a rdf:Property ;
+        promo:doc "Variable → promo:ValueCell: the variable's value table — ν parameter tables and initial-condition pins.  See docs/value-cells.md." .
+
+    promo:valueFill a rdf:Property ;
+        promo:doc "Variable → promo:ValueFill: a fill rule covering a region of the variable's value table.  See docs/value-fill.md." .
+
+    promo:versionInfo a rdf:Property .
+
+    promo:versionOf a rdf:Property .
+
+    <https://w3id.org/promo/source-mao-1992#eqs15-22> a promo:SourceLocation ;
+        promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;
+        promo:inSource <https://w3id.org/promo/source-mao-1992> ;
+        promo:locator "Equations 15-22, p. 1107 — Butler-Volmer + precipitation" .
+
+    <https://w3id.org/promo/source-mao-1992#tableI> a promo:SourceLocation ;
+        promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;
+        promo:inSource <https://w3id.org/promo/source-mao-1992> ;
+        promo:locator "Table I — input parameters, p. 1108" .
+
+    <https://w3id.org/promo/source-mao-1992> a promo:DataSource ;
+        rdfs:label "Mao & White 1992" ;
+        promo:retrievalDate "2026-12-04" ;
+        promo:sourceCitation "Z. Mao, R. E. White, JES 139(4) 1105-1113 (1992)" ;
+        promo:sourceDOI "10.1149/1.2069348" ;
+        promo:sourceLicense "publisher copyright — extracted facts only" ;
+        promo:sourceType <https://w3id.org/promo/ontology#provsrc_journal_article> ;
+        promo:usesOntology <https://w3id.org/promo/ontology> .
+}
+
