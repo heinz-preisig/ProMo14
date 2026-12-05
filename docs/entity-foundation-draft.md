@@ -4,9 +4,13 @@
 from the 2026-12-04 design session (aa-fv3 post-mortem).
 **§1 promoted 2026-12-05** (user-confirmed): states = conserved
 quantities is now R-MOD-10/11 in `rules.md` + §19 of
-`design-principles.md`.  §2 onward remains in discussion — the
-charge-token question (bulk Z coordinate vs interface-only) is the
-open thread.
+`design-principles.md`.  **Charge token resolved 2026-12-05**
+(user-confirmed, §5d): bulks genuinely drop Z, plates are the only
+charge states, Kirchhoff emerges as the algebraic bulk balance.
+Open threads remaining: the conversion-as-mechanism ontology
+question (R-MOD-1 tension), the formal R-MOD-8 revision pass, and
+the two §6 sub-opens (species moles-vs-mass, capacitance in the
+energy surface).
 
 ## 1. State = conserved quantities
 
@@ -126,34 +130,72 @@ the electrical ground.
 
 Three rulings in progress, discussion continues next session:
 
-1. **Kirchhoff must be explicit** (user 2026-12-04): per-leg fluxes
-   driven by that leg's endpoint intensity differences; per-node,
-   per-token balance equations with visible incidence; conservation
-   telescopes to boundary flows as a structural identity.  Nothing
-   network-wide implicit in emission (the aa-fv3 failure mode).
-2. **Charge token needs its own ruling** (user 2026-12-04): the
-   generic token rules assume uniformity that charge violates —
-   carrier-coupled licensing (species flux × z·F, never naked),
-   effort discontinuity at conversion boundaries (affinity is the
-   correct driving quantity, generic effort-pairing insufficient),
-   state-vs-constraint duality.
+1. **Kirchhoff must be explicit** (user 2026-12-04) — **resolved
+   2026-12-05, see §5d**: per-leg fluxes primitive, per-node
+   per-token algebraic balances in storage-free bulks, visible
+   incidence with structural telescoping.
+2. **Charge token needs its own ruling** (user 2026-12-04) —
+   **resolved 2026-12-05, see §5d**: the state-vs-constraint duality
+   is the resolution's core (state at plates, algebraic constraint
+   in bulks); carrier-coupled licensing and affinity driving were
+   already ruled in §4/§5.
 3. **R-MOD-8 revision in light of the above**: coordinate set of the
-   fundamental relation is entity-dependent.  Bulk volumes: physics
-   enforces electroneutrality (charge relaxation femtoseconds in
-   metals — accumulation doesn't happen, shielding is exactly this);
-   dropping Z there neglects nothing real because charge *transfer*
-   is flux (species-carried), independent of whether Z is a state.
-   Interface plates: Z primitive — accumulation physically persists
-   there because the reaction plane blocks redistribution.  Flux
-   vs accumulation distinction is the key: the coordinate lives
-   where accumulation is physically possible.  Electrolyte-side
-   plates are separate entities, so bulk electrolyte can be
-   electroneutral while plates hold the separation.
+   fundamental relation is entity-dependent.  The pivotal question
+   is **answered 2026-12-05**: bulks genuinely drop Z — not a
+   machinery-uniformity convenience but the physics, since the
+   degenerate coordinate is precisely what makes Kirchhoff
+   structural (§5d).  What remains open is the formal revision
+   pass: R-MOD-8's coordinate-set statement becoming
+   entity-dependent at promotion.  (The qel → Z symbol update
+   already landed in the R-MOD-8 text with the §1 promotion.)
 
-   PIVOTAL OPEN QUESTION for next session: do bulk volumes carry a
-   degenerate Z coordinate for machinery uniformity, or genuinely
-   drop it — Z primitive only at interface entities?  (Symbol
-   update qel → Z needed in R-MOD-8 text either way at promotion.)
+## 5d. Charge token — resolution (user-confirmed 2026-12-05)
+
+The pivotal question is answered: **bulk volumes genuinely drop
+Z**.  Not as a machinery-uniformity convenience — as the physics,
+because the degenerate coordinate is exactly what structures the
+network:
+
+1. **Charge states live only at the plates.**  The interface
+   double-layers are the sole accumulation loci; Z there is a true
+   dynamic state: `dZ/dt` = net arrival − conversion consumption.
+2. **Bulk metal and electrolyte nodes carry no Z coordinate.**
+   Their charge balance is not dynamic but the algebraic constraint
+   `Σi = 0` — which *is* textbook Kirchhoff.  The node potential φ
+   is the algebraic unknown the constraint determines.  Kirchhoff
+   is never added to a model; dropping storage-free Z coordinates
+   is what makes it appear.
+3. **The voltage law is structurally free** — φ is per-node and
+   single-valued by construction, so loop sums vanish
+   automatically.  All of Kirchhoff's content is in the current
+   law, and that is the charge balance.
+4. **Per-leg fluxes are primitive.**  Each leg is driven by its own
+   electrochemical driving-force difference; network-reduced
+   quantities are derived diagnostics, never drivers — the aa-fv3
+   broadcast failure was exactly this violation.  Advisory
+   diagnostic candidate: a per-leg (arc-indexed) flux equation
+   whose definition contracts over its own mechanism's arc index
+   is the broadcast smell.
+5. **The driving force is electrochemical throughout** — metal:
+   essentially pure φ-drift; electrolyte: charge rides ions
+   responding to composition *and* potential, the μ+φ combination
+   — the same affinity that drives interface conversion.  Uniform
+   physics end to end.
+6. **Conversion is the engine.**  Transport alone redistributes
+   charge until potentials equalize and everything stops; the
+   interface chemistry injects and consumes charge and sustains
+   the potentials.  The complete loop: **conversion** (interfaces)
+   ↔ **accumulation** (plates only) ↔ **transport** (network,
+   storage-free, Kirchhoff-structured) — §2's three disjoint
+   mechanisms specialized to charge.
+7. **Emission shape: DAE** — dynamic Z at the plates, algebraic φ
+   in the network.  Machinery precedent exists: R-MOD-3's sibling
+   entity-type regime pattern already varies emitted state count
+   per assignment.
+8. **Visible incidence** — conservation telescoping becomes
+   structurally queryable (incidence-signed sums over closed
+   regions collapse to boundary fluxes by construction), not
+   merely numerically confirmed.
 
 ## 6. Consequences for the rebuild
 
