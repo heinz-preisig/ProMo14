@@ -578,10 +578,37 @@ basis-vector projection or algebraic fragment does not.
 
 Ruled in principle 2026-11-25 (BL §57), consolidated and extended
 2026-12-03: the framework's physics rests on **contact geometry** —
-the fundamental relation `U(S, V, n, qel, …)` for thermodynamics,
+the fundamental relation `U(S, V, n, Z, …)` for thermodynamics,
 the Hamiltonian/Lagrangian structure for mechanics — in **every**
 discipline.  Empirical models enter only at application time; the
 generic framework carries no material-specific content.
+
+- **States are the conserved-quantity inventory** (entity-foundation
+  discussion 2026-12-04, user-confirmed and promoted 2026-12-05 —
+  R-MOD-10/11).  The state of every physical entity is drawn only
+  from what physics conserves: **species mass** as per-species
+  amounts (total mass is the sum — derived, never state), **charge
+  `Z`** (the symbol; `q`/`qel` retired — the collision with heat
+  was real), **total energy** `U` (in regimes where mechanical
+  equilibration is instantaneous it reduces to the internal energy
+  of the material inventory), and **linear / rotational momentum** —
+  unused so far, but the architecture must not structurally exclude
+  them.  Intensities (T, μ, φ), densities, fractions: derived from
+  the inventory through the energy surface, never primitive.
+  - **Time derivatives of states are never states.**  State is
+    inventory — what the system *contains*.  A rate is a property
+    of the process the system undergoes, determined by the current
+    state plus the boundary; it is the left-hand side of a balance
+    equation, not a degree of freedom.  Making a rate a state either
+    has the integrator advancing a non-inventory or grants the rate
+    an independence it physically does not have.  In the inversion
+    this corrects (`dndt`/`dqeldt` as integrator states, purged
+    2026-12-05) the inventory itself existed nowhere — only its
+    rate — so conservation was structurally unenforceable: there
+    was nothing to audit.  Enforcement machinery (integrator slots
+    keyed on inventories rather than rates) is the states-inversion
+    work item; the R-PROC-1 regression test lands with it, since no
+    state-selection enforcement exists to test before then.
 
 - **Natural variables stay** (user-ruled 2026-12-03): `U` and `S`
   are exchangeable representations, but `V` and `n` are never

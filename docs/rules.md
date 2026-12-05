@@ -166,7 +166,7 @@ Citation format in code reviews, tests, and commit messages:
   declared-port boundary; copy/dissolve is private editable reuse.
   (§12)
 - **R-MOD-8** Mathematical physics is the foundation in every
-  discipline: contact geometry — `U(S, V, n, qel, …)` in natural
+  discipline: contact geometry — `U(S, V, n, Z, …)` in natural
   variables — for thermodynamics, Hamiltonian/Lagrangian structure
   for mechanics.  Material properties are formulated from the energy
   surface through Legendre transformation and differentiation.
@@ -179,6 +179,20 @@ Citation format in code reviews, tests, and commit messages:
   recorded derivation.  Chemical potentials are concentration-
   dependent by construction (`mu := mu0 + R·T·ln(chi)`);
   constant-mu shortcuts are ruled out.  (§19)
+- **R-MOD-10** States are drawn only from the conserved-quantity
+  inventory: **species mass** (per-species amounts; total mass is
+  the sum — derived, never state), **charge** `Z` (the symbol; `q`
+  and `qel` are retired), **total energy** `U`, and **linear /
+  rotational momentum** (unused so far, but the architecture must
+  not structurally exclude them).  Intensities, densities and
+  fractions are derived quantities, never states.  (§19 —
+  entity-foundation 2026-12-04, confirmed 2026-12-05)
+- **R-MOD-11** Time derivatives of states are never themselves
+  states — they are the left-hand sides of balance equations,
+  determined by the equation system.  A rate is a property of the
+  process, never part of the inventory.  (§19 — same provenance;
+  the inversion this corrects was `dndt`/`dqeldt` as integrator
+  states, purged 2026-12-05)
 
 ## ART — artefacts & persistence
 

@@ -1,9 +1,12 @@
 # Entity foundation — DRAFT for review (2026-12-04)
 
 **Status: in-discussion draft.** Captures the entity-level rulings
-from the 2026-12-04 design session (aa-fv3 post-mortem).  Not yet
-promoted to `rules.md` / `design-principles.md`.  Once confirmed,
-rulings land twice per house procedure.
+from the 2026-12-04 design session (aa-fv3 post-mortem).
+**§1 promoted 2026-12-05** (user-confirmed): states = conserved
+quantities is now R-MOD-10/11 in `rules.md` + §19 of
+`design-principles.md`.  §2 onward remains in discussion — the
+charge-token question (bulk Z coordinate vs interface-only) is the
+open thread.
 
 ## 1. State = conserved quantities
 
