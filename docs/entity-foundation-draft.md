@@ -11,10 +11,12 @@ charge states, Kirchhoff emerges as the algebraic bulk balance.
 storage is per-token, dissipation and thermoelectric effects emerge
 from exact flux bookkeeping, no heat terms are ever authored, wires
 are distributed-in-energy chains with the lumped model degenerate.
-Open threads remaining: the conversion-as-mechanism ontology
-question (R-MOD-1 tension), the formal R-MOD-8 revision pass, and
-the two §6 sub-opens (species moles-vs-mass, capacitance in the
-energy surface).
+**Conversion mechanism + species-in-moles resolved 2026-12-05**
+(user-confirmed, §5f, §6): conversion is the third mechanism class,
+heterogeneous at interfaces and homogeneous within volumes; species
+states are molar amounts throughout.
+Open threads remaining: the formal R-MOD-8 revision pass and the
+last §6 sub-open (capacitance in the energy surface).
 
 ## 1. State = conserved quantities
 
@@ -269,6 +271,46 @@ The wire/lamp discussion closed the thermal piece of the foundation:
    feedback.  The wire chain is the simplest demonstrator of the
    §6 distributed-archetype pattern, ahead of the DL chains.
 
+## 5f. Conversion as mechanism class — resolution (user-confirmed 2026-12-05)
+
+The R-MOD-1 tension resolves in favour of conversion:
+
+1. **Conversion is the third mechanism class**, ontology-declared
+   beside storage and transport.  At promotion R-MOD-1 revises to:
+   every token movement between two capacities is mediated by
+   exactly one mechanism per token — transport or conversion —
+   never zero, never two.  (Current text names transport alone,
+   which is the tension this resolves.)
+2. **The double layer is a special physical phenomenon** — the
+   interface is not a generic mechanism instance but a specific
+   physical structure (§3's three point capacities), and the
+   conversion arcs live inside it.  Conversion is not licenced
+   as a casual anywhere-mechanism the way transport is.
+3. **Two occurrence forms.**  *Heterogeneous* conversion at
+   interfaces — the §5 content, charge crossing only embedded in
+   reaction stoichiometry, driven by the electrochemical affinity
+   including the Galvani jump.  *Homogeneous* conversion within a
+   volume's inventory where the species scheme declares bulk
+   reactions — ruled in scope 2026-12-05: homogeneous
+   electrochemical reactions are included where they occur.
+   Zincate-type bulk chemistry in the flashlight is the first
+   consumer (its absence was the missing end-of-life knee in
+   aa_01).
+4. **Homogeneous conversion is intra-capacity** — no token
+   movement between capacities at all.  Species rearrange within
+   one inventory; rates driven by the reaction affinity;
+   stoichiometry from the species scheme.  Element, mass and
+   charge cancellation is guaranteed exactly by the scheme's
+   tables, so the conservation audit extends over conversion
+   structurally.
+5. **Homogeneous reactions are potential-blind — structurally.**
+   Within one volume φ is uniform, and every reaction conserves
+   charge (`Σνz = 0` identically), so the electrical part of the
+   electrochemical affinity `−Fφ·Σνz` cancels exactly.  All
+   potential-sensitivity of electrochemistry is therefore an
+   *interface* phenomenon — the architecture reproduces this fact
+   of physics rather than assuming it.
+
 ## 6. Consequences for the rebuild
 
 - **plates separate from bulk volumes — ruled 2026-12-04.**  The
@@ -283,8 +325,13 @@ The wire/lamp discussion closed the thermal piece of the foundation:
   volume chains are the design intent, and transport-leg equations
   must carry per-leg Kirchhoff semantics (the aa-fv3 freeze exposed
   the series-scalar emission, see `lumped-aa-model.md` §aa-fv3)
-- open: species state primitive — moles vs mass (stoichiometry natural
-  in moles, mass strictly conserved; choice propagates into units)
+- **species states are molar amounts — ruled 2026-12-05.**  Everything
+  in moles, conform with the basic species-quantities definition.
+  Mass is derived (`m = Σ nᵢMᵢ`, molar masses data-layer content);
+  the conservation audit runs on mass/elements computed from the mole
+  states — no duplicate state.  Moles are not conserved in reaction
+  (`Σν ≠ 0` in general); mass and elements are, exactly, through the
+  same stoichiometric tables.
 - open: how the interface capacitance enters the energy surface
   (electrostatic energy of the charge separation — belongs in U of
   the two outer capacities or the interface as a whole?)
