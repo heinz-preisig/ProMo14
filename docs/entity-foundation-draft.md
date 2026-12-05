@@ -7,6 +7,10 @@ quantities is now R-MOD-10/11 in `rules.md` + §19 of
 `design-principles.md`.  **Charge token resolved 2026-12-05**
 (user-confirmed, §5d): bulks genuinely drop Z, plates are the only
 charge states, Kirchhoff emerges as the algebraic bulk balance.
+**Thermal energy fluxes resolved 2026-12-05** (user-confirmed, §5e):
+storage is per-token, dissipation and thermoelectric effects emerge
+from exact flux bookkeeping, no heat terms are ever authored, wires
+are distributed-in-energy chains with the lumped model degenerate.
 Open threads remaining: the conversion-as-mechanism ontology
 question (R-MOD-1 tension), the formal R-MOD-8 revision pass, and
 the two §6 sub-opens (species moles-vs-mass, capacitance in the
@@ -196,6 +200,74 @@ network:
    structurally queryable (incidence-signed sums over closed
    regions collapse to boundary fluxes by construction), not
    merely numerically confirmed.
+
+## 5e. Thermal energy fluxes — resolution (user-confirmed 2026-12-05)
+
+The wire/lamp discussion closed the thermal piece of the foundation:
+
+1. **Mechanism scope is per token.**  §2's "legs — no storage"
+   refines to: no storage *in the transported tokens*.  A leg
+   transporting charge is storage-free in charge — algebraic,
+   uniform current — but carries the thermal inventory of its own
+   material: energy state dynamic.  One entity may thus be
+   algebraic in one token and dynamic in another; §5d introduced
+   the same split inside volumes (species/energy dynamic, charge
+   algebraic).  Emission stays DAE throughout.
+2. **No heat terms are ever authored.**  Every contact carries a
+   *total* energy flux: the work flux riding the carriers
+   (electrochemical potential × carrier flux) plus conducted heat.
+   Across a resistive leg the work-flux difference
+   `(φ_A − φ_B)·i` evaluates to `i²R` — the Joule heating — without
+   any such term appearing in an equation.  The resistance appears
+   only in the charge transport law, shaping the potential field;
+   the potential field does the heating.  An explicit `i²R` or
+   heat-generation term in any equation is the tell of the patched
+   frame and a double-counting defect, the energy having already
+   been counted in the fluxes.
+3. **The second law is structural.**  Positive transport
+   coefficients make flux and driving force share sign, so the
+   work-flux difference is positive in both current directions.
+   Dissipation cannot come out negative — no constraint needed.
+4. **Reversible thermoelectric effects emerge the same way.**
+   Peltier heat at bimetallic junctions and Thomson heat along
+   legs under temperature gradient live in the material-dependence
+   of the carrier energy content (closure data): at a junction the
+   charge flux is continuous but the energy-per-charge is not, and
+   the exact bookkeeping deposits the difference.  With carrier
+   energy approximated as bare `φ·i` the effects vanish — the
+   correct limiting behaviour.  Decomposing emitted output into
+   irreversible/reversible parts is a post-hoc diagnostic over
+   results, never model content.
+5. **Temperature is derived, never state.**  The entity's energy
+   state is `U`; temperature is read off through the material's
+   energy surface — the caloric closure, constant heat capacity
+   being the linear degenerate case.  `Cp(T)` and friends are
+   data-layer content.  For solids `H ≈ U`; formally the state is
+   total internal energy per R-MOD-10.
+6. **Loss legs are mandatory structure.**  Radiation/convection to
+   the environment is a flux on its own arc with its own transfer
+   law (a closure).  Without it energy cannot leave the balance
+   and temperature runs away structurally — a non-radiating lamp
+   is a modelling error, not a numerical problem.  The loss law
+   depends on `T`, which depends on `U`, which integrates the
+   loss: the loop is simultaneous and the DAE solves it; no causal
+   ordering is authored.  The steady-state check is strong and
+   free: radiated power equals the end-flux difference exactly,
+   both being incidence arithmetic over the same fluxes, so
+   conservation failure cannot hide behind the discretisation.
+7. **Wires are distributed in energy, lumped-degenerate.**  A wire
+   is a chain of `N` leg-segments in series: charge algebraic
+   everywhere (one current threads the chain, joint potentials are
+   Kirchhoff algebraic unknowns), energy dynamic per segment
+   (`U_k`, `T_k`), joints coupling by conduction, each segment
+   radiating from its own surface at its own temperature.  The two
+   electrical contacts are the only lumped surfaces.  `N = 1` is
+   the lumped model — not a different model, a degenerate chain;
+   refinement is topology, not re-authoring.  Chain-level effects
+   invisible to one lump: end cooling into the clamps, and spatial
+   peaking of the temperature profile through per-segment `R(T)`
+   feedback.  The wire chain is the simplest demonstrator of the
+   §6 distributed-archetype pattern, ahead of the DL chains.
 
 ## 6. Consequences for the rebuild
 
