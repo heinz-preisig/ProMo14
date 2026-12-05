@@ -40,7 +40,9 @@ Citation format in code reviews, tests, and commit messages:
 
 - **R-EQ-1** Equations are purely symbolic — no numeric literals in
   `promo:rhs` or expression trees.  Digits are legal only in
-  `promo:value`, value-cell literals, and constant records.  (§2 —
+  value-cell literals and constant records; the pre-bound
+  `promo:value` channel on library variables is evicted — values
+  enter only through the data layer at instantiation.  (§2, §23 —
   audit per design-review §2)
 - **R-EQ-2** Computed values and initial conditions are
   `initialise`-class equations.  Expression-valued cells are rejected
@@ -298,6 +300,37 @@ Citation format in code reviews, tests, and commit messages:
 - **R-DATA-8** `promo:provenance` applies uniformly to variables,
   equations, networks and value cells; `promo:DataSource` covers
   experimental records as well as literature.  (ruled 2026-12-03)
+- **R-DATA-9** Species key on external registry identifiers (CAS,
+  InChI); data artefacts join species schemes on the same key.
+  Mixtures key on (canonical component set, state of aggregation),
+  derivable from species-scheme content — never hand-synchronised.
+  (§23 — ruled 2026-12-05)
+- **R-DATA-10** Exact-by-definition constants (the SI-2019 exact
+  set and exact-derived `F`/`R`) live in the ontology citing the
+  defining authority.  Anything measured — however precisely,
+  molar masses included — is data.  (§23 — same provenance)
+- **R-DATA-11** Instantiation values are reference + snapshot: the
+  value cell carries value, source reference, and resolved-version;
+  the model artefact never carries values.  Stale-reference
+  diagnostics are mandatory and advisory — flag, never silently
+  update; corrections propagate only through explicit re-resolve.
+  (§23 — same provenance)
+- **R-DATA-12** Empirical closures live in separate pinned var/expr
+  artefact lines per family — contradicting content never shares
+  one flat namespace.  Closure equations stay symbolic (R-EQ-1
+  intact); fitted coefficients are data even when species-
+  independent.  Applicability domains are metadata with advisory
+  diagnostics, never hard enforcement; the taxonomy is shallow and
+  ontology-extensible (the R-DATA-6 pattern).  (§23 — same
+  provenance)
+- **R-DATA-13** Computed data is ordinary modelling: a meta-model
+  is a model of a specimen in the ordinary editors — no topology-
+  free composition mode.  Outputs curate into the data layer with
+  provenance; estimation methods contribute provenance types,
+  never new structure.  (§23 — same provenance)
+- **R-DATA-14** Fitting is the inverse problem and stays separate;
+  the forward architecture must not bend to accommodate it.  (§23 —
+  same provenance)
 
 ## PROC — process & documentation
 

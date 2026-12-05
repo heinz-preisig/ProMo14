@@ -931,6 +931,77 @@ Entity-foundation discussion 2026-12-05, user-ruled; full narrative
   cooling into the clamps and spatial peaking of the temperature
   profile through per-segment R(T) feedback.
 
+## 23. Parameter and property data — subjects, references, closures
+
+Design converged and ruled 2026-12-05; narrative record in
+`docs/parameter-data-design-draft.md`.  The layer that tells values
+where to live before they reach a model.
+
+- **Why a data layer exists at all.**  A value typed per
+  instantiation artefact is copy-paste curation: no reuse, no
+  single point of truth, no way to ask which models depend on a
+  given source's numbers.  The provenance vocabulary (R-DATA-1..8)
+  records where a number came from; the data layer adds where
+  numbers live — subject-scoped data artefacts, ordinary named
+  graphs, frozen, versioned, pinned like everything else.
+- **Subjects are keyed, not named.**  Species key on external
+  registry identifiers (CAS, InChI): the species in a scheme links
+  its key, data artefacts key off the same identifier, and the join
+  needs no new identity machinery.  Mixtures key on (canonical
+  component set, state of aggregation), derivable from species-
+  scheme content — identity computed, never hand-synchronised.
+- **Constants are not data** — the dividing rule is epistemic, not
+  numerical.  Exact-by-definition constants (the SI-2019 exact
+  set, exact-derived `F`/`R`) live in the ontology citing the
+  defining authority; anything measured — however precisely, molar
+  masses included — is data.  Precision is not the distinction;
+  definitional status is.
+- **Values leave the variable/expression layer entirely.**  The
+  var/expr layer is semantic content — what quantities mean and
+  how they relate; values are empirical content — what the world
+  happens to measure.  Mixing them (the pre-bound `promo:value`
+  channel) made curation invisible: a number baked into a library
+  variable is unaccountable.  Evicted: values enter only at
+  instantiation, through references into the data layer.
+  Migration of existing constants is implementation-order work.
+- **Reference + snapshot, both.**  Instantiation binds a reference
+  to a curated value; resolution copies the value into the value
+  cell.  The reference gives selection, provenance, and upgrade
+  paths; the copy gives reproducibility — the model artefact
+  stays immutable and value-free.  Because snapshots hide drift
+  by design, the staleness diagnostic is mandatory: resolved-
+  version against the data artefact's current version, flagged
+  never silently updated, corrections only through explicit
+  re-resolve.
+- **Empirical closures partition because they contradict each
+  other by design.**  Physical facts cannot contradict; fifteen
+  hundred equations of state can and do.  Contradicting content
+  cannot share one flat namespace — hence separate pinned var/expr
+  artefact lines per closure family, each internally consistent,
+  each swappable.  The model pins its closures like it pins its
+  species scheme; the behaviour linker sees pinned closures only.
+  Closure equations stay symbolic — fitted coefficients are data
+  even when species-independent, their subject arguably the
+  closure family itself.  Applicability domains are the one thing
+  closures have that physical facts never do: validity ranges as
+  metadata with advisory diagnostics, never hard enforcement.
+  Taxonomy shallow and ontology-extensible — the field is too big
+  and too sparse in public data to design up front.
+- **Computed data is ordinary modelling.**  A meta-model is a
+  model of a specimen — a blob of mixture in equilibrium at pinned
+  composition and temperature — built in the ordinary editors.
+  Topology-free composition mode is deliberately rejected:
+  computation with no physical referent is what the architecture
+  exists to discipline.  Outputs curate back into the data layer
+  with provenance pointing at the meta-model; group-contribution
+  methods and molecular modelling absorb as provenance types
+  (estimated, computed), no new structure.
+- **Fitting is the inverse problem and stays separate.**
+  Numerically hard (identifiability, local minima, correlated
+  coefficients) and architecturally distinct — revisited later as
+  its own thread; the forward architecture must not bend to
+  accommodate it.
+
 ## Open deviations / known gaps
 
 - Transport **interface arity** — opened 2026-11-10; ruled: derive,

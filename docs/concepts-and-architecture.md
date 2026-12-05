@@ -115,7 +115,7 @@ by pinned IRI links.
 | **Species scheme** | Species app | components, allocations, reactions — *what can happen* chemically | Which species exist, where they can live, what reactions are possible |
 | **Behaviour assignments** | Behaviour Linker | selection: which equations describe each entity type's I/O behaviour (+ graphical assignment) | What is an entity's behaviour? |
 | **Model** | Modeller | topology: nodes typed by entity type, arcs typed by connection rules; hierarchy/composites; placements; fix markings | Where does it happen? What does it mean here? |
-| **Instantiation** | Instantiation app | value bindings: `promo:value`, `promo:ValueCell`/`ValueFill` tables, initial conditions; persisted `promo:Instantiation` plans | What is it worth? |
+| **Instantiation** | Instantiation app | value bindings: `promo:ValueCell`/`ValueFill` tables as reference+snapshot copies (R-DATA-11), initial conditions; persisted `promo:Instantiation` plans | What is it worth? |
 | **Glasses** *(planned)* | Graphic Object Editor | domain-specific visual skins | How is it drawn? |
 | **Empirical model selection** *(planned)* | — | e.g. EOS choice, data-driven submodels | Which empirical closure? |
 
@@ -137,7 +137,7 @@ each owned by a different artefact:
 |---|---|---|
 | **Variable class** | ontology / var-expr graph | the *default* regime — `constant`/`parameter` = bound-value slot; `state`/`flow`/… = computed |
 | **Fix marking** | model artefact | per-occurrence override — this variable is an input *in this model* |
-| **Value binding** | instantiation | the actual numbers (`promo:value`, ValueCell tables) |
+| **Value binding** | instantiation | the actual numbers (ValueCell copies resolved from data-artefact references, R-DATA-11) |
 
 Important consequence (settled 2026-10-17): a boundary condition is a
 **bound value**, not a constant-class variable. An environment entity pins
@@ -146,6 +146,13 @@ whether those values are temporally constant is a separate, weaker claim.
 The structural requirement ("boundary ports must resolve to bound values")
 is enforced by the problem reports (`unbound-port`, `unmarked-input`), not
 by hardcoding "environment = constant".
+
+Ruled 2026-12-05 (design-principles §23): values leave the
+variable/expression layer entirely — the pre-bound `promo:value`
+channel on library variables is evicted; values enter only at
+instantiation through references into the data layer.  Migration is
+implementation-order work; until it lands the legacy channel still
+operates.
 
 ### 3.2 Indices are first-class
 

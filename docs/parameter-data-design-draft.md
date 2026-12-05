@@ -1,10 +1,11 @@
 # Parameter & property data — design draft
 
-Status: **design discussion, converged 2026-12-05 — NOT yet ruled.**
-Positions below record the discussion outcome; promotion to
-`rules.md`/`design-principles.md` requires the usual ruling step.
-Style follows the provenance proposal: positions recorded, open
-questions marked, no machinery invented beyond what is stated.
+Status: **narrative record — ruled and promoted 2026-12-05.**
+Positions below record the discussion outcome; normative force now
+lives in `rules.md` (R-EQ-1 amendment, R-DATA-9..14) and
+`design-principles.md` §23.  This document remains the reasoning
+record.  Style follows the provenance proposal: positions recorded,
+open questions marked, no machinery invented beyond what is stated.
 
 Motivation: values like `chemPot0` of ZnO or kinetic coefficients are
 today typed per instantiation artefact — copy-paste curation, no
