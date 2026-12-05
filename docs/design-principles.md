@@ -428,6 +428,18 @@ unphysical, whatever the capacities' sizes.
   alongside the domain pair; without them the check is skipped
   (read-compat).  Role is declared in the ontology — the grouping
   supertype — not derived from scale signatures.
+- **Amended 2026-12-05 — conversion joins as the second
+  inter-capacity mechanism** (entity-foundation §5f, user-ruled):
+  the mediation requirement is real, but transport is not the only
+  mechanism that can satisfy it.  Across a phase interface carriers
+  do not *traverse* — they *transform*: an electron in the metal
+  becomes ionic charge carriers in the electrolyte only inside
+  reaction stoichiometry, and there is no transport coefficient for
+  that because there is no transport.  Conversion is therefore the
+  third ontology-declared mechanism class beside storage and
+  transport, and the mediation rule reads: exactly one mechanism
+  per token between any two capacities — transport or conversion.
+  See §21.
 
 ---
 
@@ -586,8 +598,11 @@ generic framework carries no material-specific content.
 - **States are the conserved-quantity inventory** (entity-foundation
   discussion 2026-12-04, user-confirmed and promoted 2026-12-05 —
   R-MOD-10/11).  The state of every physical entity is drawn only
-  from what physics conserves: **species mass** as per-species
-  amounts (total mass is the sum — derived, never state), **charge
+  from what physics conserves: **species amount** as per-species
+  molar inventories `n` (molar ruling 2026-12-05 — conform with the
+  basic species-quantities definition; mass is derived `Σ nᵢMᵢ`
+  with molar masses data-layer content, total mass derived — never
+  state), **charge
   `Z`** (the symbol; `q`/`qel` retired — the collision with heat
   was real), **total energy** `U` (in regimes where mechanical
   equilibration is instantaneous it reduces to the internal energy
@@ -789,6 +804,132 @@ databases for the physical data used in instantiation.  The shape:
   (functional forms + fitted coefficients → symbolic equation
   records).  The EOS path is the strategic one: it is exactly the
   input the §19 differentiation machinery consumes.
+
+## 21. The electrical interface foundation — conversion, charge, capacitance
+
+Entity-foundation discussion 2026-12-04/05, user-ruled in dialogue;
+full narrative in `docs/entity-foundation-draft.md` §5d–§6.  The
+frame that replaces the purged naked-charge battery architecture.
+
+- **Conversion is the third mechanism class** — ontology-declared
+  beside storage and transport.  This resolves the R-MOD-1 tension:
+  interfaces cannot be typed transport because carriers transform
+  rather than traverse — there is no transport coefficient for a
+  reaction.  The double layer is a special physical structure —
+  three point capacities: the metal-side plate, the
+  electrolyte-side plate, and the conversion locus between them —
+  not a generic mechanism instance, and conversion is licensed
+  inside that structure rather than as a casual anywhere-mechanism.
+- **Two occurrence forms.**  *Heterogeneous* conversion at
+  interfaces: charge crosses only embedded in reaction
+  stoichiometry, driven by the electrochemical affinity including
+  the Galvani jump; the charging current approaches from the bulks
+  and never traverses.  *Homogeneous* conversion within a volume's
+  inventory where the species scheme declares bulk reactions —
+  intra-capacity rearrangement, no token movement between
+  capacities at all, element/mass/charge cancellation exact by the
+  scheme's stoichiometric tables.  Zincate-type bulk chemistry is
+  the first consumer (its absence was the missing end-of-life knee
+  in aa_01).
+- **Homogeneous reactions are potential-blind — structurally.**
+  Within one volume φ is uniform and every reaction conserves
+  charge (`Σνz = 0` identically), so the electrical part of the
+  electrochemical affinity cancels exactly.  All potential-
+  sensitivity of electrochemistry is an interface phenomenon; the
+  architecture reproduces this fact of physics rather than
+  assuming it.
+- **Mechanism scope is per token.**  "Legs have no storage"
+  refines to: no storage *in the transported tokens*.  A charge-
+  transporting leg is storage-free in charge — algebraic, uniform
+  current — but carries the thermal inventory of its own material:
+  energy state dynamic.  One entity may be algebraic in one token
+  and dynamic in another; emission is DAE throughout.
+- **Charge states live only at the interface plates.**  Bulk
+  volumes genuinely drop the `Z` coordinate: metals cannot
+  accumulate charge (femtosecond redistribution), electrolytes
+  shield over the Debye length — nothing real is neglected.  The
+  bulk charge balance is algebraic — Kirchhoff's law emerges as
+  the storage-free conservation statement (incident currents sum
+  to zero per node), never an authored equation.  Accumulation
+  persists only where the reaction plane blocks redistribution:
+  the plates.  Conservation telescoping becomes structurally
+  visible — incidence-signed sums over closed regions collapse to
+  boundary fluxes by construction.
+- **Capacitance energy is configurational.**  The electrostatic
+  energy of the double layer belongs to the charge arrangement,
+  not to any material inventory; it enters the two plate surfaces
+  as a constant-C term split symmetrically (`U_m ⊃ Z_m²/4C`,
+  `U_e ⊃ Z_e²/4C`), exact in the symmetric case, and `Δφ`
+  *derives* as the difference of conjugate intensities
+  (`φ_m − φ_e = q/C`) — never imposed through a capacitor
+  equation.  The energy-surface formalism stays local in each
+  entity's own natural variables.  Recorded caveats: independent-
+  squares is exact only for the symmetric separation coordinate —
+  net-charged interfaces are real physics (the cell's electrodes
+  charge each other; the cell itself is a series capacitor) and
+  the refinement belongs with the DL-chain work, as does
+  potential-dependent C (the Gouy-Chapman diffuse-layer
+  contribution, negligible in concentrated electrolyte).
+- **Species inventories are molar** — conform with the basic
+  species-quantities definition.  Mass is derived (`Σ nᵢMᵢ`,
+  molar masses data-layer content); conservation audits run on
+  mass/elements computed from the mole states — never a duplicate
+  state.
+
+## 22. Thermal energy is exact flux bookkeeping — no heat terms are ever authored
+
+Entity-foundation discussion 2026-12-05, user-ruled; full narrative
+`docs/entity-foundation-draft.md` §5e.
+
+- **The contact energy flux is total**: the work flux riding the
+  carriers (electrochemical potential × carrier flux) plus
+  conducted heat.  Across a resistive leg the work-flux difference
+  `(φ_A − φ_B)·i` *is* the Joule heating — it evaluates to `i²R`
+  without any such term appearing in an equation.  The resistance
+  appears only in the charge transport law shaping the potential
+  field; the potential field does the heating.  An explicit `i²R`
+  or heat-generation term in any authored equation is the tell of
+  the patched frame: the energy has already been counted in the
+  fluxes and the term double-counts it.
+- **The second law is structural.**  Positive transport
+  coefficients make flux and driving force share sign, so the
+  work-flux difference is positive in both current directions.
+  Dissipation cannot come out negative — no constraint needed.
+- **Reversible thermoelectric effects emerge the same way.**
+  Peltier heat at junctions and Thomson heat along legs under
+  temperature gradient live in the material-dependence of the
+  carrier energy content (closure data): at a junction the charge
+  flux is continuous but the energy-per-charge is not, and exact
+  bookkeeping deposits the difference.  With carrier energy
+  approximated as bare `φ·i` the effects vanish — the correct
+  limiting behaviour.  Decomposing output into irreversible and
+  reversible parts is a post-hoc diagnostic over results, never
+  model content.
+- **Temperature is derived, never state.**  The energy state is
+  `U`; temperature is read off through the material's caloric
+  surface — constant heat capacity is the linear degenerate case,
+  `Cp(T)` is data-layer content.
+- **Losses are fluxes on explicit arcs** with their own transfer
+  closures (radiation/convection to the environment), never sink
+  patches or boundary-condition terms inside balances.  Without a
+  loss arc energy cannot leave and temperature runs away
+  structurally — a non-radiating lamp is a modelling error, not a
+  numerical problem.  The loss law depends on `T`, which depends
+  on `U`, which integrates the loss: the loop is simultaneous and
+  the DAE solves it; no causal ordering is authored.  The
+  steady-state check is free and strong: radiated power equals
+  the end-flux difference exactly, both being incidence arithmetic
+  over the same fluxes.
+- **Wires are distributed in energy, lumped-degenerate.**  A wire
+  is a chain of N leg-segments in series: charge algebraic
+  everywhere (one current, joint potentials as Kirchhoff
+  unknowns), energy dynamic per segment, joints coupling by
+  conduction, each segment radiating from its own surface at its
+  own temperature.  N = 1 is the lumped model — not a different
+  model but a degenerate chain; refinement is topology, never
+  re-authoring.  Chain-level effects invisible to one lump: end
+  cooling into the clamps and spatial peaking of the temperature
+  profile through per-segment R(T) feedback.
 
 ## Open deviations / known gaps
 
@@ -1028,6 +1169,12 @@ databases for the physical data used in instantiation.  The shape:
     on durable IRI — the server mints numeric `internal_id`s
     (`E_Pel_tot`'s record is `E_108`), so `internal_id`-matched
     rewrites silently never fire.
+- **Charge-series frame PURGED 2026-12-05** — the §56/§57/§58
+  progress notes above describe the retired naked-charge battery
+  architecture (models, `idx_arc_charge`/`F_el`, conduction
+  transport types all deleted; archive tag
+  `archive/pre-foundation-purge`).  The replacement frame is
+  §21/§22 of this document.
 - Seed-derived vs ruled drift — floor migrations can silently
   re-implement superseded semantics (found 2026-11-06: F_* token
   decls resurrected post-strip).  Review audits the seed layer

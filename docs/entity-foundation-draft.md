@@ -1,7 +1,10 @@
 # Entity foundation — DRAFT for review (2026-12-04)
 
-**Status: in-discussion draft.** Captures the entity-level rulings
-from the 2026-12-04 design session (aa-fv3 post-mortem).
+**Status: narrative record — fully promoted 2026-12-05.**  Captures
+the entity-level rulings from the 2026-12-04/05 design sessions
+(aa-fv3 post-mortem).  Normative force now lives in `rules.md`
+(R-MOD-1/5/8/10/12–15) and `design-principles.md` §14-amendment,
+§21, §22; this document remains the reasoning record.
 **§1 promoted 2026-12-05** (user-confirmed): states = conserved
 quantities is now R-MOD-10/11 in `rules.md` + §19 of
 `design-principles.md`.  **Charge token resolved 2026-12-05**
@@ -18,8 +21,7 @@ states are molar amounts throughout.
 **Capacitance energy resolved 2026-12-05** (user-confirmed, §6):
 constant-C electrostatic term split symmetrically into the plate
 surfaces, `Δφ` derived as conjugate difference.  **The entity
-foundation is now conceptually complete** — remaining is the
-promotion pass, absorbing the formal R-MOD-8 revision.
+foundation is now conceptually complete.**
 
 ## 1. State = conserved quantities
 
@@ -27,7 +29,8 @@ The state of every physical entity is drawn from the conserved-quantity
 inventory:
 
 - **species mass** — per-species amounts (conserved except reaction
-  conversion; total mass = sum, derived, not state)
+  conversion; total mass = sum, derived, not state).  *Refined
+  2026-12-05: the state primitive is the molar amount `nᵢ` — see §6.*
 - **charge** — Z
 - **energy** — the *total* energy; in the battery regime (mechanical
   equilibrium instantaneous, kinetic/potential negligible) it reduces

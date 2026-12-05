@@ -138,9 +138,10 @@ Citation format in code reviews, tests, and commit messages:
 
 ## MOD — model structure
 
-- **R-MOD-1** Every token flow between two capacities requires a
-  transport system between them — including flows to and from the
-  environment.  (§14 — `requiresMechanism` licensing)
+- **R-MOD-1** Every token movement between two capacities is
+  mediated by exactly one mechanism per token — transport or
+  conversion — including movements to and from the environment.
+  (§14, §21 — `requiresMechanism` licensing)
 - **R-MOD-2** Arcs bind only leaf entities; the composite tree is an
   overlaid view, never a parallel node layer.  At artefact scope an
   open arc end is a declared port (the interface), never an
@@ -153,9 +154,9 @@ Citation format in code reviews, tests, and commit messages:
   or flow; control signals are unidirectional, normalised,
   dimensionless.  (§16)
 - **R-MOD-5** Surfaces are volumes (`point` kinetic wall or `lumped`
-  thin film); a phase interface is two point volumes plus a jump
-  relation.  `environment` is the generic source/sink for all token
-  forms and never hosts reactions.  (§17)
+  thin film); a phase interface is two plate capacities flanking a
+  conversion locus.  `environment` is the generic source/sink for
+  all token forms and never hosts reactions.  (§17, §21)
 - **R-MOD-6** Species distribution is computed by the fixpoint engine
   — never hand-declared in model artefacts.  ν is a parameter-class
   variable indexed `[S,K]`, valued at instantiation.  (§9 — audit:
@@ -167,32 +168,56 @@ Citation format in code reviews, tests, and commit messages:
   (§12)
 - **R-MOD-8** Mathematical physics is the foundation in every
   discipline: contact geometry — `U(S, V, n, Z, …)` in natural
-  variables — for thermodynamics, Hamiltonian/Lagrangian structure
-  for mechanics.  Material properties are formulated from the energy
-  surface through Legendre transformation and differentiation.
-  `V` and `n` are never transformed away (the mass–space
-  connection); no ensemble switching.  Empirical equations of state
-  are application-injected content, never part of the generic
-  framework.  (§19)
+  variables, the coordinate set entity-dependent — for
+  thermodynamics, Hamiltonian/Lagrangian structure for mechanics.
+  Material properties are formulated from the energy surface through
+  Legendre transformation and differentiation.  `V` and `n` are
+  never transformed away (the mass–space connection); no ensemble
+  switching.  Empirical equations of state are application-injected
+  content, never part of the generic framework.  (§19, §21)
 - **R-MOD-9** Only kinetic datums (bulk `v`, diffusivity,
   relaxation, carrier density) are primitive; everything else is a
   recorded derivation.  Chemical potentials are concentration-
   dependent by construction (`mu := mu0 + R·T·ln(chi)`);
   constant-mu shortcuts are ruled out.  (§19)
 - **R-MOD-10** States are drawn only from the conserved-quantity
-  inventory: **species mass** (per-species amounts; total mass is
-  the sum — derived, never state), **charge** `Z` (the symbol; `q`
-  and `qel` are retired), **total energy** `U`, and **linear /
-  rotational momentum** (unused so far, but the architecture must
-  not structurally exclude them).  Intensities, densities and
-  fractions are derived quantities, never states.  (§19 —
-  entity-foundation 2026-12-04, confirmed 2026-12-05)
+  inventory: **species amount** as per-species molar inventories
+  `n` (mass derived `Σ nᵢMᵢ` — never state), **charge** `Z` (the
+  symbol; `q` and `qel` are retired), **total energy** `U`, and
+  **linear / rotational momentum** (unused so far, but the
+  architecture must not structurally exclude them).  Intensities,
+  densities and fractions are derived quantities, never states.
+  (§19 — entity-foundation 2026-12-04, confirmed 2026-12-05;
+  molar ruling 2026-12-05)
 - **R-MOD-11** Time derivatives of states are never themselves
   states — they are the left-hand sides of balance equations,
   determined by the equation system.  A rate is a property of the
   process, never part of the inventory.  (§19 — same provenance;
   the inversion this corrects was `dndt`/`dqeldt` as integrator
   states, purged 2026-12-05)
+- **R-MOD-12** Conversion is the third mechanism class beside
+  storage and transport, ontology-declared.  Heterogeneous
+  conversion at interfaces — charge crosses only embedded in
+  reaction stoichiometry, affinity-driven; homogeneous conversion
+  within volumes where the species scheme declares the reaction.
+  Conversion is never licensed as a generic anywhere-link the way
+  transport is.  (§21)
+- **R-MOD-13** Mechanism scope is per token: storage-freedom
+  applies to the transported tokens only.  A charge-transporting
+  leg is algebraic in charge — uniform current — and may be
+  dynamic in energy; emission is DAE throughout.  (§21)
+- **R-MOD-14** Dynamic charge states live only on interface
+  plates; bulk volumes carry no charge coordinate — their charge
+  balance is algebraic (incident currents sum to zero).
+  Double-layer electrostatic energy enters as a constant-C term
+  split symmetrically into the two plate surfaces; `Δφ` derives
+  as the conjugate difference, never imposed.  (§21)
+- **R-MOD-15** No authored dissipation or heat-generation terms.
+  The contact energy flux is total — carrier work flux plus
+  conducted heat — and conversion/transport dissipation emerges
+  from incidence arithmetic over those fluxes.  Losses are fluxes
+  on explicit arcs with their own closures, never sink patches
+  inside balances.  (§22)
 
 ## ART — artefacts & persistence
 
