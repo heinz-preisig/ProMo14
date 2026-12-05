@@ -281,9 +281,6 @@ def test_seed_mechanism_drives(tmp_path):
         "heat_transport": "energy",
         "radiation_transport": "energy",
         "work_transport": "momentum",
-        # §56 (2026-11-25): electrical conduction — driven by voltage,
-        # which carries charge (energy per charge).
-        "conduction_transport": "charge",
     }
     for frag, tok in expected.items():
         et = URIRef(f"{ONTO}#etype_{frag}")
@@ -312,34 +309,31 @@ def test_seed_mechanism_drives(tmp_path):
         f"{ONTO}#token_momentum", f"{ONTO}#token_energy"}
 
 
-def test_seed_charge_transport_tree(tmp_path):
-    """§56 (2026-11-25): the charge mechanism sits beside mass/energy
-    — ``etype_charge_transport`` grouping carries ``promo:token
-    charge``, ``etype_conduction_transport`` is its driven leaf,
-    ``idx_arc_charge`` (``A_el``) selects it, and ``F_el`` derives
-    with the standard [A_el, N] shape."""
+def test_seed_charge_transport_tree_retired(tmp_path):
+    """2026-12-05 purge regression: the naked-charge conduction frame
+    (§56, 2026-11-25) is non-conforming — charge is species-carried
+    and crosses interfaces only in reaction stoichiometry
+    (entity-foundation draft).  The seed must NOT plant
+    ``etype_charge_transport``/``etype_conduction_transport``,
+    ``idx_arc_charge`` or the derived ``F_el`` — floor seeds are
+    idempotent, so seeding them would resurrect the purge at every
+    load.  The charge TOKEN stays: charge is still a conserved
+    quantity in the new frame."""
     store = RdfStore(tmp_path)
     store.load()
     ont = store.ontology_graph
 
-    grp = URIRef(f"{ONTO}#etype_charge_transport")
-    leaf = URIRef(f"{ONTO}#etype_conduction_transport")
-    arc = URIRef(f"{ONTO}#idx_arc")
-    sub = URIRef(f"{ONTO}#idx_arc_charge")
-
-    assert (grp, PROMO["token"],
-            URIRef(f"{ONTO}#token_charge")) in ont
-    assert (leaf, PROMO["parent"], grp) in ont
-    assert (leaf, PROMO["drives"],
-            URIRef(f"{ONTO}#token_charge")) in ont
-    assert (sub, PROMO["subIndexOf"], arc) in ont
-    assert (sub, PROMO["selector"], leaf) in ont
-    assert str(ont.value(sub, PROMO["shortName"])) == "A_el"
-
-    f = URIRef(f"{PVAR}F_el")
-    assert (f, RDF.type, PROMO["Variable"]) in ont
-    assert set(ont.objects(f, PROMO["indexStructure"])) == {
-        sub, URIRef(f"{ONTO}#idx_node")}
+    assert (URIRef(f"{ONTO}#etype_charge_transport"),
+            RDF.type, PROMO["EntityType"]) not in ont
+    assert (URIRef(f"{ONTO}#etype_conduction_transport"),
+            RDF.type, PROMO["EntityType"]) not in ont
+    assert (URIRef(f"{ONTO}#idx_arc_charge"),
+            RDF.type, PROMO["Index"]) not in ont
+    assert (URIRef(f"{PVAR}F_el"),
+            RDF.type, PROMO["Variable"]) not in ont
+    # the conserved-quantity token survives the frame's retirement
+    assert (URIRef(f"{ONTO}#token_charge"),
+            RDF.type, PROMO["Token"]) in ont
 
 
 def test_seed_component_index(tmp_path):

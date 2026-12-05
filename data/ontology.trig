@@ -1108,23 +1108,6 @@
         promo:portVariable false ;
         promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" .
 
-    <https://w3id.org/promo/ontology#F_el> a promo:Variable ;
-        rdfs:label "F_el" ;
-        promo:aliases "{\"latex\": \"F\", \"global_ID\": \"https://w3id.org/promo/ontology#F_el\"}" ;
-        promo:axisValue <https://w3id.org/promo/ontology#term_determination_constant>,
-            <https://w3id.org/promo/ontology#term_function_parameter> ;
-        promo:doc "incidence matrix for the charge arc" ;
-        promo:frozen false ;
-        promo:imported false ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
-        promo:indexStructure <https://w3id.org/promo/ontology#idx_arc_charge>,
-            <https://w3id.org/promo/ontology#idx_node> ;
-        promo:internalID "F_el" ;
-        promo:latex "F" ;
-        promo:network "physical" ;
-        promo:portVariable false ;
-        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" .
-
     <https://w3id.org/promo/ontology#F_heat> a promo:Variable ;
         rdfs:label "F_heat" ;
         promo:aliases "{\"latex\": \"F\", \"global_ID\": \"https://w3id.org/promo/ontology#F_heat\"}" ;
@@ -1300,113 +1283,10 @@
     <https://w3id.org/promo/ontology#eqclass_initialise> a promo:EquationClass ;
         rdfs:label "initialise" .
 
-    <https://w3id.org/promo/ontology#etype_diffusion_ionic> a promo:EntityType ;
-        rdfs:label "Ionic Diffusion" ;
-        promo:branch "physical" ;
-        promo:doc "Electrochemical diffusion — species legs driven by the electrochemical potential mu_el (E_fnd_el); sibling of diffusion transport for charged-species media such as electrolytes (§57).  Pairing with the electrolyte lump's mu_el export is the §32 interface." ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_microscopic_distributed>,
-            <https://w3id.org/promo/ontology#sval_time_macro_event_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_diffusion_transport> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "distributed" ;
-        promo:temporalType "event-dynamic" .
-
-    <https://w3id.org/promo/ontology#etype_dl_elyte> a promo:EntityType ;
-        rdfs:label "DL Electrolyte" ;
-        promo:branch "physical" ;
-        promo:doc "Double-layer electrolyte half — the diffuse-layer surface volume; child of etype_distributed, hosts the interfacial reaction (reaction_host inherited).  Species balance E_50 with reaction sink; reads phi over an access arc, computes eta := phi − Ue, r := k_ct*eta (user-ruled linear law), i := z·F·r — exported to the metal half.  §57 ruled 2026-11-26." ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_distributed>,
-            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_distributed> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "distributed" ;
-        promo:temporalType "dynamic" .
-
-    <https://w3id.org/promo/ontology#etype_dl_metal> a promo:EntityType ;
-        rdfs:label "DL Metal" ;
-        promo:branch "physical" ;
-        promo:capability promo:cap_reaction_host,
-            promo:cap_species_source ;
-        promo:doc "Double-layer metal half — the compact-layer surface volume at the phase boundary; child of etype_distributed (first dynamic+distributed in the suite).  Holds interfacial electronic charge qel; balance dqeldt := F·fe − i (Faradaic sink); exports the surface potential phi := qel/Cel to the electrolyte half over an access arc.  §57 ruled 2026-11-26." ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_distributed>,
-            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_distributed> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "distributed" ;
-        promo:temporalType "dynamic" .
-
-    <https://w3id.org/promo/ontology#etype_dl_surface> a promo:EntityType ;
-        rdfs:label "DL Surface" ;
-        promo:branch "physical" ;
-        promo:capability promo:cap_reaction_host,
-            promo:cap_species_source ;
-        promo:doc "Electrode surface — the interfacial reaction site, user-ruled 2026-12-02.  Thin: no inventory, no transport.  Reads the phase partial affinities (Apart_m/Apart_e) and the metal potential phi over access arcs, assembles the reaction affinity Afi := Apart_m + Apart_e + z_e*F*phi, drives the extent xi_aff := L_aff*Afi, exports xi_aff and the Faradaic current i to both phase nodes.  Per interface the double layer is the triple dl_metal - dl_surface - dl_elyte." ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_distributed>,
-            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_distributed> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "distributed" ;
-        promo:temporalType "dynamic" .
-
-    <https://w3id.org/promo/ontology#etype_load> a promo:EntityType ;
-        rdfs:label "Heating wire — electrical" ;
-        promo:branch "physical" ;
-        promo:doc "Electrical half of the heating wire — a charge transport (resistor: fe = kEl*sum(sigma*Ue, X)) that additionally reports the electrical power it consumes, Pel_tot = sum(sigma*(Ue*fe), X).  The dissipation crosses to the wire's thermal half over an access arc — the transducer pairing pattern, one token per entity." ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_microscopic_distributed>,
-            <https://w3id.org/promo/ontology#sval_time_macro_event_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_conduction_transport> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "distributed" ;
-        promo:temporalType "event-dynamic" .
-
-    <https://w3id.org/promo/ontology#etype_lumped_conductor> a promo:EntityType ;
-        rdfs:label "Lumped Conductor" ;
-        promo:branch "physical" ;
-        promo:doc "Capacitive lumped conductor — stores charge (qel a real state, Ue = qel/Cel) and exchanges current over charge-arc contacts.  §56 stage 1; the pure-KCL resistive lump stays deferred to the algebraic-loop machinery." ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform>,
-            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_lumped> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "uniform" ;
-        promo:temporalType "dynamic" .
-
-    <https://w3id.org/promo/ontology#etype_lumped_electrolyte> a promo:EntityType ;
-        rdfs:label "Lumped Electrolyte" ;
-        promo:branch "physical" ;
-        promo:doc "Lumped electrolyte — species carrier holding n[N,S] with charge carried by electroneutral bookkeeping (qel := z*F*n, the E_qel_species alternative); exports mu_el/Ue driving ionic legs.  §57 consumer; sibling of etype_lumped alongside the conductor and qss lumps." ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform>,
-            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_lumped> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "uniform" ;
-        promo:temporalType "dynamic" .
-
     <https://w3id.org/promo/ontology#etype_lumped_qss> a promo:EntityType ;
         rdfs:label "Lumped QSS" ;
         promo:branch "physical" ;
         promo:doc "Quasi-steady-momentum lumped capacity — dPdt not integrated; momentum balance algebraic (net force = support reaction). Per-node regime choice for non-stiff large models." ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform>,
-            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_lumped> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "uniform" ;
-        promo:temporalType "dynamic" .
-
-    <https://w3id.org/promo/ontology#etype_room> a promo:EntityType ;
-        rdfs:label "Room — air lump" ;
-        promo:branch "physical" ;
-        promo:doc "Room air as a thermal capacity — dUdt = ahq (heat inflow from the wire's heat leg), T = U/Cp.  Cp is the lump's total heat capacity; the given amount of air lives inside the Cp datum." ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform>,
-            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_lumped> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "uniform" ;
-        promo:temporalType "dynamic" .
-
-    <https://w3id.org/promo/ontology#etype_wire_thermal> a promo:EntityType ;
-        rdfs:label "Heating wire — thermal mass" ;
-        promo:branch "physical" ;
-        promo:doc "Thermal half of the heating wire — a thermal capacity with energy balance dUdt = ahq + Pel_tot: electrical work in (access arc) minus heat lost to the room.  Wire temperature defined via its heat capacity: T = U/Cp." ;
         promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform>,
             <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
         promo:parent <https://w3id.org/promo/ontology#etype_lumped> ;
@@ -1591,7 +1471,7 @@
         promo:rhsLatex "\\left( {H}_{N} \\circ {C_{p,N}}^{-1} \\right)" .
 
     <https://w3id.org/promo/library#E_T_cap/expression> a promo:Expression ;
-        promo:hasArguments _:nd9ceb52d41364c5cb95be30912a96cacb1 ;
+        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b1 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#E_1> a promo:Equation ;
@@ -1609,7 +1489,7 @@
         promo:rhsLatex "\\frac{\\partial {U}_{N}}{\\partial {S}_{N}}" .
 
     <https://w3id.org/promo/ontology#E_1/expression> a promo:Expression ;
-        promo:hasArguments _:nd9ceb52d41364c5cb95be30912a96cacb2 ;
+        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b2 ;
         promo:hasOperation promolg:PartialDerivative .
 
     <https://w3id.org/promo/ontology#E_7> a promo:Equation ;
@@ -1626,7 +1506,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_7/expression> a promo:Expression ;
-        promo:hasArguments _:nd9ceb52d41364c5cb95be30912a96cacb3 ;
+        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b3 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#E_8> a promo:Equation ;
@@ -1643,7 +1523,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_8/expression> a promo:Expression ;
-        promo:hasArguments _:nd9ceb52d41364c5cb95be30912a96cacb4 ;
+        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b4 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#V_21> a promo:Variable ;
@@ -1821,15 +1701,16 @@
     <https://w3id.org/promo/ontology#eqclass_user_function> a promo:EquationClass ;
         rdfs:label "user_function" .
 
-    <https://w3id.org/promo/ontology#etype_charge_transport> a promo:EntityType ;
-        rdfs:label "Charge Transport" ;
+    <https://w3id.org/promo/ontology#etype_distributed> a promo:EntityType ;
+        rdfs:label "Distributed" ;
         promo:branch "physical" ;
-        promo:doc "Transport system — charge transport mechanism" ;
-        promo:parent <https://w3id.org/promo/ontology#etype_transport_system> ;
+        promo:capability <https://w3id.org/promo/ontology#cap_reaction_host> ;
+        promo:doc "Dynamic/distributed/finite — distributed PDE" ;
+        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_distributed>,
+            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
         promo:spatialSize "finite" ;
         promo:spatialType "distributed" ;
-        promo:temporalType "event-dynamic" ;
-        promo:token <https://w3id.org/promo/ontology#token_charge> .
+        promo:temporalType "dynamic" .
 
     <https://w3id.org/promo/ontology#etype_environment> a promo:EntityType ;
         rdfs:label "Environment" ;
@@ -1872,17 +1753,6 @@
         promo:temporalType "event-dynamic" .
 
     <https://w3id.org/promo/ontology#generatedFrom> a rdf:Property .
-
-    <https://w3id.org/promo/ontology#idx_arc_charge> a promo:Index ;
-        rdfs:label "charge arc" ;
-        promo:aliases "{\"global_ID\": \"I_14\", \"internal_code\": \"A_el\"}" ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
-        promo:indexClass "arc" ;
-        promo:internalID "I_14" ;
-        promo:network "physical" ;
-        promo:selector <https://w3id.org/promo/ontology#etype_conduction_transport> ;
-        promo:shortName "A_el" ;
-        promo:subIndexOf <https://w3id.org/promo/ontology#idx_arc> .
 
     <https://w3id.org/promo/ontology#idx_reaction_q> a promo:Index ;
         rdfs:label "reaction" ;
@@ -2102,17 +1972,16 @@
         promo:name "properties" ;
         promo:parent <https://w3id.org/promo/ontology#domain_physical> .
 
-    <https://w3id.org/promo/ontology#etype_conduction_transport> a promo:EntityType ;
-        rdfs:label "Electrical Conduction" ;
+    <https://w3id.org/promo/ontology#etype_lumped> a promo:EntityType ;
+        rdfs:label "Lumped" ;
         promo:branch "physical" ;
-        promo:doc "Transport system — electrical conduction mechanism" ;
-        promo:drives <https://w3id.org/promo/ontology#token_charge> ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_microscopic_distributed>,
-            <https://w3id.org/promo/ontology#sval_time_macro_event_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_charge_transport> ;
+        promo:capability <https://w3id.org/promo/ontology#cap_reaction_host> ;
+        promo:doc "Dynamic/uniform/finite — lumped ODE" ;
+        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform>,
+            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
         promo:spatialSize "finite" ;
-        promo:spatialType "distributed" ;
-        promo:temporalType "event-dynamic" .
+        promo:spatialType "uniform" ;
+        promo:temporalType "dynamic" .
 
     <https://w3id.org/promo/ontology#idx_arc_convection> a promo:Index ;
         rdfs:label "convection arc" ;
@@ -2229,6 +2098,18 @@
         promo:spatialType "distributed" ;
         promo:temporalType "event-dynamic" .
 
+    <https://w3id.org/promo/ontology#etype_diffusion_transport> a promo:EntityType ;
+        rdfs:label "Diffusion Transport" ;
+        promo:branch "physical" ;
+        promo:doc "Transport system — diffusion transport mechanism" ;
+        promo:drives <https://w3id.org/promo/ontology#token_component_mass> ;
+        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_microscopic_distributed>,
+            <https://w3id.org/promo/ontology#sval_time_macro_event_dynamic> ;
+        promo:parent <https://w3id.org/promo/ontology#etype_mass_transport> ;
+        promo:spatialSize "finite" ;
+        promo:spatialType "distributed" ;
+        promo:temporalType "event-dynamic" .
+
     <https://w3id.org/promo/ontology#etype_heat_transport> a promo:EntityType ;
         rdfs:label "Heat Transport" ;
         promo:branch "physical" ;
@@ -2320,28 +2201,10 @@
         promo:portVariable false ;
         promo:unitVector "[1, 0, 0, 0, 0, 0, 0, 0]" .
 
-    <https://w3id.org/promo/ontology#etype_diffusion_transport> a promo:EntityType ;
-        rdfs:label "Diffusion Transport" ;
-        promo:branch "physical" ;
-        promo:doc "Transport system — diffusion transport mechanism" ;
-        promo:drives <https://w3id.org/promo/ontology#token_component_mass> ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_microscopic_distributed>,
-            <https://w3id.org/promo/ontology#sval_time_macro_event_dynamic> ;
-        promo:parent <https://w3id.org/promo/ontology#etype_mass_transport> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "distributed" ;
-        promo:temporalType "event-dynamic" .
-
-    <https://w3id.org/promo/ontology#etype_distributed> a promo:EntityType ;
-        rdfs:label "Distributed" ;
-        promo:branch "physical" ;
-        promo:capability <https://w3id.org/promo/ontology#cap_reaction_host> ;
-        promo:doc "Dynamic/distributed/finite — distributed PDE" ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_distributed>,
-            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "distributed" ;
-        promo:temporalType "dynamic" .
+    <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform> a promo:ScaleValue ;
+        rdfs:label "uniform" ;
+        promo:hasScale <https://w3id.org/promo/ontology#scale_length> ;
+        promo:parent <https://w3id.org/promo/ontology#sval_length_macroscopic> .
 
     <https://w3id.org/promo/ontology#axis_extensity> a promo:ClassificationAxis ;
         promo:hasDomain <https://w3id.org/promo/ontology#domain_physical> ;
@@ -2368,6 +2231,11 @@
         promo:hasScale <https://w3id.org/promo/ontology#scale_length> ;
         promo:parent <https://w3id.org/promo/ontology#sval_length_continuum> .
 
+    <https://w3id.org/promo/ontology#sval_length_macroscopic_distributed> a promo:ScaleValue ;
+        rdfs:label "distributed" ;
+        promo:hasScale <https://w3id.org/promo/ontology#scale_length> ;
+        promo:parent <https://w3id.org/promo/ontology#sval_length_macroscopic> .
+
     <https://w3id.org/promo/ontology#sval_length_microscopic> a promo:ScaleValue ;
         rdfs:label "microscopic" ;
         promo:hasScale <https://w3id.org/promo/ontology#scale_length> ;
@@ -2382,16 +2250,9 @@
         rdfs:label "fluid" ;
         promo:hasScale <https://w3id.org/promo/ontology#scale_phase> .
 
-    <https://w3id.org/promo/ontology#etype_lumped> a promo:EntityType ;
-        rdfs:label "Lumped" ;
-        promo:branch "physical" ;
-        promo:capability <https://w3id.org/promo/ontology#cap_reaction_host> ;
-        promo:doc "Dynamic/uniform/finite — lumped ODE" ;
-        promo:hasScaleValue <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform>,
-            <https://w3id.org/promo/ontology#sval_time_macro_dynamic> ;
-        promo:spatialSize "finite" ;
-        promo:spatialType "uniform" ;
-        promo:temporalType "dynamic" .
+    <https://w3id.org/promo/ontology#token_charge> a promo:Token ;
+        rdfs:label "Charge" ;
+        promo:tokenKind "conserved" .
 
     <https://w3id.org/promo/ontology#etype_mass_transport> a promo:EntityType ;
         rdfs:label "Mass Transport" ;
@@ -2404,10 +2265,6 @@
         promo:temporalType "event-dynamic" ;
         promo:token <https://w3id.org/promo/ontology#token_mass> .
 
-    <https://w3id.org/promo/ontology#token_entropy> a promo:Token ;
-        rdfs:label "Entropy" ;
-        promo:tokenKind "conserved" .
-
     <https://w3id.org/promo/ontology#etype_transport_system> a promo:EntityType ;
         rdfs:label "Transport System" ;
         promo:branch "physical" ;
@@ -2419,6 +2276,15 @@
         promo:spatialSize "finite" ;
         promo:spatialType "distributed" ;
         promo:temporalType "event-dynamic" .
+
+    <https://w3id.org/promo/ontology#sval_time_macro_dynamic> a promo:ScaleValue ;
+        rdfs:label "dynamic" ;
+        promo:hasScale <https://w3id.org/promo/ontology#scale_time> ;
+        promo:parent <https://w3id.org/promo/ontology#sval_time_macro> .
+
+    <https://w3id.org/promo/ontology#token_entropy> a promo:Token ;
+        rdfs:label "Entropy" ;
+        promo:tokenKind "conserved" .
 
     <https://w3id.org/promo/ontology#sval_time_continuum> a promo:ScaleValue ;
         rdfs:label "continuum" ;
@@ -2444,10 +2310,6 @@
         promo:hasScale <https://w3id.org/promo/ontology#scale_time> ;
         promo:parent <https://w3id.org/promo/ontology#sval_time_continuum> .
 
-    <https://w3id.org/promo/ontology#token_charge> a promo:Token ;
-        rdfs:label "Charge" ;
-        promo:tokenKind "conserved" .
-
     <https://w3id.org/promo/ontology#etype_energy_transport> a promo:EntityType ;
         rdfs:label "Energy Transport" ;
         promo:branch "physical" ;
@@ -2457,16 +2319,6 @@
         promo:spatialType "distributed" ;
         promo:temporalType "event-dynamic" ;
         promo:token <https://w3id.org/promo/ontology#token_energy> .
-
-    <https://w3id.org/promo/ontology#sval_length_macroscopic_distributed> a promo:ScaleValue ;
-        rdfs:label "distributed" ;
-        promo:hasScale <https://w3id.org/promo/ontology#scale_length> ;
-        promo:parent <https://w3id.org/promo/ontology#sval_length_macroscopic> .
-
-    <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform> a promo:ScaleValue ;
-        rdfs:label "uniform" ;
-        promo:hasScale <https://w3id.org/promo/ontology#scale_length> ;
-        promo:parent <https://w3id.org/promo/ontology#sval_length_macroscopic> .
 
     <https://w3id.org/promo/ontology#token_mass> a promo:Token ;
         rdfs:label "Mass" ;
@@ -2493,6 +2345,15 @@
         rdfs:label "Energy" ;
         promo:tokenKind "conserved" .
 
+    <https://w3id.org/promo/ontology#idx_node> a promo:Index ;
+        rdfs:label "node" ;
+        promo:aliases "{\"global_ID\": \"I_2\", \"internal_code\": \"N\"}" ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexClass "node" ;
+        promo:internalID "I_2" ;
+        promo:network "physical" ;
+        promo:shortName "N" .
+
     <https://w3id.org/promo/ontology#scale_phase> a promo:ScaleDimension ;
         promo:dimensionKind "content" ;
         promo:hasDomain <https://w3id.org/promo/ontology#domain_physical> ;
@@ -2506,24 +2367,15 @@
         promo:hasDomain <https://w3id.org/promo/ontology#domain_information> ;
         promo:name "role" .
 
-    <https://w3id.org/promo/ontology#idx_node> a promo:Index ;
-        rdfs:label "node" ;
-        promo:aliases "{\"global_ID\": \"I_2\", \"internal_code\": \"N\"}" ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
-        promo:indexClass "node" ;
-        promo:internalID "I_2" ;
-        promo:network "physical" ;
-        promo:shortName "N" .
-
     <https://w3id.org/promo/ontology#domain_information> a promo:Domain ;
         promo:branch "information" ;
         promo:name "information" ;
         promo:parent <https://w3id.org/promo/ontology#domain_universe> .
 
-    <https://w3id.org/promo/ontology#sval_time_macro_dynamic> a promo:ScaleValue ;
-        rdfs:label "dynamic" ;
-        promo:hasScale <https://w3id.org/promo/ontology#scale_time> ;
-        promo:parent <https://w3id.org/promo/ontology#sval_time_macro> .
+    <https://w3id.org/promo/ontology#sval_length_microscopic_distributed> a promo:ScaleValue ;
+        rdfs:label "distributed" ;
+        promo:hasScale <https://w3id.org/promo/ontology#scale_length> ;
+        promo:parent <https://w3id.org/promo/ontology#sval_length_microscopic> .
 
     <https://w3id.org/promo/ontology#idx_arc> a promo:Index ;
         rdfs:label "arc" ;
@@ -2534,10 +2386,10 @@
         promo:network "physical" ;
         promo:shortName "A" .
 
-    <https://w3id.org/promo/ontology#sval_length_microscopic_distributed> a promo:ScaleValue ;
-        rdfs:label "distributed" ;
-        promo:hasScale <https://w3id.org/promo/ontology#scale_length> ;
-        promo:parent <https://w3id.org/promo/ontology#sval_length_microscopic> .
+    <https://w3id.org/promo/ontology#sval_time_macro_event_dynamic> a promo:ScaleValue ;
+        rdfs:label "event-dynamic" ;
+        promo:hasScale <https://w3id.org/promo/ontology#scale_time> ;
+        promo:parent <https://w3id.org/promo/ontology#sval_time_macro> .
 
     <https://w3id.org/promo/ontology#term_function_parameter> a promo:AxisTerm ;
         rdfs:label "parameter" ;
@@ -2550,11 +2402,6 @@
     <https://w3id.org/promo/ontology#domain_universe> a promo:Domain ;
         promo:hasToken <https://w3id.org/promo/ontology#token_signal> ;
         promo:name "universe" .
-
-    <https://w3id.org/promo/ontology#sval_time_macro_event_dynamic> a promo:ScaleValue ;
-        rdfs:label "event-dynamic" ;
-        promo:hasScale <https://w3id.org/promo/ontology#scale_time> ;
-        promo:parent <https://w3id.org/promo/ontology#sval_time_macro> .
 
     <https://w3id.org/promo/ontology#scale_length> a promo:ScaleDimension ;
         promo:dimensionKind "structural" ;
@@ -2577,29 +2424,29 @@
         promo:name "physical" ;
         promo:parent <https://w3id.org/promo/ontology#domain_universe> .
 
-    _:nd9ceb52d41364c5cb95be30912a96cacb1 rdf:first <https://w3id.org/promo/library#V_45> ;
-        rdf:rest _:nd9ceb52d41364c5cb95be30912a96cacb5 .
+    _:nff04cae33c1c4f4cbbc8895814b6f390b1 rdf:first <https://w3id.org/promo/library#V_45> ;
+        rdf:rest _:nff04cae33c1c4f4cbbc8895814b6f390b5 .
 
-    _:nd9ceb52d41364c5cb95be30912a96cacb2 rdf:first <https://w3id.org/promo/ontology#V_5> ;
-        rdf:rest _:nd9ceb52d41364c5cb95be30912a96cacb6 .
+    _:nff04cae33c1c4f4cbbc8895814b6f390b2 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:nff04cae33c1c4f4cbbc8895814b6f390b6 .
 
-    _:nd9ceb52d41364c5cb95be30912a96cacb3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:nff04cae33c1c4f4cbbc8895814b6f390b3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:nd9ceb52d41364c5cb95be30912a96cacb4 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:nff04cae33c1c4f4cbbc8895814b6f390b4 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:nd9ceb52d41364c5cb95be30912a96cacb5 rdf:first _:nd9ceb52d41364c5cb95be30912a96cacb7 ;
+    _:nff04cae33c1c4f4cbbc8895814b6f390b5 rdf:first _:nff04cae33c1c4f4cbbc8895814b6f390b7 ;
         rdf:rest () .
 
-    _:nd9ceb52d41364c5cb95be30912a96cacb6 rdf:first <https://w3id.org/promo/ontology#V_7> ;
+    _:nff04cae33c1c4f4cbbc8895814b6f390b6 rdf:first <https://w3id.org/promo/ontology#V_7> ;
         rdf:rest () .
 
-    _:nd9ceb52d41364c5cb95be30912a96cacb7 a promo:Expression ;
-        promo:hasArguments _:nd9ceb52d41364c5cb95be30912a96cacb8 ;
+    _:nff04cae33c1c4f4cbbc8895814b6f390b7 a promo:Expression ;
+        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b8 ;
         promo:hasOperation promolg:inv .
 
-    _:nd9ceb52d41364c5cb95be30912a96cacb8 rdf:first <https://w3id.org/promo/library#V_48> ;
+    _:nff04cae33c1c4f4cbbc8895814b6f390b8 rdf:first <https://w3id.org/promo/library#V_48> ;
         rdf:rest () .
 }
 

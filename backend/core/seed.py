@@ -505,13 +505,13 @@ class SeedMixin:
              None, "energy"),
             ("work_transport", "Work Transport", "energy_transport", True,
              None, "momentum"),
-            # §56 (2026-11-25): charge transport — grouping carries the
-            # token family; the electrical-conduction leaf is driven by
-            # voltage, which carries charge (energy per charge).
-            ("charge_transport", "Charge Transport", "transport_system", False,
-             "charge", None),
-            ("conduction_transport", "Electrical Conduction",
-             "charge_transport", True, None, "charge"),
+            # §56 charge transport RETIRED (2026-12-05 purge): the
+            # naked-charge conduction frame is non-conforming — charge
+            # is species-carried everywhere and crosses interfaces only
+            # embedded in reaction stoichiometry (entity-foundation
+            # draft).  Whatever the charge-token ruling needs gets
+            # authored deliberately; the seed must not plant the
+            # superseded frame, or every load resurrects the purge.
         ]
         for (frag, label, parent_frag, bind_scales, token_frag,
              drive_frag) in tree:
@@ -587,8 +587,8 @@ class SeedMixin:
              "etype_radiation_transport"),
             ("idx_arc_work", "work arc", "A_work",
              "etype_work_transport"),
-            ("idx_arc_charge", "charge arc", "A_el",
-             "etype_conduction_transport"),
+            # idx_arc_charge/A_el retired with the conduction frame
+            # (2026-12-05 purge) — see the entity-type seed above.
         ]:
             iri = self.mint_iri(base, frag)
             if (iri, RDF.type, PROMO["Index"]) in g:
