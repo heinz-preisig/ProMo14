@@ -15,8 +15,11 @@ are distributed-in-energy chains with the lumped model degenerate.
 (user-confirmed, §5f, §6): conversion is the third mechanism class,
 heterogeneous at interfaces and homogeneous within volumes; species
 states are molar amounts throughout.
-Open threads remaining: the formal R-MOD-8 revision pass and the
-last §6 sub-open (capacitance in the energy surface).
+**Capacitance energy resolved 2026-12-05** (user-confirmed, §6):
+constant-C electrostatic term split symmetrically into the plate
+surfaces, `Δφ` derived as conjugate difference.  **The entity
+foundation is now conceptually complete** — remaining is the
+promotion pass, absorbing the formal R-MOD-8 revision.
 
 ## 1. State = conserved quantities
 
@@ -332,9 +335,23 @@ The R-MOD-1 tension resolves in favour of conversion:
   states — no duplicate state.  Moles are not conserved in reaction
   (`Σν ≠ 0` in general); mass and elements are, exactly, through the
   same stoichiometric tables.
-- open: how the interface capacitance enters the energy surface
-  (electrostatic energy of the charge separation — belongs in U of
-  the two outer capacities or the interface as a whole?)
+- **capacitance energy in the plate surfaces — ruled 2026-12-05.**
+  Physical view: compact Helmholtz layer dominating in concentrated
+  electrolyte (sub-nm Debye length in the flashlight's ~7 M KOH),
+  diffuse-layer (Gouy-Chapman) contribution a documented refinement
+  path.  The electrostatic energy is configurational — a property of
+  the charge arrangement, not of any material inventory — and enters
+  as a constant-C term split symmetrically into the two plate
+  surfaces (`U_m` ⊃ `Z_m²/4C`, `U_e` ⊃ `Z_e²/4C`; total `q²/2C` in
+  the symmetric case `Z_m = −Z_e = q`).  `Δφ` is derived as the
+  difference of conjugate intensities (`φ_m − φ_e = q/C`), never
+  imposed — the energy-surface formalism stays local in each
+  entity's own natural variables.  Caveats recorded: independent-
+  squares is exact only for the symmetric separation coordinate —
+  net-charged interfaces are real physics (the cell's electrodes
+  charge each other: the cell itself is a series capacitor) and the
+  refinement belongs with the DL-chain work; potential-dependent C
+  likewise.
 
 ## Provenance
 
