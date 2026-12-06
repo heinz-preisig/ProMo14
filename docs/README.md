@@ -4,13 +4,14 @@ How this directory is organised, and the edit rules for each class of
 document.  Ruled 2026-11-10 (doc-governance discussion); applies to
 everything added since.
 
-## Three tiers
+## Four classes
 
 | Tier | Contents | Edit rule |
 |------|----------|-----------|
 | **A — Records** | `session-handoff-*`, `*-design-discussion-*`, `ADR-*`, `*-review-*`, `*-ticket.md`, dated status snapshots | **Append-only, never rewritten.** When superseded, add *one* banner line at the top (`> **Superseded:** §N of design-principles.md (ruled YYYY-MM-DD)`) and stop. The old phrasing *is* the history. |
 | **B — Living truth** | `rules.md`, `design-principles.md`, `concepts-and-architecture.md`, `*-overview.md`, `*-status.md`, normative contracts (`value-cells`, `value-fill`, `versioning-and-session-design`, `equation-context-contract`, `modeller-gestures`) | **Body reads as current truth.** A superseded claim is rewritten, not stacked with corrections; traceability moves to a paragraph-level `(amended YYYY-MM-DD)` marker. Each carries a header line `Living — realigned to rulings through YYYY-MM-DD`. |
 | **C — User guidance** | `problem-catalogue.md`, `what-am-i-authoring.md`, `worked-example.md`, `legendre-machinery.md`, `eos-worked-example.md` | **Derives from Tier B, may never contradict it.** Guarded mechanically (`test_problem_catalogue_coverage`). |
+| **D — Design drafts** | Documents self-declared as design drafts or working documents in their status header (`*-design-draft.md`, `*-draft.md`, e.g. `charge-07-design.md`, `distributed-systems-design.md`) | **Two-phase lifecycle.** *While the design is open:* living — edited in place like Tier B, reading as current design intent with paragraph-level dates. *When the design is promoted or built:* flip the status header to a **narrative record** banner naming where the normative force now lives (the rules/principles sections or the built artefact); append-only like Tier A from then on. Classification follows the status header, not the filename — `versioning-and-session-design.md` is a normative contract and stays in Tier B despite its name. Precedent: `entity-foundation-draft.md`, `parameter-data-design-draft.md` (both promoted to records 2026-12-05). |
 
 ## Stepping back
 

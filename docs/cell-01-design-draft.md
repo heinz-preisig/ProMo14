@@ -1,6 +1,8 @@
 # cell-01 — minimal electrochemical cell on the entity foundation
 
-**Status: design draft (2026-12-04).**  First model built on
+**Status: design draft (2026-12-04)** — Tier D of
+`docs/README.md`: living while the design is open, converts to a
+narrative record when the cell is built.  First model built on
 `entity-foundation-draft.md`; intended as a demonstration of the
 architecture's ability to model interfacial structure explicitly.
 Not yet implemented.
