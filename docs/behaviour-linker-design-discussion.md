@@ -5802,3 +5802,51 @@ if a product is injected or initially present without its
 reactants, the reactant world may never bootstrap.  Whether
 presence inference is direction-aware or reaction-direction-free
 is part of the same ruling.
+
+## 60. The base frame settled — transport within phases, conversion at interfaces (2026-12-06)
+
+Closing the formulation thread opened mid-§59: the inherited
+machinery formulates electrochemistry engineering-style as token
+transport in distributed event-dynamic systems (the purged frame);
+the alternative under discussion here is the fundamental one.  The
+two do not compete — they divide the world along the phase
+boundary:
+
+- **Transport within phases stays exactly as the machinery has
+  it**, refined per token: storagelessness is not entity typing
+  but the absence of storage *in the transported tokens*.  The
+  same wire is algebraic in charge and dynamic in energy —
+  "event-dynamic entity" was the engineering-convenient
+  approximation, per-token mechanism scope the generic truth.
+- **Conversion at interfaces is the disjoint complement** — the
+  only place the two carrier worlds meet, and the only place
+  electrochemistry exists.  The bulk networks contain zero
+  electrochemistry: the metal side is charge logistics, the
+  electrolyte side species logistics whose species happen to
+  carry charge.
+- **In distributed electrolytes the coordinate choice does the
+  work**: volumes are dynamic in species, algebraic in charge,
+  dynamic in energy.  The algebraic charge balance per volume IS
+  the electroneutrality constraint of classical electrochemical
+  transport theory — structural, never authored.  **Confirmed
+  (user, 2026-12-06): the bulk potential field is the algebraic
+  unknown of that constraint** — no `Z` state means no conjugate
+  `φ`, so `φ` adjusts instantaneously to whatever keeps the
+  volume charge-neutral (the multiplier position in the DAE).
+  Migration fluxes respond to `μ + z·F·φ` with `φ` supplied by
+  the constraint network; the plates anchor the field from the
+  boundaries.  No electroneutrality equation, no Poisson
+  stiffness, no separate migration model.
+- The aa-fv3 per-leg Kirchhoff emission failure was machinery,
+  not concept: the conceptual frame (Kirchhoff as emergent
+  storage-free conservation, principles §21) stands; the emission
+  machinery is downstream work.
+
+User's meta-observation, recorded as the pattern confirming
+itself: *making things more fundamental requires unusual
+formulations of the engineering-convenient modelling approaches,
+with the effect of allowing a more generic abstraction.*  Here:
+the inconvenient-looking refusal to model electrochemistry as a
+transport network is exactly what makes the machinery serve any
+interfacial chemistry — electrochemistry demoted to a special
+case of conversion structure.

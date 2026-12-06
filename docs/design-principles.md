@@ -855,6 +855,17 @@ frame that replaces the purged naked-charge battery architecture.
   the plates.  Conservation telescoping becomes structurally
   visible — incidence-signed sums over closed regions collapse to
   boundary fluxes by construction.
+- **The bulk potential field is the constraint's algebraic
+  unknown** (user-confirmed 2026-12-06, BL §60).  With no `Z`
+  state in a bulk volume there is nothing for `φ` to be conjugate
+  to: `φ` is an algebraic field taking whatever value keeps the
+  volume charge-neutral — the multiplier position in the DAE.
+  Ionic migration therefore needs nothing authored: fluxes respond
+  to the electrochemical potential (`μ + z·F·φ`) with `φ` supplied
+  by the constraint network itself, anchored by the plates at the
+  boundaries.  Electroneutrality and the migration coupling are
+  reproduced structurally — no electroneutrality equation, no
+  Poisson stiffness, no separate migration model.
 - **Capacitance energy is configurational.**  The electrostatic
   energy of the double layer belongs to the charge arrangement,
   not to any material inventory; it enters the two plate surfaces
