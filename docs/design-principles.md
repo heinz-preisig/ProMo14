@@ -1065,6 +1065,13 @@ where to live before they reach a model.
   reactions on either complete written side, and write appearing
   species side-aware through aggregation/phase declarations.  The
   declarations themselves are the mixture-key prerequisite.
+- Initial-loading presence seeding — presence is currently seeded
+  only by reservoir injection, a continuing-feed picture.  A closed
+  cell has no reservoir: its assembly contents are initial loading
+  (amount-layer data, BL §61), and nonzero initial material
+  presupposes presence.  How presence seeding interacts with either
+  loading representation is unresolved — the closed cell is its
+  first consumer.
 - `E_29` sibling sub-index contraction (`idx_arc_convection` vs
   `idx_arc_mass`) — checker machinery gap; the current model avoids it
   (uses same-index `F_conv . fmc`).  Options recorded in the
