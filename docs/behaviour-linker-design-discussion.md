@@ -5651,7 +5651,7 @@ assignments closed=True, 0 problems).**
   instantiation on the real model remains to exercise it
   end-to-end.
 
-## 58. Chemistry per composite occurrence — RULED as requirement, mechanism open (2026-12-06)
+## 58. Chemistry per composite occurrence — RULED, mechanism RULED (2026-12-06)
 
 Arose in the cell-01 composition discussion (five-part decomposition,
 see `cell-01-design-draft.md` §8): anode and cathode are structurally
@@ -5689,7 +5689,7 @@ referenced artefact.  A composite whose locus hosts reaction X hosts
 it in every occurrence — two insertions are chemically identical.
 The override map varies pins, not placements.
 
-**Proposed direction (not yet ruled):** default placements +
+**Mechanism — RULED (user, 2026-12-06):** default placements +
 per-occurrence placement override — the pin/override pattern one
 level down.  The composite is authored *complete* per §33: it
 carries default chemistry, means something standalone, tests alone
@@ -5714,10 +5714,9 @@ the conversion mechanism lands, do not conflate with placement
 override — allocations must be explicit in any case since injection
 is the source of all species.
 
-**Status:** requirement ruled; mechanism proposed, to be ruled before
-the cell-01 composite build.  Machinery prerequisites whatever the
-outcome: phantom closures (standalone part testing) and a first real
-referenced-composite exercise — neither has ever run end-to-end.
+**Status:** requirement and mechanism both ruled.  Machinery
+prerequisites: phantom closures (standalone part testing) and a first
+real referenced-composite exercise — neither has ever run end-to-end.
 
 ### Amendment — permeability control at boundaries (2026-12-06)
 
