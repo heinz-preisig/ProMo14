@@ -5751,3 +5751,54 @@ load-bearing, not optional:
   and the interface-internal plate legs — ions reach the
   electrolyte plate never the metal plate; the conversion locus is
   where the two species worlds meet.
+
+## 59. Conversion hosting — electrons are not species, presence question opened (2026-12-06)
+
+Unparking the §58 orthogonal question in the battery frame.
+
+**Machinery status:** `distribute.py` survived the purge intact —
+the reactants-present → products-appear inference and the Q-index
+activation (a hosted reaction is active iff its reactants are
+present at the fixpoint) are unchanged; only the species artefact
+*content* was purged.  No live species artefact exists today; the
+engine has never run against the entity foundation.
+
+**Ruled (user, 2026-12-06): electrons are not species — we deal
+with ions.**  The species scheme never contains an electron
+component:
+
+- The distribution fixpoint never computes electron presence — no
+  electron-permeability control, no electron firing condition.
+  Presence logic is purely material: ions, solids, neutrals.
+- Electrode reactions enter the scheme over material species only
+  (`Zn → Zn²⁺`).  The charge imbalance is stoichiometric content
+  of the var/expr layer — the `z_e` coefficient in the `nu`
+  tables, the electrical part of the affinity, the plate charge
+  bookkeeping — exactly where the artefact schema already puts
+  coefficients ("coefficients are a kinetics concern", species
+  service).
+- Charge is never a firing precondition: plate charge states `Z`
+  are signed inventories, not species presences — they cannot be
+  "absent".
+
+**Open — whose presence fires a heterogeneous conversion.**  At the
+zinc interface, Zn atoms reach the metal plate by transport but
+never `X` itself: across the interface there is conversion only,
+nothing transports into the locus.  Presence-at-`X` as the firing
+criterion is circular and empty.  But naive union-propagation
+through the conversion arcs re-floods both species worlds — the
+zero-row failure mode the §58 permeability amendment eliminated.
+The sharp shape of the problem: the locus must *see* both plates'
+species without the two worlds *mixing* — visibility is read-only
+(firing reads reactant presence); deposition is a write and must
+be side-aware (an ionic product appears in the electrolyte world,
+a solid product in the metal world).  Aggregation-state
+declarations (the mixture-key prerequisite) are the candidate
+side-information.  To be ruled.
+
+**Open sub-thread — reverse generation.**  The inherited inference
+is forward-only (reactants → products).  Reactions are reversible;
+if a product is injected or initially present without its
+reactants, the reactant world may never bootstrap.  Whether
+presence inference is direction-aware or reaction-direction-free
+is part of the same ruling.
