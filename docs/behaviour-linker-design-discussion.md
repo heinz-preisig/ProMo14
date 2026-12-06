@@ -5650,3 +5650,71 @@ assignments closed=True, 0 problems).**
   the access-arc path; the unit-level bind is proven,
   instantiation on the real model remains to exercise it
   end-to-end.
+
+## 58. Chemistry per composite occurrence — RULED as requirement, mechanism open (2026-12-06)
+
+Arose in the cell-01 composition discussion (five-part decomposition,
+see `cell-01-design-draft.md` §8): anode and cathode are structurally
+the same parts — electrode bulk, interface triple — differing only in
+chemical content.  Can the parts be one artefact each, inserted twice
+with different chemistry?
+
+**Ruled (user, as requirement):** placing chemistry in a node that is
+part of a composite *must* be possible per occurrence.  This is not
+battery-specific — it is the recurring reuse pattern of process
+modelling: multiple plant units structurally the same but processing
+different materials.  If the machinery cannot do it, the machinery is
+wrong, not the requirement.
+
+**Why the chemistry is genuinely content, not structure:**
+
+- Species placements are already per-node, never per-type:
+  `speciesAllocation`/`hostsReaction`/`permeable` target individual
+  nodes and arcs (§20).
+- The equations are chemistry-generic by construction: energy
+  surfaces over `n[S]`/`chemPot0[S]` tables, conversion over
+  per-node `nu[N,S]` stoichiometry.  Nothing chemical is baked into
+  the var/expr layer — that is what the symbolic layer *means*.
+- What remains chemical — which species inject where, which
+  reactions host where — is placement content by design.
+
+**What already exists:** the §22 per-occurrence override map —
+implemented in `_occurrence_contexts` — re-points an occurrence's
+*pins* (ontology, library, species scheme, values); the
+`species-port-mismatch` boundary check is ruled.  Both are
+load-bearing for chemistry coherence but neither touches placements.
+
+**The precise gap:** placements are sealed *content* of the
+referenced artefact.  A composite whose locus hosts reaction X hosts
+it in every occurrence — two insertions are chemically identical.
+The override map varies pins, not placements.
+
+**Proposed direction (not yet ruled):** default placements +
+per-occurrence placement override — the pin/override pattern one
+level down.  The composite is authored *complete* per §33: it
+carries default chemistry, means something standalone, tests alone
+against phantom peers.  Each use site's override map may replace
+placements (allocations, hosted reactions, permeabilities) on
+internal nodes, keyed by occurrence path.  Coverage checks compose:
+overridden placements must reference vocabulary available in the
+occurrence's effective species scheme.  The declared-contract
+surface (composite publishes its chemistry slots as interface
+metadata, unbound slot = problem kind) is deliberately deferred —
+the first real use (cell-01) should teach what the contract looks
+like before it is frozen into vocabulary.  Copy-insert needs none of
+this: internals become host nodes, placements target them directly —
+the gap is only for the sealed referenced tier.
+
+**Parked orthogonal question:** presence-derived conversion hosting —
+a conversion locus fires whatever scheme reactions its present
+species feed, no explicit `hostsReaction` at all.  Physically
+attractive (over-firing is a kinetics-data matter, not structure)
+but a semantic change to the distribution machinery; evaluate when
+the conversion mechanism lands, do not conflate with placement
+override — allocations must be explicit in any case since injection
+is the source of all species.
+
+**Status:** requirement ruled; mechanism proposed, to be ruled before
+the cell-01 composite build.  Machinery prerequisites whatever the
+outcome: phantom closures (standalone part testing) and a first real
+referenced-composite exercise — neither has ever run end-to-end.

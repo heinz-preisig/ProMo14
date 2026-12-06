@@ -101,6 +101,60 @@ Intensities T, μᵢ, φ derived from the energy surface, never primitive.
 - numeric scale of plate/middle capacities — order-of-magnitude
   initial guesses from physical double-layer values (µF/cm²).
 
+## 8. Composition — the cell as five parts (2026-12-06)
+
+The cell is built **compositionally** — this is the first real
+exercise of the referenced-composite machinery (§22/§33/§58), chosen
+over a flat build because retrofitting composition is painful and
+standalone-testable parts de-risk the physics incrementally.
+
+**Five parts, two and two mirroring plus the middle:**
+
+```
+ [anode-bulk]—[anode-interface]—[electrolyte]—[cathode-interface]—[cathode-bulk]
+```
+
+- **electrode-bulk** ×2 — volume with solid + electrolyte species
+  inventories, electron reservoir.  Same structural type both sides.
+- **interface** ×2 — the double-layer triple `P_m — X — P_e` with its
+  conversion arcs.  Same structural type both sides.
+- **electrolyte** ×1 — the bulk ionic conductor.
+
+**Fault-line logic.**  The seams are all *within one material phase*:
+bulk↔interface is metal-side transport, interface↔electrolyte is
+ionic transport.  The two intimate two-sided couplings — the
+capacitive plate pairing and the conversion stoichiometry spanning
+phases — live *inside* the interface composite and never cross a
+composite boundary.  Conversion arcs as ports would be a bad shape;
+here they cannot occur.
+
+The electrolyte composite is deliberately clean — a bulk conductor
+with two transport ports — so the electrolyte-subdivision refinement
+rung (§6 rung 5) becomes purely internal evolution of one composite,
+invisible to the rest.
+
+**Why separate bulk and interface composites rather than half-cell
+bundles:** reuse granularity.  The interface triple is one structural
+type; the bulk is another; each is independently reusable and
+independently testable.  An interface alone against phantom bulk +
+phantom electrolyte *is* the classical half-cell measurement setup —
+the phantom closure reproduces the configuration the literature data
+was measured in.
+
+**Chemistry is per-occurrence content** — the same composite types
+serve both sides because chemistry is placement, not structure.  The
+requirement is ruled, the mechanism open: see
+`behaviour-linker-design-discussion.md` §58.
+
+**Build order** — part by part, standalone-verified up the §6 ladder
+before integration:
+
+1. one interface + one bulk, zinc chemistry, phantom electrolyte;
+2. the cathode occurrences (chemistry overrides);
+3. the electrolyte composite;
+4. integration — then the lamp circuit and thermal environment as
+   further parts of the flashlight.
+
 ## Provenance
 
 Design session 2026-12-04 continuing the entity-foundation rulings.
