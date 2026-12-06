@@ -5718,3 +5718,37 @@ is the source of all species.
 the cell-01 composite build.  Machinery prerequisites whatever the
 outcome: phantom closures (standalone part testing) and a first real
 referenced-composite exercise — neither has ever run end-to-end.
+
+### Amendment — permeability control at boundaries (2026-12-06)
+
+User question: do we also need black/white diffusivity control on
+boundaries — species A does not cross over?  Yes, and the control
+vocabulary already exists: `promo:permeable` per arc (§20).  It is
+load-bearing, not optional:
+
+- The distribution fixpoint *propagates presence*: unrestricted, an
+  injection floods every connected arc and node — ZnO structurally
+  "present" in the cathode.  The old architecture coped with
+  species-union zero rows and epsilon trace inventories — the
+  dangerous hack (`χ = 0 → ln → −∞ → NaN`).  Proper permeability
+  makes non-mobile species *genuinely absent*: per-compartment
+  species sets structurally, no zero rows, no epsilon.
+- **The boundary case is the easy case.**  Seams between composites
+  are host arcs; `permeable` on them is ordinary host content with
+  no seal interaction at all.  Permeabilities *inside* referenced
+  parts are the third placement kind (after allocations, hosted
+  reactions) covered by the placement-override mechanism.
+- **Ownership principle:** semipermeability is a property of a
+  medium, not of a connection.  Selective filtering belongs inside
+  the composite that owns the selective medium — the separator is
+  physically part of the electrolyte assembly.  Host seam arcs are
+  simple connectors passing whatever arrives.
+- **Derivation-vs-placement split** (direction approved by user):
+  derivation is the default physics — bulk mobility follows
+  aggregation state (solids do not diffuse in liquids — no wall
+  needed), derivable once the species scheme carries aggregation
+  declarations (the mixture-key prerequisite).  Explicit placement
+  is reserved for engineered selectivity: the separator membrane,
+  and the interface-internal plate legs — ions reach the
+  electrolyte plate never the metal plate; the conversion locus is
+  where the two species worlds meet.
