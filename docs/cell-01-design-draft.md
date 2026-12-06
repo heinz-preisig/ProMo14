@@ -143,8 +143,28 @@ was measured in.
 
 **Chemistry is per-occurrence content** — the same composite types
 serve both sides because chemistry is placement, not structure.  The
-requirement is ruled, the mechanism open: see
-`behaviour-linker-design-discussion.md` §58.
+requirement and placement-override mechanism are ruled in
+`behaviour-linker-design-discussion.md` §58.  §61 refines the means:
+reaction activation is presence-derived, so occurrence chemistry is
+controlled through allocation/permeability placements and effective
+species-scheme/data pins rather than per-reaction hosting licences.
+
+**Metal-side supply refinement.**  The first build's short metal-side
+transport leg is only an interim lumped supply abstraction; the honest
+refinement is a moving reaction front on the metal side (user-confirmed
+2026-12-06, BL §61).  Its representation is downstream machinery, not a
+change to the interface's conversion semantics.
+
+**Initial material loading is occurrence content.**  The cell is
+assembled with its contents in place — there is no reservoir and no
+continuing feed.  What each part holds at assembly is initial loading:
+amount-layer data, represented either as a time-zero injection or as
+initial-condition content — alternative representations of the same
+inventory, never additive (BL §61).  Like the chemistry placements,
+the loading differs per occurrence: anode and cathode bulks share one
+structural type but are filled differently.  Presence never carries
+the amount — how presence seeding interacts with the loading
+representations is open machinery (`species-status.md`, Open/deferred).
 
 **Build order** — part by part, standalone-verified up the §6 ladder
 before integration:

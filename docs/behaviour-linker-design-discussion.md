@@ -5850,3 +5850,89 @@ the inconvenient-looking refusal to model electrochemistry as a
 transport network is exactly what makes the machinery serve any
 interfacial chemistry — electrochemistry demoted to a special
 case of conversion structure.
+
+## 61. Presence-derived conversion hosting — reversible visibility, side-aware writes (2026-12-06)
+
+Closing §59's open presence thread and the §58 parked hosting
+question in dialogue.
+
+**Ruled: conversion hosting is presence-derived.**  A conversion-
+capable capacity structurally activates every scheme reaction whose
+complete reactant or product side is visible there; no `hostsReaction`
+placement is needed to license it.  If the species genuinely meet, the
+reaction is physically possible.  Whether it matters is
+kinetics/applicability data, not structure.  The structural controls
+are injection, permeability, and aggregation/phase declarations.
+`hostsReaction` remains in the current persisted schema only until the
+distribution machinery migrates; it is not a licence in the target
+semantics.  This does not make conversion a generic anywhere-mechanism:
+entity type and capability still determine which capacities are
+conversion-capable; presence derivation replaces only the per-reaction
+placement licence.
+
+**Consequence for §58.**  The per-occurrence chemistry ruling stands;
+what changes is the means.  Occurrence overrides operate on allocation
+and permeability placements plus the effective species-scheme and data
+pins, not on per-reaction hosting licences.  `hostsReaction` may
+participate in that override machinery only until the distribution
+migration removes it from the target placement vocabulary.
+
+**Presence is structural possibility, never an amount.**  A species
+row says that the species can occur at that extent and therefore must
+be representable; it says nothing about its initial inventory.
+
+**Time-zero loading is amount-layer data.**  User-confirmed: material
+is injected at time zero; equivalently, the loaded material may be
+defined as part of the initial conditions.  These are alternative
+representations for a given initial loading — the same material must
+not be counted once as a time-zero injection and again as an initial
+condition.  Neither representation changes species presence: a row may
+be structurally present with zero initial amount, while nonzero initial
+material presupposes structural presence.  For a closed cell this
+separates assembly/loading from operation; initial contents do not
+imply a continuing feed.
+
+**Visibility is read-only.**  Homogeneous conversion reads the
+volume's own species set.  A heterogeneous conversion locus reads its
+own small inventory plus the adjacent plate inventories.  That
+visibility set is only the firing input: it is never written back to
+the plates and never propagates farther.  Transport arcs remain the
+only presence-propagation channel, so the metal-side and
+electrolyte-side inventories do not mix through the conversion
+structure.
+
+**Presence inference is direction-free at side granularity.**
+`reactant` and `product` are the written orientation of the scheme,
+not a semantic direction of operation.  A reaction becomes
+structurally active when either complete side is visible; the species
+forming the opposite side then become structurally present in the
+inventory compatible with each species.  If a side has several members,
+all of them are required — partial sides do not activate the reaction.
+For a scheme written `Zn²⁺ + 4OH⁻ → Zn(OH)₄²⁻`, initially present
+zincate makes the reverse direction structurally possible and therefore
+bootstraps the opposite-side rows (`Zn²⁺`, plus `OH⁻` if absent) in
+the electrolyte-side species set even when no `Zn²⁺` was injected.
+This creates no claim about the initial amount of `Zn²⁺`.
+
+**Writes are side-aware.**  Homogeneous conversion writes inside the
+one volume inventory.  Heterogeneous conversion writes each newly
+visible species only into the compatible adjacent inventory — plate
+or interfacial inventory — according to its aggregation/phase
+declaration, never into both sides by default and never through the
+interface.  The species artefact does not yet carry those
+declarations; this is the mixture-key prerequisite.  Missing or
+ambiguous side information must not be guessed silently.
+
+**Metal-side supply.**  User-confirmed: eventually it has to be a
+moving front.  The first cell's short metal-side transport leg is only
+an interim lumped supply abstraction; the honest refinement is a moving
+reaction front on the metal side.  How that front is represented is
+downstream machinery, but it is not an exception to conversion
+visibility and not a species leak across the interface.
+
+**Machinery consequence.**  `distribute.py` currently implements the
+superseded forward-only, explicit-host form.  Migration must separate
+propagation (transport arcs) from visibility (conversion adjacency),
+derive hosted reaction sets from presence rather than a licence,
+activate `K` on either complete side, and make appearing-species writes
+side-aware.  Regression tests land with that implementation.

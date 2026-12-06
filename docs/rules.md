@@ -1,6 +1,6 @@
 # Rules — ProMo suite
 
-Living — realigned to rulings through 2026-12-03.
+Living — realigned to rulings through 2026-12-06.
 
 **The normative extract.** Every rule below is imperative, citable by
 ID, and — where machinery exists — enforced by a guard or test named
@@ -160,9 +160,16 @@ Citation format in code reviews, tests, and commit messages:
   conversion locus.  `environment` is the generic source/sink for
   all token forms and never hosts reactions.  (§17, §21)
 - **R-MOD-6** Species distribution is computed by the fixpoint engine
-  — never hand-declared in model artefacts.  ν is a parameter-class
-  variable indexed `[S,K]`, valued at instantiation.  (§9 — audit:
-  no hand-declared S/K membership)
+  — never hand-declared in model artefacts.  Transport arcs propagate
+  presence; conversion arcs never do.  Conversion hosting is
+  presence-derived and direction-free: either complete reaction side
+  activates, interface visibility is read-only, and appearing-species
+  writes are side-aware.  Presence is structural possibility, never
+  an amount; initial loading is amount-layer data (time-zero injection
+  or initial-condition content — alternative representations of one
+  inventory, never additive).  ν is a parameter-class variable indexed
+  `[S,K]`, valued at instantiation.  (§9 — audit: no hand-declared
+  S/K membership)
 - **R-MOD-7** Composition stays two-tier: occurrence = tree node
   (label, layout, boundary wiring); definition in-doc or
   artefact-graph.  Referenced artefacts render read-only with strict

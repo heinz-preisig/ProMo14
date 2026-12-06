@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-12-03.
+Living — realigned to rulings through 2026-12-06.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -299,6 +299,34 @@ than getting their own network.  Stoichiometry ν is a parameter-class
 variable indexed `[S,K]`, valued at instantiation — scheme equations
 need no coefficient slots.  (Reaction index renamed `q`→`K`,
 2026-11-12 — ProMo12 convention `N_{S,K}`.)
+
+Presence is **structural possibility, never an amount**: a species row
+means that the species can occur at that extent and must be
+representable, not that its initial inventory is nonzero.  Initial
+material loading is amount-layer data: user-confirmed 2026-12-06, it
+may be represented as a time-zero injection or equivalently as part of
+the initial conditions — alternative representations of the same
+inventory, never additive channels.  Neither changes presence; nonzero
+initial material presupposes presence, while presence may coexist with
+zero initial amount.
+
+*Amended 2026-12-06 (BL §61):* conversion hosting is
+**presence-derived**.  A conversion-capable capacity structurally
+activates every scheme reaction whose complete reactant or product
+side is visible there; no `hostsReaction` licence is part of the
+target semantics.  Entity type and capability still determine which
+capacities are conversion-capable; presence derivation replaces only
+the per-reaction placement licence.
+Over-firing is a kinetics/applicability-data question, while injection,
+permeability, and aggregation/phase declarations are the structural
+controls.  Reaction orientation is only the written orientation:
+activation is direction-free at side granularity, with either complete
+side sufficient.  Transport arcs are the only presence-propagation
+channel.  A heterogeneous conversion locus reads the adjacent plate
+inventories read-only; writes of appearing species are side-aware
+according to aggregation/phase declarations, never unioned across the
+interface.  The current engine still implements the older explicit-host,
+forward-only subset; migration is conversion-machinery work.
 
 ## 10. No OWL — RDFS only
 
@@ -1030,6 +1058,13 @@ where to live before they reach a model.
   mechanism *family* is intrinsically pairwise (through-law vs
   distributed) may still warrant an ontology-side note on the
   constitutive relation rather than the etype.
+- Presence-derived conversion distribution — **ruled 2026-12-06,
+  implementation pending** (§9, BL §61).  The engine must separate
+  transport propagation from read-only conversion visibility, derive
+  hosting from visible presence rather than `hostsReaction`, activate
+  reactions on either complete written side, and write appearing
+  species side-aware through aggregation/phase declarations.  The
+  declarations themselves are the mixture-key prerequisite.
 - `E_29` sibling sub-index contraction (`idx_arc_convection` vs
   `idx_arc_mass`) — checker machinery gap; the current model avoids it
   (uses same-index `F_conv . fmc`).  Options recorded in the

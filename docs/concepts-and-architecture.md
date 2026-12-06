@@ -1,7 +1,8 @@
 # ProMo — Concepts & Architecture
 
 **Status:** living document — started 2026-10-17; **realigned to rulings
-through 2026-11-12** (edit rules: `docs/README.md` tier map). Written while
+through 2026-11-12, with selective amendments through 2026-12-06**
+(edit rules: `docs/README.md` tier map). Written while
 the suite is under construction; sections are updated as concepts land, not
 frozen.
 
@@ -161,9 +162,10 @@ not array dimensions:
 
 - **Topological indices** — `N` (nodes), `A` (token-flow arcs): computed
   from the model topology at instantiation.
-- **Computed indices** — `S` (species) and `Q` (active reactions):
+- **Computed indices** — `S` (species) and `K` (active reactions):
   computed by a fixpoint over the species scheme and model placements
-  (§20; `Q` landed 2026-09-23, amended 2026-11-10).
+  (§20; reaction index landed 2026-09-23 and was renamed `q`→`K`
+  2026-11-12).
 - **Sub-indices** — e.g. `A_mass`, `A_diff` select members of `A` via the
   transport node's entity type (§16). Membership is resolved at
   instantiation; the checker sees plain indices.
@@ -176,13 +178,19 @@ makes one equation serve a 2-node and a 200-node model.
 
 The species artefact is deliberately *not* part of the model. A
 `promo:Species` graph declares the chemistry: `promo:Component`s (the
-species), `promo:Allocation`s (where each species can reside), and
+species), `promo:Allocation`s (injectable species sets), and
 `promo:Reaction`s (what can happen). The model never copies any of this —
 it *references* the scheme through placements:
 
 - `promo:speciesAllocation` — a node declares which allocation it
   realises (a reservoir injects species).
-- `promo:hostsReaction` — a node declares which reactions it may host.
+- `promo:hostsReaction` — a node declares which reactions it may host
+  in the current implementation.  The ruled target is presence-derived
+  hosting: conversion-capable capacities structurally activate every
+  scheme reaction whose complete written side is visible, so this
+  predicate is migration-era explicit-host machinery rather than a
+  semantic licence
+  (amended 2026-12-06, BL §61).
 - `promo:permeable` — a transport node declares which species it passes.
 
 Whether a placement is legal is governed by **capabilities** —
@@ -194,12 +202,20 @@ Whether a placement is legal is governed by **capabilities** —
 and versioned — not a check baked into the Modeller.
 
 The payoff appears at instantiation: species presence is **computed, not
-declared**. A monotone fixpoint (reservoir injection → permeable
-transport → conditional reactions, spreading bidirectionally) derives
-which species exist at each node and arc — that set is what the index
-`S` binds to, and which reactions actually *fire* is what `Q` binds to.
-Change the scheme or the placements and `S`/`Q` change everywhere they
-are used, with no equation edits.
+declared**. A monotone fixpoint derives which species may occur at each
+node and arc — that set is what the index `S` binds to, and which
+reactions are structurally active is what `K` binds to. Presence means
+structural possibility, not initial amount: initial material loading is
+amount-layer data, representable either as a time-zero injection or as
+initial-condition content — alternative representations of the same
+inventory, never additive. Transport arcs are the only
+presence-propagation channel; conversion does not mix adjacent phase
+inventories. A heterogeneous conversion locus reads those inventories
+read-only, reaction activation is direction-free at the granularity of
+a complete written side, and appearing species are deposited side-aware
+(amended 2026-12-06, BL §61; implementation migration pending). Change
+the scheme or the placements and `S`/`K` change everywhere they are
+used, with no equation edits.
 
 ### 3.4 Behaviour assignments — selection, not authoring
 
@@ -326,8 +342,9 @@ Species ───┤                                              ├─► Mode
    direction; composites for hierarchy/reuse; placements and fix
    markings. (Amended 2026-11-10: arcs declare no token.)
 4. **Species allocation** (§20) — monotone fixpoint computes which species
-   are present at which topological extent: reservoir injection →
-   permeable transport → conditional reactions.
+   may be present at which topological extent: reservoir injection →
+   permeable transport propagation → presence-derived, direction-free
+   conversion activation with side-aware interface writes.
 5. **Instantiation** (§19) — binds the model topology to the assigned
    equations: index sets become concrete element sets, symbolic
    references (`incidence`, `constant`, `parameter`, `port`, `local`,

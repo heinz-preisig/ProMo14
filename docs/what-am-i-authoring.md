@@ -82,7 +82,9 @@ tool.
 
 - **Owns:** the model artefact — topology (nodes typed by entity type,
   arcs typed by connection rule), hierarchy/composites, placements
-  (species allocations, hosted reactions, permeables), and fix markings.
+  (species allocation/source placements and permeables; per-reaction
+  hosting only as migration-era input, superseded in the target
+  semantics — amended 2026-12-06), and fix markings.
 - **Correct when:** every node is typed; arcs connect only where rules
   admit them; species placements only appear on capable entities. Arcs
   do **not** declare their token — the token is implicit in the
@@ -103,16 +105,19 @@ tool.
 - **Owns:** the species scheme — `promo:Component`s, `Allocation`s,
   `Reaction`s: *what can happen* chemically, independent of any plant.
 - **Correct when:** components cover every species your equations
-  index over `S`; allocations exist for every reservoir you intend;
-  reactions are declared where they may fire. The model references the
+  index over `S`; allocations exist for every injection source you
+  intend; reactions cover the intended chemistry. Where reactions
+  actually fire is not declared here — activation is presence-derived
+  at instantiation (amended 2026-12-06). The model references the
   scheme; it never duplicates it.
 - **Produces:** the distribution fixpoint can only inject what
   allocations declare — a species missing from a model usually means a
   missing `speciesAllocation`/`permeable` placement *in the model*, or
   a missing allocation *in the scheme*.
 - **Not here:** where species actually are (computed at instantiation);
-  kinetic equations (Equation Editor); stoichiometry tables
-  (instantiation value cells).
+  how much of them there is — initial loading is amount-layer data
+  (Instantiation); kinetic equations (Equation Editor); stoichiometry
+  tables (instantiation value cells).
 
 ## Instantiation app
 

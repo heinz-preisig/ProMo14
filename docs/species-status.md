@@ -2,7 +2,7 @@
 
 Implementation status of §20 in
 `docs/behaviour-linker-design-discussion.md` (species allocation and
-distribution).  Last updated 2026-09-29.
+distribution).  Last updated 2026-12-06.
 
 ## Concept
 
@@ -13,15 +13,40 @@ over the model's nodes and arcs:
 - **Injection** — a reservoir node (`species_source` capability)
   references an `Allocation` (a named set of species) and injects it.
 - **Transport** — a mass/species-transport arc (`species_transport`
-  capability) carries `species(source) ∩ permeable(arc)`; `permeable`
-  absent = all pass, a strict subset = a semipermeable wall.
-- **Reaction** — a `reaction_host` node fires a reaction when its
-  reactants are present, adding the products (reactions cascade).
+  capability) carries the endpoint-visible species intersected with
+  `permeable(arc)`; `permeable` absent = all pass, a strict subset =
+  a semipermeable wall.  Propagation is bidirectional because this is
+  structural possible presence, not flow direction.
+- **Reaction (ruled target, 2026-12-06)** — conversion hosting is
+  presence-derived: no `hostsReaction` per-reaction licence is part of
+  the target semantics.  Entity type/capability still determines which
+  capacities are conversion-capable.  A reaction is structurally active
+  when either complete written side is visible.  Homogeneous conversion
+  reads its own inventory; a heterogeneous conversion locus reads the
+  adjacent plate
+  inventories read-only.  Appearing species are written side-aware by
+  aggregation/phase declarations, never unioned across the interface.
 - **Fixpoint** — species only accumulate; iteration terminates.
+- **Implementation gap** — `distribute.py` still implements the older
+  explicit-host, forward-only subset.  The `hostsReaction` input below
+  is migration-era machinery until the conversion-distribution rewrite
+  lands.
+
+**Presence is structural possibility, never an amount** (ruled
+2026-12-06, BL §61).  A species row says the species *can* occur at
+that extent and must be representable — it says nothing about its
+initial inventory.  Initial material loading is amount-layer data:
+it may be represented as a time-zero injection or equivalently as
+initial-condition content — alternative representations of the same
+inventory, never additive channels.  Neither changes presence;
+nonzero initial material presupposes presence, while presence may
+coexist with zero initial amount.  (Implementation currently seeds
+presence from reservoir injection only — see Open/deferred.)
 
 The modeller stays **species-agnostic**: the vocabulary lives in a
-separate *species artefact*; the model only places allocations,
-reactions and permeability by reference.
+separate *species artefact*.  The target model surface places
+allocations and permeability by reference; reaction placements remain
+visible below only as migration-era inputs to the current engine.
 
 ## Artefact model
 
@@ -30,6 +55,8 @@ A `promo:Species` graph (catalogue type `species`) holds:
 - `promo:Component` — a species (the `S` element).
 - `promo:Allocation` — a named injectable set, `promo:member`→Component.
 - `promo:Reaction` — `promo:reactant`/`promo:product`→Component.
+  The two predicates name the written orientation only (BL §61); the
+  schema names are retained for compatibility.
 
 Service: `GET`/`PUT /api/species/species?graph=` (whole-document,
 mirrors the modeller pattern).  Edited in the standalone `/species` SPA.
@@ -59,7 +86,10 @@ Exposed on `GET /api/ontology/entity-types` as `capabilities: string[]`.
 The model carries placements (persisted in the model artefact):
 
 - `promo:speciesAllocation` — reservoir → Allocation IRI.
-- `promo:hostsReaction` — node → Reaction IRIs.
+- `promo:hostsReaction` — node → Reaction IRIs.  This is still the
+  input the current implementation consumes, but semantically it is
+  the legacy explicit-host approximation, not a licence in the target
+  semantics (BL §61).
 - `promo:permeable` — arc → Component IRIs that pass.
 
 The Properties panel (`apps/modeller/src/SpeciesPanel.tsx`) gates the
@@ -110,15 +140,18 @@ informative everywhere) and **carries:** on transport arcs, rendered
 through the alias-aware `compLabel`.
 
 The same response carries **`reactions`**: node IRI → hosted
-reactions whose reactants are present at the fixpoint — the element
-set of the reaction index `Q`, bound by exactly the mechanism `S`
-uses (firing is monotone since species only accumulate).  Shown as
-**active:** on nodes.
+reactions whose reactants are present at the fixpoint in the current
+implementation.  The ruled target is presence-derived hosting active
+when either complete written side is visible (BL §61); migration is
+pending.  These active reactions are the element set of the reaction
+index `K` (firing is monotone since species only accumulate).  Shown
+as **active:** on nodes.
 
-**`Q` binding (implemented 2026-09-23):** `build_model` takes
-`reaction_index` — the `indexClass "conversion"` index
-(`idx_reaction_q`, found by `_reaction_index_iri`; reactions carry no
-token, the class is the discriminator).  A `Q`-indexed variable binds
+**`K` binding (implemented 2026-09-23, renamed `q`→`K` 2026-11-12):**
+`build_model` takes `reaction_index` — the `indexClass "conversion"`
+index (`idx_reaction_q`, found by `_reaction_index_iri`; the IRI/internal
+id is historical, the expression-facing symbol is `K`).  Reactions carry
+no token, so the class is the discriminator.  A `K`-indexed variable binds
 to the union of *active* reactions over the type's nodes — reactions
 are node-hosted, so the extent is always the node set even for
 arc-indexed kinetic variables.  Wired into `/model` + `/code`
@@ -190,8 +223,8 @@ node-indexed, its bound arcs if arc-indexed, both if both).  Without
 
 ## ν value channel (implemented 2026-09-23)
 
-`promo:value` is scalar, so a `[Q,S]` parameter's table lives in the
-**model artefact** as `promo:ValueCell` resources — values are model
+`promo:value` is scalar, so a species/reaction parameter's table lives
+in the **model artefact** as `promo:ValueCell` resources — values are model
 data, not var/expr vocabulary:
 
 ```turtle
@@ -222,14 +255,28 @@ data, not var/expr vocabulary:
 
 ## Open / deferred
 
+- **Initial-loading presence seeding** — presence is currently seeded
+  only by reservoir injection: a continuing-feed picture.  A closed
+  cell has no reservoir; its assembly contents are initial loading
+  (amount-layer data, time-zero injection or initial-condition
+  content), and nonzero initial material presupposes presence.  How
+  presence seeding interacts with either loading representation is
+  unresolved machinery — the closed cell is its first consumer.
+- **Presence-derived conversion migration** — implement BL §61:
+  separate transport propagation from read-only conversion visibility,
+  derive hosting from visible presence, activate on either complete
+  written side, and make appearing-species writes side-aware.  Requires
+  the species scheme's aggregation/phase declarations (the mixture-key
+  prerequisite).
 - **Stoichiometry** — ruled (2026-09-23, final): ν is an ordinary
-  **parameter-class variable indexed `[Q,S]`** in the var/expr
-  artefact — used symbolically in the algebra (`ν[q,s]·r[q]`),
-  marked to-be-instantiated, values supplied at instantiation and
-  persisted with the instantiated model artefact.  The scheme needs
-  **no coefficient slots at all**: the non-zero pattern is derivable
-  (`ν[q,s] ≠ 0` iff `s ∈ reactants(q) ∪ products(q)`; − reactants,
-  + products by convention), so instantiation only supplies
+  **parameter-class variable indexed over species and reactions** in
+  the var/expr artefact — used symbolically in the algebra and
+  contracted over the reaction index, marked to-be-instantiated,
+  values supplied at instantiation and persisted with the instantiated
+  model artefact.  The scheme needs **no coefficient slots at all**:
+  the non-zero pattern is derivable (`ν` at `(species, reaction)` is
+  non-zero iff the species is a reactant or product of that reaction;
+  − reactants, + products by convention), so instantiation only supplies
   magnitudes.  (An earlier scheme-side `promo:stoichiometry` slot was
   reverted the same day.)
 - ~~**ν → codegen**~~ — **done (2026-09-24):** `/code` collects each
