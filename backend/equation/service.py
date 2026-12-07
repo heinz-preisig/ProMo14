@@ -1431,25 +1431,18 @@ def _guard_label_collision(store, graph_iri: Optional[str],
 
 
 def _guard_token_consistency(record: VariableRecord) -> None:
-    """Write-path enforcement of the §3 membership↔signature link.
+    """Write-path token enforcement — exactly one rule (R-TOK-3).
 
-    - ``portVariable`` requires a ``carriesToken`` — a tokenless port
-      can license no connection.
-    - ``tokenVector`` without ``carriesToken`` is the half-declared
-      state the persisted-data consistency rule rejects.
-    - ``carriesToken`` without ``tokenVector`` defaults to the pure
-      signature ``{member: 1}`` — the var is that token to the first
-      power; ``/check`` still derives the true signature from the
-      defining equation and warns on divergence (§24 advisory).
-    - *Membership without signature* (ruled 2026-11-11): an explicit
-      empty ``tokenVector`` is legal — the variable is licensed for
-      the network but algebraically neutral (the geometry-port fix:
-      V carries ``mass`` yet contributes no signature).  The two
-      predicates are now decoupled: members need not sign, and a
-      composite signature may name networks the variable is not
-      licensed for (a mass-flow signs ``{mass, time}`` — it belongs
-      to the mass network, it is not a "time quantity").  Licensing
-      and algebra are separate claims.
+    ``portVariable`` requires a ``carriesToken``: a tokenless port can
+    license no connection, so the write 400s.
+
+    Nothing else is enforced here.  Since the 2026-11-12 amendment
+    (BL §38, principles §3) token declarations license connectivity
+    only — the exponent-vector algebra and its write-path machinery
+    (containment checks, ``{member: 1}`` defaulting, signature
+    advisories) were removed.  Legacy ``tokenVector`` literals are
+    inert metadata, roundtripped for data continuity but never
+    interpreted; equation checking uses units and indices.
     """
     if record.port_variable and not record.tokens:
         raise HTTPException(
