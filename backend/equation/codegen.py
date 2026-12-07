@@ -37,8 +37,8 @@ from .compile_space import CompileSpace
 from .errors import VarError
 from .syntax import (
     Add, Call, Expand, Group, IndexPreservingProduct, Instantiate, Integral,
-    MaxMin, Number, ParDiff, Power, Product, ReduceSum, Root, TotalDiff,
-    UFunc, Var,
+    MaxMin, Number, ParDiff, Piecewise, Power, Product, ReduceSum, Root,
+    TotalDiff, UFunc, Var,
 )
 
 TARGETS = ("python", "matlab", "julia", "latex")
@@ -553,6 +553,30 @@ class Renderer:
             if self.target == "julia":
                 return "%s.(%s, %s)" % (node.which, a, b)
             return r"\%s\left( %s, %s \right)" % (node.which, a, b)
+
+        if isinstance(node, Piecewise):
+            # Eager sign-mask selection (R-EQ-19): both branches are
+            # evaluated fully — the selection is elementwise.  The
+            # operands' children order is [cond, below, above]; the
+            # runtime forms take the positive branch first.
+            cond, below, above = (self.render(x) for x in ch)
+            if self.target == "python":
+                cond = self._align(cond, ch[0], c.indices)
+                below = self._align(below, ch[1], c.indices)
+                above = self._align(above, ch[2], c.indices)
+                return "np.where((%s) >= 0, %s, %s)" % (cond, above, below)
+            if self.target == "matlab":
+                # Runtime helper — emitted at file end by the dialect
+                # (masked arithmetic on the operands' values, rewrapped
+                # with the non-scalar operand's labels).
+                return "promo_piecewise(%s, %s, %s)" % (cond, below, above)
+            if self.target == "julia":
+                cond = self._align(cond, ch[0], c.indices)
+                below = self._align(below, ch[1], c.indices)
+                above = self._align(above, ch[2], c.indices)
+                return "ifelse.((%s) .>= 0, %s, %s)" % (cond, above, below)
+            return (r"\begin{cases} %s & %s < 0 \\[2pt] %s & %s \geq 0 "
+                    r"\end{cases}" % (below, cond, above, cond))
 
         if isinstance(node, TotalDiff):
             x, y = self.render(ch[0]), self.render(ch[1])

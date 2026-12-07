@@ -15,8 +15,8 @@ from __future__ import annotations
 
 from .syntax import (
     Add, Call, Expand, Group, IndexPreservingProduct, Instantiate, Integral,
-    MaxMin, Node, ParDiff, Power, Product, Root, ReduceSum, TotalDiff, UFunc,
-    Var,
+    MaxMin, Node, ParDiff, Piecewise, Power, Product, Root, ReduceSum,
+    TotalDiff, UFunc, Var,
 )
 
 
@@ -52,6 +52,10 @@ def node_source(node: Node) -> str:
     if isinstance(node, MaxMin):
         return "%s( %s, %s )" % (
             node.which, node_source(node.a), node_source(node.b))
+    if isinstance(node, Piecewise):
+        return "piecewise( %s, %s, %s )" % (
+            node_source(node.cond), node_source(node.below),
+            node_source(node.above))
     if isinstance(node, TotalDiff):
         return "TotalDiff( %s, %s )" % (
             node_source(node.x), node_source(node.y))

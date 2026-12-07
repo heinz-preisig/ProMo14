@@ -108,6 +108,7 @@ DEFAULT_TABLE = SymbolTable(
         "TotalDiff",
         "ParDiff",
         "reduceSum",
+        "piecewise",
     },
     ufuncs={
         # retain

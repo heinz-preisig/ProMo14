@@ -623,6 +623,28 @@ class _Matlab(Dialect):
                     "  if isa(x, 'MultiDimVar'), x = x.value; end",
                     "  v = x;",
                     "end"]
+        if any("promo_piecewise(" in ln for ln in out):
+            out += ["",
+                    "function out = promo_piecewise(cond, below, above)",
+                    "  % Sign-keyed elementwise selection (R-EQ-18/19):",
+                    "  % cond < 0 -> below, cond >= 0 -> above.  Eager",
+                    "  % semantics — both branches evaluate fully before",
+                    "  % selection; the mask arithmetic is exact because",
+                    "  % branch totality keeps both sides finite.",
+                    "  c = cond; if isa(c, 'MultiDimVar'), c = c.value; end",
+                    "  bv = below; if isa(bv, 'MultiDimVar'), bv = bv.value; end",
+                    "  av = above; if isa(av, 'MultiDimVar'), av = av.value; end",
+                    "  value = bv + (av - bv) .* double(c >= 0);",
+                    "  if isa(below, 'MultiDimVar')",
+                    "    out = MultiDimVar(below.indexLabels, size(value), below.indexOrder, value);",
+                    "  elseif isa(above, 'MultiDimVar')",
+                    "    out = MultiDimVar(above.indexLabels, size(value), above.indexOrder, value);",
+                    "  elseif isa(cond, 'MultiDimVar')",
+                    "    out = MultiDimVar(cond.indexLabels, size(value), cond.indexOrder, value);",
+                    "  else",
+                    "    out = value;",
+                    "  end",
+                    "end"]
         kinds = data_kinds(cp)
         if kinds:
             out += ["",

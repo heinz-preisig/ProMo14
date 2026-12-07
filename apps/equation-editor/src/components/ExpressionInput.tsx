@@ -51,6 +51,7 @@ const FUNC_BUTTONS = [
   'TotalDiff',
   'ParDiff',
   'reduceSum',
+  'piecewise',
   'Instantiate',
   'sin',
   'cos',

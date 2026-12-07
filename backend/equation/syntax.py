@@ -109,6 +109,18 @@ class MaxMin:
 
 
 @dataclass(frozen=True)
+class Piecewise:
+    """``piecewise(cond, below, above)`` — sign-keyed branch selection
+    (R-EQ-18): ``cond < 0`` selects ``below``, ``cond >= 0`` selects
+    ``above``, elementwise over the conformant index structure.  The
+    only conditional expression construct — it spells regime-indexed
+    empirical closures, never mechanism switching."""
+    cond: "Node"
+    below: "Node"
+    above: "Node"
+
+
+@dataclass(frozen=True)
 class TotalDiff:
     """``TotalDiff(x, y)`` — total differential."""
     x: "Node"
@@ -150,5 +162,6 @@ class Call:
 Node = Union[
     Var, Number, Group, Add, Expand, IndexPreservingProduct, Power,
     Instantiate,
-    Integral, Product, Root, MaxMin, TotalDiff, ParDiff, ReduceSum, UFunc, Call,
+    Integral, Product, Root, MaxMin, Piecewise, TotalDiff, ParDiff,
+    ReduceSum, UFunc, Call,
 ]

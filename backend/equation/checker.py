@@ -41,8 +41,8 @@ from .compile_space import BOUND_KINDS, CompileSpace
 from .errors import IndexStructureError, UnitError, VarError
 from .syntax import (
     Add, Call, Expand, Group, IndexPreservingProduct, Instantiate, Integral,
-    MaxMin, Node, Number, ParDiff, Power, Product, ReduceSum, Root,
-    TotalDiff, UFunc, Var,
+    MaxMin, Node, Number, ParDiff, Piecewise, Power, Product, ReduceSum,
+    Root, TotalDiff, UFunc, Var,
 )
 from .units import Units
 
@@ -334,6 +334,39 @@ def check(node: Node, space: CompileSpace, lhs: Optional[Var] = None) -> Checked
             label=space.new_temp(),
             incidence=a.incidence | b.incidence,
             children=[a, b],
+        )
+
+    if isinstance(node, Piecewise):
+        # R-EQ-18: branches conform in units and index structure;
+        # the condition is an ordinary expression whose sign selects
+        # the branch — its units are unconstrained (sign is invariant
+        # under positive unit scaling).  Index conformance is
+        # elementwise with scalar broadcast: non-scalar operands must
+        # share one index set; the result takes the first non-scalar
+        # operand's order, branches before the condition.
+        cond = check(node.cond, space, lhs)
+        below = check(node.below, space, lhs)
+        above = check(node.above, space, lhs)
+        units = below.units + above.units  # UnitError on mismatch
+        indexed = [c for c in (below, above, cond) if c.indices]
+        if indexed:
+            reference = indexed[0].index_set()
+            for other in indexed[1:]:
+                if other.index_set() != reference:
+                    raise IndexStructureError(
+                        "piecewise incompatible index structures %s vs %s"
+                        % (
+                            space.pretty_index_list(indexed[0].indices),
+                            space.pretty_index_list(other.indices),
+                        )
+                    )
+        return Checked(
+            node=node,
+            units=units,
+            indices=list(indexed[0].indices) if indexed else [],
+            label=space.new_temp(),
+            incidence=cond.incidence | below.incidence | above.incidence,
+            children=[cond, below, above],
         )
 
     if isinstance(node, UFunc):

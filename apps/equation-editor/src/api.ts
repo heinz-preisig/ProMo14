@@ -196,6 +196,8 @@ export function nodeToString(node: AstNode): string {
       return `Root( ${nodeToString(node.body as AstNode)} )`
     case 'MaxMin':
       return `${node.which}( ${nodeToString(node.a as AstNode)} , ${nodeToString(node.b as AstNode)} )`
+    case 'Piecewise':
+      return `piecewise( ${nodeToString(node.cond as AstNode)} , ${nodeToString(node.below as AstNode)} , ${nodeToString(node.above as AstNode)} )`
     case 'TotalDiff':
       return `TotalDiff( ${nodeToString(node.x as AstNode)} , ${nodeToString(node.y as AstNode)} )`
     case 'ParDiff':

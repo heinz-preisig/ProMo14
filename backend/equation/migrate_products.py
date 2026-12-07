@@ -45,7 +45,8 @@ from .parser import Parser, ParseError, _tokenize
 from .symbols import DEFAULT_TABLE, InfixEntry, SymbolTable
 from .syntax import (
     Add, Call, Expand, Group, IndexPreservingProduct, Instantiate, Integral,
-    MaxMin, Node, ParDiff, Power, Product, Root, ReduceSum, TotalDiff, UFunc,
+    MaxMin, Node, ParDiff, Piecewise, Power, Product, Root, ReduceSum,
+    TotalDiff, UFunc,
     Var,
 )
 from .unparse import node_source
@@ -132,6 +133,13 @@ def _node_indices(node: Node, space: CompileSpace) -> Optional[Set[str]]:
             node.y if isinstance(node, (ParDiff, TotalDiff)) else node.b,
             space)
         return a | b if a is not None and b is not None else a or b
+    if isinstance(node, Piecewise):
+        out: Optional[Set[str]] = None
+        for part in (node.cond, node.below, node.above):
+            s = _node_indices(part, space)
+            if s is not None:
+                out = s if out is None else out | s
+        return out
     if isinstance(node, (ReduceSum, Product)):
         body = _node_indices(node.body, space)
         iri = space.get_index(node.index.name)
@@ -257,6 +265,11 @@ def _transform(
         a, ac = _transform(node.a, space, reduced)
         b, bc = _transform(node.b, space, reduced)
         return (MaxMin(node.which, a, b), ac or bc)
+    if isinstance(node, Piecewise):
+        cc, cch = _transform(node.cond, space, reduced)
+        bw, bwc = _transform(node.below, space, reduced)
+        ab, abc = _transform(node.above, space, reduced)
+        return (Piecewise(cc, bw, ab), cch or bwc or abc)
     if isinstance(node, (ParDiff, TotalDiff)):
         x, xc = _transform(node.x, space, reduced)
         y, yc = _transform(node.y, space, reduced)

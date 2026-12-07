@@ -39,7 +39,8 @@ const expressionRule = () =>
   ).toString()
 
 // Factor -> '(' Expression ')' | Integral | Product | Root | MaxMin
-//         | TotalDiff | ParDiff | reduceSum | UFunc | Function | Identifier
+//         | piecewise | TotalDiff | ParDiff | reduceSum | UFunc | Function
+//         | Identifier
 const factorRule = () =>
   Diagram(
     Choice(
@@ -58,6 +59,10 @@ const factorRule = () =>
       Sequence(T('TotalDiff'), T('('), NT('expression'), T(','), NT('expression'), T(')')),
       Sequence(T('ParDiff'), T('('), NT('expression'), T(','), NT('expression'), T(')')),
       Sequence(T('reduceSum'), T('('), NT('expression'), T(','), NT('index'), T(')')),
+      Sequence(
+        T('piecewise'), T('('),
+        NT('expression'), T(','), NT('expression'), T(','), NT('expression'), T(')'),
+      ),
       Sequence(NT('ufunc'), T('('), NT('expression'), T(')')),
       Sequence(
         NT('function'), T('('), NT('expression'),

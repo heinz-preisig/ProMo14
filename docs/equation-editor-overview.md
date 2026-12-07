@@ -97,7 +97,10 @@ index-structured tensor operations.  Key characteristics:
   Differential space is represented by ontology indices, not an expression
   function; the historical `diffSpace(expr)` function has been removed.
 - Higher-order: `Integral`, `Product`, `Root` (implicit solve),
-  `TotalDiff`, `ParDiff`, `reduceSum`, `MaxMin`.
+  `TotalDiff`, `ParDiff`, `reduceSum`, `MaxMin`, `piecewise`
+  (2026-12-07, R-EQ-18/19: `piecewise(cond, below, above)` —
+  sign-keyed regime branching, elementwise; branches conform in
+  units/indices and differentiate branch-wise).
 - Variable qualification: `network!label` for cross-network references.
 - Contraction restriction (§45, 2026-11-22): a **bare incidence factor**
   (`F_*` — any variable carrying both a node index and an arc-source

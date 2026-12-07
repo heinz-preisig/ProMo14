@@ -10,8 +10,8 @@ from .compile_space import CompileSpace
 from .errors import VarError
 from .syntax import (
     Add, Call, Expand, Group, IndexPreservingProduct, Instantiate, Integral,
-    MaxMin, ParDiff, Power, Product, ReduceSum, Root, TotalDiff, UFunc,
-    Var,
+    MaxMin, ParDiff, Piecewise, Power, Product, ReduceSum, Root, TotalDiff,
+    UFunc, Var,
 )
 
 
@@ -69,6 +69,7 @@ TOTAL_DERIVATIVE = _operation("TotalDerivative")
 PARTIAL_DERIVATIVE = _operation("PartialDerivative")
 SOLVE_ROOT = _operation("SolveRoot")
 INSTANTIATE = _operation("Instantiate")
+PIECEWISE = _operation("Piecewise")
 
 ArgumentKind = Literal["expression", "variable", "index"]
 
@@ -88,6 +89,7 @@ _OPERATION_ARGUMENTS: dict[str, Tuple[ArgumentKind, ...]] = {
     PARTIAL_DERIVATIVE: ("expression", "expression"),
     SOLVE_ROOT: ("expression",),
     INSTANTIATE: ("variable",),
+    PIECEWISE: ("expression", "expression", "expression"),
 }
 
 
@@ -176,6 +178,8 @@ def from_checked(checked: Checked, space: CompileSpace) -> Argument:
         return Expression(PARTIAL_DERIVATIVE, _children(children, space))
     if isinstance(node, MaxMin):
         return Expression(_operation(node.which), _children(children, space))
+    if isinstance(node, Piecewise):
+        return Expression(PIECEWISE, _children(children, space))
     if isinstance(node, UFunc):
         return Expression(_operation(node.name), _children(children, space))
     if isinstance(node, Call):
@@ -226,6 +230,11 @@ def to_source(argument: Argument, space: CompileSpace) -> str:
         name = "TotalDiff" if operation == TOTAL_DERIVATIVE else "ParDiff"
         return "%s( %s, %s )" % (
             name, to_source(args[0], space), to_source(args[1], space))
+    if operation == PIECEWISE:
+        _arity(argument, 3)
+        return "piecewise( %s, %s, %s )" % (
+            to_source(args[0], space), to_source(args[1], space),
+            to_source(args[2], space))
     if operation == SOLVE_ROOT:
         _arity(argument, 1)
         return "Root( %s )" % to_source(args[0], space)
@@ -283,6 +292,8 @@ def to_syntax(argument: Argument, space: CompileSpace):
         return sx.Product(args[0], args[1])
     if operation == SUM_OVER_INDEX:
         return sx.ReduceSum(args[0], args[1])
+    if operation == PIECEWISE:
+        return sx.Piecewise(args[0], args[1], args[2])
     if operation == SOLVE_ROOT:
         return sx.Root(args[0])
     if operation == TOTAL_DERIVATIVE:

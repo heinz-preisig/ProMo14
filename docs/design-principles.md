@@ -1409,14 +1409,22 @@ orientation, not action.*
     (`E_Pel_tot`'s record is `E_108`), so `internal_id`-matched
     rewrites silently never fire.
 
-- **Piecewise-expression construct** — **ruled 2026-12-07,
-  implementation pending** (§25, BL §62): binary sign-keyed node
-  `piecewise(cond, below, above)`, branch-wise differentiation,
-  eager sign-mask evaluation, conserved-quantity continuity
-  discipline.  Unbuilt: the parser-recognised node, checker branch
-  conformance, the differentiation case, one emission case per
-  dialect, the editor surface.  First consumers: the Podlaha
-  Table IV electrolyte correlations.
+- **Piecewise-expression construct** — **ruled and implemented
+  2026-12-07** (§25, BL §62): binary sign-keyed node
+  `piecewise(cond, below, above)` — parser keyword, checker branch
+  conformance (units + elementwise index structure, scalar
+  broadcast, condition units unconstrained), canonical operation
+  `promolg:Piecewise` with RDF persistence, branch-wise
+  differentiation in `differentiate.py` (a Kronecker delta inside a
+  piecewise within an index reduction refuses honestly — the mixed
+  branch-sum is inexpressible), eager sign-mask emission per
+  dialect (`np.where` / `promo_piecewise` MultiDimVar helper /
+  broadcast `ifelse` / LaTeX cases), editor palette + help + latex
+  preview + syntax diagram, 24 regression tests.  Remaining: the
+  mandatory conserved-quantity zero-jump curation diagnostic
+  (belongs to the data-curation machinery, not the expression
+  language) and the masked-evaluation refinement.  First
+  consumers: the Podlaha Table IV electrolyte correlations.
 
 - Mediated-flow licensing (§14) — enforced 2026-11-10 via the
   ontology-declared `requiresMechanism` rule constraint.  Compatibility

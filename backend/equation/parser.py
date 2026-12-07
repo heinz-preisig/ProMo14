@@ -24,6 +24,7 @@ Grammar (revised with the POWER precedence fix):
                 | 'TotalDiff' '(' Expression ',' Expression ')'
                 | 'ParDiff'  '(' Expression ',' Expression ')'
                 | 'reduceSum' '(' Expression ',' Index ')'
+                | 'piecewise' '(' Expression ',' Expression ',' Expression ')'
                 | UFunc      '(' Expression ')'
                 | Function   '(' Expression (',' Expression)* ')'
                 | Identifier
@@ -45,8 +46,8 @@ from typing import List, Optional
 from .symbols import DEFAULT_TABLE, SymbolTable
 from .syntax import (
     Add, Call, Expand, Group, IndexPreservingProduct, Instantiate, Integral,
-    MaxMin, Node, ParDiff, Power, Product, ReduceSum, Root, TotalDiff,
-    UFunc, Var,
+    MaxMin, Node, ParDiff, Piecewise, Power, Product, ReduceSum, Root,
+    TotalDiff, UFunc, Var,
 )
 
 
@@ -307,6 +308,8 @@ class Parser:
                 return self._parse_pardiff()
             if tok.value == "reduceSum":
                 return self._parse_reduce_sum()
+            if tok.value == "piecewise":
+                return self._parse_piecewise()
 
         if tok.kind == "var":
             return Var(self._advance().value)
@@ -375,6 +378,17 @@ class Parser:
         index = self._var()
         self._expect("rparen")
         return ReduceSum(body, index)
+
+    def _parse_piecewise(self) -> Piecewise:
+        self._expect("kw", "piecewise")
+        self._expect("lparen")
+        cond = self._expression()
+        self._expect("comma")
+        below = self._expression()
+        self._expect("comma")
+        above = self._expression()
+        self._expect("rparen")
+        return Piecewise(cond, below, above)
 
     def _var(self) -> Var:
         tok = self._current

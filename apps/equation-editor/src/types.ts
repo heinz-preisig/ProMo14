@@ -167,6 +167,7 @@ export type AstNode =
   | { type: 'Product'; body: AstNode; index: AstNode }
   | { type: 'Root'; body: AstNode }
   | { type: 'MaxMin'; which: 'max' | 'min'; a: AstNode; b: AstNode }
+  | { type: 'Piecewise'; cond: AstNode; below: AstNode; above: AstNode }
   | { type: 'TotalDiff'; x: AstNode; y: AstNode }
   | { type: 'ParDiff'; x: AstNode; y: AstNode }
   | { type: 'ReduceSum'; body: AstNode; index: AstNode }

@@ -148,6 +148,12 @@ export function astToLatex(node: AstNode, ctx?: LatexContext): string {
       return `\\text{Root}\\left(${astToLatex(node.body as AstNode, ctx)}\\right)`
     case 'MaxMin':
       return `\\${node.which}\\left(${[node.a, node.b].map((n) => astToLatex(n as AstNode, ctx)).join(', ')}\\right)`
+    case 'Piecewise': {
+      const cond = astToLatex(node.cond as AstNode, ctx)
+      const below = astToLatex(node.below as AstNode, ctx)
+      const above = astToLatex(node.above as AstNode, ctx)
+      return `\\begin{cases} ${below} & ${cond} < 0 \\\\ ${above} & ${cond} \\geq 0 \\end{cases}`
+    }
     case 'TotalDiff':
       return `\\frac{d ${astToLatex(node.x as AstNode, ctx)}}{d ${astToLatex(node.y as AstNode, ctx)}}`
     case 'ParDiff':

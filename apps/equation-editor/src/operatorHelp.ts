@@ -57,6 +57,12 @@ export const OPERATOR_HELP: OperatorHelpEntry[] = [
     description: 'maximum or minimum of two expressions',
   },
   {
+    label: 'piecewise',
+    syntax: 'piecewise(cond, below, above)',
+    description:
+      'regime-branched value — below where cond < 0, above where cond ≥ 0, elementwise; branches must conform in units and indices and stay evaluable everywhere; differentiates branch-wise',
+  },
+  {
     label: 'sin cos exp log abs neg sign',
     syntax: 'f(x)',
     description: 'unary functions',

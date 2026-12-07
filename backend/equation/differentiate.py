@@ -50,9 +50,10 @@ from typing import FrozenSet, Tuple
 
 from .canonical import (
     ADD, DEFINITE_INTEGRAL, EXPAND_PRODUCT, INDEX_PRESERVING_PRODUCT,
-    INSTANTIATE, PARTIAL_DERIVATIVE, POWER, PRODUCT_OVER_INDEX, SOLVE_ROOT,
-    SUBTRACT, SUM_OVER_INDEX, TOTAL_DERIVATIVE, Argument, Expression,
-    IndexReference, NumericConstant, VariableReference, _operation,
+    INSTANTIATE, PARTIAL_DERIVATIVE, PIECEWISE, POWER, PRODUCT_OVER_INDEX,
+    SOLVE_ROOT, SUBTRACT, SUM_OVER_INDEX, TOTAL_DERIVATIVE, Argument,
+    Expression, IndexReference, NumericConstant, VariableReference,
+    _operation,
 )
 from .errors import VarError
 
@@ -206,6 +207,21 @@ def _differentiate(
         body = _differentiate(args[0], var_iri, var_indices)
         return _collapse_sum(body, index.iri)
 
+    if operation == PIECEWISE:
+        # Branch-wise (R-EQ-19): the sign of the condition selects the
+        # branch, so the condition itself passes through
+        # undifferentiated and the breakpoint jump contributes no
+        # term.  The elementwise kink stays visible in the derived
+        # tree.  Note: a Kronecker delta inside a piecewise that sits
+        # within an index reduction is NOT collapsed — the mixed
+        # branch-sum is inexpressible in this algebra, so the
+        # nonlinear-position refusal fires (honest, not wrong).
+        dbelow = _differentiate(args[1], var_iri, var_indices)
+        dabove = _differentiate(args[2], var_iri, var_indices)
+        if dbelow == ZERO and dabove == ZERO:
+            return ZERO
+        return Expression(PIECEWISE, (args[0], dbelow, dabove))
+
     if operation in (PRODUCT_OVER_INDEX, DEFINITE_INTEGRAL, SOLVE_ROOT,
                      INSTANTIATE, TOTAL_DERIVATIVE, PARTIAL_DERIVATIVE):
         raise VarError(
@@ -220,8 +236,9 @@ def _differentiate(
         return _differentiate_ufunc(name, args[0], var_iri, var_indices)
     if name in ("max", "min"):
         raise VarError(
-            "max/min is not differentiable — piecewise semantics "
-            "must be resolved at equation-definition level"
+            "max/min is not differentiable — spell the branch "
+            "selection explicitly as piecewise(cond, below, above) "
+            "(R-EQ-18), which differentiates branch-wise"
         )
     raise VarError(
         "differentiation: unsupported operation %s" % operation

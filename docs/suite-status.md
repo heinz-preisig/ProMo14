@@ -553,14 +553,16 @@ npm run dev:equation  # Vite dev server on http://localhost:3002
   is the queue in the entity-foundation section above.  The
   pre-foundation battery frame is purged; the store carries no live
   species artefact and no electrochemistry model today.
-- **Critical path:** piecewise-expression construct implementation —
-  **ruled 2026-12-07** (§25, BL §62: binary sign-keyed node,
-  branch-wise differentiation, eager sign-mask evaluation,
-  conserved-quantity continuity discipline).  Landing it unblocks the
-  Podlaha Table IV electrolyte curation.  The `Rp<0` precipitation
-  clip left the construct's scope by the dividing rule — runtime
-  mechanism switching is physics and now its own open design
-  question.
+- **Critical path:** the piecewise-expression construct is **ruled
+  and implemented** (2026-12-07, §25/BL §62, R-EQ-18/19) — parser,
+  checker conformance, canonical persistence, branch-wise
+  differentiation, eager sign-mask emission in all dialects, editor
+  surface, 24 regression tests.  The Podlaha Table IV electrolyte
+  curation is unblocked; the queue moves to constants migration
+  (`promo:value` eviction) → data-layer machinery.  The `Rp<0`
+  precipitation clip left the construct's scope by the dividing rule
+  — runtime mechanism switching is physics and now its own open
+  design question.
 - **Deferred:** cross-artefact consistency review once all apps are
   operational; reaction-domain equations; multi-pin `usesSpecies`;
   R-EQ-15/16/17 copies until the first consumer; Legendre-layer gaps
