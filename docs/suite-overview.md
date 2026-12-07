@@ -46,43 +46,67 @@ ProMo models are not an unstructured set of equations.  They are a
 **bipartite variable–expression graph** that is built from the bottom up and
 kept **lower-triangular**.
 
-1. **Port variables — the foundation.**  Port variables are the
-   fundamental quantities and constants — the leaves of the dependency graph.
-   To define any variable the user first selects a **domain (network)** and
-   a **variable class** that applies to that domain.  A port variable is
-   then defined by giving it:
+1. **Fundamental variables — the foundation** *(renamed 2026-12-07 —
+   this item was misnamed "port variables"; port now means only the
+   model-topology exchange sense, see item 5 and
+   `design-principles.md` §24)*.  Fundamental variables are the
+   primitive quantities on which the var/expr bipartite graph is built —
+   the leaves of the dependency graph.  For thermo-dependent physics
+   they are `U, n, V, S`: the fundamental relation `U(S,V,n)` is the
+   basis, with `T`, `p` and the chemical potentials defined from it as
+   partial derivatives — every other thermodynamic quantity derives
+   downstream.  Constants and parameters are fellow leaves of the
+   numeric-input kind.  A leaf variable is declared with:
    - an IRI and a user-visible label;
-   - a variable class, e.g. `state`, `effort`, `transport`, `frame`,
-     `constant` or `parameter`;
    - a network / domain in which it lives;
+   - multi-axis classifications (determination and function on the
+     physical branch, role on the information branch) — **not** a
+     single "variable class" (corrected 2026-12-07);
    - physical units (SI vector or QUDT reference);
    - an index structure (the tensor indices it carries).
 
-   Port variables have **no defining RHS expression**.  They are the base of
-   the bipartite graph.
+   Fundamental variables have **no defining RHS expression**.  They are
+   the base of the bipartite graph.
 
-2. **Derived variables and equations.**  A non-port variable is introduced by
+2. **Derived variables and equations.**  A derived variable is introduced by
    giving it a name and then a defining RHS expression.  The RHS may only use
    variables that are already declared or already defined.  This keeps the
    var/expr graph acyclic and lower-triangular.
 
-3. **Multiple definitions.**  A non-port variable may have more than one
+3. **Multiple definitions.**  A derived variable may have more than one
    checked definition.  Each definition is a separate `promo:Equation`
    resource with its own expression network, equation class, and RHS.  The
    Behaviour Linker later selects which definitions are active for a given
    base entity, so multiple definitions provide alternative constitutive,
    empirical, or balance relations for the same variable.
 
-4. **Domain and variable class.**  Every variable and every equation is
-   authored in a domain (network) and carries a variable class chosen from
-   those that apply to that domain.  The domain tree determines which
+4. **Domain and multi-axis classification.**  Every variable and every
+   equation is authored in a domain (network) and classified along the
+   axes that apply to that domain's branch — determination and function
+   on physical, role on information (renamed 2026-12-07, was "a
+   variable class" singular).  The domain tree determines which
    variables are visible to a given expression (the expression network plus
    its ancestors).
 
-5. **Checked = trusted.**  The Equation Editor checks syntax, units, index
+5. **Port variables — the topology exchange sense.**  Independent of
+   the fundamental/derived axis: a port variable is one exchanged or
+   read across a contact between two entities in the model topology
+   (ruled 2026-12-07, `design-principles.md` §24).  Export licensing is
+   classification-driven — a `function:flow` variable is peer-readable
+   inherently; the `portVariable` flag is the override for other
+   exports, not a gate (R-TOK-6).  Consumption is declared per entity
+   type in the Behaviour Linker assignment (`promo:hasPortVariable`)
+   and bound per-contact at instantiation.  A port may itself carry a
+   defining equation (a flow exported from a transport law).  A state
+   is **never ported** between physical entities — it is the capacity's
+   accumulation; at most it is *read* across a contact through the
+   reference-carrier channel (sensor/access arcs), which moves nothing.
+
+6. **Checked = trusted.**  The Equation Editor checks syntax, units, index
    structures, and acyclic incidence.  Once a definition passes, it becomes a
    node in the var/expr knowledge graph and is trusted by all downstream
-   tools without re-checking.
+   tools in declared space — instantiation re-checks in binding scope
+   by design (§4.5, amended 2026-12-07).
 
 ## 4. Cross-cutting architectural decisions
 
@@ -128,14 +152,21 @@ deprecation, semantic modification, deletion) and migration rules.
 
 ### 4.5 Publish–consume contract
 
-A checked expression is **trusted**.  All structural checking (syntax,
-units, index consistency) happens once, at authoring time, inside the
-equation editor backend.  Downstream consumers (Behaviour Linker,
-Modeller, code generator) carry no checking logic.  This removes
-validation overhead from generated model code entirely.
+A checked expression is **trusted in declared space**.  All
+declared-space structural checking (syntax, units, index consistency)
+happens once, at authoring time, inside the equation editor backend —
+downstream consumers never re-litigate it.  One checking pass *does*
+exist downstream, by design rather than redundancy (corrected
+2026-12-07 — this note previously claimed consumers carry no checking
+logic at all): instantiation re-parses and re-checks every equation
+in **binding scope** (`emit_common.render_rhs`), because declared-space
+checking cannot verify how a variable's indices type once it binds
+its actual extents — that is the ruled declared/bound split of §8,
+not validation overhead.
 
-Consequence: the backend checker is the gatekeeper.  Whatever passes
-the editor's checks is contractually consistent.
+Consequence: the backend checker is the declared-space gatekeeper;
+instantiation is the bound-scope gatekeeper.  Whatever passes both is
+contractually consistent.
 
 ### 4.6 External ontology references
 
@@ -328,6 +359,15 @@ is the primary consumer.  See `docs/ontology-design-discussion-2026-09-11.md`
 §19–21 for the three-level graphics model.
 
 ## 9. Documentation map
+
+*The canonical tier map with edit rules is `docs/README.md`; the list
+below is a reading-order sketch (amended 2026-12-07 — it previously
+omitted the normative core entirely).*
+
+### Normative core (read first)
+- `docs/rules.md` — the numbered, citable rules (R-ONT/R-EQ/R-TOK/R-MOD/R-ART/R-INS/R-DATA/R-PROC)
+- `docs/design-principles.md` — rationale, history, rejected alternatives, open gaps
+- `docs/README.md` — documentation tier map (records append-only, living docs carry current truth)
 
 ### Suite-level
 - `docs/concepts-and-architecture.md` — living conceptual layer: philosophy, objectives, artefact model, pipeline, flexibility (source for user docs & publication)

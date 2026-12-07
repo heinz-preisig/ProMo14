@@ -8,7 +8,9 @@ The Equation Editor defines the mathematical behaviour of base
 entities.  The user writes expressions in the ProMo math language; the
 backend parser and checker validate syntax, units, and index
 structures.  A checked expression is trusted by all downstream
-consumers (Behaviour Linker, code generator) — no re-checking occurs.
+consumers (Behaviour Linker, code generator) in declared space —
+instantiation re-checks in binding scope by design (corrected
+2026-12-07, `suite-overview.md` §4.5).
 
 See `docs/suite-overview.md` for the full pipeline and cross-cutting
 contracts.
@@ -18,16 +20,28 @@ contracts.
 A ProMo model is a **bipartite variable–expression graph** that is built
 from the bottom up.
 
-- **Port variables are the foundation.**  To define a variable the user
-  first selects a **domain (network)** and a **variable class** that applies
-  to that domain.  The port variable is then declared with a name, a
-  variable class, a network, physical units, and an index structure.  Port
-  variables have **no defining RHS expression**.
-- **Derived variables** are created by first selecting a **domain (network)**
-  and a **variable class** that applies to that domain, then giving the
+- **Fundamental variables are the foundation** *(renamed 2026-12-07 —
+  misnamed "port variables" here; port now means only the
+  model-topology exchange sense — `design-principles.md` §24)*.  To
+  declare one the user selects a **domain (network)**, then gives it a
+  name, multi-axis classifications (determination/function on physical,
+  role on information — **not** a single variable class), physical
+  units, and an index structure.  Fundamental variables are the leaves
+  of the dependency graph — for thermo-dependent physics `U, n, V, S`,
+  with `T`/`p`/chemical potentials defined from `U(S,V,n)` downstream —
+  and constants/parameters are fellow leaves of the numeric-input kind.
+  They have **no defining RHS expression**.
+- **Derived variables** are created by selecting a **domain (network)**
+  and classifications, then giving the
   variable a name and a checked RHS expression.  The RHS may only use
   variables that are already declared or already defined, so the graph stays
   acyclic and lower-triangular.
+- **Port-ness is orthogonal to both.**  Fundamental/derived asks whether
+  a defining equation exists; port/internal asks whether the variable
+  is exchanged or read across a model-topology contact — a port may
+  carry a defining equation, and a state is never ported between
+  physical entities, only read through the reference-carrier channel
+  (ruled 2026-12-07, `design-principles.md` §24).
 - **Multiple definitions are allowed.**  A derived variable can have many
   checked equations.  Each is an independent `promo:Equation` resource with
   its own expression network and equation class.  The Behaviour Linker
@@ -310,6 +324,17 @@ pre-guard data.  The report groups every scoped `(domain, label)` holding
 multiple distinct variable IRIs and lists each subject's owning graphs.
 Detection is passive: a frozen colliding side cannot be renamed, so a
 hard gate could deadlock a pin.
+
+**`label_overlaps` section** (implemented 2026-12-02): the same label in
+*different* domains is legal — qualification disambiguates — but
+treacherous, since unqualified references resolve by network-tree
+distance and label-keyed scripts pick arbitrarily.  The report lists
+each shared label with its networks, IRIs and owning graphs.  Advisory
+only, distinct from the forbidden same-domain collisions.  Companion
+write-path surface: variable POST/PUT returns an `X-Label-Overlap`
+header naming the conflicting variables when a written label already
+exists in another network — non-blocking, visible to scripts at
+authoring time.
 
 There are no token-signature advisories, untracked-token categories or
 signature-fix writes. Structural consistency is not proof of physical

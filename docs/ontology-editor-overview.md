@@ -1,5 +1,8 @@
 # Ontology Editor Overview
 
+Living — realigned to rulings through 2026-12-07 (edit rules:
+`docs/README.md` tier map).
+
 ## Role in the suite
 
 The Ontology Editor is the source of truth for all downstream

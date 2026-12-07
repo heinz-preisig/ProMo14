@@ -304,9 +304,12 @@ assignment without output marks no longer reports `closed`.
    `instantiate/satisfy.py`).  Connect gesture shows fed/unfed ports
    advisedly.  ~~Still open: whether `carriesToken` is required for
    `port_variable`.~~ **Ruled 2026-11-10:** yes — the write path
-   enforces it (`port_variable` without `carriesToken` → 400;
-   `tokenVector` without `carriesToken` → 400; membership without a
-   signature defaults to `{member: 1}`).
+   enforces it (`port_variable` without `carriesToken` → 400).
+   *(Corrected 2026-12-07: an earlier note here also claimed
+   `tokenVector`-without-membership 400s and `{member: 1}` signature
+   defaulting — neither exists in `_guard_token_consistency`; the
+   port-membership requirement is the only enforcement.  Legacy
+   `tokenVector` metadata is inert — R-TOK-3.)*
 9. ~~§15 direction-aware donor selection~~ **Done (2026-10-29):**
    chained/carried port reads donate upstream (`reference_from` end).
    Carried = token-indexed var (species `c`); same-var downstream

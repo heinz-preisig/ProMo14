@@ -73,7 +73,10 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   - `backend/core/vocab.py` — PROMO vocabulary + constants (was
     `graph_store.py` until the 2026-09-25 split). `RdfStore` CRUD
     methods for all. `seed_default_ontology()` (now
-    `core/seed.py::SeedMixin`) bootstraps two-branch tree, 7 tokens, classification axes
+    `core/seed.py::SeedMixin`) bootstraps two-branch tree, 9 tokens —
+    6 conserved (energy, mass, momentum, charge, entropy,
+    component_mass) + reference-kind signal with observation/
+    manipulation subtokens (corrected 2026-12-07, was "7") — classification axes
     (determination/function on physical, role on information),
     entity types, 5
     connection rules, 5 equation classes, indices (species/node/arc +
@@ -226,7 +229,8 @@ Implemented per `docs/versioning-and-session-design.md` (commits
 - **Backend:** `backend/instantiate/` — the §15–16/§19/§20 pipeline:
   `resolver.py` (sub-index membership), `fbuilder.py` (signed
   incidence `F[N,A]`), `distribute.py` (§20 species fixpoint → `S`
-  and `Q` element sets), `builder.py` (per-entity-type variable
+  and `K` element sets — reaction index renamed `q`→`K` 2026-11-12,
+  corrected here 2026-12-07), `builder.py` (per-entity-type variable
   bindings: local/parameter/constant/port/incidence), `scheduler.py`
   (levels + algebraic loops), `plan.py` + `emit_common.py` (the
   shared `Dialect` walker) + `emit_python|julia|matlab` (thin

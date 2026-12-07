@@ -1,5 +1,8 @@
 # Equation Editor Context Contract
 
+Living — realigned to rulings through 2026-12-07 (edit rules:
+`docs/README.md` tier map).
+
 The equation editor (``backend/equation``) does not read the ontology graph
 directly.  Instead it consumes a **context** — a read-only snapshot of the
 variables, indices, and network domain tree that are visible while one
@@ -31,15 +34,22 @@ class EquationContext(Protocol):
   its ancestors in the domain tree.  Variables defined in any of those
   networks are visible from ``network``; siblings are not.
 
-## 2. Concrete provider: ``DictContext``
+## 2. Concrete providers: ``DictContext`` and ``RdfContext``
 
-The in-memory implementation is used by:
+Two implementations exist, serving different layers:
 
-- unit and checker tests,
-- the ``/api/equation/check`` endpoint until a graph-store provider is wired in.
-
-It takes a parent → children ``tree`` and walks up to the root to compute
-``accessible_networks``.
+- ``DictContext`` — the in-memory implementation, built from posted
+  arrays.  Used by unit and checker tests and by ``POST /check``,
+  which consumes an ad-hoc posted context (§5).  It takes a
+  parent → children ``tree`` and walks up to the root to compute
+  ``accessible_networks``.
+- ``RdfContext`` (``backend/ontology/rdf_context.py``) — the
+  production provider since 2026-09-15.  Reads variables, indices,
+  the domain tree, classification axes, entity types and connection
+  rules straight from the named graphs, scoped to the artefact plus
+  its transitive ``usesOntology`` pin closure (``scoped_context``,
+  R4).  Backs ``GET /api/equation/context``, the variable write
+  paths, and the global consistency report.
 
 ## 3. ``CompileSpace`` resolution rules
 
@@ -74,13 +84,16 @@ vocabulary so the editor can render per-axis dropdowns:
   ancestor IRIs and shows the axes bound to any of them.
 
 Variables carry ``classifications`` — a map of axis IRI → axis term IRI
-(``promo:axisValue`` triples).  The legacy ``variableClass`` literal is
-derived on save (``_class_from_classifications``): any term labelled
-``constant``|``parameter`` wins; a classified variable with neither is
-solved (``"state"``).
+(``promo:axisValue`` triples).  The axis classifications are the only
+stored classification: **no flat ``promo:variableClass`` literal
+exists**.  ``Variable.type`` is a derived display kind tag computed
+from the classifications at load (``kind_tag``) — convenience for the
+editors, never persisted, never semantic.
 
 Physical-branch axes (seeded): ``determination`` {constant, variable}
-and ``function`` {state, effort, flow, frame, reaction, parameter}.
+and ``function`` {state — with ``fundamental-state`` and
+``secondary-state`` as child terms — effort, flow, frame, reaction,
+parameter}.
 ``port``/``derived`` are **not** axis terms — port-ness is the
 structural ``promo:portVariable`` flag, derived-ness is implied by
 having equations.  The information branch keeps a single ``role`` axis.
@@ -94,14 +107,21 @@ having equations.  The information branch keeps a single ``role`` axis.
 - ``variable_definition_network`` and ``expression_definition_network``.
 
 It builds a ``DictContext``, asks for ``accessible_networks(expr_net)``, and
-constructs ``CompileSpace``.  In the future this will be replaced by a
-graph-store provider that implements ``EquationContext``; the checker will not
-change.
+constructs ``CompileSpace``.  This posted-context shape is deliberate,
+not a transition state: the checker stays provider-agnostic while the
+frontend assembles the slice it needs from ``GET /context`` — which
+*is* served by the production ``RdfContext`` over the artefact's pin
+scope.  The checker does not change when storage changes; only the
+providers do.
 
 ## 6. Hierarchy-aware resolution
 
 The domain tree determines which variables are visible for unqualified
-label resolution.  Once the ontology work provides the tree and the real
-``index_structures``, the equation editor will run expressions through
-the same unchanged code path — only the provider implementation will
-change.
+label resolution.  This is live in production: ``RdfContext`` builds
+the tree from ``promo:Domain``/``promo:parent`` with ``universe`` as
+the root, variables and equations carry authoritative
+``promo:inDomain`` IRI links (the ``network`` string is the readable
+qualifier), and the write path additionally enforces ``(domain,
+label)`` uniqueness across the artefact's resolution scope
+(409 on collision; pin-imported duplicates surface in the consistency
+report's ``collisions`` section — see `design-principles.md` §15).

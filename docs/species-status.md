@@ -223,6 +223,13 @@ node-indexed, its bound arcs if arc-indexed, both if both).  Without
 
 ## ν value channel (implemented 2026-09-23)
 
+*Migration-era note (amended 2026-12-07):* R-DATA-11 (ruled 2026-12-05,
+principles §23) evicts values from the model artefact — the target is
+reference+snapshot through the data layer, "the model artefact never
+carries values".  What follows describes the **current implementation**,
+which still stores cells on the model artefact; the data-layer
+machinery that replaces this channel is unbuilt.
+
 `promo:value` is scalar, so a species/reaction parameter's table lives
 in the **model artefact** as `promo:ValueCell` resources — values are model
 data, not var/expr vocabulary:

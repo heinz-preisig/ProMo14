@@ -319,7 +319,10 @@ the same unknown slots`
   declared equations over-determine the same variable's slots (the
   charge_03 case — `E_dqeldt` pins `qel` to the `dqeldt` state while
   the capacitance/potential channel already determines `qel` through
-  the flux chain). The solve keeps the consistent minimum-residual
+  the flux chain; *historical example — those artefacts were removed
+  in the 2026-12-05 charge-series purge, archive tag
+  `archive/pre-foundation-purge`*). The solve keeps the consistent
+  minimum-residual
   solution, but the state is algebraically constrained — an index-1
   DAE an explicit integrator cannot hold.
 - **Remedy.** Find which declared constraint should own the variable.

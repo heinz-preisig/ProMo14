@@ -6,7 +6,23 @@ ProMo14 RDF topology that the graph-store provider will implement.  The goal
 is a single, stable contract with the equation editor:
 :ref:`backend/equation/context.py`.
 
-> **Scope note (2026-09-13, updated 2026-09-24):** This document covers the var/expr RDF\nschema (variables, indices, equations, tokens, domain tree) that is\nshared between the Ontology Editor and Equation Editor.  It does **not**\nyet cover the newer ontology concepts: scale\ndimensions, entity types, connection rules, or abstract graphical\nsymbols.  These are defined in\n`docs/ontology-design-discussion-2026-09-11.md` (§8–9, §13, §19).\nClassification axes have since stabilised (2026-09-24): physical branch\n`determination` {constant, variable} + `function` {state, effort, flow,\nframe, reaction, parameter}; information branch `role`; `port`/`derived`\nare structural (`promo:portVariable` flag / equation presence), not axis\nterms.  Variables classify via `promo:axisValue` (§predicate table).
+> **Scope note (2026-09-13, realigned 2026-12-07):** This document covers
+> the var/expr RDF schema (variables, indices, equations, tokens, domain
+> tree) shared between the Ontology Editor and Equation Editor, **plus**
+> the implemented ontology graph semantics — connection membership
+> (§3.7), containment vs reference, token inheritance, connection-rule
+> resolution and the seeded structure (§5).  §§1–2 are the historical
+> ProMo13 record; §3 onward is the live ProMo14 contract.  What stays
+> out of scope is the *authoring-side* detail of scale dimensions and
+> entity-type composition — see `docs/ontology-editor-status.md` and
+> `docs/ontology-design-discussion-2026-09-11.md` (narrative record).
+> Classification axes: physical branch
+> `determination` {constant, variable} + `function` {state — with
+> `fundamental-state`/`secondary-state` children — effort, flow, frame,
+> reaction, parameter}; information branch `role`; `port`/`derived`
+> are structural (`promo:portVariable` flag / equation presence), not axis
+> terms.  Variables classify via `promo:axisValue` (§3.2) — no flat
+> `promo:variableClass` literal exists.
 
 ## 1. What the old ProMo13 code stores
 

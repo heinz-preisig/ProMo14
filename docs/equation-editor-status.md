@@ -20,7 +20,12 @@ unresolvable operand's label is declared in another graph (misplaced
 variable or missing pin), and a top-level `collisions` section flags
 every scoped `(domain, label)` held by multiple distinct variable IRIs
 with owning graphs — passive detection for collisions a pin change or
-pre-guard data can introduce despite the write-path guard.  Context
+pre-guard data can introduce despite the write-path guard.  Since
+2026-12-02 the report also carries `label_overlaps` — same label in
+*different* domains: legal by design but treacherous for unqualified
+references and label-keyed tooling — and variable writes return an
+`X-Label-Overlap` header when the label exists in another network
+(both advisory, non-blocking).  Context
 edits invalidate the displayed snapshot. The signature-fix endpoint is
 removed.
 
@@ -129,10 +134,11 @@ Implemented as a React + TypeScript + Vite app in
   `axes` + `domains`; `AxisClassifications` (`axisClassifications.tsx`)
   renders one dropdown per applicable axis (resolved via domain
   ancestry) in all three variable editors.  Variables round-trip a
-  `classifications` map (axis IRI → term IRI → `promo:axisValue`);
-  the legacy `variableClass` is derived on save
-  (`_class_from_classifications`: `constant`/`parameter` label wins,
-  else `state`).  `hiddenAxes` prop hides axes that are structural —
+  `classifications` map (axis IRI → term IRI → `promo:axisValue`) —
+  the only stored classification; no flat `promo:variableClass`
+  literal exists (amended 2026-12-07 — an earlier note here claimed a
+  derived-on-save legacy literal; that function never survived the
+  axis migration).  `hiddenAxes` prop hides axes that are structural —
   `determination` is hidden on port variables (port-ness is the
   `port_variable` flag, not a pick).
 - **Axis merge (2026-09-24):** physical axes are `determination`
@@ -271,10 +277,15 @@ Implemented as a React + TypeScript + Vite app in
   Transport-only actuation licensing is implemented via the ontology rule
   target constraint. Existing controller membership corrections and role
   display remain separate; broader information processing remains open.
-- **Scoped data ownership:** shutdown save exposed `p_term` and `V` records
-  under library IRIs in both ontology/library graphs with different token
-  signatures. Inspect ownership and migration/write behaviour before cleanup;
-  see `session-handoff-2026-11-11.md`. The global report is scope-relative,
+- ~~**Scoped data ownership**~~ **Resolved (2026-11-20, `6b0afe3`):**
+  the `p_term`/`V` cross-graph shadow copies were caused by POST/PUT
+  writing the full record into the request *scope* graph rather than
+  the subject's owning graph — fixed by `_write_graph` owner
+  resolution (IRI-home preferred among editable owners) with
+  regression tests; stale copies removed, zero dead refs.  Remaining
+  cosmetic only: `ontology#V_6`/`ontology#E_2` IRIs name ontology
+  while their records live in library — harmless namespace mismatch.
+  The global report is scope-relative,
   not a cross-artefact integrity audit — its `collisions` section (2026-11-30)
   flags same-scope duplicates, but coexisting copies in *unpinned* graphs
   (e.g. draft vs frozen versions of one artefact line) are legitimately

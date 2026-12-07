@@ -68,7 +68,7 @@ rejection after an implemented-then-reverted attempt).  Do not re-propose.
 
 ## 3. Tokens describe semantic connectivity, not a second equation algebra
 
-Amended 2026-11-12 (discussion §38): token declarations answer which
+Amended 2026-11-12 (BL §38): token declarations answer which
 networks may connect and which physical mechanisms move or are driven by
 which quantities. They are not manually coordinated exponent vectors.
 
@@ -85,22 +85,22 @@ Membership matching uses token ancestry comparability and the declared
 carrier kind. Units and indices remain the equation algebra's checked
 signature; membership neither generates nor constrains token exponents.
 
-Amended 2026-11-13 (discussion §39): a token-flow arc asserts continuity
+Amended 2026-11-13 (BL §39): a token-flow arc asserts continuity
 of effort and flow, so the effort pairing is **derived at connect time**,
 never stored on the arc — a `function:effort` port couples iff the peer
 exports a `function:effort` variable carrying a token comparable to the
 mechanism's `promo:drives`. Missing effort reports
 `effort-unavailable`; the rule does not apply to non-effort ports.
 
-Amended 2026-11-15 (discussions §43, §44): **export is
+Amended 2026-11-15 (BL §43, §44): **export is
 classification-driven** — a `function:flow` variable is peer-readable
 across a contact without `portVariable`; the flag stays as the
-explicit override for non-flow exports (§43).  **Demand stays
+explicit override for non-flow exports (BL §43).  **Demand stays
 declared** — `hasPortVariable` is the entity type's contract, and a
 declared flow port that binds nothing (no carrier-matching arcs, or
 contacts whose peers export no comparable flow) is *absent*, not
 unbound: balances specialize to the connected topology and emit no
-term for an absent mechanism (§44).  `unbound-port` still reports
+term for an absent mechanism (BL §44).  `unbound-port` still reports
 for non-flow demands — an unconnected effort makes the law ill-posed,
 not absent; `ambiguous` and `effort-unavailable` are unchanged.
 
@@ -131,7 +131,7 @@ migration — file-level strips alone get resurrected);
 
 The neutrality ruling concerns meaningful network membership; it does not
 require users to encode algebraic cancellation or coefficient exponents.
-Equation checking uses units and indices (amended 2026-11-12, §38).
+Equation checking uses units and indices (amended 2026-11-12, BL §38).
 
 ## 5. Mass granularity is a model-objective choice
 
@@ -146,7 +146,7 @@ crude total mass, or species-resolved component mass.
   closure (implicit remainder).  The check is cardinality-dependent —
   needs the species-set `S` machinery; deferred until a consumer exists.
 
-Amended 2026-11-25 (§32 follow-up): the species grain is the basic
+Amended 2026-11-25 (BL §32 follow-up): the species grain is the basic
 one — the token-level union arc sub-indices `A_mass`/`A_energy` and
 their derived `F_mass`/`F_energy` factors were removed.  Nothing
 consumed them, every balance contracts per-mechanism legs, and a
@@ -159,10 +159,13 @@ mechanism sub-index.
 
 One `rdflib.Dataset`; every artefact is a named graph (draft + frozen
 versions).  Pins (`usesOntology`, `usesLibrary`, `usesSpecies`,
-`usesAssignment`, `usesModel`) form a dependency DAG — the resolution
+`usesAssignment`, `usesModel`, `usesDataSource`) form a dependency
+DAG — the resolution
 scope is self-first, then pins breadth-first.  Reads resolve across the
 scope; writes go to the editable graph only (`editable_param` vs
-`graph_param`).
+`graph_param`).  `usesDataSource` joined the discipline with R-DATA-5
+(2026-12-03): artefacts pin every data source their provenance links
+reference.
 
 *Deviates from:* file-per-model and global-namespace approaches — every
 resource is graph-scoped and versioned by artefact line.
@@ -215,7 +218,7 @@ Different index sets bind positionally (flat) — required by loop
 residuals.  `subIndexOf` partitions are the mechanism sub-indices
 (`idx_arc_convection` ⊂ `idx_arc_mass` ⊂ `idx_arc`); the checker
 contracts by exact IRI only — sibling contraction is a known open gap
-(`E_29`).  Product notation (ruled 2026-11-14, §40): `a * b` is the
+(`E_29`).  Product notation (ruled 2026-11-14, BL §40): `a * b` is the
 index-preserving product — elementwise over shared indices, ordered
 union otherwise; `.` is retired and contractions are always explicit
 (`reduceSum(body, K)` / `Product(body, K)` name the index to
@@ -227,13 +230,13 @@ declared index signature is unverifiable in declared space by
 construction, so only units are compared there and binding-scope
 typing is checked at instantiation.
 
-Amended 2026-11-22 (§45, with same-day refinement): **a bare
+Amended 2026-11-22 (BL §45, with same-day refinement): **a bare
 incidence factor's node axis is never a contraction index.**  A
 `reduceSum`/`Product` over a node-source index whose argument
 contains an `[node, arc]`-carrying variable *as a linear factor*
 (`effort * F`) is rejected — that form type-checks in declared
 space but evaluates the wrong contraction once the effort binds the
-contact coordinate `X` in bound scope (the §40 zero-flow
+contact coordinate `X` in bound scope (the BL §40 zero-flow
 incident).  The through-drop spelling is `reduceSum(σ * effort,
 X)`.  Incidence factors nested inside nonlinear forms are exempt:
 the upwind selector `half * (F - d*abs(F))` contracts `N`
@@ -247,7 +250,7 @@ never on `F_*` names; arc-like includes `subIndexOf` sub-indices.
 Bound-scope recheck at instantiation remains the backstop.
 
 Amended 2026-12-03 (**same-element-space copies ruled** — promoting
-the behaviour-linker §42 proposal, driven by the SRK EOS analysis in
+the BL §42 proposal, driven by the SRK EOS analysis in
 `eos-worked-example.md`): an object carrying the same element space
 on two axes (mixing matrix `k_ij`, Hessian `f_rr`, stress `σ_ij`) is
 indexed by *copies* — distinct index IRIs (`S`, `S'`, …) over the
@@ -284,15 +287,15 @@ unambiguous).  Three findings shaped the ruling:
   blocks at second order).
 
 One mechanism serves both known consumers — mixture EOS mixing rules
-and the §42 tensor layer (stress/strain, stiffness rank-4 as copies
-`C, C', C'', C'''`, seeded `δ`/`ε` scheme objects).  §42 Stage B
+and the BL §42 tensor layer (stress/strain, stiffness rank-4 as copies
+`C, C', C'', C'''`, seeded `δ`/`ε` scheme objects).  BL §42 Stage B
 (frame/variance semantics) stays out of scope: additive ontology
 metadata later, not a different algebra.  Implementation deferred to
 the first consumer; regression tests land with it.
 
 ## 9. Species distribution is computed, not declared
 
-The §20 fixpoint engine (`instantiate/distribute.py`) computes per-node/
+The BL §20 fixpoint engine (`instantiate/distribute.py`) computes per-node/
 arc species sets `S` and active-reaction sets `K` from topology and
 capability declarations — species ride *on* mass-family arcs rather
 than getting their own network.  Stoichiometry ν is a parameter-class
@@ -364,7 +367,7 @@ discussion): the two tiers stay.
 - **Extract** promotes in-doc → artefact; **Dissolve** demotes —
   one-way copy.
 - **Two uses of an artefact-level definition** (amended 2026-11-08,
-  §33): *referenced* — sealed, renders in-place read-only, only
+  BL §33): *referenced* — sealed, renders in-place read-only, only
   declared ports connectable (strict boundary; dissolve is the
   escape hatch) — or *copied* — insert+dissolve: pasted content
   becomes ordinary host content, every leaf a legal connection
@@ -378,7 +381,7 @@ through pin/version lifecycle and reintroduces a private tier anyway
 not uniform persistence — composites get `{graph}#c_N` identity when a
 consumer needs it (`refersTo` into a sub-part, per-occurrence override
 keying).  Occurrence-path namespacing at instantiation landed
-2026-11-10 — §22 Option A below.
+2026-11-10 — BL §22 Option A below.
 
 ## 13. Arcs bind only leaf entities — open arcs preserve the invariant
 
@@ -400,7 +403,7 @@ keying).  Occurrence-path namespacing at instantiation landed
 
 - At **artefact scope** an open end is not an incomplete arc but a
   **declared port** — the artefact's interface (amended 2026-11-08,
-  §33): a complete contract of what flows, direction, and expected
+  BL §33): a complete contract of what flows, direction, and expected
   peer.  Two origins: *severed* by extraction (contract inherited
   from the cut arc) or *authored* by declaring the imagined peer
   (phantom) — the connection rules derive the contract, the
@@ -473,7 +476,7 @@ unphysical, whatever the capacities' sizes.
 
 ## 15. Construction rules and global structural checks complement each other
 
-Amended 2026-11-12 (discussions §36, §38): definition/deletion rules and
+Amended 2026-11-12 (BL §36, §38): definition/deletion rules and
 lower-triangular ordering maintain consistency during construction. The
 explicit equation-editor audit rechecks the selected artefact and pinned
 scope for expression validity, units and index conformity.
@@ -517,6 +520,20 @@ misplaced variable or missing pin, surfaced at report time (the
 lived in library, and "no such variable" alone read as dead
 legacy).
 
+**Cross-network label overlaps (implemented 2026-12-02):** the same
+label in *different* domains is legal by design — network
+qualification disambiguates — but treacherous: unqualified references
+resolve by network-tree distance, and label-keyed tooling outside the
+resolver picks one arbitrarily (the `r`-as-position vs
+`r`-as-reaction-rate incident).  Two advisory surfaces, neither a
+gate: the report's `label_overlaps` section lists each shared label
+with its networks, IRIs and owning graphs — distinct from
+`collisions`, which are forbidden duplicates in the *same* domain —
+and variable POST/PUT returns an `X-Label-Overlap` header naming the
+conflicting variables when a written label already exists in another
+network.  Non-blocking, visible to scripts at authoring time; the
+user decides (R-PROC-6).
+
 The report distinguishes structural errors from structurally consistent
 equations, exposes operand declarations and links to owning authoring
 surfaces. It is read-only; it does not certify physical meaning, connection
@@ -526,7 +543,7 @@ authored equations and declarations are never rewritten to silence errors.
 
 ## 16. Information processing uses unidirectional signals
 
-User-ruled 2026-11-12 (discussion §37): control, or information processing,
+User-ruled 2026-11-12 (BL §37): control, or information processing,
 operates solely on **unidirectional signals**. Observation and manipulation
 are **earmarked signals**, primarily marking interaction with the physical
 system rather than ordinary internal information processing.
@@ -1041,7 +1058,55 @@ where to live before they reach a model.
   its own thread; the forward architecture must not bend to
   accommodate it.
 
+## 24. Terminology — fundamental variables vs port variables
+
+User-ruled 2026-12-07: the historical teaching texts used **port
+variable** for two different concepts.  They are now separate terms.
+
+- **Fundamental variables** — the leaves of the var/expr bipartite
+  graph: variables with no defining RHS, the quantities from which the
+  graph is built.  For thermo-dependent physics these are `U, n, V, S`
+  — the fundamental relation `U(S,V,n)` is the basis, with `T`, `p`
+  and the chemical potentials defined from it as partial derivatives;
+  every other thermodynamic quantity derives downstream.  This is
+  settled physics the suite does not redefine.  Constants and
+  parameters are fellow leaves of the numeric-input kind.  The term
+  aligns with the seeded `function:fundamental-state` /
+  `secondary-state` classification axis.
+- **Port variables** — exclusively the model-topology exchange sense:
+  what is exchanged or read across a contact between two entities.
+  Supply and demand are two roles of the one exchange concept
+  (BL §14): export licensing is classification-driven —
+  `function:flow` is peer-readable inherently, `promo:portVariable` is
+  the override for other exports (R-TOK-6); consumption is the
+  assignment's `promo:hasPortVariable` demand, bound per-contact at
+  instantiation.
+
+**A state is never ported between physical entities.**  It is the
+capacity's accumulation and stays with its capacity; at most it is
+*read* across a contact — the reference-carrier channel
+(sensor/access arcs, signal-family tokens), which moves and depletes
+nothing.  The machinery already encodes the split: conserved tokens
+ride token-flow arcs (exchange), reference tokens ride reference arcs
+(reads).
+
+The two axes are orthogonal: fundamental/derived asks whether a
+defining equation exists; port/internal asks whether the variable
+crosses topology.  Hence a port **can** carry a defining equation (a
+flow exported from a transport law) and a fundamental variable can be
+read across a contact — the reason one name could not serve both.
+No vocabulary or backend change: `promo:portVariable` /
+`promo:hasPortVariable` already meant only the exchange sense; the
+rename corrects prose.
+
 ## Open deviations / known gaps
+
+*Grouped 2026-12-07 (design review): implementation gaps are ruled
+or partially-landed machinery with open work; open design questions
+await rulings; deviation records and standing lessons are kept for
+orientation, not action.*
+
+### Implementation gaps
 
 - Transport **interface arity** — opened 2026-11-10; ruled: derive,
   don't declare.  Topology is per-instance by construction: *N*
@@ -1058,6 +1123,7 @@ where to live before they reach a model.
   mechanism *family* is intrinsically pairwise (through-law vs
   distributed) may still warrant an ontology-side note on the
   constitutive relation rather than the etype.
+
 - Presence-derived conversion distribution — **ruled 2026-12-06,
   implementation pending** (§9, BL §61).  The engine must separate
   transport propagation from read-only conversion visibility, derive
@@ -1065,18 +1131,13 @@ where to live before they reach a model.
   reactions on either complete written side, and write appearing
   species side-aware through aggregation/phase declarations.  The
   declarations themselves are the mixture-key prerequisite.
-- Initial-loading presence seeding — presence is currently seeded
-  only by reservoir injection, a continuing-feed picture.  A closed
-  cell has no reservoir: its assembly contents are initial loading
-  (amount-layer data, BL §61), and nonzero initial material
-  presupposes presence.  How presence seeding interacts with either
-  loading representation is unresolved — the closed cell is its
-  first consumer.
+
 - `E_29` sibling sub-index contraction (`idx_arc_convection` vs
   `idx_arc_mass`) — checker machinery gap; the current model avoids it
   (uses same-index `F_conv . fmc`).  Options recorded in the
   2026-11-03 handoff.
-- Component fold (§41/§42) — machinery **landed 2026-11-20**:
+
+- Component fold (BL §41/§42) — machinery **landed 2026-11-20**:
   `promo:elements` literal element sets on index records plus
   `idx_component` `C = {x,y,z}` (`index_class "component"`).
   Component selection **ruled 2026-11-23 — seeded basis vectors**:
@@ -1119,11 +1180,11 @@ where to live before they reach a model.
   `e_align{X,C} × fmc{A_conv,N}` is an outer product, so an
   `e_align` consumer may only multiply `X`-typed operands (an
   `A_conv` factor needs an `X`-view alias or a contraction).
-  `v` could not go port (§18 lock) — `v_str` carries the
+  `v` could not go port (BL §18 lock) — `v_str` carries the
   stream-velocity role, token-scoped to `momentum` so it never
   candidates a mass-flow port.  `test_01`: transport wired
   (5-eq sequence), `Node_2` declares `x`; emit verified.
-  *Remaining:* genuine tensor objects (`r:r'`, stress) stay §42.
+  *Remaining:* genuine tensor objects (`r:r'`, stress) stay BL §42.
 
   **Lumped balance landed 2026-11-24** — `etype_lumped` conserves
   two contents at once (`dmdt` + `dPdt`), which forced three
@@ -1159,17 +1220,17 @@ where to live before they reach a model.
   gather the transport's `[C]`-rows, balance residual verified.
   *Same-day addenda:* runtime-supplied universe variables are
   `instantiated` — `t` (`V_11`) joined `instantiated` on both
-  lumped assignments after §48's `E_m_def` integral bound it and
-  broke closure; §49 landed the queued Darcy law — `fl`
+  lumped assignments after BL §48's `E_m_def` integral bound it and
+  broke closure; BL §49 landed the queued Darcy law — `fl`
   keeps `port_variable` but computes via
   `E_fl = λ·(L/d)·ṁ·v²/2` (`v_str`, not `v`; `lam`/`Lp`/`dp`
   arc-bound `[A_conv]` instantiation params), upgrading it from
   imposed boundary port to computed export without changing the
-  gather semantics for the lump; and §50 wired the mechanical
+  gather semantics for the lump; and BL §50 wired the mechanical
   balance into `etype_lumped` — `dEmdt` as diagnostic output
-  (balances are readings), `E_P_int` replicating the §48
+  (balances are readings), `E_P_int` replicating the BL §48
   slot-alias for `P`, `r` joining `instantiated` as per-node
-  geometric datum.  *2026-11-25 addendum (§54/§55):* the §47
+  geometric datum.  *2026-11-25 addendum (BL §54/§55):* the BL §47
   "ΣF(v)=0 → v" upgrade resolved differently — velocity is
   determined pressure-driven *on the arc*: `E_v_str_darcy`/
   `E_fmc_darcy` (quadratic `Δp ∝ v²` via `sign`/`abs`/`sqrt`
@@ -1177,11 +1238,12 @@ where to live before they reach a model.
   `kConvX` laws as alternatives on the same lhs; the
   assignment sequence picks the regime.  The lump's contact
   velocity arrives via the `v_str` port: `E_fKin` fixed in
-  place (`v`→`v_str`, its only consumer — the §49 physics
+  place (`v`→`v_str`, its only consumer — the BL §49 physics
   ruling applied consistently), `E_P_int`/`E_v_fromP` dropped
   from `etype_lumped` (dead cone), `v_str` joins `ports` on
   both lump assignments, and `etype_lumped_qss` carries the
   full energy wiring (`dEmdt` diagnostic, no `v`/`P`).
+
 - Overdetermination check — **structural form landed 2026-12-01**
   (`structure.py`): maximum bipartite matching of each emitted
   solve's residual×unknown incidence — surplus independent residual
@@ -1218,10 +1280,12 @@ where to live before they reach a model.
   state to a `der=0` constraint.  The check itself is DOF counting
   over declared structure: `states + algebraics` vs
   `equations + constraints`.
+
 - Cross-artefact consistency review — deferred until all apps are
   operational (impact analysis, publish-boundary SHACL, transactional
   mutation, atomic multi-file persistence, stale `closed` assignments).
-- Occurrence-path namespacing — **landed 2026-11-10** (§22 Option A:
+
+- Occurrence-path namespacing — **landed 2026-11-10** (BL §22 Option A:
   the use site is the unit of instantiation).  Each
   (occurrence, entity type) pair instantiates independently: nodes
   partition by longest occurrence-path prefix, inner arcs qualify
@@ -1237,7 +1301,8 @@ where to live before they reach a model.
   constants still duplicate per occurrence (dedup later); a
   spurious shared loop can tag an occurrence whose own DAG is
   acyclic (aggregated port edges are conservative).
-- `promo:Mechanism` vocabulary (§32 stage 2) — **partially landed
+
+- `promo:Mechanism` vocabulary (BL §32 stage 2) — **partially landed
   2026-11-11**: `promo:drives` floor-seeded on mechanism leaves
   (effort-token coupling signature; `carries` = the inherited
   `promo:token` family — free) plus the `mechanism_drives`
@@ -1247,14 +1312,14 @@ where to live before they reach a model.
   `conjugates` (entropy — no consumer), and the `promo:Mechanism`
   resource layer (needed only when one etype hosts two mechanisms).
   First consumer = the first multi-mechanism model.
-  *§56 progress 2026-11-25:* charge transport landed as a
+  *BL §56 progress 2026-11-25:* charge transport landed as a
   **single** mechanism — `etype_charge_transport` +
   `etype_conduction_transport` (`drives charge`), `idx_arc_charge`/`A_el`,
   `F_el`, and the `qel`/`fe`/`Ue`/`Cel`/`kEl`/`Rel` family with
   closed assignments (capacitive conductor ruled).  The electrode
   (charge + mass on one boundary) remains the pairing resolver's
   first real consumer.
-  *§57 progress 2026-11-30:* the electrochemistry layer landed —
+  *BL §57 progress 2026-11-30:* the electrochemistry layer landed —
   `mu_el := mu + z_el·F·Ue` (charge+component_mass effort), `Pel`
   (energy port), `D_s`/`kel` Nernst-Einstein, the electrolyte lump
   with `E_qel_species`/`E_fnd_el` diffusion legs, and the DL
@@ -1264,7 +1329,9 @@ where to live before they reach a model.
   `r_et` kinetics).  `model-charge-4` is its first artefact; the
   electrode stays single-paired per side, so the pairing resolver
   is still unconsumed by real ambiguity.
-  *§58 progress 2026-12-01:* `model-charge-5` (discharge through a
+  *charge-5 implementation rulings 2026-12-01 — recorded here, not
+  in the BL discussion (BL §58 is a different, later section):*
+  `model-charge-5` (discharge through a
   heating wire + room) instantiates clean in all three dialects and
   is the **first electrochemical model numerically run** — the t0
   solve converges, Radau integrates, and series-current continuity
@@ -1286,28 +1353,20 @@ where to live before they reach a model.
     Direct probe: sub-index reduction itself is correct
     (`reduceSum(fe, A_el) → [N]`); the per-contact `Ue*fe` form
     still cannot emit because `Ue` binds `[X]` against `fe`'s
-    `[A_el,N]` — the §32/§45 contract gap unchanged.  For a
+    `[A_el,N]` — the BL §32/§45 contract gap unchanged.  For a
     resistive element the correct spelling needs no join:
     `Pel := Gel·(reduceSum(σ·Ue, X))²` (element conductance ×
     contact-voltage-drop²).  Scripting trap: equation records key
     on durable IRI — the server mints numeric `internal_id`s
     (`E_Pel_tot`'s record is `E_108`), so `internal_id`-matched
     rewrites silently never fire.
-- **Charge-series frame PURGED 2026-12-05** — the §56/§57/§58
-  progress notes above describe the retired naked-charge battery
-  architecture (models, `idx_arc_charge`/`F_el`, conduction
-  transport types all deleted; archive tag
-  `archive/pre-foundation-purge`).  The replacement frame is
-  §21/§22 of this document.
-- Seed-derived vs ruled drift — floor migrations can silently
-  re-implement superseded semantics (found 2026-11-06: F_* token
-  decls resurrected post-strip).  Review audits the seed layer
-  against the rulings, not just data files.
+
 - Mediated-flow licensing (§14) — enforced 2026-11-10 via the
   ontology-declared `requiresMechanism` rule constraint.  Compatibility
   callers omitting endpoint entity types still skip this check; new
   callers must supply them.
-- §33 machinery — authored/phantom ports: landed (`14d6aff`);
+
+- BL §33 machinery — authored/phantom ports: landed (`14d6aff`);
   strict referenced boundary: **enforced 2026-11-10** — the
   connect gesture's automaton swallows an armed completion at any
   leaf not declared a port (the artefact's root-composite open
@@ -1315,9 +1374,51 @@ where to live before they reach a model.
   with phantom closures: ruled, partial — the overlay
   (`_phantom_overlay`) materializes phantom peers for severed and
   authored terminals; evaluate-on-use items remain open.
+
 - **Existing token declarations and physical-interface licensing** —
   generic controller variables may still carry observation/manipulation
   memberships from earlier authoring. Correction requires explicit impact
   review, not automatic data rewriting. Transport-target actuation licensing
   is implemented; no persisted role sticker is needed where the role can
   be derived. General information processing remains open.
+
+- **Value-layer eviction migration (R-DATA-11)** — ruled 2026-12-05
+  (§23): the target is reference+snapshot through the data layer —
+  "the model artefact never carries values".  The current
+  implementation still stores `promo:ValueCell` tables on the model
+  artefact (migration-era channel, flagged as such in
+  `species-status.md`); the data-layer machinery that replaces it —
+  data-source artefacts, reference resolution, snapshot
+  materialisation — is unbuilt, and the migration path for existing
+  value tables is unplanned.
+
+### Open design questions
+
+- Initial-loading presence seeding — presence is currently seeded
+  only by reservoir injection, a continuing-feed picture.  A closed
+  cell has no reservoir: its assembly contents are initial loading
+  (amount-layer data, BL §61), and nonzero initial material
+  presupposes presence.  How presence seeding interacts with either
+  loading representation is unresolved — the closed cell is its
+  first consumer.
+
+- **Piecewise-expression construct** — unruled language extension,
+  surfaced 2026-12-03 (Table IV electrolyte correlations are piecewise
+  in OH− concentration; the language has no piecewise/clip) and named
+  critical path in the 2026-12-05/06 handoffs.  No ruling yet on
+  syntax, checking, canonical form, or codegen for conditional RHS.
+
+### Deviation records and standing lessons
+
+- **Charge-series frame PURGED 2026-12-05** — the BL §56/§57
+  progress notes and charge-5 rulings above describe the retired
+  naked-charge battery
+  architecture (models, `idx_arc_charge`/`F_el`, conduction
+  transport types all deleted; archive tag
+  `archive/pre-foundation-purge`).  The replacement frame is
+  §21/§22 of this document.
+
+- Seed-derived vs ruled drift — floor migrations can silently
+  re-implement superseded semantics (found 2026-11-06: F_* token
+  decls resurrected post-strip).  Review audits the seed layer
+  against the rulings, not just data files.

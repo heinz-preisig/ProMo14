@@ -12,7 +12,10 @@ moved.  Format discipline: one line per rule, no narrative, no dates
 except in citations; bloat and vagueness are review findings.
 
 Citation format in code reviews, tests, and commit messages:
-`R-ONT-3`, `R-EQ-1`, …
+`R-ONT-3`, `R-EQ-1`, …  Section citations: bare `§n` refers to
+`design-principles.md`; `BL §nn` refers to
+`behaviour-linker-design-discussion.md` — never bare, since the two
+numberings collide.
 
 ---
 
@@ -81,7 +84,8 @@ Citation format in code reviews, tests, and commit messages:
   stays inline.  (§18)
 - **R-EQ-11** Equation records key on durable IRI.  Scripts must never
   match records by `internal_id` — the server mints numeric ids that
-  diverge from display names.  (§58 lesson)
+  diverge from display names.  (principles open gaps — charge-5
+  rulings, scripting-trap lesson)
 - **R-EQ-12** `ParDiff` evaluation is a codegen-time act: the surface
   is inlined from the defining equations in scope, differentiated by
   the scalar-symbol chain rule with Kronecker collapse (δ collapses
@@ -133,7 +137,7 @@ Citation format in code reviews, tests, and commit messages:
 - **R-TOK-6** Export is classification-driven: a `function:flow` var
   is peer-readable without `portVariable`; a declared flow port that
   binds nothing is *absent* (no emitted term), while an unconnected
-  non-flow demand is `unbound-port`.  (§3 — §43/§44 amendments)
+  non-flow demand is `unbound-port`.  (§3 — BL §43/§44 amendments)
 - **R-TOK-7** Mass granularity is a per-model choice: species grain is
   the basic one; all-species-tracked *plus* total mass is a redundant
   balance; partial species + total is a valid closure.  (§5)
@@ -159,17 +163,24 @@ Citation format in code reviews, tests, and commit messages:
   thin film); a phase interface is two plate capacities flanking a
   conversion locus.  `environment` is the generic source/sink for
   all token forms and never hosts reactions.  (§17, §21)
-- **R-MOD-6** Species distribution is computed by the fixpoint engine
-  — never hand-declared in model artefacts.  Transport arcs propagate
-  presence; conversion arcs never do.  Conversion hosting is
-  presence-derived and direction-free: either complete reaction side
-  activates, interface visibility is read-only, and appearing-species
-  writes are side-aware.  Presence is structural possibility, never
-  an amount; initial loading is amount-layer data (time-zero injection
-  or initial-condition content — alternative representations of one
-  inventory, never additive).  ν is a parameter-class variable indexed
-  `[S,K]`, valued at instantiation.  (§9 — audit: no hand-declared
-  S/K membership)
+- **R-MOD-6a** Species distribution is computed by the fixpoint engine
+  — never hand-declared in model artefacts.  Transport arcs are the
+  only presence-propagation channel; conversion arcs never propagate.
+  ν is a parameter-class variable indexed `[S,K]`, valued at
+  instantiation.  (§9 — audit: no hand-declared S/K membership)
+- **R-MOD-6b** Conversion hosting is presence-derived and
+  direction-free: either complete reaction side activates; interface
+  visibility is read-only — a heterogeneous locus reads adjacent
+  inventories but never writes back; appearing-species writes are
+  side-aware.  (§9 — BL §61)
+- **R-MOD-6c** Presence is structural possibility, never an amount.
+  Initial loading is amount-layer data: time-zero injection or
+  initial-condition content are alternative representations of one
+  inventory — never additive; nonzero initial material presupposes
+  presence.  (§9 — BL §61)
+
+*(R-MOD-6 split into 6a/6b/6c 2026-12-07 — one rule per clause group,
+independently citable.)*
 - **R-MOD-7** Composition stays two-tier: occurrence = tree node
   (label, layout, boundary wiring); definition in-doc or
   artefact-graph.  Referenced artefacts render read-only with strict
@@ -232,8 +243,9 @@ Citation format in code reviews, tests, and commit messages:
 
 - **R-ART-1** Everything is a named graph in one `rdflib.Dataset`;
   pins (`usesOntology`/`usesLibrary`/`usesSpecies`/`usesAssignment`/
-  `usesModel`) form a dependency DAG; resolution is self-first then
-  pins breadth-first.  (§6 — audit: slash-free IRIs, acyclic pins)
+  `usesModel`/`usesDataSource`) form a dependency DAG; resolution is
+  self-first then pins breadth-first.  (§6 — audit: slash-free IRIs,
+  acyclic pins)
 - **R-ART-2** `data/*.trig` is serialized persistence — mutations go
   through APIs only, never hand-edits.  (§7)
 - **R-ART-3** Writes require `?graph=` (`editable_param`) and land in
@@ -250,14 +262,16 @@ Citation format in code reviews, tests, and commit messages:
 - **R-INS-1** The use site is the unit of instantiation: each
   (occurrence, entity type) pair instantiates independently — nodes,
   arcs, var instances, schedule nodes, plan blocks, emitted names all
-  carry occurrence ownership.  (§22 — Option A)
+  carry occurrence ownership.  (BL §22 — Option A)
 - **R-INS-2** The assignment sequence is the entity's computation
   plan: a sequence lhs is *computed* there; the class-level
   `BOUND_KINDS` fallback only classifies what the sequence does not
-  define.  (§58 — `test_builder` builder tests)
+  define.  (principles open gaps — charge-5 rulings;
+  `test_builder` builder tests)
 - **R-INS-3** Every bound peer contributes its producer scheduling
   edge — ports may bind different peers per contact; collapsing to one
-  edge mis-schedules consumers.  (§58 — scheduler tests)
+  edge mis-schedules consumers.  (principles open gaps — charge-5
+  rulings; scheduler tests)
 - **R-INS-4** Instantiation is numeric-only: literal numbers in value
   cells (selectors `*`/sub-index per `value-fill` contract); anything
   computed is an equation (R-EQ-2).  (§2)
@@ -274,8 +288,8 @@ Citation format in code reviews, tests, and commit messages:
   closure — declarations are the contract.  (§21)
 - **R-INS-8** Port gathers are axis-takes along the peer's bound axis,
   not flat picks; identity pairing wins at ports, ambiguity is only
-  among token-comparable substitutes.  (§22 lumped-balance rulings —
-  gather tests)
+  among token-comparable substitutes.  (BL §41 lumped-balance
+  rulings — gather tests)
 
 ## DATA — external data import
 

@@ -76,9 +76,13 @@ all working; manual UI testing done 2026-09-14.
   `particulate`.  Regime is derived by `promo:parent` ancestry; all
   seeded entity types are continuum.  Design: BL doc §17.
 - **Seed contract** — `seed_default_ontology` writes initial state once
-  (empty graph); four idempotent migrations in `load()`
-  (`_seed_constants`, `_seed_scale_regimes`, `_seed_transport_mechanisms`,
-  `_seed_arc_sub_indices`) guarantee a floor on the core graph only —
+  (empty graph); `apply_seed_floor` then guarantees the floor on the
+  core graph only, through a family of idempotent seed/migration steps
+  (amended 2026-12-07 — an earlier note enumerated four:
+  `_seed_constants`, `_seed_scale_regimes`, `_seed_transport_mechanisms`,
+  `_seed_arc_sub_indices`; the floor has since grown —
+  `_seed_incidence_factors`, `_seed_equation_classes`, `_seed_coordinate`,
+  `_seed_component`, `_seed_basis`, `_seed_provenance_axes` among them) —
   floor deletions resurrect on restart, modifications persist, other
   artefact graphs are never seeded.  Design: BL doc §17.
 

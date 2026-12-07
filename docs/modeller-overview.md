@@ -1,5 +1,8 @@
 # Modeller Overview
 
+Living — realigned to rulings through 2026-12-07 (edit rules:
+`docs/README.md` tier map).
+
 ## Role in the suite
 
 The Modeller is the graphical composition module.  It assembles base
