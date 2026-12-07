@@ -568,5 +568,6 @@ npm run dev:equation  # Vite dev server on http://localhost:3002
   R-EQ-15/16/17 copies until the first consumer; Legendre-layer gaps
   (`docs/legendre-machinery.md`); SHACL shapes at the publish boundary
   (ADR-006); behaviour-linker graphical assignment UI.
-- **Handoffs:** `docs/session-handoff-2026-12-05.md` and
-  `-2026-12-06.md` record the design-close days and the pickup queue.
+- **Handoffs:** `docs/session-handoff-2026-12-07.md` records the
+  piecewise ruling + implementation day and the pickup queue;
+  `-2026-12-05.md` and `-2026-12-06.md` record the design-close days.
