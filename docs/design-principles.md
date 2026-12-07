@@ -1099,6 +1099,54 @@ No vocabulary or backend change: `promo:portVariable` /
 `promo:hasPortVariable` already meant only the exchange sense; the
 rename corrects prose.
 
+## 25. Piecewise correlations — regime-indexed empirical content in one evaluable form
+
+Ruled in dialogue 2026-12-07 (BL §62).  Empirical closures are local
+truths: each fitted correlation holds in a validity regime and is
+meaningless outside it, and the literature itself ships multi-regime
+correlations as internally branched single objects.  The framework
+needs exactly one construct to make such content evaluable.  The
+design space was cut by the §19 separation applied as a dividing
+rule: **what changes with regime is data; what changes mechanism is
+physics.**  Regime stitching is curation content with applicability
+metadata; a change of physical mechanism (precipitation onset, phase
+appearance) must never be spelled as a piecewise patch — a patched
+mechanism is invisible to the architecture.  The rule applies to the
+representation, not the phenomenon: the same effect may honestly be
+interpolated empirically or modelled as explicit mechanism — the
+choice is conscious modelling.
+
+- **Binary, sign-keyed, boolean-free** — `piecewise(cond, below,
+  above)`; the sign of an ordinary scalar expression selects the
+  branch.  Thresholds are fitted coefficients like any other:
+  symbolic constants valued through the data layer (R-EQ-1 intact).
+  No comparison operators, no boolean type domain — the condition is
+  never logic, always physics-state.
+- **Differentiated branch-wise** — `∂piecewise(cond,a,b) =
+  piecewise(cond, ∂a, ∂b)`; the breakpoint jump contributes no term.
+  Correlations are evaluated within regimes; continuity is a
+  curation-quality property, not a language invariant.  One hard
+  line: content entering conserved-quantity inventory relations
+  (density, energy content, equilibrium composition) must be
+  continuous at its branch boundaries — a jump there is inventory
+  creation the conservation audit cannot see — enforced as a
+  mandatory curation zero-jump diagnostic.  Transport coefficients
+  are exempt: the bookkeeping accounts every flux either way.
+- **Evaluated eagerly** — both branches evaluate, the sign mask
+  selects elementwise (`np.where`-style in every dialect).  Branches
+  must therefore be mathematically evaluable over the whole domain:
+  validity is empirical, not mathematical.  Masked evaluation is a
+  deferred implementation refinement that changes no semantics.
+- **The kink stays explicit in the tree** — never hidden inside
+  `max`/`min` spellings — so future event-aware codegen can still
+  see it.
+
+Spatial piecewise-ness is a different matter entirely: finite-volume
+meshing is topology, not expression language (the committed
+distributed-systems direction in its own right).  Runtime mechanism
+switching is physics — the complementarity/event-dynamic thread,
+deliberately out of this construct's scope.
+
 ## Open deviations / known gaps
 
 *Grouped 2026-12-07 (design review): implementation gaps are ruled
@@ -1361,6 +1409,15 @@ orientation, not action.*
     (`E_Pel_tot`'s record is `E_108`), so `internal_id`-matched
     rewrites silently never fire.
 
+- **Piecewise-expression construct** — **ruled 2026-12-07,
+  implementation pending** (§25, BL §62): binary sign-keyed node
+  `piecewise(cond, below, above)`, branch-wise differentiation,
+  eager sign-mask evaluation, conserved-quantity continuity
+  discipline.  Unbuilt: the parser-recognised node, checker branch
+  conformance, the differentiation case, one emission case per
+  dialect, the editor surface.  First consumers: the Podlaha
+  Table IV electrolyte correlations.
+
 - Mediated-flow licensing (§14) — enforced 2026-11-10 via the
   ontology-declared `requiresMechanism` rule constraint.  Compatibility
   callers omitting endpoint entity types still skip this check; new
@@ -1402,11 +1459,15 @@ orientation, not action.*
   loading representation is unresolved — the closed cell is its
   first consumer.
 
-- **Piecewise-expression construct** — unruled language extension,
-  surfaced 2026-12-03 (Table IV electrolyte correlations are piecewise
-  in OH− concentration; the language has no piecewise/clip) and named
-  critical path in the 2026-12-05/06 handoffs.  No ruling yet on
-  syntax, checking, canonical form, or codegen for conditional RHS.
+- **Runtime mechanism switching** — opened 2026-12-07 (§25, BL
+  §62): a mid-simulation change of physical mechanism — precipitation
+  onset, phase appearance/disappearance — is physics, not data, and
+  the piecewise construct is explicitly never its spelling.
+  Candidates are complementarity formulations and event-dynamic
+  structure switching; distinct from the ruled modelling-time regime
+  mechanism (R-MOD-3 sibling etypes), which cannot switch
+  mid-integration.  Nothing ruled.  First consumer: the zincate
+  end-of-life knee on the flashlight refinement ladder.
 
 ### Deviation records and standing lessons
 

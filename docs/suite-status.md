@@ -548,14 +548,19 @@ npm run dev:equation  # Vite dev server on http://localhost:3002
 - **Design phase closed (2026-12-05/06):** entity foundation,
   parameter/property data architecture and species semantics are ruled
   and promoted into the normative layer (`rules.md` through R-MOD-15
-  and R-DATA-14, `design-principles.md` through §24) — implementation
+  and R-DATA-14, `design-principles.md` through §24; §25 piecewise
+  added 2026-12-07) — implementation
   is the queue in the entity-foundation section above.  The
   pre-foundation battery frame is purged; the store carries no live
   species artefact and no electrochemistry model today.
-- **Critical path:** the piecewise-expression construct ruling —
-  blocks the Podlaha Table IV electrolyte curation and the
-  forward-only precipitation clip; three design questions posed in
-  `docs/session-handoff-2026-12-05.md`.
+- **Critical path:** piecewise-expression construct implementation —
+  **ruled 2026-12-07** (§25, BL §62: binary sign-keyed node,
+  branch-wise differentiation, eager sign-mask evaluation,
+  conserved-quantity continuity discipline).  Landing it unblocks the
+  Podlaha Table IV electrolyte curation.  The `Rp<0` precipitation
+  clip left the construct's scope by the dividing rule — runtime
+  mechanism switching is physics and now its own open design
+  question.
 - **Deferred:** cross-artefact consistency review once all apps are
   operational; reaction-domain equations; multi-pin `usesSpecies`;
   R-EQ-15/16/17 copies until the first consumer; Legendre-layer gaps

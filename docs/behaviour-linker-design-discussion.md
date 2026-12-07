@@ -5936,3 +5936,102 @@ propagation (transport arcs) from visibility (conversion adjacency),
 derive hosted reaction sets from presence rather than a licence,
 activate `K` on either complete side, and make appearing-species writes
 side-aware.  Regression tests land with that implementation.
+
+## 62. Piecewise-expression construct — regime-indexed empirical content, RULED (2026-12-07)
+
+Opened 2026-12-03 (Table IV electrolyte correlations are piecewise in
+OH− concentration), named critical path in the 12-05/06 handoffs,
+ruled in dialogue 2026-12-07.
+
+**Two senses of piecewise were separated first.**  Spatial
+piecewise-ness — approximating distributed systems as a network of
+finite volumes, each lumped, transport between neighbours ordinary
+transport systems — is the committed meshing direction
+(`distributed-systems-design.md`; §22 wires are the first ruled
+instance) and needs no expression-language construct at all: it is
+topology.  What the critical path needs is piecewise *in the
+state-variable domain of constitutive functions* — empirical
+correlations whose definition branches at regime thresholds.
+Meshing multiplies how often such correlations are evaluated; it
+never removes the need.
+
+**The dividing rule (user-ruled): what changes with regime is data;
+what changes mechanism is physics.**  Regime-indexed empirical
+content — several local fits stitched into one function — is
+curation content with applicability metadata (R-DATA-12 territory);
+the piecewise construct exists to make it evaluable.  A change of
+physical mechanism — precipitation onset, phase appearance — is
+physics and must never be spelled as a piecewise patch: a patched
+mechanism is invisible to the architecture (no conservation audit,
+no structural emergence).  The `Rp<0` forward-only clip, previously
+grouped with Table IV as a piecewise consumer, is physics by this
+rule and leaves the construct's scope; runtime mechanism switching
+is its own open design thread (complementarity/event-dynamic
+territory).  The rule applies to the *representation*, not the
+phenomenon: the same physical effect may honestly be interpolated
+empirically (data side) or modelled as explicit mechanism (physics
+side) — the choice is conscious modelling.  This is the §19
+separation applied to a new question, not a new principle.
+
+**D1 — the construct is a first-class binary node** `piecewise(cond,
+below, above)`.  (User's first thought was three nodes with logic
+pass-through; the single-node form won.)  The clamp/clip spelling
+(`max(Rp, 0)`) hides kinks inside innocent scalar functions — exactly
+what the construct must not become.  N-ary interval tables add
+checker/differentiation/codegen complexity for a benefit the
+generator can get by nesting binary nodes.
+
+**D2 — the condition is sign-keyed, no boolean type** (user-ruled).
+`cond` is an ordinary scalar expression; its sign selects the
+branch.  Closure thresholds are always "input crossed its validity
+boundary" — a sign test on a difference,
+`piecewise(c_OH − c_thresh, below, above)`.  No comparison
+operators, no boolean type domain in the checker.  Sign is unit-safe
+(SI scaling is positive).  The threshold is a fitted coefficient
+like any other — symbolic constant valued through the data layer;
+R-EQ-1 stays intact.
+
+**D3 — differentiation is branch-wise** (user-ruled):
+`∂piecewise(cond,a,b)/∂x = piecewise(cond, ∂a/∂x, ∂b/∂x)`.  The
+breakpoint jump contributes no distributional term — documented
+semantics: empirical correlations are only ever evaluated within a
+regime, and continuity is a curation-quality property of the data,
+not a language invariant.  Refusal (the max/min precedent) would
+kill the construct's purpose — the §19 machinery exists to
+differentiate closure content within regimes.
+
+**D4 — continuity is curation, with one hard line (user-ruled
+amendment).**  Jump size at a breakpoint is data quality, checked at
+curation time — never language enforcement.  *Exception:* piecewise
+content entering conserved-quantity inventory relations (density,
+energy content, equilibrium composition) MUST be continuous at its
+branch boundaries — a jump there is inventory appearing or vanishing
+with no flux anywhere, creation the conservation audit structurally
+cannot see; the same demand the energy-surface frame already makes.
+Transport coefficients are exempt — a jumping `kEl` is numerically
+nasty but the bookkeeping still accounts every flux.  For
+conserved-quantity content the zero-jump check is a mandatory
+curation diagnostic; elsewhere advisory.
+
+**D5 — evaluation is eager selection** (user-ruled).  Emitted code
+is vectorised array arithmetic with no per-element control flow, so
+elementwise piecewise evaluates both branches fully and selects by
+the sign mask (`np.where` / logical indexing / broadcast `ifelse`).
+Consequence: branches must be mathematically evaluable over the
+whole domain — validity is empirical, not mathematical.  Polynomial
+and rational closure content satisfies this trivially; genuinely
+singular branches (log/sqrt/division forms) are the rare case, and
+masked evaluation is a deferred implementation refinement that
+changes no semantics.
+
+**Misuse boundary stated plainly:** `piecewise` is never the
+sanctioned spelling of mechanism switching.  The kink stays explicit
+in the tree — nothing is hidden — so future event-aware codegen can
+still see it.  Index semantics: elementwise over the branches'
+conformant index structure, no special machinery.
+
+**Implementation scope when it lands:** one parser-recognised node,
+checker branch-conformance, one differentiation case, one emission
+case per dialect, the editor surface.  Regression tests per R-PROC-1
+land with it.  First consumers: the Podlaha Table IV electrolyte
+correlations.

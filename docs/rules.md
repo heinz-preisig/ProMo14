@@ -114,6 +114,23 @@ numberings collide.
 - **R-EQ-17** Kronecker deltas carry axis-copy identity; collapse
   binds the delta side matching the reduction's axis.  (§19 — lands
   with the first consumer: mixture EOS or Legendre Hessian)
+- **R-EQ-18** `piecewise(cond, below, above)` is the only
+  conditional expression construct — binary, sign-keyed on the
+  scalar expression `cond` (no comparison operators, no boolean
+  type domain).  Branches conform in units and index structure and
+  must be mathematically evaluable over the whole domain — validity
+  is empirical, not mathematical.  The construct spells
+  regime-indexed empirical closures only; it is never the spelling
+  of a mechanism switch.  Piecewise content feeding
+  conserved-quantity inventory relations must be continuous at its
+  branch boundaries — the zero-jump check is a mandatory curation
+  diagnostic.  (§25, BL §62)
+- **R-EQ-19** `piecewise` differentiates branch-wise —
+  `∂piecewise(cond,a,b)/∂x = piecewise(cond, ∂a/∂x, ∂b/∂x)` — the
+  breakpoint jump contributes no term, documented semantics.
+  Codegen evaluates eagerly: both branches fully, then elementwise
+  sign-mask selection; masked evaluation is a deferred refinement
+  that changes no semantics.  (§25, BL §62)
 
 ## TOK — token model
 
