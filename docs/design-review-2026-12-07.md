@@ -163,9 +163,10 @@ layer is unbuilt).
   defaulting" have no implementation.  (11-30 review left it as
   borderline; now verified false.)  The docstring at `service.py:1436`
   describes the same non-existent enforcement — code-comment drift.
-  **FIXED 2026-12-07 — doc corrected.  OPEN residual: the
-  `service.py` docstring itself still misdescribes the guard —
-  backend edit, out of today's docs-only scope.**
+  **FIXED 2026-12-07 — doc corrected.  Residual closed same day:
+  the `service.py` docstring rewritten to describe the single
+  enforced rule (`portVariable ⇒ carriesToken`) and cite R-TOK-3 /
+  BL §38 for the removed algebra.**
 - [x] `ontology-editor-status.md` "four idempotent migrations
   (`_seed_constants`, `_seed_scale_regimes`, `_seed_transport_mechanisms`,
   `_seed_arc_sub_indices`)" — `apply_seed_floor` now orchestrates ~9
@@ -182,10 +183,12 @@ layer is unbuilt).
   2026-11-12); no trace of the differentiation, provenance,
   conversion/entity-foundation chapters.  Test counts are dated
   point-in-time (acceptable).  **PARTIAL 2026-12-07 — token count and
-  S/K corrected as selective amendments.  OPEN residual: the doc still
-  lacks the 11-12→12-06 chapters (differentiation, provenance,
-  conversion/entity-foundation); a full realignment pass is its own
-  work item, not a mechanical fix.**
+  S/K corrected as selective amendments.  Residual closed same day:
+  full realignment pass landed — summary table, seed-floor growth,
+  BL §40/§41/§45 machinery, write-path enforcement, port-binding and
+  solver-facing refinements, three new chapters (symbolic
+  differentiation, provenance & external data, entity foundation),
+  checkpoint refreshed to 2026-12-07 with 663 tests.**
 
 ---
 

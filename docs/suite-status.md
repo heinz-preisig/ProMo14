@@ -1,7 +1,7 @@
 # ProMo Suite — Implementation Status
 
-**Last updated:** 2026-10-28 — **realigned to rulings through
-2026-11-10** (edit rules: `docs/README.md` tier map).
+**Last updated:** 2026-12-07 — **realigned to rulings through
+2026-12-06** (edit rules: `docs/README.md` tier map).
 
 ## Summary
 
@@ -9,16 +9,17 @@
 |--------|---------|----------|-------|--------|
 | Hub + Catalogue | `GET /api/catalogue`, `POST /new`, `POST /fork`, `PUT /pins`, `DELETE /artefact` | `backend/static/hub.html` at `/` (served no-cache) | covered by service tests | **Working** — artefact lines, pin kinds with editor (four editable + `usesModel` derived from `refersTo`, amended 2026-11-10), fork, open-in-app, delete with reference check |
 | Ontology Editor | `RdfStore` + `RdfContext` + full CRUD + seed data + rule resolution + versioning (`freeze_version`, publish/export) | React UI with all v1 tabs + Publish button | TypeScript + Vite build pass | **v1 verified end-to-end**; `?graph=` session param wired |
-| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard | React + TypeScript + Vite app | 198 equation tests; 524 backend tests total (amended 2026-11-10, was 428) | Backend and frontend functional; indexed powers retain exponent indices; Python/Julia dense axis alignment |
-| Behaviour Linker | Assignment CRUD, `POST /evaluate`, `POST /move` (§21 move-based closure engine) | Working SPA (:3003), serialized move requests + output roles | closure and service tests | Canonical move-based selections, provider-cone pruning, explicit outputs and unconsumed-tip validation |
-| Modeller | `GET`/`PUT /api/modeller/model` (ADR-007), `GET /behaviour-entity-types` | Phases 1–4 partial | 35 unit tests | Core editing + persistence working; ontology-backed catalogue + rule resolver live; §20 species gestures, capability-gated server-side; palette filtered to entity types with closed assignments |
-| Species | `GET`/`PUT /api/species/species` | `/species` SPA (:3005) | covered by service tests | Named reaction schemes: components, allocations, reactions |
+| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 663 backend tests total (2026-12-07) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
+| Behaviour Linker | Assignment CRUD, `POST /evaluate`, `POST /move` (BL §21 move-based closure engine) | Working SPA (:3003), serialized move requests + output roles | closure and service tests | Canonical move-based selections, provider-cone pruning, explicit outputs and unconsumed-tip validation; multi-state assignments — each declared state owns an integrator loop (2026-11-24/29) |
+| Modeller | `GET`/`PUT /api/modeller/model` (ADR-007), `GET /behaviour-entity-types` | Phases 1–4 partial | 35 unit tests | Core editing + persistence working; ontology-backed catalogue + rule resolver live; BL §20 species gestures, capability-gated server-side; palette filtered to entity types with closed assignments, tree-organised with search filter (2026-12-03) |
+| Species | `GET`/`PUT /api/species/species` | `/species` SPA (:3005) | covered by service tests | Named reaction schemes: components, allocations, reactions.  **No live species artefact since the 2026-12-05 purge** — the distribution engine survives intact but implements the explicit-host forward-only subset; BL §61 target semantics ruled, migration queued |
+| Provenance & data import | `backend/core/provenance.py` authoring API; `usesDataSource` pin machinery; `scripts/import_coolprop.py` adapter | — | regression + verification scripts | DataSource/SourceLocation/`provenance` links live (R-DATA-5..8, 2026-12-03); CoolProp methane EOS imported + verified; the data layer proper (R-DATA-9..14) ruled 2026-12-05, **not implemented** |
 | Shared (`packages/semantic`) | — | Contracts + placeholder | builds + tests | Placeholder implementations in place |
 | Shared (`packages/ui`) | — | `GRAPH_IRI`/`sessionParam`, `withParams`/`apiFetch`, `useStoreDirty`, store status/save fetchers | `tsc` clean | Single source for session plumbing — apps re-export from `./api` (2026-09-25) |
 | Shared (`backend/core`) | `RdfStore` (versioning, frozen guard, resolution_scope, value cells), catalogue, full ontology CRUD, `deps.py` graph-selection helpers | — | — | `graph_store` split into `vocab`/`persistence`/`seed` mixins (2026-09-25); legacy loader archived to `archive/loader.py` |
 | Model Reuse | `refersTo` persistence + occurrence-path instantiation in `service.py` | Referenced composites (read-only ref view, strict §33 boundary), copy/reference insert, extract/dissolve, phantom ports | service + automaton tests | **Landed 2026-11-08/10** (amended 2026-11-10) |
-| Instantiation | resolver + builder + scheduler + `/model`, `/code`, `/species-distribution`, `/values`, `/initial` | value-cell editor, fill editing, coverage/problem badges and t=0 solve UI (:3006; hub backend path) | `test_builder.py` + distribute/fbuilder tests | §15–16, §19, §20 working end-to-end; deps resolved from `usesLibrary`/`usesAssignment` pins |
-| Code Generation | `plan()` + python/julia/matlab emitters via `GET /api/instantiate/code`; `POST /code/export` + `GET /code/bundle` + run scripts | — | emitter + execution tests | Derivative function + `initialise` for all three targets; `emit_common` dialect walker; `test_01` emitted code **verified executing** on all three (2026-11-04/05; `_Matlab.permute` still unimplemented — amended 2026-11-10) |
+| Instantiation | resolver + builder + scheduler + `/model`, `/code`, `/species-distribution`, `/values`, `/initial` | value-cell editor, fill editing, coverage/problem badges and t=0 solve UI (:3006; hub backend path) | `test_builder.py` + distribute/fbuilder tests | BL §15–16/§19/§20 working end-to-end; reference-coordinate machinery (BL §41) complete; structural diagnostics surfaced in `/model`; deps resolved from `usesLibrary`/`usesAssignment` pins |
+| Code Generation | `plan()` + python/julia/matlab emitters via `GET /api/instantiate/code`; `POST /code/export` + `GET /code/bundle` + run scripts | — | emitter + execution tests | Derivative function + `initialise` for all three targets; `emit_common` dialect walker; runnable bundles **verified executing** on all three (run scripts + target harnesses, 2026-11-04+); `_Matlab.permute` closed 2026-11-24 — no dialect gaps remain; affine fast-path + solve-once in emitted balance solvers |
 
 ## Versioning & graph selection (2026-09-17)
 
@@ -80,7 +81,8 @@ Implemented per `docs/versioning-and-session-design.md` (commits
     (determination/function on physical, role on information),
     entity types, 5
     connection rules, 5 equation classes, indices (species/node/arc +
-    7 arc sub-indices).  `add_domain`/`add_connection_rule` use replace
+    mechanism arc sub-indices — enumeration in the seed-floor bullet
+    below).  `add_domain`/`add_connection_rule` use replace
     semantics for `hasToken`/`sharedTokens`.
   - Seeded structure (2026-09-20): transport entity tree grouped by
     token (`mass_transport` {diffusion, convection}, `energy_transport`
@@ -89,6 +91,19 @@ Implemented per `docs/versioning-and-session-design.md` (commits
     regime grouping atop both scale trees; two-tier seed contract
     (initial-state vs floor migrations, core graph only).  Design:
     BL doc §16–17.
+  - Seed-floor growth (2026-11-15 → 12-03): `idx_x`/`sigma` reference
+    coordinate + direction literal (BL §41); `idx_component` `C={x,y,z}`
+    with seeded basis vectors `e_x`/`e_y`/`e_z` — the first seeded
+    value-cell tables — and the `promo:alignedComponent`/`e_align[X,C]`
+    transport-alignment seam; provenance query axes (15 instances of
+    `sourceType`/`extractionFidelity`/`fitQuality`).  Arc sub-indices
+    are now exactly the 5 mechanism leaves — the token-union
+    `A_mass`/`A_energy` were removed (2026-11-25, species-grain
+    amendment §5) and `A_el`/`idx_arc_charge` retired in the 2026-12-05
+    purge.  The actuation rule carries `promo:targetEntityType` = the
+    transport-system type (§16); physical constant `g` moved seed →
+    library (§17 machinery-only ruling); entity-type `capability`
+    triples persist on POST (fixed 2026-12-02).
   - `backend/ontology/models.py` — VariableRecord, EquationRecord,
     DomainRecord (with `inherited_tokens`), ClassificationAxisRecord,
     AxisTermRecord, EntityTypeRecord, ConnectionRuleRecord.
@@ -179,6 +194,32 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   variables remain guarded.  Domain membership is the deliberate exception
   when `_plan_domain_move` proves an atomic binding-preserving refactor;
   units, indices, tokens and reference-key names remain locked.
+  Additive token declarations (superset additions) are exempt since
+  2026-11-26 — pure adds remove no connection candidacy (R-TOK-4).
+- **Product notation (2026-11-14, BL §40, tag `product-notation`):**
+  `*` is the index-preserving product — elementwise over shared
+  indices, ordered union otherwise; `.` is retired and contractions
+  are always explicit (`reduceSum(body, K)` / `Product(body, K)` name
+  the eliminated index).  Canonical persistence + migration of stored
+  equations; expression-syntax PDF regenerated.
+- **Contraction guard (2026-11-22, BL §45):** a `reduceSum`/`Product`
+  over a node-source index whose argument carries an `[node, arc]`
+  variable as a linear factor (`effort * F`) is rejected — it
+  type-checks in declared space but evaluates the wrong contraction in
+  binding scope.  The through-drop spelling is
+  `reduceSum((sigma * effort), X)`; nonlinear nests (the upwind
+  selector) are exempt.  Structural detection keyed on the
+  ontology-seeded `index_source` alias, never on `F_*` names.
+- **Write-path enforcement (2026-11-30):** a new or edited `rhs` that
+  fails check 422s the whole save — the scoped lower-triangular
+  condition binds the write; an unchanged `rhs` is carried verbatim
+  and can never fail a save it did not touch.  `(domain, label)`
+  uniqueness: create/rename/domain-move 409 on a collision anywhere
+  in resolution scope; the consistency report gains passive
+  `collisions` detection plus `out_of_scope` findings naming the graph
+  an unresolvable operand lives in.  Cross-network label overlaps are
+  advisory-only (report section + `X-Label-Overlap` write header,
+  2026-12-02).
 - **Editor UI rework (2026-09-21):** `VariableDetailDialog` (view/edit
   + equation list) replaces `VariableEditor`, `VariableChoiceDialog`,
   `DependentVariableDialog`; `?` operator-help modal
@@ -247,10 +288,147 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   pins (`_model_dependencies`); `?vars=` still overrides as the
   library IRI and implies `<iri>/assignments`.  Persisted §20 gesture
   violations surface as `inadmissible-gesture` problems.
+- **Reference-coordinate machinery (BL §41, 2026-11-15 → 11-24):**
+  the coordinate index `X` binds an entity's contact arcs at
+  instantiation, so transport laws read
+  `reduceSum((sigma * effort), X)` — one literal spelling correct in
+  both declared and bound scope.  `promo:elements` carries literal
+  element sets on index records; the component fold is complete —
+  `v[C]`/`r[C]` replaced the scalar component variables, selection
+  via seeded basis vectors (`reduceSum((e_i * v), C)`), and
+  `promo:alignedComponent`/`e_align[X,C]` is the transport-alignment
+  seam.  Scope-resolving value cells: pin tables < occurrence source
+  < host artefact.
+- **Port binding refinements (2026-11-15 → 12-02):** flow export is
+  classification-driven and absent flow ports specialise away
+  (BL §43/§44); flat-position + arc-indexed port gathers; diagonal
+  gathers scatter by bound slot in `{N,A}` product spaces (11-29);
+  multi-contact ports schedule edges from every bound peer (12-01);
+  a surviving sequence lhs beats the class-parameter fallback
+  (12-01); access-carrier ports bind once across all contacts —
+  per-contact emission is transport semantics, wrong for reads
+  (12-02).
+- **Solver-facing (2026-11-24 → 12-03):** `_Matlab.permute` landed —
+  the last dialect gap; emission re-parses each stored `rhs` under
+  its own authoring network; multi-state assignments and vector port
+  gathers; the t=0 solve seeds from IC pins (nonlinear residuals can
+  be unevaluable at a zero start); structural diagnostics surface in
+  `/model` — one assembly path.
 - **Next:** reaction-domain equations.  (ν→codegen and the
   value-cell editor landed 2026-09-24/28 — `ParamSlot.values` →
   shaped array literals in all three dialects; `ValuesCard` +
   `SolveCard` in the instantiation app.)
+
+### Symbolic differentiation (§19 — 2026-12-03)
+
+- **Machinery:** `backend/equation/differentiate.py` + `evaluate.py`
+  — scalar-symbol chain rule with Kronecker collapse (δ collapses
+  shared-index reductions; indirect normaliser paths stay summed);
+  substitution of defining equations, cycle-guarded; honest refusals
+  (`max`/`min` kinks, integrals, root solves, index products).
+  Rules R-EQ-12/13/14.  `NumericConstant`/`Number` exist only in
+  machinery-derived trees — the parser never produces them, so
+  authored content stays purely symbolic (R-EQ-1 intact).  Scalar
+  broadcast in addition: an index-free operand spreads over the
+  other's axes, units must still match.
+- **Codegen wiring (`6877ea0`):** at assembly a `ParDiff` whose
+  target has defining equations in scope is inlined, differentiated
+  and re-checked through the canonical path — never a runtime stub.
+  An opaque `ParDiff` (no definition in scope) passes through
+  unevaluated: the sanctioned instantiation-data channel.
+- **Verified:** `test_srk.py` — the two-part SRK Helmholtz surface
+  for CH₄–H₂S authored as parsed source with real SI units;
+  `mu = ParDiff(A, n)` matches finite differences for both species.
+  The CoolProp methane EOS agrees machine-exactly on `alpha` and to
+  3e-9 on `mu` (see Provenance section).
+- **Ruled, not implemented:** same-element-space copies
+  (R-EQ-15/16/17 — distinct copy IRIs `S`/`S′` over one element set,
+  `view(x, I, I')` the only axis-moving construct, no outer-product
+  operator, axis-copy Kronecker identity).  Lands with the first
+  consumer — mixture EOS beyond binaries or the Legendre Hessian
+  layer; gaps catalogued in `docs/legendre-machinery.md`.
+
+### Provenance & external data (R-DATA — 2026-12-03+)
+
+- **Vocabulary live (R-DATA-5..8):** `promo:DataSource` artefact type
+  — one per publication, database snapshot *or experimental record*;
+  `promo:SourceLocation` instances point inside a source by a
+  `promo:locator` string and carry `extractionFidelity` (no
+  Table/Figure subclasses); uniform `promo:provenance` links on
+  variables, equations, networks and value cells — network-level
+  default, per-record override.  Query axes
+  (`sourceType`/`extractionFidelity`/`fitQuality`) are ontology-seeded
+  instances, extensible only through ontology edits (seed floor
+  2026-12-03) — cross-artefact query identity is shared by
+  construction.
+- **Pin discipline:** `promo:usesDataSource` joins the pin kinds
+  (creation kwarg, fork, `/pins` endpoint, delete-guard) — a resource
+  pin, correctly outside `resolution_scope`.
+- **Authoring API:** `backend/core/provenance.py` — narrow write
+  path: complete replacement of the small records it owns, no generic
+  triple editor.
+- **First adapter:** `scripts/import_coolprop.py` materialised the
+  methane Helmholtz EOS as ordinary library content (`V_171..V_346` —
+  78 coefficient constants + reducing state + the
+  ntot/tau/rho/delta/alpha chain), verified by
+  `scripts/verify_coolprop_import.py`: alpha machine-exact (7e-16),
+  `mu = ParDiff(A, n)` vs finite differences 3e-9, vs EOS-native
+  Gibbs 2e-6.  Unsupported term types (NonAnalytic, some ideal forms)
+  refuse honestly.  Import is an authoring-time act — nothing fetches
+  at codegen or execution time (§20 ruling); a database update means
+  importing a new version of the artefact line.
+- **Content:** AA-cell literature DataSources (Podlaha, Kriegsmann,
+  Zhang, Mao & White — `docs/aa-cell-data.md`,
+  `docs/electrochem-references.md`); OCR-garbled extractions carry
+  `OcrUnverified` fidelity until print-verified.
+- **Ruled, not implemented — the data layer proper (R-DATA-9..14,
+  promoted 2026-12-05, principles §23):** registry-keyed subjects
+  (CAS/InChI; mixture keys derived from scheme content), exact
+  constants ontology-side vs measured data, reference+snapshot values
+  with a mandatory staleness diagnostic, closure artefact lines per
+  family, specimen meta-models.  The pre-bound `promo:value` channel
+  is **evicted** (R-EQ-1 amended) — migration of existing constants
+  is implementation-order work; `promo:ValueCell`-on-model is
+  migration-era machinery (principles gaps list).
+
+### Entity foundation — design complete, machinery pending (2026-12-05/06)
+
+- **The purge (`fe1b5e3`, 2026-12-05):** the naked-charge battery
+  frame retired — 9 models, 3 assignment lines, the species artefact,
+  22 equations/14 variables, 11 entity types, `idx_arc_charge`/`F_el`
+  deleted; seed regression test prevents resurrection.  Pre-purge
+  state at tag `archive/pre-foundation-purge`.  Kept: the affinity
+  chain, mass-action kinetics, adsorption, the mechanical/thermal
+  library, CoolProp, the DataSource artefacts.
+- **Ruled and promoted** (`b3cc798` — rules R-MOD-1/5/8 revised,
+  R-MOD-10 amended, R-MOD-12..15 new; principles §21/§22): conversion
+  is the third mechanism class — heterogeneous at interfaces (three
+  point capacities: two plates flanking a conversion locus),
+  homogeneous — structurally potential-blind — within volumes.
+  States are conserved-quantity inventories only: molar species `n`,
+  charge `Z` at interface plates only, total energy `U`; rates are
+  never states.  Mechanism scope is per token — a charge leg is
+  algebraic in charge, dynamic in energy (DAE throughout); Kirchhoff
+  emerges as the storage-free bulk balance, never authored.  The bulk
+  potential field is the constraint's algebraic unknown.  Capacitance
+  energy is configurational, split symmetrically into the plate
+  surfaces.  No heat terms are ever authored — dissipation and
+  thermoelectric effects emerge from exact flux bookkeeping.
+- **Species semantics caught up (BL §58–61, docs-only 2026-12-06):**
+  chemistry places per composite occurrence (default placements +
+  per-occurrence override); electrons are not species; conversion
+  hosting is presence-derived — either complete side activates,
+  interface visibility read-only, writes side-aware; presence is
+  structural possibility, never an amount.
+- **Implementation status: none of the machinery exists yet.**  The
+  queue per the 12-05/12-06 handoffs: piecewise-expression construct
+  ruling (**critical path** — blocks the Podlaha Table IV electrolyte
+  curation) → constants migration (`promo:value` eviction) →
+  data-layer machinery → mixture-key derivability → states inversion
+  (integrator slots keyed on inventories `n`/`Z`/`U` rather than
+  rates) → conversion-distribution migration (`distribute.py`
+  rewrite per BL §61) → closure artefact lines → curation surfaces →
+  the flashlight build (`docs/cell-01-design-draft.md`).
 
 ### Modeller
 
@@ -358,28 +536,30 @@ npm install
 npm run dev:equation  # Vite dev server on http://localhost:3002
 ```
 
-## End-of-day checkpoint — 2026-10-28
+## Status checkpoint — 2026-12-07
 
-- **Behaviour Linker:** §21 move engine and explicit output roles are
-  implemented; stored assignments audited and re-saved via the API.
-  Outputs reach the Python, Julia and Matlab code-generation channels.
-- **Indexed powers:** checker indices are the ordered union of base and
-  exponent indices. `Product(a[S] ^ alpha[Q,S], S)` retains `[Q]`.
-  Python/NumPy and Julia align dense operand axes for powers and
-  index-preserving products; Matlab uses label-aware `MultiDimVar`.
-- **Instantiation:** literal value cells, wildcard/sub-index fills,
-  coverage badges, fill editing, per-binding problem badges and t=0 solve
-  UI are implemented. `/model` runs `plan()` to surface fill problems.
-- **Design boundary:** expression-valued cells were rejected and reverted.
-  Equations carry relations; instantiation carries literal numbers only.
-  Computed ICs belong in initialise-class equations.
-- **Validation:** `uv run pytest backend/ -x -q` — **524 passed**
-  (amended 2026-11-10, was 428);
-  equation subset — **198 passed**. Dependency deprecation warnings remain.
+- **Validation:** `uv run pytest backend/ -x -q` — **663 passed**.
+  Dependency deprecation warnings remain.
+- **Working end-to-end:** symbolic differentiation incl. SRK/CoolProp
+  verification; provenance vocabulary + first import adapter;
+  reference-coordinate machinery (BL §41); runnable bundles verified
+  executing on all three codegen targets; write-path checkability +
+  name-uniqueness enforcement.
+- **Design phase closed (2026-12-05/06):** entity foundation,
+  parameter/property data architecture and species semantics are ruled
+  and promoted into the normative layer (`rules.md` through R-MOD-15
+  and R-DATA-14, `design-principles.md` through §24) — implementation
+  is the queue in the entity-foundation section above.  The
+  pre-foundation battery frame is purged; the store carries no live
+  species artefact and no electrochemistry model today.
+- **Critical path:** the piecewise-expression construct ruling —
+  blocks the Podlaha Table IV electrolyte curation and the
+  forward-only precipitation clip; three design questions posed in
+  `docs/session-handoff-2026-12-05.md`.
 - **Deferred:** cross-artefact consistency review once all apps are
-  operational; reaction-domain equations and multi-pin `usesSpecies`
-  remain follow-up candidates (composites/reuse landed 2026-11-08/10;
-  direction-aware donor selection done 2026-10-29 — amended
-  2026-11-10).
-- **Handoff:** `docs/session-handoff-2026-10-28.md` records implementation
-  details, decisions and the pickup queue.
+  operational; reaction-domain equations; multi-pin `usesSpecies`;
+  R-EQ-15/16/17 copies until the first consumer; Legendre-layer gaps
+  (`docs/legendre-machinery.md`); SHACL shapes at the publish boundary
+  (ADR-006); behaviour-linker graphical assignment UI.
+- **Handoffs:** `docs/session-handoff-2026-12-05.md` and
+  `-2026-12-06.md` record the design-close days and the pickup queue.
