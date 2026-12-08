@@ -1,6 +1,6 @@
 # Rules — ProMo suite
 
-Living — realigned to rulings through 2026-12-06.
+Living — realigned to rulings through 2026-12-08.
 
 **The normative extract.** Every rule below is imperative, citable by
 ID, and — where machinery exists — enforced by a guard or test named
@@ -260,9 +260,9 @@ independently citable.)*
 
 - **R-ART-1** Everything is a named graph in one `rdflib.Dataset`;
   pins (`usesOntology`/`usesLibrary`/`usesSpecies`/`usesAssignment`/
-  `usesModel`/`usesDataSource`) form a dependency DAG; resolution is
-  self-first then pins breadth-first.  (§6 — audit: slash-free IRIs,
-  acyclic pins)
+  `usesModel`/`usesDataSource`/`usesClosure`) form a dependency DAG;
+  resolution is self-first then pins breadth-first.  (§6 — audit:
+  slash-free IRIs, acyclic pins)
 - **R-ART-2** `data/*.trig` is serialized persistence — mutations go
   through APIs only, never hand-edits.  (§7)
 - **R-ART-3** Writes require `?graph=` (`editable_param`) and land in
@@ -369,6 +369,20 @@ independently citable.)*
 - **R-DATA-14** Fitting is the inverse problem and stays separate;
   the forward architecture must not bend to accommodate it.  (§23 —
   same provenance)
+- **R-DATA-15** Empirical closures split by epistemic class:
+  symbolic-regime closures are spelled `piecewise` in closure
+  var/expr lines; numeric tables are opaque-surface variables whose
+  interpolation is binding machinery, never expression content.  The
+  parser is never extended for data interpolation — a table is
+  numbers, and numbers never enter the expression language.  (§26 —
+  ruled 2026-12-08)
+- **R-DATA-16** Interpolation methods are ontology-seeded instances
+  (the R-DATA-6 pattern) carrying declared differentiability order
+  and derivative semantics; the method choice is per-table curation
+  metadata — case-dependent by design.  (§26 — same provenance)
+- **R-DATA-17** Closure artefact lines are pinned via
+  `promo:usesClosure`; the behaviour linker draws closure candidates
+  only from pinned closure lines.  (§26 — same provenance)
 
 ## PROC — process & documentation
 

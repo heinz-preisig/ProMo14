@@ -712,11 +712,15 @@ diffusivity → 1×10⁻⁷ cm²/s (high-uncertainty fits).
 - Table II values must be verified against the printed PDF (pages
   19–20 of the Podlaha paper) before becoming library constants —
   the scan quality makes digits unreliable.
-- The piecewise correlations of Table IV are exactly the kind of
-  relation that needs equation-level authoring (no piecewise
-  construct in the expression language yet — max/min already
-  refused in differentiation; a piecewise/clip construct is a
-  design gap to raise).
+- The piecewise correlations of Table IV are authored into a
+  closure artefact line (R-DATA-15/17, §26) — symbolic-regime
+  content spelled with the `piecewise` construct (landed
+  2026-12-07, R-EQ-18/19), never into the library proper.  Their
+  coefficients are data and enter at instantiation; the branch-
+  boundary continuity of conserved-quantity content is checked by
+  the zero-jump curation diagnostic.  The conductivity endpoint
+  equality gaps noted above are therefore a deliberate curation
+  verdict case: empirical discontinuity vs transcription error.
 - Zhang99's ranking tells the curation priorities: geometry and
   operating parameters dominate; kinetic parameters matter mostly
   transiently — capture provenance accordingly.

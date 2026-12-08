@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-12-06.
+Living — realigned to rulings through 2026-12-08.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -1147,6 +1147,86 @@ distributed-systems direction in its own right).  Runtime mechanism
 switching is physics — the complementarity/event-dynamic thread,
 deliberately out of this construct's scope.
 
+## 26. Algebraic modelling and identification/data-approximation are separate activities
+
+Ruled in dialogue 2026-12-08 — the lesson of the Podlaha Table IV
+thread, which started as a question about one electrolyte correlation
+and ended as a general architecture boundary.  **The algebraic model
+layer states relations; the identification/approximation layer
+supplies numbers and fitted forms — and the two never share a
+representation.**  R-DATA-14 (fitting stays separate) was the
+inverse-problem instance of this principle; the Podlaha thread
+revealed it as the general law covering the whole approximation
+epistemic class.  The parser boundary is not an implementation
+convenience — it is the architectural enforcement of the separation:
+what cannot be spelled symbolically is not algebra and does not
+belong in the expression language at all.
+
+- **Two closure classes, split by epistemic kind, both living in
+  closure artefact lines.**  *Symbolic-regime closures* — fitted
+  analytic forms valid per regime (the Podlaha conductivity/
+  activity polynomials) — are algebraic content: their information
+  is symbolic, merely regime-indexed, and `piecewise` (§25) is
+  their honest spelling.  *Numeric tables* — CoolProp grids,
+  thermodynamic tables, most of what material databases actually
+  ship — are approximation content throughout: a table is numbers,
+  and no symbolic spelling of it can exist.
+- **Tables are opaque surfaces; interpolation is binding
+  machinery.**  A tabled property is the extreme case of the
+  R-EQ-12 opaque surface: no defining equation *can* exist because
+  the information content is numeric rather than symbolic.  The
+  closure line declares the variable with its units and signature;
+  equations reference it like any other quantity.  The grid and
+  values live in the data layer; the interpolation happens at
+  binding/codegen time, the table shipping in the export bundle
+  like value-cell literals do, with method-family runtime helpers
+  per dialect (the `promo_piecewise` precedent).  **The parser is
+  never extended for data interpolation — no `interp()` keyword,
+  no table reference in expression text** — the variable reference
+  suffices, which is the maximal form of the separation.  The
+  applicability domain is intrinsic: the grid's convex hull is the
+  validity range, and the advisory diagnostic is a bounds check.
+- **Interpolation methods are ontology-seeded instances** — the
+  R-DATA-6 pattern — carrying two annotations from birth: the
+  *differentiability order* the interpolant guarantees, and the
+  *derivative semantics* (interpolant-exact vs estimator-with-noise-
+  model).  The choice is per-table curation metadata because it is
+  genuinely case-dependent: curated smooth tables take the
+  interpolant's own derivative (C² splines make that exact-within-
+  the-fit — the mainstream thermodynamic-database answer); noisy
+  measurement data needs derivative *estimation* — noise-model-
+  dependent, identification-flavoured, provenance-bearing.
+- **What Løvfall contributes** (re-read for this question): the
+  thesis never treats tabulated data at all — the RGrad world
+  presumes closed-form surfaces throughout, which is itself
+  evidence that mainstream thermodynamics avoids the problem rather
+  than solving it.  What it does establish: numerical divided-
+  difference differentiation is dismissed as inaccurate at the high
+  orders stability analysis needs (the field's reason for going
+  symbolic/AD — exact to round-off), and the Kedem/Griewank branch
+  trap — control-flow-dependent expressions silently differentiate
+  wrong at branch points, "no obvious solution other than
+  restricting all expressions to be continuous and differentiable"
+  — is direct support for R-EQ-18's zero-jump continuity
+  discipline: the kink problem is unsolvable in general, so
+  requiring continuity is the only honest stance.
+- **Closure pinning gets its own pin kind** — `promo:usesClosure`.
+  Candidate-ness is the point of the R-DATA-12 partitioning: the
+  behaviour linker must distinguish swappable empirical closures
+  from physical-fact library content, and the pin kind is what makes
+  "pinned closures only" implementable.  Curation is script-driven
+  (transcription is bulk, mechanical, provenance-annotated work —
+  the R-DATA-1 adapter precedent); the equation editor is the
+  inspection surface, artefact-class-aware, no fork.
+- **Open within the principle** — derivative estimation from noisy
+  data: modulation-function methods (convolution projection onto
+  test functions — dimension-agnostic in principle though developed
+  for time derivatives), Savitzky–Golay, regularised splines,
+  Gaussian processes.  Case-dependent by nature; the method
+  taxonomy admits them as provenance-bearing instances, but which
+  noise models and scaling analyses apply is deferred analysis —
+  the first consumer drives it.
+
 ## Open deviations / known gaps
 
 *Grouped 2026-12-07 (design review): implementation gaps are ruled
@@ -1457,6 +1537,18 @@ orientation, not action.*
   materialisation — is unbuilt, and the migration path for existing
   value tables is unplanned.
 
+- **Closure-line machinery (R-DATA-15..17)** — ruled 2026-12-08
+  (§26), implementation pending: the `promo:usesClosure` pin and
+  closure artefact typing (catalogue + resolution traversal, the
+  `usesDataSource` shape), the script-driven transcription channel
+  (`import_coolprop.py` precedent — first job is the Podlaha Table
+  IV electrolyte correlations), the numeric zero-jump curation
+  diagnostic (R-EQ-18 — inherently a data+closure joint check,
+  curation-time never write-path), and the interpolated-closure
+  binding class (computed at runtime — neither a constant value
+  cell nor a symbolic equation — with tables shipping in the export
+  bundle and method-family helpers emitted per dialect).
+
 ### Open design questions
 
 - Initial-loading presence seeding — presence is currently seeded
@@ -1476,6 +1568,19 @@ orientation, not action.*
   mechanism (R-MOD-3 sibling etypes), which cannot switch
   mid-integration.  Nothing ruled.  First consumer: the zincate
   end-of-life knee on the flashlight refinement ladder.
+
+- **Derivative estimation from noisy data** — opened 2026-12-08
+  (§26): when tabled content originates in measurement rather than
+  upstream smoothing, the interpolant's own derivative is not an
+  honest answer — the derivative must be *estimated* under a noise
+  model.  Candidates: modulation-function methods (convolution
+  projection onto test functions; developed for time derivatives,
+  dimension-agnostic in principle but unanalysed for property-data
+  use), Savitzky–Golay, regularised splines, Gaussian processes.
+  Ruled case-dependent by design — the method taxonomy
+  (R-DATA-16) admits them as provenance-bearing instances; which
+  noise models and scaling analyses apply is deferred analysis,
+  first consumer drives.
 
 ### Deviation records and standing lessons
 
