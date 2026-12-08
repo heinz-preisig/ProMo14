@@ -713,14 +713,17 @@ diffusivity → 1×10⁻⁷ cm²/s (high-uncertainty fits).
   19–20 of the Podlaha paper) before becoming library constants —
   the scan quality makes digits unreliable.
 - The piecewise correlations of Table IV are authored into a
-  closure artefact line (R-DATA-15/17, §26) — symbolic-regime
-  content spelled with the `piecewise` construct (landed
-  2026-12-07, R-EQ-18/19), never into the library proper.  Their
-  coefficients are data and enter at instantiation; the branch-
-  boundary continuity of conserved-quantity content is checked by
-  the zero-jump curation diagnostic.  The conductivity endpoint
-  equality gaps noted above are therefore a deliberate curation
-  verdict case: empirical discontinuity vs transcription error.
+  closure artefact line (R-DATA-15/17, §26) — never into the
+  library proper.  Two forms per R-DATA-18: the sharp `piecewise`
+  transcription as the literature-faithful provenance parent, and
+  the deployed smooth form — sigmoid-blended continuous transitions
+  in ordinary algebra, blend location/width as data.  The
+  conductivity endpoint equality gaps noted above are thus
+  resolved by the smoothing curation, not by a verdict on whether
+  the printed discontinuity is empirical or transcription error —
+  though the gap size informs the blend width.  Diagnostics:
+  zero-jump (conserved content) plus monotonicity/overshoot in the
+  transition regions.
 - Zhang99's ranking tells the curation priorities: geometry and
   operating parameters dominate; kinetic parameters matter mostly
   transiently — capture provenance accordingly.

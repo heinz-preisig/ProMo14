@@ -383,6 +383,15 @@ independently citable.)*
 - **R-DATA-17** Closure artefact lines are pinned via
   `promo:usesClosure`; the behaviour linker draws closure candidates
   only from pinned closure lines.  (§26 — same provenance)
+- **R-DATA-18** Deployed closures are curated smooth — continuous
+  transitions spelled in ordinary algebra (sigmoid-family blends),
+  with the sharp `piecewise` transcription as their provenance
+  parent; blend location/width parameters are data.  (§26 — ruled
+  2026-12-08)
+- **R-DATA-19** No empirical closure may impose event-detection
+  requirements on the runtime — smoothness of emitted residuals is a
+  curation obligation; event machinery is reserved for physical
+  mechanism switching.  (§26 — same provenance)
 
 ## PROC — process & documentation
 

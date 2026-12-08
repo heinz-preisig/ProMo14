@@ -1218,6 +1218,31 @@ belong in the expression language at all.
   (transcription is bulk, mechanical, provenance-annotated work —
   the R-DATA-1 adapter precedent); the equation editor is the
   inspection surface, artefact-class-aware, no fork.
+- **Deployed closures are curated smooth** (amended same day,
+  R-DATA-18).  Derivatives of closure content are unavoidable —
+  numerically (implicit integration needs `∂κ/∂c`-type Jacobian
+  entries even where no equation spells them) and physically (the
+  electrolyte thermodynamic factor `1 + ∂ln γ/∂ln c` *is* a
+  derivative of fitted content).  So the deployed form is a
+  continuous transition spelled in ordinary algebra — sigmoid-family
+  blends `w·above + (1−w)·below` with the blend location and width
+  as data — needing no construct at all, while the sharp `piecewise`
+  transcription survives as the literature-faithful provenance
+  parent.  The re-approximation is a curation act of the
+  identification layer, which is exactly what the separation is
+  for.  Curation diagnostics accordingly cover monotonicity/
+  overshoot inside the transition region, alongside zero-jump.
+- **No empirical closure may impose event detection on the
+  runtime** (R-DATA-19).  The suite emits; the user runs — and a
+  smooth emitted residual integrates with standard stiff solvers,
+  no event machinery anywhere.  C⁰ kinks are stepped over in
+  practice; jumps in value are the only genuinely event-demanding
+  case, and they are either ruled out (conserved content, R-EQ-18)
+  or curated away by the smooth blend.  Event/complementarity
+  machinery is reserved for genuine mechanism switching — physics,
+  the open zincate-knee thread — where it will be designed
+  deliberately rather than inherited accidentally from data
+  approximation.
 - **Open within the principle** — derivative estimation from noisy
   data: modulation-function methods (convolution projection onto
   test functions — dimension-agnostic in principle though developed
