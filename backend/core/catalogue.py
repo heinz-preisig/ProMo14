@@ -59,6 +59,7 @@ def _new_line(iri: str) -> Dict[str, Any]:
         "usesAssignment": [],
         "usesSpecies": [],
         "usesDataSource": [],
+        "usesClosure": [],
         "usesModel": [],
         "referencedBy": [],
         "seedFloor": None,
@@ -106,6 +107,8 @@ def catalogue() -> Dict[str, Any]:
                 str(o) for o in g.objects(gid, PROMO["usesSpecies"])]
             line["usesDataSource"] = [
                 str(o) for o in g.objects(gid, PROMO["usesDataSource"])]
+            line["usesClosure"] = [
+                str(o) for o in g.objects(gid, PROMO["usesClosure"])]
             line["usesModel"] = [
                 str(o) for o in g.objects(gid, PROMO["usesModel"])]
             if atype == "ontology":
@@ -142,6 +145,7 @@ class NewArtefactRequest(BaseModel):
     uses_assignment: List[str] = []
     uses_species: List[str] = []
     uses_data_source: List[str] = []
+    uses_closure: List[str] = []
 
 
 class ForkRequest(BaseModel):
@@ -164,7 +168,8 @@ def new_artefact(req: NewArtefactRequest) -> Dict[str, Any]:
             uses_library=req.uses_library,
             uses_assignment=req.uses_assignment,
             uses_species=req.uses_species,
-            uses_data_source=req.uses_data_source)
+            uses_data_source=req.uses_data_source,
+            uses_closure=req.uses_closure)
     except ValueError as exc:
         detail = str(exc)
         code = 422 if "unknown artefact type" in detail else 409
@@ -180,6 +185,7 @@ class PinsRequest(BaseModel):
     usesAssignment: Optional[List[str]] = None
     usesSpecies: Optional[List[str]] = None
     usesDataSource: Optional[List[str]] = None
+    usesClosure: Optional[List[str]] = None
 
 
 @router.put("/pins")
@@ -205,6 +211,7 @@ def update_pins(req: PinsRequest) -> Dict[str, Any]:
         (PROMO["usesAssignment"], req.usesAssignment),
         (PROMO["usesSpecies"], req.usesSpecies),
         (PROMO["usesDataSource"], req.usesDataSource),
+        (PROMO["usesClosure"], req.usesClosure),
     ):
         if targets is None:
             continue
@@ -236,7 +243,7 @@ def delete_artefact(iri: str) -> Dict[str, str]:
             continue
         for predicate in (PROMO["usesOntology"], PROMO["usesLibrary"],
                           PROMO["usesAssignment"], PROMO["usesSpecies"],
-                          PROMO["usesDataSource"],
+                          PROMO["usesDataSource"], PROMO["usesClosure"],
                           PROMO["usesModel"], PROMO["versionOf"]):
             if (None, predicate, gid) in candidate:
                 references.append(str(candidate.identifier))

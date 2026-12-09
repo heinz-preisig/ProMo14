@@ -173,7 +173,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
         # which live outside the ontology's own instance data.
         for term in (PROMO["usesOntology"], PROMO["usesLibrary"],
                      PROMO["usesAssignment"], PROMO["usesSpecies"],
-                     PROMO["usesDataSource"],
+                     PROMO["usesDataSource"], PROMO["usesClosure"],
                      PROMO["provenance"], PROMO["inSource"],
                      PROMO["locator"], PROMO["sourceCitation"],
                      PROMO["sourceDOI"], PROMO["sourceType"],
@@ -263,6 +263,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
         uses_assignment: Optional[List[Union[str, URIRef]]] = None,
         uses_species: Optional[List[Union[str, URIRef]]] = None,
         uses_data_source: Optional[List[Union[str, URIRef]]] = None,
+        uses_closure: Optional[List[Union[str, URIRef]]] = None,
     ) -> URIRef:
         """Create an empty artefact graph with type marker and pins.
 
@@ -276,7 +277,10 @@ class RdfStore(PersistenceMixin, SeedMixin):
         scheme the artefact draws its species vocabulary from.
         ``uses_data_source`` stamps ``promo:usesDataSource`` pins — the
         external data sources the artefact's provenance links reference
-        (R-DATA-5).  Raises ``ValueError`` if the graph already exists
+        (R-DATA-5).  ``uses_closure`` stamps ``promo:usesClosure`` pins —
+        the closure lines the artefact draws empirical closure content
+        from (R-DATA-17); unlike data sources this IS a resolution pin.
+        Raises ``ValueError`` if the graph already exists
         or the type is unknown.
         """
         canonical_type = {t.lower(): t for t in ARTEFACT_TYPES}.get(
@@ -309,6 +313,9 @@ class RdfStore(PersistenceMixin, SeedMixin):
                    URIRef(canonical_graph_iri(pin))))
         for pin in uses_data_source or []:
             g.add((iri, PROMO["usesDataSource"],
+                   URIRef(canonical_graph_iri(pin))))
+        for pin in uses_closure or []:
+            g.add((iri, PROMO["usesClosure"],
                    URIRef(canonical_graph_iri(pin))))
         self.declare_vocabulary(g)
         return iri
@@ -364,7 +371,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
                     and t != PROMO["Version"]):
                 dst.add((new, RDF.type, t))
         for predicate in ("usesOntology", "usesLibrary", "usesAssignment",
-                          "usesSpecies", "usesDataSource"):
+                          "usesSpecies", "usesDataSource", "usesClosure"):
             for pin in src.objects(source, PROMO[predicate]):
                 dst.add((new, PROMO[predicate], pin))
         # The seed-floor stamp is content-accurate on a fork: the copy
@@ -397,7 +404,11 @@ class RdfStore(PersistenceMixin, SeedMixin):
             seen.add(iri)
             scope.append(iri)
             g = self.dataset.graph(iri)
-            for predicate in (PROMO["usesOntology"], PROMO["usesLibrary"]):
+            # usesClosure IS a resolution pin (R-DATA-17): closure lines
+            # carry var/expr content equations reference.  usesSpecies/
+            # usesDataSource/usesAssignment stay out — resource pins.
+            for predicate in (PROMO["usesOntology"], PROMO["usesLibrary"],
+                              PROMO["usesClosure"]):
                 for pin in g.objects(iri, predicate):
                     if isinstance(pin, URIRef):
                         stack.append(pin)

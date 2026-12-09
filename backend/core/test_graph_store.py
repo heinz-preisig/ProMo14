@@ -734,6 +734,40 @@ def test_provenance_vocabulary_and_datasource_pin(tmp_path):
     assert (PROMO["SourceLocation"], RDF.type, RDFS.Class) in g
 
 
+def test_closure_artefact_and_pin(tmp_path):
+    """R-DATA-17 regression: Closure is an artefact type; usesClosure
+    pins stamp at creation, survive fork, and — unlike usesDataSource —
+    DO join resolution scope (closure lines carry var/expr content);
+    the vocabulary self-declares."""
+    store = RdfStore(tmp_path)
+    store.load()
+    clo = "https://example.org/closure/podlaha-tableIV"
+    # A Closure artefact is creatable and typed.
+    store.create_artefact_graph(
+        clo, "Closure", label="Podlaha Table IV electrolyte",
+        uses=[str(store.ONTOLOGY_GRAPH_IRI)])
+    gc = store.dataset.get_context(URIRef(clo))
+    assert (URIRef(clo), RDF.type, PROMO["Closure"]) in gc
+    # A model pins the closure line at creation.
+    store.create_artefact_graph(
+        MODEL, "Model", uses=[str(store.ONTOLOGY_GRAPH_IRI)],
+        uses_closure=[clo])
+    g = store.dataset.get_context(URIRef(MODEL))
+    assert str(g.value(URIRef(MODEL), PROMO["usesClosure"])) == clo
+    # Resolution pin: the closure line joins the scope (var/expr
+    # content), breadth-first after the artefact itself.
+    scope = [str(i) for i in store.resolution_scope(MODEL)]
+    assert clo in scope
+    assert scope[0] == MODEL
+    # Fork carries the pin.
+    fork = store.fork_graph(MODEL, "https://example.org/model2")
+    gf = store.dataset.get_context(fork)
+    assert str(gf.value(fork, PROMO["usesClosure"])) == clo
+    # Vocabulary self-declares.
+    assert (PROMO["usesClosure"], RDF.type, RDF.Property) in g
+    assert (PROMO["Closure"], RDF.type, RDFS.Class) in gc
+
+
 def test_seed_provenance_axes(tmp_path):
     """R-DATA-6 regression: the seed floor carries the provenance
     query axes — sourceType / extractionFidelity / fitQuality
