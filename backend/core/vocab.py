@@ -60,6 +60,20 @@ VOCAB_DOCS = {
         "(ADR-008) or a promo:ValueCell's value.  Never an expression: "
         "computed values are promo:Expression trees behind "
         "promo:rhsExpression or 'initialise'-class equations.",
+    "valueReference":
+        "promo:ValueCell → promo:ValueCell: the curated data-layer "
+        "cell this instantiation cell was resolved from (R-DATA-11 "
+        "reference+snapshot).  The reference gives selection, "
+        "provenance and upgrade paths; the copied promo:value is the "
+        "reproducibility snapshot — the model artefact stays immutable "
+        "and value-free.",
+    "resolvedVersion":
+        "On a promo:ValueCell carrying a promo:valueReference: the "
+        "version stamp of the source data artefact at resolution time "
+        "(R-DATA-11).  The staleness diagnostic compares it against "
+        "the data artefact's current version — flagged, never "
+        "silently updated; corrections propagate only through an "
+        "explicit re-resolve.",
     "targetEntityType":
         "Connection rule target entity type, including subtypes reached "
         "through promo:parent. A constrained rule requires the caller to "

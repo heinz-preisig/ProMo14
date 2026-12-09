@@ -968,3 +968,83 @@ def test_data_artefact_and_pin(tmp_path):
     # Vocabulary self-declares.
     assert (PROMO["usesData"], RDF.type, RDF.Property) in g
     assert (PROMO["Data"], RDF.type, RDFS.Class) in gd
+
+
+def test_resolve_value_cell_reference_and_snapshot(tmp_path):
+    """R-DATA-11 regression: resolution copies the curated data-layer
+    value into the instantiation-side cell (the snapshot) and stamps
+    valueReference + resolvedVersion; a frozen-then-reversioned source
+    flags in the advisory staleness scan; drafts never go stale;
+    referencing a valueless hole is a curation error."""
+    store = RdfStore(tmp_path)
+    store.load()
+    data = "https://example.org/data/zno"
+    store.create_artefact_graph(
+        data, "Data", uses=[str(store.ONTOLOGY_GRAPH_IRI)])
+    gd = store.dataset.get_context(URIRef(data))
+    src_var = URIRef(f"{data}#molarMass")
+    store.set_value_cells(gd, src_var, {"": 81.39})
+    src_cell = next(gd.objects(src_var, PROMO["valueCell"]))
+
+    # Freeze v1 — the curated publication.
+    store.freeze_version("v1", data)
+    frozen = store.dataset.get_context(URIRef(f"{data}/v1"))
+    frozen_cell = next(frozen.objects(src_var, PROMO["valueCell"]))
+
+    # Resolve into a model-side variable: snapshot copy + stamps.
+    store.create_artefact_graph(
+        MODEL, "Model", uses=[str(store.ONTOLOGY_GRAPH_IRI)],
+        uses_data=[data])
+    gm = store.dataset.get_context(URIRef(MODEL))
+    var = URIRef(f"{MODEL}#M_ZnO")
+    cell = store.resolve_value_cell(
+        gm, var, "", frozen, frozen_cell)
+    assert gm.value(cell, PROMO["value"]).toPython() == 81.39
+    assert gm.value(cell, PROMO["valueReference"]) == frozen_cell
+    assert str(gm.value(cell, PROMO["resolvedVersion"])) == "v1"
+    # The copy is independent — the snapshot, not the reference,
+    # carries the value into the model.
+    assert (cell, RDF.type, PROMO["ValueCell"]) in gm
+
+    # Frozen sources never go stale while the version is current.
+    assert store.stale_value_cells(gm) == []
+
+    # Draft sources resolve to the graph IRI as stamp — drafts drift
+    # by authoring, not versioning; the scan stays silent.
+    cell2 = store.resolve_value_cell(
+        gm, URIRef(f"{MODEL}#M_draft"), "", gd, src_cell)
+    assert str(gm.value(cell2, PROMO["resolvedVersion"])) == data
+    assert store.stale_value_cells(gm) == []
+
+    # Curation moves on: v2 supersedes v1 — the v1-resolved cell
+    # flags stale, advisory only, never silently updated.
+    store.set_value_cells(gd, src_var, {"": 81.40})
+    store.freeze_version("v2", data)
+    rows = store.stale_value_cells(gm)
+    assert len(rows) == 1
+    assert rows[0]["resolved"] == "v1"
+    assert rows[0]["current"] == "v2"
+    assert rows[0]["cell"] == str(cell)
+    # The snapshot is untouched — corrections propagate only through
+    # an explicit re-resolve.
+    assert gm.value(cell, PROMO["value"]).toPython() == 81.39
+    # Re-resolve against the new version: the flag clears.
+    frozen2 = store.dataset.get_context(URIRef(f"{data}/v2"))
+    cell_v2 = next(frozen2.objects(src_var, PROMO["valueCell"]))
+    store.resolve_value_cell(gm, var, "", frozen2, cell_v2)
+    assert gm.value(cell, PROMO["value"]).toPython() == 81.40
+    assert str(gm.value(cell, PROMO["resolvedVersion"])) == "v2"
+    assert store.stale_value_cells(gm) == []
+
+    # A valueless hole is a curation error, not a snapshot.
+    hole = URIRef(f"{data}#hole")
+    gd.add((hole, RDF.type, PROMO["ValueCell"]))
+    try:
+        store.resolve_value_cell(gm, var, "", gd, hole)
+        raise AssertionError("expected ValueError")
+    except ValueError:
+        pass
+
+    # Vocabulary self-declares.
+    assert (PROMO["valueReference"], RDF.type, RDF.Property) in gm
+    assert (PROMO["resolvedVersion"], RDF.type, RDF.Property) in gm

@@ -188,6 +188,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
                      PROMO["valueCell"], PROMO["atIndexElement"],
                      PROMO["coordinate"], PROMO["valueFill"],
                      PROMO["fillPattern"],
+                     PROMO["valueReference"], PROMO["resolvedVersion"],
                      PROMO["hasSubPlan"], PROMO["occurrencePath"],
                      PROMO["instantiates"], PROMO["overrides"],
                      PROMO["usesValues"],
@@ -785,6 +786,128 @@ class RdfStore(PersistenceMixin, SeedMixin):
             if val is not None:
                 out[self._coord_key(elements)] = val.toPython()
         return out
+
+    def resolve_value_cell(
+        self,
+        graph: Graph,
+        variable: Union[str, URIRef],
+        key: str,
+        source_graph: Graph,
+        source_cell: Union[str, URIRef],
+    ) -> URIRef:
+        """Resolve one instantiation-side value cell from the data
+        layer — the R-DATA-11 reference+snapshot copy.
+
+        ``source_cell`` is the curated ``promo:ValueCell`` in a data
+        artefact (``source_graph``).  The copy — value, never a
+        reference-only placeholder — lands on the instantiation-side
+        cell for ``variable`` at coordinate ``key`` in ``graph``,
+        created empty first if absent; the cell stamps
+        ``promo:valueReference`` back to the source cell and
+        ``promo:resolvedVersion`` with the source artefact's version
+        stamp (its ``promo:versionInfo``, or the graph IRI when the
+        source is a draft).  The staleness diagnostic compares
+        resolved-version against the data artefact's current version —
+        flag, never silently update; corrections propagate only
+        through an explicit re-resolve, i.e. calling this again.
+
+        Raises ``ValueError`` when the source cell carries no value —
+        a reference to a hole is a curation error, not a snapshot.
+        """
+        var = URIRef(str(variable))
+        src = URIRef(str(source_cell))
+        value = source_graph.value(src, PROMO["value"])
+        if value is None:
+            raise ValueError(f"source cell carries no value: {src}")
+        elements = [e for e in str(key).split("|") if e]
+        digest = hashlib.sha1(f"{var}|{key}".encode()).hexdigest()[:12]
+        cell = self.mint_iri(graph.identifier, f"cell_{digest}")
+        if (cell, RDF.type, PROMO["ValueCell"]) not in graph:
+            graph.add((cell, RDF.type, PROMO["ValueCell"]))
+            graph.add((var, PROMO["valueCell"], cell))
+            graph.set((cell, PROMO["coordinate"],
+                       Literal(json.dumps(elements))))
+            for el in elements:
+                if ":" in el or "/" in el:
+                    graph.add((cell, PROMO["atIndexElement"],
+                               URIRef(el)))
+        # The snapshot copy — reproducibility lives here, not in the
+        # reference.
+        graph.set((cell, PROMO["value"], _as_literal(value.toPython())))
+        graph.set((cell, PROMO["valueReference"], src))
+        version = source_graph.value(
+            source_graph.identifier, PROMO["versionInfo"])
+        stamp = str(version) if version is not None else str(
+            source_graph.identifier)
+        graph.set((cell, PROMO["resolvedVersion"], Literal(stamp)))
+        self.dirty = True
+        return cell
+
+    def stale_value_cells(
+        self,
+        graph: Graph,
+    ) -> List[Dict[str, Any]]:
+        """Advisory staleness scan (R-DATA-11): instantiation-side
+        cells whose ``promo:resolvedVersion`` no longer matches the
+        source data artefact's current version stamp.
+
+        "Current" is the latest frozen version of the source artefact
+        LINE — frozen graphs share cell IRIs with their draft
+        (verbatim copy), so the comparison is line-level: a mismatch
+        means curation moved on since resolution.  Draft-resolved
+        cells never go stale — drift in drafts is authoring, not
+        versioning.  Read-only diagnostic rows: cell, variable,
+        reference, resolved and current stamps.
+        """
+        rows: List[Dict[str, Any]] = []
+        for var in graph.subjects(PROMO["valueCell"], None):
+            for cell in graph.objects(var, PROMO["valueCell"]):
+                ref = graph.value(cell, PROMO["valueReference"])
+                resolved = graph.value(cell, PROMO["resolvedVersion"])
+                if ref is None or resolved is None:
+                    continue
+                # Cells mint under the artefact's IRI space and
+                # freeze_version copies triples verbatim — the same
+                # cell IRI lives in the draft AND every frozen
+                # version.  Staleness is therefore a LINE-level
+                # comparison: the resolved version stamp against the
+                # latest frozen version of the source artefact line.
+                # Draft-resolved cells (stamp = the line IRI) never
+                # go stale — draft drift is authoring, not versioning.
+                if str(resolved) == str(ref).rsplit("#", 1)[0]:
+                    continue
+                line = str(ref).rsplit("#", 1)[0]
+                for cand in self.dataset.graphs():
+                    if str(cand.identifier) == line:
+                        target = cand.value(
+                            cand.identifier, PROMO["versionOf"])
+                        if target is not None:
+                            line = str(target)
+                        break
+                versions = []
+                for cand in self.dataset.graphs():
+                    if str(cand.value(
+                            cand.identifier,
+                            PROMO["versionOf"]) or "") == line:
+                        info = cand.value(
+                            cand.identifier, PROMO["versionInfo"])
+                        date = cand.value(
+                            cand.identifier, PROMO["publishedOn"])
+                        if info is not None:
+                            versions.append(
+                                (str(date or ""), str(info)))
+                if not versions:
+                    continue
+                stamp = sorted(versions)[-1][1]
+                if stamp != str(resolved):
+                    rows.append({
+                        "cell": str(cell),
+                        "variable": str(var),
+                        "reference": str(ref),
+                        "resolved": str(resolved),
+                        "current": stamp,
+                    })
+        return rows
 
     # ------------------------------------------------------------------
     # Table surfaces — numeric-table closure content (R-DATA-15/16)
