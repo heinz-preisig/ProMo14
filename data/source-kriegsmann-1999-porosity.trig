@@ -5,6 +5,9 @@
 <https://w3id.org/promo/source-kriegsmann-1999-porosity> {
     promo:Assignment a rdfs:Class .
 
+    promo:Closure a rdfs:Class ;
+        promo:doc "Artefact type: a var/expr artefact line carrying empirical closure content — fitted correlations, regime-indexed forms, opaque tabled surfaces (R-DATA-12/15).  Contradicting closures never share one flat namespace: alternative fits live in separate lines, pinned selectively via promo:usesClosure." .
+
     promo:DataSource a rdfs:Class ;
         promo:doc "Artefact type: a named graph representing one external data source — publication, database snapshot, or experimental record (R-DATA-8).  Carries promo:sourceCitation, promo:sourceDOI, promo:sourceType, promo:sourceLicense, promo:retrievalDate.  Sources freeze/version/pin like any artefact.  See docs/provenance-proposal.md." .
 
@@ -87,6 +90,9 @@
         promo:doc "On a promo:DataSource: one of the ontology-seeded type instances (JournalArticle, DatabaseSnapshot, Thesis, ExperimentalRecord, …) — extensible only via ontology edits (R-DATA-6)." .
 
     promo:usesAssignment a rdf:Property .
+
+    promo:usesClosure a rdf:Property ;
+        promo:doc "Artefact pin: the closure lines this artefact draws its empirical closure content from (R-DATA-17).  Unlike usesDataSource this IS a resolution pin — closure variables and equations resolve through it — because closure lines carry var/expr content.  The behaviour linker draws closure candidates only from pinned closure lines." .
 
     promo:usesDataSource a rdf:Property ;
         promo:doc "Artefact pin: the data sources this artefact's provenance links reference (R-DATA-5) — joins the pin discipline like usesOntology/usesSpecies for dependency-closure validation." .

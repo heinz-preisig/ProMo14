@@ -6,6 +6,9 @@
 <https://w3id.org/promo/model> {
     promo:Assignment a rdfs:Class .
 
+    promo:Closure a rdfs:Class ;
+        promo:doc "Artefact type: a var/expr artefact line carrying empirical closure content — fitted correlations, regime-indexed forms, opaque tabled surfaces (R-DATA-12/15).  Contradicting closures never share one flat namespace: alternative fits live in separate lines, pinned selectively via promo:usesClosure." .
+
     promo:Composite a rdfs:Class .
 
     promo:DataSource a rdfs:Class ;
@@ -122,6 +125,9 @@
     promo:target a rdf:Property .
 
     promo:usesAssignment a rdf:Property .
+
+    promo:usesClosure a rdf:Property ;
+        promo:doc "Artefact pin: the closure lines this artefact draws its empirical closure content from (R-DATA-17).  Unlike usesDataSource this IS a resolution pin — closure variables and equations resolve through it — because closure lines carry var/expr content.  The behaviour linker draws closure candidates only from pinned closure lines." .
 
     promo:usesDataSource a rdf:Property ;
         promo:doc "Artefact pin: the data sources this artefact's provenance links reference (R-DATA-5) — joins the pin discipline like usesOntology/usesSpecies for dependency-closure validation." .

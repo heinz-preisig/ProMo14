@@ -888,6 +888,9 @@
 
     promo:ClassificationAxis a rdfs:Class .
 
+    promo:Closure a rdfs:Class ;
+        promo:doc "Artefact type: a var/expr artefact line carrying empirical closure content — fitted correlations, regime-indexed forms, opaque tabled surfaces (R-DATA-12/15).  Contradicting closures never share one flat namespace: alternative fits live in separate lines, pinned selectively via promo:usesClosure." .
+
     promo:ConnectionRule a rdfs:Class .
 
     promo:DataSource a rdfs:Class ;
@@ -1058,6 +1061,9 @@
     promo:unitVector a rdf:Property .
 
     promo:usesAssignment a rdf:Property .
+
+    promo:usesClosure a rdf:Property ;
+        promo:doc "Artefact pin: the closure lines this artefact draws its empirical closure content from (R-DATA-17).  Unlike usesDataSource this IS a resolution pin — closure variables and equations resolve through it — because closure lines carry var/expr content.  The behaviour linker draws closure candidates only from pinned closure lines." .
 
     promo:usesDataSource a rdf:Property ;
         promo:doc "Artefact pin: the data sources this artefact's provenance links reference (R-DATA-5) — joins the pin discipline like usesOntology/usesSpecies for dependency-closure validation." .
@@ -1471,7 +1477,7 @@
         promo:rhsLatex "\\left( {H}_{N} \\circ {C_{p,N}}^{-1} \\right)" .
 
     <https://w3id.org/promo/library#E_T_cap/expression> a promo:Expression ;
-        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b1 ;
+        promo:hasArguments _:ne1786afeeae44c92ac54991c04cd5be3b1 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#E_1> a promo:Equation ;
@@ -1489,7 +1495,7 @@
         promo:rhsLatex "\\frac{\\partial {U}_{N}}{\\partial {S}_{N}}" .
 
     <https://w3id.org/promo/ontology#E_1/expression> a promo:Expression ;
-        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b2 ;
+        promo:hasArguments _:ne1786afeeae44c92ac54991c04cd5be3b2 ;
         promo:hasOperation promolg:PartialDerivative .
 
     <https://w3id.org/promo/ontology#E_7> a promo:Equation ;
@@ -1506,7 +1512,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_7/expression> a promo:Expression ;
-        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b3 ;
+        promo:hasArguments _:ne1786afeeae44c92ac54991c04cd5be3b3 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#E_8> a promo:Equation ;
@@ -1523,7 +1529,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_8/expression> a promo:Expression ;
-        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b4 ;
+        promo:hasArguments _:ne1786afeeae44c92ac54991c04cd5be3b4 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#V_21> a promo:Variable ;
@@ -2424,29 +2430,29 @@
         promo:name "physical" ;
         promo:parent <https://w3id.org/promo/ontology#domain_universe> .
 
-    _:nff04cae33c1c4f4cbbc8895814b6f390b1 rdf:first <https://w3id.org/promo/library#V_45> ;
-        rdf:rest _:nff04cae33c1c4f4cbbc8895814b6f390b5 .
+    _:ne1786afeeae44c92ac54991c04cd5be3b1 rdf:first <https://w3id.org/promo/library#V_45> ;
+        rdf:rest _:ne1786afeeae44c92ac54991c04cd5be3b5 .
 
-    _:nff04cae33c1c4f4cbbc8895814b6f390b2 rdf:first <https://w3id.org/promo/ontology#V_5> ;
-        rdf:rest _:nff04cae33c1c4f4cbbc8895814b6f390b6 .
+    _:ne1786afeeae44c92ac54991c04cd5be3b2 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:ne1786afeeae44c92ac54991c04cd5be3b6 .
 
-    _:nff04cae33c1c4f4cbbc8895814b6f390b3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:ne1786afeeae44c92ac54991c04cd5be3b3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:nff04cae33c1c4f4cbbc8895814b6f390b4 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:ne1786afeeae44c92ac54991c04cd5be3b4 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:nff04cae33c1c4f4cbbc8895814b6f390b5 rdf:first _:nff04cae33c1c4f4cbbc8895814b6f390b7 ;
+    _:ne1786afeeae44c92ac54991c04cd5be3b5 rdf:first _:ne1786afeeae44c92ac54991c04cd5be3b7 ;
         rdf:rest () .
 
-    _:nff04cae33c1c4f4cbbc8895814b6f390b6 rdf:first <https://w3id.org/promo/ontology#V_7> ;
+    _:ne1786afeeae44c92ac54991c04cd5be3b6 rdf:first <https://w3id.org/promo/ontology#V_7> ;
         rdf:rest () .
 
-    _:nff04cae33c1c4f4cbbc8895814b6f390b7 a promo:Expression ;
-        promo:hasArguments _:nff04cae33c1c4f4cbbc8895814b6f390b8 ;
+    _:ne1786afeeae44c92ac54991c04cd5be3b7 a promo:Expression ;
+        promo:hasArguments _:ne1786afeeae44c92ac54991c04cd5be3b8 ;
         promo:hasOperation promolg:inv .
 
-    _:nff04cae33c1c4f4cbbc8895814b6f390b8 rdf:first <https://w3id.org/promo/library#V_48> ;
+    _:ne1786afeeae44c92ac54991c04cd5be3b8 rdf:first <https://w3id.org/promo/library#V_48> ;
         rdf:rest () .
 }
 
