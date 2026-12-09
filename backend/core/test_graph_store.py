@@ -933,3 +933,38 @@ def test_seed_exact_constants(tmp_path):
     before = set(g)
     store.apply_seed_floor(g, base)
     assert set(g) == before
+
+
+def test_data_artefact_and_pin(tmp_path):
+    """R-DATA-2/11 regression: Data is an artefact type; usesData pins
+    stamp at creation, survive fork, are replaceable via the pins
+    endpoint vocabulary, and — like usesDataSource — do NOT join
+    resolution scope (data artefacts carry values, never var/expr
+    content).  The vocabulary self-declares."""
+    store = RdfStore(tmp_path)
+    store.load()
+    data = "https://example.org/data/zno"
+    # A Data artefact is creatable and typed.
+    store.create_artefact_graph(
+        data, "Data", label="ZnO formation data",
+        uses=[str(store.ONTOLOGY_GRAPH_IRI)])
+    gd = store.dataset.get_context(URIRef(data))
+    assert (URIRef(data), RDF.type, PROMO["Data"]) in gd
+    # A model pins the data artefact at creation.
+    store.create_artefact_graph(
+        MODEL, "Model", uses=[str(store.ONTOLOGY_GRAPH_IRI)],
+        uses_data=[data])
+    g = store.dataset.get_context(URIRef(MODEL))
+    assert str(g.value(URIRef(MODEL), PROMO["usesData"])) == data
+    # NOT a resolution pin: data artefacts carry no var/expr content,
+    # so the scope is unchanged by the pin.
+    scope = [str(i) for i in store.resolution_scope(MODEL)]
+    assert data not in scope
+    assert scope[0] == MODEL
+    # Fork carries the pin.
+    fork = store.fork_graph(MODEL, "https://example.org/model2")
+    gf = store.dataset.get_context(fork)
+    assert str(gf.value(fork, PROMO["usesData"])) == data
+    # Vocabulary self-declares.
+    assert (PROMO["usesData"], RDF.type, RDF.Property) in g
+    assert (PROMO["Data"], RDF.type, RDFS.Class) in gd

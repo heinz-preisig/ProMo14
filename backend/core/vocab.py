@@ -22,7 +22,8 @@ QUDT = Namespace("http://qudt.org/schema/qudt/")
 # artefact graph carries ``<graphIRI> a promo:<Type>`` so the catalogue
 # can classify it.  ``promo:Version`` marks frozen graphs separately.
 ARTEFACT_TYPES = ("Ontology", "Library", "Assignment", "Model", "Glass",
-                  "Species", "Instantiation", "DataSource", "Closure")
+                  "Species", "Instantiation", "DataSource", "Closure",
+                  "Data")
 
 # Convention docs on self-describing vocabulary terms, applied by
 # ``RdfStore.declare_vocabulary`` wherever the term is declared so every
@@ -123,6 +124,19 @@ VOCAB_DOCS = {
         "and equations resolve through it — because closure lines "
         "carry var/expr content.  The behaviour linker draws closure "
         "candidates only from pinned closure lines.",
+    "Data":
+        "Artefact type: a subject-scoped data artefact — where values "
+        "live before they reach a model (R-DATA-2/11, §23).  Ordinary "
+        "named graph, frozen, versioned, pinned like everything else; "
+        "values carry provenance links per R-DATA-3/5/7/8.  Carries "
+        "no var/expr content — hence usesData is NOT a resolution pin.",
+    "usesData":
+        "Artefact pin: the data artefacts this artefact's value "
+        "references resolve into (R-DATA-11 reference+snapshot).  "
+        "Like usesDataSource this is NOT a resolution pin — data "
+        "artefacts carry values, never var/expr content — but joins "
+        "the pin discipline for dependency-closure validation: an "
+        "artefact pins every data artefact its references point into.",
     "inSource":
         "promo:SourceLocation → promo:DataSource: the source this "
         "location points into.",

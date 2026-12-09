@@ -176,6 +176,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
         for term in (PROMO["usesOntology"], PROMO["usesLibrary"],
                      PROMO["usesAssignment"], PROMO["usesSpecies"],
                      PROMO["usesDataSource"], PROMO["usesClosure"],
+                     PROMO["usesData"],
                      PROMO["provenance"], PROMO["inSource"],
                      PROMO["locator"], PROMO["sourceCitation"],
                      PROMO["sourceDOI"], PROMO["sourceType"],
@@ -271,6 +272,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
         uses_species: Optional[List[Union[str, URIRef]]] = None,
         uses_data_source: Optional[List[Union[str, URIRef]]] = None,
         uses_closure: Optional[List[Union[str, URIRef]]] = None,
+        uses_data: Optional[List[Union[str, URIRef]]] = None,
     ) -> URIRef:
         """Create an empty artefact graph with type marker and pins.
 
@@ -287,6 +289,9 @@ class RdfStore(PersistenceMixin, SeedMixin):
         (R-DATA-5).  ``uses_closure`` stamps ``promo:usesClosure`` pins —
         the closure lines the artefact draws empirical closure content
         from (R-DATA-17); unlike data sources this IS a resolution pin.
+        ``uses_data`` stamps ``promo:usesData`` pins — the data
+        artefacts the artefact's value references resolve into
+        (R-DATA-11); like data sources this is NOT a resolution pin.
         Raises ``ValueError`` if the graph already exists
         or the type is unknown.
         """
@@ -323,6 +328,9 @@ class RdfStore(PersistenceMixin, SeedMixin):
                    URIRef(canonical_graph_iri(pin))))
         for pin in uses_closure or []:
             g.add((iri, PROMO["usesClosure"],
+                   URIRef(canonical_graph_iri(pin))))
+        for pin in uses_data or []:
+            g.add((iri, PROMO["usesData"],
                    URIRef(canonical_graph_iri(pin))))
         self.declare_vocabulary(g)
         return iri
@@ -378,7 +386,8 @@ class RdfStore(PersistenceMixin, SeedMixin):
                     and t != PROMO["Version"]):
                 dst.add((new, RDF.type, t))
         for predicate in ("usesOntology", "usesLibrary", "usesAssignment",
-                          "usesSpecies", "usesDataSource", "usesClosure"):
+                          "usesSpecies", "usesDataSource", "usesClosure",
+                          "usesData"):
             for pin in src.objects(source, PROMO[predicate]):
                 dst.add((new, PROMO[predicate], pin))
         # The seed-floor stamp is content-accurate on a fork: the copy
