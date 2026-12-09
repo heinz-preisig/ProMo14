@@ -31,6 +31,8 @@ from .config import get_data_dir
 from .iri import canonical_graph_iri, equation_iri, vocab_iri
 from .persistence import PersistenceMixin
 from .seed import SeedMixin
+from backend.equation.errors import VarError
+
 from .vocab import (
     ARTEFACT_TYPES,
     PROMO,
@@ -187,12 +189,17 @@ class RdfStore(PersistenceMixin, SeedMixin):
                      PROMO["fillPattern"],
                      PROMO["hasSubPlan"], PROMO["occurrencePath"],
                      PROMO["instantiates"], PROMO["overrides"],
-                     PROMO["usesValues"]):
+                     PROMO["usesValues"],
+                     PROMO["tableSurface"], PROMO["tableAxes"],
+                     PROMO["tableValues"], PROMO["interpolationMethod"],
+                     PROMO["differentiabilityOrder"],
+                     PROMO["derivativeSemantics"]):
             if (term, RDF.type, RDF.Property) not in graph:
                 graph.add((term, RDF.type, RDF.Property))
                 added += 1
         for term in ([PROMO["Version"], PROMO["ValueCell"],
-                      PROMO["ValueFill"], PROMO["SourceLocation"]]
+                      PROMO["ValueFill"], PROMO["SourceLocation"],
+                      PROMO["TableSurface"]]
                      + [PROMO[t] for t in ARTEFACT_TYPES]):
             if (term, RDF.type, RDFS.Class) not in graph:
                 graph.add((term, RDF.type, RDFS.Class))
@@ -769,6 +776,77 @@ class RdfStore(PersistenceMixin, SeedMixin):
             if val is not None:
                 out[self._coord_key(elements)] = val.toPython()
         return out
+
+    # ------------------------------------------------------------------
+    # Table surfaces — numeric-table closure content (R-DATA-15/16)
+    # ------------------------------------------------------------------
+
+    def set_table_surface(
+        self,
+        graph: Graph,
+        variable: Union[str, URIRef],
+        axes: List[Dict[str, Any]],
+        values: List[float],
+        method: Union[str, URIRef],
+    ) -> URIRef:
+        """Replace a variable's table surface in ``graph``.
+
+        R-DATA-15: the variable becomes an opaque tabled surface — no
+        defining equation can exist; interpolation is binding/codegen
+        machinery.  ``axes`` is the ordered signature: one dict per
+        axis ``{"variable": <iri>, "units": [7 ints], "grid":
+        [sorted floats]}``; ``values`` is the flat row-major array
+        (len = product of grid lengths); ``method`` is the ontology-
+        seeded interpolation-method instance (R-DATA-16).  One table
+        per variable — the resource is deterministic (sha1 of the
+        variable IRI) and replace semantics apply, like value cells.
+        """
+        var = URIRef(str(variable))
+        sizes = [len(a["grid"]) for a in axes]
+        total = 1
+        for n in sizes:
+            total *= n
+        if len(values) != total:
+            raise VarError(
+                f"table values length {len(values)} != product of "
+                f"axis lengths {total}")
+        for old in list(graph.objects(var, PROMO["tableSurface"])):
+            graph.remove((old, None, None))
+        graph.remove((var, PROMO["tableSurface"], None))
+        digest = hashlib.sha1(f"table|{var}".encode()).hexdigest()[:12]
+        tab = self.mint_iri(graph.identifier, f"table_{digest}")
+        graph.add((tab, RDF.type, PROMO["TableSurface"]))
+        graph.add((var, PROMO["tableSurface"], tab))
+        graph.set((tab, PROMO["tableAxes"], Literal(json.dumps(axes))))
+        graph.set((tab, PROMO["tableValues"],
+                   Literal(json.dumps(list(values)))))
+        graph.set((tab, PROMO["interpolationMethod"],
+                   URIRef(str(method))))
+        return tab
+
+    def table_surface(
+        self,
+        graph: Graph,
+        variable: Union[str, URIRef],
+    ) -> Optional[Dict[str, Any]]:
+        """Read a variable's table surface back as ``{"axes": [...],
+        "values": [...], "method": <iri>}`` — the inverse of
+        ``set_table_surface`` — or ``None`` when the variable is not
+        a tabled surface."""
+        var = URIRef(str(variable))
+        tab = graph.value(var, PROMO["tableSurface"])
+        if tab is None:
+            return None
+        axes = graph.value(tab, PROMO["tableAxes"])
+        values = graph.value(tab, PROMO["tableValues"])
+        method = graph.value(tab, PROMO["interpolationMethod"])
+        return {
+            "iri": str(tab),
+            "axes": json.loads(str(axes)) if axes is not None else [],
+            "values": (json.loads(str(values))
+                       if values is not None else []),
+            "method": str(method) if method is not None else "",
+        }
 
     def add_token(self, graph: Graph, iri: URIRef, label: str, parent: Optional[URIRef] = None, kind: Optional[str] = None) -> URIRef:
         """Add a token type to the graph.

@@ -18,7 +18,8 @@ from rdflib.namespace import RDF, RDFS
 
 from .iri import f_factor_iri
 from .vocab import (
-    PROMO, SEED_CONSTANTS, SEED_EQUATION_CLASSES, SEED_FLOOR,
+    PROMO, SEED_CONSTANTS, SEED_DERIVATIVE_SEMANTICS,
+    SEED_EQUATION_CLASSES, SEED_FLOOR, SEED_INTERPOLATION_METHODS,
     SEED_PROVENANCE_AXES,
 )
 
@@ -392,6 +393,7 @@ class SeedMixin:
         self._seed_basis(g, base)
         self._seed_alignment(g, base)
         self._seed_provenance_axes(g, base)
+        self._seed_interpolation_methods(g, base)
         g.set((g.identifier, PROMO["seedFloor"], Literal(SEED_FLOOR)))
 
     def _seed_provenance_axes(self, g: Graph, base: str) -> None:
@@ -414,6 +416,43 @@ class SeedMixin:
                     continue
                 g.add((iri, RDF.type, cls_iri))
                 g.add((iri, RDFS.label, Literal(label)))
+
+    def _seed_interpolation_methods(self, g: Graph, base: str) -> None:
+        """R-DATA-16: seed the interpolation-method taxonomy — the
+        derivative-semantics value set plus the method instances,
+        each carrying differentiability order + derivative semantics
+        from birth.
+
+        Idempotent by deterministic IRI; the R-DATA-6 pattern: new
+        methods enter only through ontology edits (here), never ad
+        hoc in data graphs, because the method choice is a
+        cross-artefact curation axis."""
+        sem_cls = self.mint_iri(base, "interpclass_derivative_semantics")
+        if (sem_cls, RDF.type, RDFS.Class) not in g:
+            g.add((sem_cls, RDF.type, RDFS.Class))
+            g.add((sem_cls, RDFS.label, Literal("DerivativeSemantics")))
+        for frag, label in SEED_DERIVATIVE_SEMANTICS:
+            iri = self.mint_iri(base, frag)
+            if (iri, RDF.type, sem_cls) in g:
+                continue
+            g.add((iri, RDF.type, sem_cls))
+            g.add((iri, RDFS.label, Literal(label)))
+
+        meth_cls = self.mint_iri(base, "interpclass_method")
+        if (meth_cls, RDF.type, RDFS.Class) not in g:
+            g.add((meth_cls, RDF.type, RDFS.Class))
+            g.add((meth_cls, RDFS.label,
+                   Literal("InterpolationMethod")))
+        for frag, label, order, sem_frag in SEED_INTERPOLATION_METHODS:
+            iri = self.mint_iri(base, frag)
+            if (iri, RDF.type, meth_cls) in g:
+                continue
+            g.add((iri, RDF.type, meth_cls))
+            g.add((iri, RDFS.label, Literal(label)))
+            g.add((iri, PROMO["differentiabilityOrder"],
+                   Literal(order)))
+            g.add((iri, PROMO["derivativeSemantics"],
+                   self.mint_iri(base, sem_frag)))
 
     def _seed_constants(self, g: Graph, base: str) -> None:
         """Add the universal constants (``zero``, ``one``, ``half``).

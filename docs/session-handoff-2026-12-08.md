@@ -81,10 +81,41 @@ discipline.
    curation-lineage predicate yet (smooth→sharp parentage is in doc
    strings only — candidate for a ruling).
 
-4. Next: interpolated-closure binding class (numeric-table side of
-   §26), then the standing queue: constants migration → data-layer
-   machinery → mixture-key derivability → entity-foundation states
-   inversion → conversion-distribution migration → flashlight per
+4. Interpolated-closure binding class — DONE 2026-12-09 (numeric-table
+   side of §26, R-DATA-15/16 first implementation). Ontology-seeded
+   interpolation methods: `interpclass_method` +
+   `interpclass_derivative_semantics` classes; `interp_multilinear`
+   seeded C⁰ with `interpderiv_interpolant_exact`; floor revision
+   2026-12-09. Storage channel: `promo:TableSurface` resource per
+   variable — `tableAxes` (ordered axis signature: argument variable,
+   units, sorted grid, JSON), `tableValues` (flat row-major),
+   `interpolationMethod`; `set_table_surface`/`table_surface` on the
+   store, replace semantics, length-validated. Binding: a tabled
+   surface referenced in equations classifies role/binding `surface`
+   in `builder` — never input, never data. Plan: surfaces render
+   INLINE at each reference site as `promo_interp_multilinear`
+   calls (no Renderer change — the names map carries the call);
+   the grid ships in `model_data.json` under `tables` (language-
+   neutral per §26). Python emitter: `_surftab` loader +
+   `promo_interp_multilinear` runtime helper (corner weights, boundary
+   slab extrapolation — bounds checking stays advisory); julia/matlab
+   refuse honestly (`VarError`). New problem kinds catalogued:
+   `surface-method-unsupported`, `surface-indexed-unsupported`,
+   `surface-argument-unbound`. Regression:
+   `test_interpolated_surface_end_to_end` (store → plan binding →
+   emit → exec — bilinear z = x + 2y reproduced to 1e-12 at interior
+   probes), seed + roundtrip tests in `test_graph_store.py`.
+   691 backend tests green.
+
+   **Spine limits, deferred**: scalar surfaces and scalar arguments
+   only (indexed → vectorized interpolation, first consumer drives);
+   julia/matlab targets; no table-authoring API endpoint yet — tables
+   are written through the store layer (script-driven, like the
+   transcription scripts); the transcription-to-table import path
+   (CoolProp grids etc.) is open. NEXT: the standing queue —
+   constants migration → data-layer machinery → mixture-key
+   derivability → entity-foundation states inversion →
+   conversion-distribution migration → flashlight per
    `cell-01-design-draft.md`.
 
 ## State pointers

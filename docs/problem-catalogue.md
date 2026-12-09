@@ -32,6 +32,9 @@ Emitted today by `backend/instantiate` (`/api/instantiate/model`, `/code`,
 | `bad-fill` | value binding |
 | `fill-conflict` | value binding |
 | `port-coverage` | code plan |
+| `surface-method-unsupported` | code plan |
+| `surface-indexed-unsupported` | code plan |
+| `surface-argument-unbound` | code plan |
 | `port-domain-unresolved` | port typing (§32) |
 | `port-domain-ambiguous` | port typing (§32) |
 | `direction-ambiguous` | port typing (§41) |
@@ -306,6 +309,45 @@ contacts over-cover the slots | slots left unbound`
 - **Remedy.** Check the topology around the port — usually an arc's
   sub-index membership or a port's bound extent changed after values
   or assignments were authored.
+
+### `surface-method-unsupported`
+**Message:** `<var> uses interpolation method <method> — only
+interp_multilinear is implemented`
+
+- **Cause.** The variable's table surface names an ontology-seeded
+  interpolation method (R-DATA-16) the code generators do not yet
+  implement. The surface is dropped from the plan — references render
+  as unbound names.
+- **Remedy.** Rebind the table to `interp_multilinear` (the seeded
+  C⁰ method with interpolant-exact derivatives), or extend the
+  emitter family for the declared method — interpolation methods are
+  ontology content, so new machinery lands as a seeded instance plus
+  its runtime helper, never as expression syntax (R-DATA-15).
+
+### `surface-indexed-unsupported`
+**Message:** `<var> is an indexed tabled surface — vectorized
+interpolation is not yet implemented (scalar surfaces only)`
+
+- **Cause.** A tabled surface carries index structures, but the
+  interpolation machinery currently evaluates scalar arguments only.
+- **Remedy.** Declare the surface scalar — the table's own axes
+  already carry its argument structure. Indexed *arguments* are the
+  vectorized case, deferred until a consumer needs it.
+
+### `surface-argument-unbound`
+**Message:** `<var>: axis arguments not co-instantiated as scalars in
+<entity type>: <names>`
+
+- **Cause.** The table's axis variables (the closure-declared inputs)
+  are not bound in the same entity-type occurrence as the surface
+  reference — the interpolation call cannot name its arguments.
+  Either the input variable is missing from the behaviour, or it is
+  indexed (vectorized arguments are not yet implemented).
+- **Remedy.** Co-instantiate the axis inputs: mark them in the
+  assignment's `instantiated` list (they become parameters), or bind
+  them through equations of the same entity type. The closure-input
+  binding is an ordinary variable binding — the surface adds nothing
+  special beyond requiring co-instantiation.
 
 ### `overdetermined-equation`
 **Message:** `<solve> solve: equation <eq> contributes <n> surplus

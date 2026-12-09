@@ -2773,6 +2773,127 @@ def _seed_assignments(client, ids):
     assert r.status_code == 200, r.text
 
 
+
+def test_interpolated_surface_end_to_end(client, tmp_path, monkeypatch):
+    """R-DATA-15/16 end-to-end: a tabled surface seeded on the store
+    binds as ``surface`` in the plan, ships its grid in
+    ``model_data.json``, and the emitted python evaluates it through
+    ``promo_interp_multilinear`` at the reference site.
+
+    Table: z(x, y) = x + 2y on the unit square (axes x, y grid
+    [0, 1] each; row-major flat [z(0,0), z(0,1), z(1,0), z(1,1)]).
+    Bilinear interpolation reproduces it exactly, so interior probes
+    check the corner-weight machinery to machine precision."""
+    np = pytest.importorskip("numpy")
+    store = graph_store.get_store()
+    ids = _seed_endpoint_model(store)
+    graph = str(store.ONTOLOGY_GRAPH_IRI)
+    g = store.ontology_graph
+
+    # Closure content: two scalar inputs + the opaque surface + a
+    # donor variable whose equation references the surface.
+    def scalar(frag, label, internal_id):
+        iri = URIRef(_var(frag))
+        g.add((iri, RDF.type, PROMO["Variable"]))
+        g.add((iri, RDFS.label, Literal(label)))
+        g.add((iri, PROMO["internalID"], Literal(internal_id)))
+        return str(iri)
+
+    x_in = scalar("x_in", "table input x", "V_7")
+    y_in = scalar("y_in", "table input y", "V_8")
+    sigma = scalar("sig_tab", "tabled surface", "V_9")
+    q = scalar("q_probe", "surface probe", "V_10")
+    e_q = str(URIRef(_eq("probe")))
+    g.add((URIRef(e_q), RDF.type, PROMO["Equation"]))
+    g.add((URIRef(e_q), PROMO["internalID"], Literal("E_4")))
+    g.add((URIRef(e_q), PROMO["incidenceList"],
+           Literal(json.dumps([sigma]))))
+    g.add((URIRef(e_q), PROMO["rhs"], Literal("V_9")))
+    g.add((URIRef(q), PROMO["hasEquation"], URIRef(e_q)))
+
+    method = f"{BASE}#interp_multilinear"
+    store.set_table_surface(
+        g, sigma,
+        axes=[{"variable": x_in, "units": [0] * 7, "grid": [0.0, 1.0]},
+              {"variable": y_in, "units": [0] * 7, "grid": [0.0, 1.0]}],
+        values=[0.0, 2.0, 1.0, 3.0],          # z = x + 2y, x outer
+        method=method)
+
+    # round-trip the storage channel
+    tab = store.table_surface(g, sigma)
+    assert tab is not None
+    assert [a["grid"] for a in tab["axes"]] == [[0.0, 1.0], [0.0, 1.0]]
+    assert tab["values"] == [0.0, 2.0, 1.0, 3.0]
+    assert tab["method"] == method
+
+    # assignments: capacity gains the probe equation and the two
+    # closure inputs as instantiated parameters; q rides the §21
+    # outputs channel so the emitted module exposes it.
+    r = client.put("/api/behaviour/assignment", json={
+        "entity_type": _et("lumped_capacity"),
+        "sequence": [ids["e_bal"], ids["e_prop"], e_q],
+        "base_equation": ids["e_bal"],
+        "ports": [ids["j"]],
+        "outputs": [ids["p"], q],
+        "instantiated": [x_in, y_in],
+    })
+    assert r.status_code == 200, r.text
+    r = client.put("/api/behaviour/assignment", json={
+        "entity_type": _et("diffusion_transport"),
+        "sequence": [ids["e_flow"]],
+        "instantiated": [ids["k"]],
+        "ports": [ids["pin"]],
+        "outputs": [ids["j"]],
+    })
+    assert r.status_code == 200, r.text
+
+    # -- plan level: the surface binding class -----------------------
+    r = client.get("/api/instantiate/model",
+                   params={"graph": graph, "vars": graph})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    cap = {e["entity_type"]: e
+           for e in body["entity_types"]}[_et("lumped_capacity")]
+    cap_vars = {v["var"]: v for v in cap["variables"]}
+    assert cap_vars[sigma]["binding"] == "surface"
+    assert cap_vars[sigma]["role"] == "surface"
+    assert cap_vars[x_in]["binding"] == "parameter"
+    assert not [p for p in body["problems"]
+                if p["kind"].startswith("surface-")]
+
+    # -- emit level: helper, constant, data-file section -------------
+    r = client.get("/api/instantiate/code",
+                   params={"graph": graph, "vars": graph,
+                           "target": "python"})
+    assert r.status_code == 200, r.text
+    src = r.json()["source"]
+    assert "def promo_interp_multilinear(table, *args):" in src
+    assert "_surftab(\"_promo_tab_var_sig_tab_" in src
+    assert "promo_interp_multilinear(_promo_tab_var_sig_tab_" in src
+    r = client.get("/api/instantiate/code",
+                   params={"graph": graph, "vars": graph,
+                           "target": "data"})
+    data = json.loads(r.json()["source"])
+    tname = next(iter(data["tables"]))
+    assert data["tables"][tname]["axes"] == [[0.0, 1.0], [0.0, 1.0]]
+    assert data["tables"][tname]["values"] == [0.0, 2.0, 1.0, 3.0]
+    assert data["tables"][tname]["method"] == "interp_multilinear"
+
+    # -- execution: interior probes reproduce z = x + 2y exactly -----
+    (tmp_path / "model_data.json").write_text(r.json()["source"])
+    monkeypatch.chdir(tmp_path)
+    mod = {}
+    exec(src, mod)
+    par = {"V_5": 0.1, "V_7": 0.5, "V_8": 0.5,
+           "ic0_V_1": np.array([1.0, 0.0])}
+    y0 = mod["initial"](par)
+    out = mod["outputs"](0.0, y0, par)
+    np.testing.assert_allclose(out["V_10"], 0.5 + 2 * 0.5, atol=1e-12)
+    par["V_7"], par["V_8"] = 0.25, 0.75
+    out = mod["outputs"](0.0, y0, par)
+    np.testing.assert_allclose(out["V_10"], 0.25 + 2 * 0.75, atol=1e-12)
+
+
 def test_code_endpoint(client):
     """GET /api/instantiate/code emits the derivative function for
     the seeded model — python and julia."""

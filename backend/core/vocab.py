@@ -152,6 +152,40 @@ VOCAB_DOCS = {
         "On a record or location: ontology-seeded instance "
         "(Measured, Fitted, FittedHighUncertainty, Reviewed, Derived) "
         "qualifying parameter epistemics (R-DATA-6).",
+    "TableSurface":
+        "A numeric table binding one opaque-surface variable "
+        "(R-DATA-15): the grid axes (ordered, JSON) and values "
+        "(flat row-major JSON) plus the ontology-seeded interpolation "
+        "method.  Interpolation is binding/codegen machinery — the "
+        "parser is never extended for data interpolation; equations "
+        "reference the surface variable like any other quantity.",
+    "tableSurface":
+        "Variable → promo:TableSurface: marks the variable as an "
+        "opaque tabled surface (R-DATA-15) — it has no defining "
+        "equation and none can exist; its value is the interpolant "
+        "of its table at the axis arguments.",
+    "tableAxes":
+        "On a promo:TableSurface: JSON ordered list of axis objects "
+        "{variable, units, grid} — the argument variables in "
+        "signature order, their units vectors, and the sorted grid "
+        "coordinates.  Axis order defines the row-major layout of "
+        "promo:tableValues.",
+    "tableValues":
+        "On a promo:TableSurface: JSON flat row-major array of grid "
+        "values, len = product of axis lengths.",
+    "interpolationMethod":
+        "On a promo:TableSurface: the ontology-seeded interpolation "
+        "method instance (R-DATA-16) — per-table curation metadata, "
+        "case-dependent by design.",
+    "differentiabilityOrder":
+        "On an interpolation-method instance: integer — the "
+        "continuity class the interpolant guarantees (0 = C0, "
+        "2 = C2, …).  Declared from birth (R-DATA-16).",
+    "derivativeSemantics":
+        "On an interpolation-method instance: ontology-seeded "
+        "instance — interpolant-exact (the interpolant's own "
+        "derivative, exact-within-the-fit) vs estimator-noise-model "
+        "(identification-flavoured, provenance-bearing) (R-DATA-16).",
 }
 
 # Universal constants seeded into every ontology (ADR-008): pre-bound
@@ -173,8 +207,25 @@ SEED_CONSTANTS = (
 # migratable seed sequence (``apply_seed_floor``) has run against.
 # Bump when any ``_seed_*`` step's content changes so the catalogue can
 # flag draft ontology forks that predate the current floor.
-SEED_FLOOR = "2026-12-03"
+SEED_FLOOR = "2026-12-09"
 
+
+# R-DATA-16 interpolation-method taxonomy: ontology-seeded instances
+# carrying differentiability order + derivative semantics from birth.
+# The derivative-semantics axis is a plain value set; method instances
+# annotate onto it.  (method frag, label, diff order, semantics frag)
+SEED_DERIVATIVE_SEMANTICS = (
+    ("interpderiv_interpolant_exact", "interpolant exact"),
+    ("interpderiv_estimator_noise_model", "estimator with noise model"),
+)
+SEED_INTERPOLATION_METHODS = (
+    # multilinear: C0 continuous on rectangular grids; piecewise-
+    # constant interpolant-exact partials (discontinuous at cell
+    # boundaries — the honest floor, curated smoothness is a
+    # higher-order method's job).
+    ("interp_multilinear", "multilinear", 0,
+     "interpderiv_interpolant_exact"),
+)
 
 # R-DATA-6 provenance query axes: ontology-seeded instances, extension
 # only through ontology edits.  (axis class fragment, class label,

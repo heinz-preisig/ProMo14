@@ -119,6 +119,44 @@ class _Python(Dialect):
             out += ["", "def _ictab(n):",
                     "    e = _DATA['ics'][n]",
                     "    return np.array(e['flat']).reshape(e['dims'])"]
+        if "tables" in kinds:
+            # R-DATA-15 opaque tabled surfaces: the grid ships in
+            # model_data.json; interpolation is runtime machinery
+            # (the parser is never extended — §26).  Multilinear:
+            # C0, corner-weighted; out-of-hull coordinates linearly
+            # extrapolate the boundary slab — the applicability
+            # bounds check is an advisory diagnostic, not a clamp.
+            out += [
+                "", "def _surftab(n):",
+                "    e = _DATA['tables'][n]",
+                "    axes = tuple(np.array(a) for a in e['axes'])",
+                "    dims = [len(a) for a in axes]",
+                "    return (axes, np.array(e['values'])"
+                ".reshape(dims))",
+                "",
+                "def promo_interp_multilinear(table, *args):",
+                "    axes, values = table",
+                "    idx = []",
+                "    frac = []",
+                "    for grid, x in zip(axes, args):",
+                "        i = np.clip(np.searchsorted(grid, x) - 1,",
+                "                    0, len(grid) - 2)",
+                "        x0 = grid[i]",
+                "        x1 = grid[i + 1]",
+                "        idx.append((i, i + 1))",
+                "        frac.append((x - x0) / (x1 - x0)"
+                " if x1 != x0 else 0.0)",
+                "    total = 0.0",
+                "    for corner in range(2 ** len(axes)):",
+                "        w = 1.0",
+                "        key = []",
+                "        for d in range(len(axes)):",
+                "            hi = (corner >> d) & 1",
+                "            key.append(idx[d][hi])",
+                "            w = w * (frac[d] if hi else 1.0 - frac[d])",
+                "        total = total + w * values[tuple(key)]",
+                "    return total",
+            ]
         out.append("")
         return out
 
@@ -126,6 +164,11 @@ class _Python(Dialect):
         nm = mx.name or inst_name(mx.instance)
         return '%s = _mx("%s")  # F over [%d x %d]' % (
             nm, nm, len(mx.rows), len(mx.cols))
+
+    def surface_table(self, t, space: CompileSpace) -> str:
+        dims = "x".join(str(len(a)) for a in t["axes"])
+        return '%s = _surftab("%s")  # surface over [%s]' % (
+            t["name"], t["name"], dims)
 
     def fn_open(self, cp: CodePlan) -> List[str]:
         total = sum(s.size for s in cp.states)

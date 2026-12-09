@@ -863,6 +863,17 @@ def _vars_collect(store, vars_graph: Optional[str]):
                 equation_class=eq.get("equation_class"),
                 network=eq.get("network") or v.network,
             )
+    # R-DATA-15 opaque tabled surfaces: the table triples live on the
+    # variable's home artefact graph (a pinned closure line), so scan
+    # the dataset like the canonical RHS trees below rather than the
+    # merged-context variable view.
+    for iri in list(variables):
+        var_node = URIRef(iri)
+        for g in store.dataset.graphs():
+            tab = store.table_surface(g, var_node)
+            if tab is not None:
+                variables[iri].table = tab
+                break
     indices: Dict[str, IndexInfo] = {}
     for iri, idx in ctx.indices().items():
         indices[iri] = IndexInfo(

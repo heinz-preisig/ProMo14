@@ -354,6 +354,14 @@ class Dialect:
     #: Only meaningful where tasks actually parallelise (Julia).
     level_tasks = False
 
+    def surface_table(self, t: Dict[str, Any],
+                      space: CompileSpace) -> str:
+        """Module-level assignment binding a surface table constant —
+        the grid ships in ``model_data.json``; the emitted identifier
+        loads it through the dialect's ``_surftab`` helper."""
+        raise VarError(
+            "surface tables are not yet implemented for " + self.target)
+
     def render_rhs(self, block: PlanBlock, space: CompileSpace,
                    names: Dict[str, str]) -> str:
         """Parse → check → render one block's RHS, with the entity
@@ -628,6 +636,11 @@ def emit_plan(cp: CodePlan, space: CompileSpace, d: Dialect) -> str:
     if cp.matrices:
         out.append("")
 
+    for t in cp.tables:
+        out.append(d.surface_table(t, space))
+    if cp.tables:
+        out.append("")
+
     # §22: the referenced-model registry the plan was built from —
     # per-occurrence segment markers inside the body refer to these.
     for occ in cp.occurrences:
@@ -855,6 +868,8 @@ def data_kinds(cp: CodePlan) -> set:
     if any(s.ic_source == "cells" and s.ic_values is not None
            for s in cp.states):
         kinds.add("ics")
+    if cp.tables:
+        kinds.add("tables")
     return kinds
 
 
@@ -863,7 +878,15 @@ def emit_data(cp: CodePlan, space: CompileSpace) -> str:
     the data/code split: incidence matrices plus the value and IC
     tables, keyed by the emitted identifiers the generated code
     references (``_mx``/``_tab``/``_ictab``)."""
-    out: Dict[str, Any] = {"matrices": {}, "values": {}, "ics": {}}
+    out: Dict[str, Any] = {"matrices": {}, "values": {}, "ics": {},
+                           "tables": {}}
+    for t in cp.tables:
+        # R-DATA-15 opaque surface grids — axes in signature order,
+        # values flat row-major; the runtime helper reshapes.
+        out["tables"][t["name"]] = {
+            "axes": t["axes"], "values": t["values"],
+            "method": t.get("method", "").rsplit("#", 1)[-1],
+        }
     for mx in cp.matrices:
         nm = mx.name or inst_name(mx.instance)
         i = [r for r, _, _ in mx.entries]

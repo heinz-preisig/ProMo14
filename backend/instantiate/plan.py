@@ -26,6 +26,7 @@ in schedule order.  The plan itself is inspectable and serialisable
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections import Counter
 from dataclasses import dataclass, field
@@ -227,6 +228,11 @@ class CodePlan:
     #: overrides}`` — the keys emitters group blocks by when
     #: emitting call-style per-artefact functions.
     occurrences: List[Dict[str, Any]] = field(default_factory=list)
+    #: R-DATA-15 surface tables shipping in the export bundle:
+    #: ``{name, var, axes, values, method, occurrence}`` — the
+    #: emitter splices them as module-level constants and the
+    #: method-family runtime helper.
+    tables: List[Dict[str, Any]] = field(default_factory=list)
 
 
 def name_map(cp: "CodePlan", occurrence: str,
@@ -344,6 +350,88 @@ def plan(report: Instantiation, sched: Schedule,
     for (o, et, var), vb in bindings.items():
         names.setdefault(o, {}).setdefault(et, {})[var] = emit_name(vb)
     out.names = names
+
+    # -- surface bindings (R-DATA-15) ---------------------------------------
+    # A tabled surface has no storage slot — it renders INLINE at each
+    # reference site as the interpolation call, the table shipping as
+    # a module-level constant in the export bundle.  The axis
+    # arguments are the closure-declared input variables, resolved in
+    # the same (occurrence, entity type) context; nested surfaces
+    # (an axis argument itself tabled) expand by fixpoint — the
+    # reference graph is acyclic because a table cannot reference
+    # itself.
+    surface_specs: List[Dict[str, Any]] = []
+    for (o, et, var), vb in sorted(bindings.items()):
+        if vb.binding != "surface" or not vb.table:
+            continue
+        method = vb.table.get("method", "")
+        if not method.endswith("interp_multilinear"):
+            report.problems.append(Problem(
+                kind="surface-method-unsupported",
+                message=f"{var.rsplit('#', 1)[-1]} uses interpolation "
+                        f"method {method.rsplit('#', 1)[-1]} — only "
+                        f"interp_multilinear is implemented",
+                var=var, entity_type=et))
+            continue
+        if vb.indices:
+            report.problems.append(Problem(
+                kind="surface-indexed-unsupported",
+                message=f"{var.rsplit('#', 1)[-1]} is an indexed "
+                        f"tabled surface — vectorized interpolation "
+                        f"is not yet implemented (scalar surfaces only)",
+                var=var, entity_type=et))
+            continue
+        digest = hashlib.sha1(var.encode()).hexdigest()[:8]
+        frag = re.sub(r"[^A-Za-z0-9_]", "_", var.rsplit("#", 1)[-1])
+        tname = f"_promo_tab_{frag}_{digest}"
+        axis_vars = [ax.get("variable", "")
+                     for ax in vb.table.get("axes") or []]
+        missing = []
+        indexed = []
+        for av in axis_vars:
+            avb = bindings.get((o, et, av))
+            if avb is None:
+                missing.append(av.rsplit("#", 1)[-1])
+            elif avb.indices and avb.binding != "surface":
+                indexed.append(av.rsplit("#", 1)[-1])
+        if missing or indexed:
+            report.problems.append(Problem(
+                kind="surface-argument-unbound",
+                message=f"{var.rsplit('#', 1)[-1]}: axis arguments "
+                        f"not co-instantiated as scalars in "
+                        f"{et.rsplit('#', 1)[-1]}: "
+                        f"{', '.join(missing + indexed)}",
+                var=var, entity_type=et))
+            continue
+        out.tables.append({
+            "name": tname,
+            "var": var,
+            "axes": [list(ax.get("grid") or [])
+                     for ax in vb.table.get("axes") or []],
+            "values": list(vb.table.get("values") or []),
+            "method": method,
+            "occurrence": o,
+        })
+        surface_specs.append({
+            "occ": o, "et": et, "var": var,
+            "tname": tname, "axis_vars": axis_vars,
+        })
+    # Inline substitution, iterated: nested surfaces (an axis argument
+    # itself tabled) expand inside-out because each pass rebuilds the
+    # calls from the current names map.  Acyclic by construction — a
+    # table cannot reference itself — so the passes terminate.
+    for _pass in range(len(surface_specs) + 1):
+        changed = False
+        for spec in surface_specs:
+            o, et = spec["occ"], spec["et"]
+            args = [names[o][et].get(av, av) for av in spec["axis_vars"]]
+            call = (f"promo_interp_multilinear({spec['tname']}, "
+                    f"{', '.join(args)})")
+            if names[o][et].get(spec["var"]) != call:
+                names[o][et][spec["var"]] = call
+                changed = True
+        if not changed:
+            break
 
     # -- states -------------------------------------------------------------
     offset = 0

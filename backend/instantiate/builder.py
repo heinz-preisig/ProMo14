@@ -49,7 +49,7 @@ problems, never silently dropped.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from backend.equation.compile_space import BOUND_KINDS
 
@@ -94,6 +94,11 @@ class VarInfo:
     #: an explicit flag; ``port_variable`` remains the override for
     #: non-flow exports.
     flow: bool = False
+    #: R-DATA-15 opaque tabled surface: ``{"axes": [...], "values":
+    #: [...], "method": <iri>}`` or None.  A tabled variable has no
+    #: defining equation; its value is the interpolant at the axis
+    #: arguments, evaluated inside derivative() at the use site.
+    table: Optional[Dict[str, Any]] = None
 
     @property
     def exportable(self) -> bool:
@@ -167,6 +172,9 @@ class VarBinding:
     #: (``""`` = host artefact).  Two occurrences of one submodel
     #: yield two bindings of the same var IRI.
     occurrence: str = ""
+    #: R-DATA-15 surface bindings: the table payload (axes/values/
+    #: method) the emitter splices into the export bundle.
+    table: Optional[Dict[str, Any]] = None
 
 
 @dataclass
@@ -736,6 +744,11 @@ def build(nodes: Dict[str, NodeInfo],
                 role = "parameter"
             elif v_iri in defined:
                 role = "defined"
+            elif var.table is not None:
+                # R-DATA-15 opaque tabled surface — no defining
+                # equation can exist; the value is the interpolant,
+                # computed inside derivative() at the use site.
+                role = "surface"
             elif var.var_class in BOUND_KINDS:
                 role = "parameter"
             else:
@@ -772,6 +785,8 @@ def build(nodes: Dict[str, NodeInfo],
                 binding = "alignment"
             elif var.value is not None:
                 binding = "constant"
+            elif var.table is not None and role == "surface":
+                binding = "surface"
             elif role == "parameter":
                 binding = "parameter"
             elif role == "port":
@@ -835,6 +850,7 @@ def build(nodes: Dict[str, NodeInfo],
                 matrix=arc_idx if binding == "incidence" else None,
                 value=var.value if binding == "constant" else None,
                 occurrence=occ,
+                table=(var.table if binding == "surface" else None),
             ))
 
         # -- t0 layer ----------------------------------------------------------

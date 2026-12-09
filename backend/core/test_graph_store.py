@@ -797,3 +797,73 @@ def test_seed_provenance_axes(tmp_path):
     before = len(g)
     store.apply_seed_floor(g, base)
     assert len(g) == before
+
+
+def test_seed_interpolation_methods(tmp_path):
+    """R-DATA-16 regression: interpolation methods are ontology-seeded
+    instances carrying differentiability order + derivative semantics
+    — multilinear is C0 with interpolant-exact derivatives; the
+    derivative-semantics instances seed under their own class.
+    Idempotent re-seed."""
+    store = RdfStore(tmp_path)
+    store.load()
+    g = store.ontology_graph
+    base = str(store.ONTOLOGY_GRAPH_IRI)
+
+    ml = store.mint_iri(base, "interp_multilinear")
+    cls = store.mint_iri(base, "interpclass_method")
+    assert (cls, RDF.type, RDFS.Class) in g
+    assert (ml, RDF.type, cls) in g
+    assert g.value(ml, PROMO["differentiabilityOrder"]).toPython() == 0
+    sem = g.value(ml, PROMO["derivativeSemantics"])
+    assert sem == store.mint_iri(base, "interpderiv_interpolant_exact")
+    semcls = store.mint_iri(base, "interpclass_derivative_semantics")
+    assert (semcls, RDF.type, RDFS.Class) in g
+    assert (sem, RDF.type, semcls) in g
+    noise = store.mint_iri(base, "interpderiv_estimator_noise_model")
+    assert (noise, RDF.type, semcls) in g
+
+    # Vocabulary self-declares on the ontology graph.
+    assert (PROMO["TableSurface"], RDF.type, RDFS.Class) in g
+    for prop in ("tableSurface", "tableAxes", "tableValues",
+                 "interpolationMethod", "differentiabilityOrder",
+                 "derivativeSemantics"):
+        assert (PROMO[prop], RDF.type, RDF.Property) in g, prop
+
+    # Idempotent: re-applying the floor changes nothing.
+    before = len(g)
+    store.apply_seed_floor(g, base)
+    assert len(g) == before
+
+
+def test_table_surface_roundtrip(tmp_path):
+    """R-DATA-15 storage channel: set_table_surface validates the
+    flat length against the axis product, round-trips axes/values/
+    method, and re-sets replace (one table per variable)."""
+    store = RdfStore(tmp_path)
+    store.load()
+    g = store.ontology_graph
+    var = store.mint_iri(str(store.ONTOLOGY_GRAPH_IRI), "var_surf")
+    method = store.mint_iri(str(store.ONTOLOGY_GRAPH_IRI),
+                            "interp_multilinear")
+    axes = [{"variable": "https://example.org/x",
+             "units": [0] * 7, "grid": [0.0, 1.0, 2.0]},
+            {"variable": "https://example.org/y",
+             "units": [0] * 7, "grid": [0.0, 1.0]}]
+    values = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
+    store.set_table_surface(g, var, axes, values, method)
+    tab = store.table_surface(g, var)
+    assert tab is not None
+    assert [a["grid"] for a in tab["axes"]] == \
+        [[0.0, 1.0, 2.0], [0.0, 1.0]]
+    assert tab["values"] == values
+    assert tab["method"] == str(method)
+    assert tab["values"] == values
+    # Replace semantics: one table resource per variable.
+    store.set_table_surface(g, var, axes, values, method)
+    tabs = list(g.objects(var, PROMO["tableSurface"]))
+    assert len(tabs) == 1
+    # Length mismatch refuses.
+    import pytest
+    with pytest.raises(Exception):
+        store.set_table_surface(g, var, axes, values[:-1], method)
