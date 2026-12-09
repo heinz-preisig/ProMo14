@@ -380,6 +380,7 @@ class SeedMixin:
         stamp refresh.
         """
         self._seed_constants(g, base)
+        self._seed_exact_constants(g, base)
         self._seed_scale_regimes(g, base)
         self._seed_transport_mechanisms(g, base)
         self._seed_arc_sub_indices(g, base)
@@ -484,6 +485,135 @@ class SeedMixin:
             if units is not None:
                 rec["units"] = units
             self.add_variable_dict(g, rec)
+
+    def _seed_exact_constants(self, g: Graph, base: str) -> None:
+        """R-DATA-10: the SI-2019 exact foundation + exact-derived
+        constants.
+
+        Foundation layer (``const_e``/``const_Avo``/``const_Boltz``) —
+        exact by BIPM definition, literals citing the defining
+        authority.  Derived layer (``const_F``/``const_R``) — value-
+        free: the derivation IS the content, an ``initialise``-class
+        equation per constant, so the number only ever exists as a
+        computed result and the write-path units check is the
+        exactness proof.  Minimal foundation set — further base
+        constants enter when a derivation needs them.
+
+        Floor semantics: values, units, equations and classifications
+        are rewritten exactly on re-seed — definitional content never
+        drifts.  Labels carry the legacy curation names
+        (``Avo``/``Boltz``/``R``/``const_F``) so expression spelling
+        is continuous across the library eviction; internalIDs are the
+        deterministic frags.
+        """
+        domain = self.mint_iri(base, "domain_physical")
+        classifications = {}
+        for axis, term in (
+            ("axis_determination_physical",
+             "term_determination_constant"),
+            ("axis_function_physical", "term_function_parameter"),
+        ):
+            term_iri = self.mint_iri(base, term)
+            if (term_iri, None, None) in g:
+                classifications[str(self.mint_iri(base, axis))] = \
+                    str(term_iri)
+
+        si2019 = ("SI-2019 exact defining constant (BIPM, 9th edition "
+                  "of the SI) — exact by definition, not measured; "
+                  "ontology content per R-DATA-10, never data.")
+        foundation = (
+            ("const_e", "const_e", "1.602176634e-19",
+             [1, 0, 0, 0, 0, 1, 0, 0], "{e}^{0}",
+             "elementary charge in C = A·s.  " + si2019),
+            ("const_Avo", "Avo", "6.02214076e23",
+             [0, 0, -1, 0, 0, 0, 0, 0], "N^A",
+             "Avogadro constant in 1/mol.  " + si2019),
+            ("const_Boltz", "Boltz", "1.380649e-23",
+             [-2, 2, 0, 1, -1, 0, 0, 0], "k_B",
+             "Boltzmann constant in J/K.  " + si2019),
+        )
+        frags = {}
+        for frag, label, value, units, latex, doc in foundation:
+            iri = self.mint_iri(base, frag)
+            frags[frag] = iri
+            self.add_variable_dict(g, {
+                "iri": str(iri),
+                "label": label,
+                "network": "physical",
+                "domain_iri": str(domain),
+                "internal_id": frag,
+                "units": units,
+                "port_variable": False,
+                "classifications": classifications,
+                "aliases": {"latex": latex, "global_ID": str(iri)},
+                "value": value,
+                "doc": doc,
+            })
+            # Floor enforcement: the definitional content is exact.
+            g.set((iri, PROMO["value"], Literal(value)))
+            g.set((iri, PROMO["unitVector"],
+                   Literal(json.dumps(units))))
+
+        derived_doc = ("exact-derived constant — the derivation is "
+                       "the content (R-DATA-10): no stored value, an "
+                       "initialise-class equation computes it once "
+                       "from the SI-2019 foundation.  The write-path "
+                       "units check is the exactness proof.")
+        iclass = str(self.mint_iri(base, "eqclass_initialise"))
+        derived = (
+            # The rhs is spelled in the canonical steady-state form —
+            # variable labels, exactly as ``_migrate_canonical_rhs``
+            # re-renders it — so the load migration is a no-op and the
+            # floor is idempotent.  No equation internalID either:
+            # numeric E_N ids are dataset-wide documentation numbers
+            # minted once by ``_migrate_equation_ids``; the floor must
+            # never fight that migration.
+            ("const_F", "const_F", [1, 0, -1, 0, 0, 1, 0, 0], "F",
+             "( Avo * const_e )",
+             ["const_Avo", "const_e"],
+             "Faraday constant F = N_A·e in C/mol.  " + derived_doc),
+            ("const_R", "R", [-2, 2, -1, 1, -1, 0, 0, 0], "R",
+             "( Avo * Boltz )",
+             ["const_Avo", "const_Boltz"],
+             "gas constant R = N_A·k_B in J/(mol·K).  " + derived_doc),
+        )
+        for frag, label, units, latex, rhs, inputs, doc in derived:
+            iri = self.mint_iri(base, frag)
+            frags[frag] = iri
+            eq_iri = self.mint_iri(base, f"eq_{frag}")
+            # Sorted like ``_migrate_canonical_rhs``'s rewrite — same
+            # convergence argument as the rhs spelling.
+            incidence = sorted(str(frags[i]) for i in inputs)
+            self.add_variable_dict(g, {
+                "iri": str(iri),
+                "label": label,
+                "network": "physical",
+                "domain_iri": str(domain),
+                "internal_id": frag,
+                "units": units,
+                "port_variable": False,
+                "classifications": classifications,
+                "aliases": {"latex": latex, "global_ID": str(iri)},
+                "doc": doc,
+                "equations": {"eq": {
+                    "iri": str(eq_iri),
+                    "rhs": rhs,
+                    "equation_class": iclass,
+                    "incidence_list": incidence,
+                    "network": "physical",
+                    "doc": doc,
+                }},
+            })
+            # No value ever — eviction of a hand-typed one is the
+            # floor doing its job.
+            g.remove((iri, PROMO["value"], None))
+            g.set((iri, PROMO["unitVector"],
+                   Literal(json.dumps(units))))
+            # Floor enforcement of the derivation itself.
+            g.set((eq_iri, PROMO["rhs"], Literal(rhs)))
+            g.set((eq_iri, PROMO["equationClass"], URIRef(iclass)))
+            g.set((eq_iri, PROMO["incidenceList"],
+                   Literal(json.dumps(incidence))))
 
     def _seed_equation_classes(self, g: Graph, base: str) -> None:
         """Add the top-level equation-class hierarchy.

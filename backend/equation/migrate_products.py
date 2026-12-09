@@ -215,6 +215,18 @@ def _transform(
             # already-migrated ``reduceSum( ( a * b ), i )`` text
             return IndexPreservingProduct(left, right), lc or rc
         if not shared or len(shared) != 1:
+            if (shared is not None and not shared
+                    and (not l_idx or not r_idx)):
+                # A scalar operand makes the product unambiguous: no
+                # shared index means the contraction is vacuous and
+                # legacy reduce ≡ index-preserving — scalar×scalar,
+                # scalar×indexed alike.  (Disjoint non-empty index
+                # sets stay anomalous: never checkable, intent
+                # unknowable.)  Textually invisible — legacy and §40
+                # spelling coincide for scalars — so the change flag
+                # propagates from the children only; otherwise every
+                # load would dirty the store with nothing to write.
+                return IndexPreservingProduct(left, right), lc or rc
             raise MigrationAnomaly(
                 "legacy `a * b` operands share %s indices — cannot "
                 "determine the contracted index" % (
@@ -356,6 +368,12 @@ def rewrite_canonical(
             l_idx & r_idx
             if l_idx is not None and r_idx is not None else None)
         if not shared or len(shared) != 1:
+            if (shared is not None and not shared
+                    and (not l_idx or not r_idx)):
+                # Scalar-operand reduce products are vacuous
+                # contractions — see the literal path.
+                return Expression(
+                    INDEX_PRESERVING_PRODUCT, (left, right)), True
             raise MigrationAnomaly(
                 "stored ReduceProduct operands share %s indices — "
                 "cannot determine the contracted index" % (

@@ -152,3 +152,66 @@ def test_reduce_product_rdf_round_trip_is_readable():
     migrated, touched = rewrite_canonical(arg, space)
     assert touched
     assert to_source(migrated, space) == "reduceSum( ( rho * v ), N )"
+
+
+def _scalar_space():
+    """Space with scalar variables for the vacuous-contraction ruling."""
+    n_idx = Index(iri=N, label="species", network="thermo",
+                  aliases={"internal_code": "N"})
+    s_idx = Index(iri=S, label="reaction", network="thermo",
+                  aliases={"internal_code": "S"})
+    variables = {
+        "http://promo.example/var/cp": Variable(
+            iri="http://promo.example/var/cp", label="cp",
+            network="thermo", type="parameter", index_structures=[]),
+        "http://promo.example/var/alpha": Variable(
+            iri="http://promo.example/var/alpha", label="alpha",
+            network="thermo", type="parameter", index_structures=[]),
+        "http://promo.example/var/rho": Variable(
+            iri="http://promo.example/var/rho", label="rho",
+            network="thermo", type="state", index_structures=[N]),
+        "http://promo.example/var/flux": Variable(
+            iri="http://promo.example/var/flux", label="flux",
+            network="thermo", type="state", index_structures=[S]),
+    }
+    return CompileSpace(
+        variables, {N: n_idx, S: s_idx},
+        variable_definition_network="thermo",
+        expression_definition_network="thermo")
+
+
+def test_literal_scalar_scalar_product_is_not_a_reduce():
+    """A scalar operand makes the legacy contraction vacuous: no
+    shared index means reduce ≡ index-preserving — the migration
+    must neither raise nor wrap in reduceSum.  Textually invisible,
+    so the change flag stays False."""
+    source, changed = rewrite_literal("cp * alpha", _scalar_space())
+    assert source == "cp * alpha"
+    assert not changed
+
+
+def test_literal_scalar_indexed_product_is_not_a_reduce():
+    source, changed = rewrite_literal("cp * rho", _scalar_space())
+    assert source == "cp * rho"
+    assert not changed
+
+
+def test_literal_disjoint_indexed_operands_still_raise():
+    """rho[N] * flux[S] share no index but both are indexed — never
+    checkable, intent unknowable: stays an anomaly."""
+    with pytest.raises(MigrationAnomaly):
+        rewrite_literal("rho * flux", _scalar_space())
+
+
+def test_rewrite_canonical_scalar_reduce_product_is_vacuous():
+    tree = Expression(
+        REDUCE_PRODUCT,
+        (VariableReference("http://promo.example/var/cp"),
+         VariableReference("http://promo.example/var/rho")))
+    arg, touched = rewrite_canonical(tree, _scalar_space())
+    assert touched
+    assert arg == Expression(
+        INDEX_PRESERVING_PRODUCT,
+        (VariableReference("http://promo.example/var/cp"),
+         VariableReference("http://promo.example/var/rho")))
+    assert to_source(arg, _scalar_space()) == "( cp * rho )"

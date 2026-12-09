@@ -867,3 +867,69 @@ def test_table_surface_roundtrip(tmp_path):
     import pytest
     with pytest.raises(Exception):
         store.set_table_surface(g, var, axes, values[:-1], method)
+
+
+def test_seed_exact_constants(tmp_path):
+    """R-DATA-10 regression: the SI-2019 exact foundation seeds with
+    literal values; the exact-derived constants (const_F, R) are
+    value-free — an initialise-class equation IS the content, and the
+    compile-checked units of the derivation match the declared units
+    (the write-path units check is the exactness proof).  Re-seed is
+    idempotent: the floor must not fight the load migrations (numeric
+    E_N ids, canonical label-spelled rhs)."""
+    import json as _json
+    from backend.ontology.rdf_context import RdfContext
+    from backend.equation.compile_space import CompileSpace
+    from backend.equation.checker import check
+    from backend.equation.parser import parse
+    from backend.equation.syntax import Var
+
+    store = RdfStore(tmp_path)
+    store.load()
+    g = store.ontology_graph
+    base = str(store.ONTOLOGY_GRAPH_IRI)
+
+    foundation = {
+        "const_e": ("1.602176634e-19", [1, 0, 0, 0, 0, 1, 0, 0]),
+        "const_Avo": ("6.02214076e23", [0, 0, -1, 0, 0, 0, 0, 0]),
+        "const_Boltz": ("1.380649e-23", [-2, 2, 0, 1, -1, 0, 0, 0]),
+    }
+    for frag, (value, units) in foundation.items():
+        iri = store.mint_iri(base, frag)
+        assert g.value(iri, PROMO["value"]).toPython() == value
+        assert _json.loads(g.value(iri, PROMO["unitVector"])
+                           .toPython()) == units
+
+    iclass = store.mint_iri(base, "eqclass_initialise")
+    derived = {
+        "const_F": [1, 0, -1, 0, 0, 1, 0, 0],
+        "const_R": [-2, 2, -1, 1, -1, 0, 0, 0],
+    }
+    context = RdfContext(store, graph_iris=store.resolution_scope(
+        g.identifier))
+    for frag, expected_units in derived.items():
+        iri = store.mint_iri(base, frag)
+        # Value-free: the number only ever exists as a computed result.
+        assert g.value(iri, PROMO["value"]) is None
+        eq = g.value(iri, PROMO["hasEquation"])
+        assert eq is not None
+        assert g.value(eq, PROMO["equationClass"]) == iclass
+        # The derivation compile-checks and its inferred units match
+        # the declaration exactly.
+        var = context.variables()[str(iri)]
+        rhs = str(g.value(eq, PROMO["rhs"]))
+        space = CompileSpace(
+            context.variables(), context.indices(),
+            variable_definition_network=var.network,
+            expression_definition_network=var.network,
+            accessible_networks=context.accessible_networks(
+                var.network),
+            network_tree=context.tree())
+        checked = check(parse(rhs), space, Var(var.label))
+        assert checked.units.as_list() == expected_units
+
+    # Idempotent: re-applying the floor changes nothing — no fight
+    # with the migration-assigned numeric ids or canonical spelling.
+    before = set(g)
+    store.apply_seed_floor(g, base)
+    assert set(g) == before

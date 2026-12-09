@@ -73,7 +73,10 @@ def test_report_classifies_structural_errors_and_is_read_only(client):
     before = set(store.dataset.quads())
     store.dirty = False
     out = report(client)
-    assert out['summary'] == {'consistent': 3, 'error': 3, 'bound-scope': 0}
+    # consistent 5 = good, different_metadata, no_signature + the two
+    # R-DATA-10 seed-floor derivation equations (const_F, R), which are
+    # legitimate ontology-graph content of the report scope.
+    assert out['summary'] == {'consistent': 5, 'error': 3, 'bound-scope': 0}
     assert row(out, 'different_metadata')['status'] == 'consistent'
     assert row(out, 'no_signature')['status'] == 'consistent'
     assert row(out, 'broken')['status'] == 'error'
@@ -96,7 +99,9 @@ def test_pinned_scope_report_does_not_shadow_owning_graph(client):
     unrelated = store.graph('https://example.org/unrelated')
     unrelated.add((URIRef('https://example.org/unrelated#v'), RDF.type, PROMO['Variable']))
     out = report(client, library)
-    assert len(out['equations']) == 1
+    # 3 = output + the two R-DATA-10 seed-floor derivation equations
+    # (const_F, R), legitimately in scope through the usesOntology pin.
+    assert len(out['equations']) == 3
     assert row(out, 'output')['graphs'] == [BASE]
     assert not list(graph.triples((URIRef(f'{BASE}#output'), None, None)))
 
