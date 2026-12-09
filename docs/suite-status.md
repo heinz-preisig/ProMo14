@@ -553,21 +553,29 @@ npm run dev:equation  # Vite dev server on http://localhost:3002
   is the queue in the entity-foundation section above.  The
   pre-foundation battery frame is purged; the store carries no live
   species artefact and no electrochemistry model today.
-- **Critical path:** the piecewise-expression construct is **ruled
-  and implemented** (2026-12-07, §25/BL §62, R-EQ-18/19) — parser,
-  checker conformance, canonical persistence, branch-wise
-  differentiation, eager sign-mask emission in all dialects, editor
-  surface, 24 regression tests.  The Podlaha Table IV electrolyte
-  curation is unblocked; the queue moves to constants migration
-  (`promo:value` eviction) → data-layer machinery.  The `Rp<0`
-  precipitation clip left the construct's scope by the dividing rule
-  — runtime mechanism switching is physics and now its own open
-  design question.
+- **Critical path:** the closure architecture is ruled (§26,
+  R-DATA-15..19) and implemented — closure lines, Table IV
+  transcription, interpolated-surface binding (2026-12-09) — and the
+  **constants migration is done** (2026-12-09, R-DATA-10): the
+  SI-2019 exact foundation seeds ontology-side, `const_F`/`R` are
+  value-free initialise-class derivations.  The **data layer's first
+  machinery landed the same day**: `Data` artefact type + `usesData`
+  pin, reference+snapshot value channel, mandatory staleness
+  diagnostic in `/model` (R-DATA-2/11).  The queue moves to
+  mixture-key derivability — verification done, answer negative:
+  species schemes carry neither external registry keys nor
+  state-of-aggregation, so vocabulary extension comes first (seed
+  set + key-predicate design have ruling flavour).  The `Rp<0`
+  precipitation clip left the piecewise construct's scope by the
+  dividing rule — runtime mechanism switching is physics and now its
+  own open design question.
 - **Deferred:** cross-artefact consistency review once all apps are
   operational; reaction-domain equations; multi-pin `usesSpecies`;
   R-EQ-15/16/17 copies until the first consumer; Legendre-layer gaps
   (`docs/legendre-machinery.md`); SHACL shapes at the publish boundary
   (ADR-006); behaviour-linker graphical assignment UI.
-- **Handoffs:** `docs/session-handoff-2026-12-07.md` records the
-  piecewise ruling + implementation day and the pickup queue;
-  `-2026-12-05.md` and `-2026-12-06.md` record the design-close days.
+- **Handoffs:** `docs/session-handoff-2026-12-09.md` records the
+  constants migration + first data-layer machinery day and the
+  mixture-key verification result; `-2026-12-08.md` the closure
+  architecture ruling; `-2026-12-07.md` the piecewise ruling +
+  implementation day.
