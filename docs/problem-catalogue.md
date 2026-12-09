@@ -522,3 +522,19 @@ shape is stable before they land:
 - **Codegen problems** — emitter-level failures beyond `port-coverage`
   (e.g. an index-set mismatch that cannot emit), currently raised as
   `VarError` rather than reported kinds.
+
+### `stale-value-reference`
+**Message:** `<var> resolved from data version <resolved> — current is
+<current>; re-resolve to update`
+
+- **Cause.** The instantiation-side value cell's snapshot was copied
+  from a data artefact version that curation has since superseded —
+  the resolved-version stamp no longer matches the source artefact
+  line's latest frozen version (R-DATA-11).  Snapshots hide drift by
+  design; this mandatory advisory is what keeps curation fixes
+  visible to running models.  Advisory only — the snapshot is never
+  silently updated.
+- **Remedy.** Re-resolve the cell against the current data version
+  (explicit gesture — corrections propagate only through re-resolve),
+  or pin the reference to the older frozen version deliberately if
+  reproducibility of that exact number is the intent.

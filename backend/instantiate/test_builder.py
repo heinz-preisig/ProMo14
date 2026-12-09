@@ -4066,3 +4066,51 @@ def test_prescribed_balance_initial_and_simulation(tmp_path):
         result = subprocess.run(["octave", "--no-gui", "--quiet", "--eval", expression],
                                 cwd=cwd, capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_model_endpoint_surfaces_stale_value_references(client):
+    """R-DATA-11 regression: the /model report surfaces the mandatory
+    advisory staleness diagnostic — a value cell resolved from a
+    superseded data-artefact version flags stale-value-reference;
+    current-resolution cells stay silent."""
+    store = graph_store.get_store()
+    ids = _seed_endpoint_model(store)
+    _seed_assignments(client, ids)
+    graph = str(store.ONTOLOGY_GRAPH_IRI)
+
+    # Curate a data artefact: v1 published, a value inside.
+    data = "https://example.org/data/zno"
+    store.create_artefact_graph(
+        data, "Data", uses=[graph])
+    gd = store.dataset.get_context(URIRef(data))
+    src_var = URIRef(f"{data}#molarMass")
+    store.set_value_cells(gd, src_var, {"": 81.39})
+    store.freeze_version("v1", data)
+    frozen = store.dataset.get_context(URIRef(f"{data}/v1"))
+    frozen_cell = next(frozen.objects(src_var, PROMO["valueCell"]))
+
+    # Resolve into a model-side cell, then supersede the version.
+    gm = store.dataset.get_context(URIRef(graph))
+    model_var = URIRef(f"{graph}#M_ZnO")
+    store.resolve_value_cell(gm, model_var, "", frozen, frozen_cell)
+    r = client.get("/api/instantiate/model",
+                   params={"graph": graph, "vars": graph})
+    assert r.status_code == 200, r.text
+    kinds = [p["kind"] for p in r.json()["problems"]]
+    assert "stale-value-reference" not in kinds
+
+    store.set_value_cells(gd, src_var, {"": 81.40})
+    store.freeze_version("v2", data)
+    r = client.get("/api/instantiate/model",
+                   params={"graph": graph, "vars": graph})
+    assert r.status_code == 200, r.text
+    rows = [p for p in r.json()["problems"]
+            if p["kind"] == "stale-value-reference"]
+    assert len(rows) == 1
+    assert "v1" in rows[0]["message"]
+    assert "v2" in rows[0]["message"]
+    # Advisory only — the model still instantiates; other problems
+    # are unaffected and the snapshot is untouched.
+    assert gm.value(
+        next(gm.objects(model_var, PROMO["valueCell"])),
+        PROMO["value"]).toPython() == 81.39

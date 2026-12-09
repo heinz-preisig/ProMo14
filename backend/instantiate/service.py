@@ -1366,6 +1366,17 @@ def _assemble_instantiation(graph_iri: str, vars: Optional[str],
               occurrences=occurrences, variables=variables,
               evaluated=evaluated)
     report.problems.extend(structural_diagnostics(cp))
+    # R-DATA-11 mandatory advisory: instantiation-side cells whose
+    # resolved-version no longer matches the source data artefact's
+    # latest frozen version.  Flagged, never silently updated —
+    # corrections propagate only through explicit re-resolve.
+    for row in store.stale_value_cells(model_graph):
+        report.problems.append(Problem(
+            kind="stale-value-reference",
+            var=row["variable"],
+            message=(f"{_frag(row['variable'])} resolved from data "
+                     f"version {row['resolved']} — current is "
+                     f"{row['current']}; re-resolve to update")))
     return _Assembly(
         store=store, model_graph=model_graph, library=library,
         labels=labels, boundary=boundary, report=report, sched=sched,
