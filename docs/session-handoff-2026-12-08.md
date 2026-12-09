@@ -51,16 +51,38 @@ discipline.
 
 ## Tomorrow's start — implementation, in order
 
-1. **Closure-line machinery** — `usesClosure` pin + closure artefact
-   typing (catalogue + resolution traversal, the `usesDataSource`
-   shape) + regression tests per R-PROC-1.
-2. **Podlaha Table IV transcription script** — first closure-line
-   content, exercising the piecewise construct against the verified
-   transcription in `aa-cell-data.md`; sharp form + smooth deployed
-   form, provenance to `source-podlaha-1994#tableIV`.
-3. **Zero-jump + monotonicity/overshoot diagnostics** — numeric,
-   curation-time, in the transcription tooling.
-4. Then back to the standing queue: constants migration → data-layer
+**UPDATE 2026-12-09: items 1–3 are DONE** (commits `713a7e9`,
+`7cec309`; 688 backend tests green):
+
+1. ~~Closure-line machinery~~ — `usesClosure` pin + `Closure` artefact
+   type through vocab/store/catalogue/resolution/fork/delete-guard;
+   it IS a resolution pin (unlike `usesDataSource`) because closure
+   lines carry var/expr content.  Regression test in
+   `test_graph_store.py`.
+2. ~~Table IV transcription~~ — `scripts/transcribe_podlaha_tableIV.py`
+   authored `closure-podlaha-tableIV` (38 variables, 5 equations, all
+   with record-level provenance to `source-podlaha-1994#tableIV`):
+   zincate solubility + conductivity as sharp piecewise parents and
+   piecewise-free sigmoid-blend deployed forms, density polynomial.
+   Idempotent; re-run is a no-op.
+3. ~~Diagnostics~~ — `--check` gates zero-jump scan (literature facts:
+   ceqZn jumps 73.75%/0.81% of scale, kappa 0–1.22%), deviation scan
+   (max 0.4–0.62% rel), scale-relative tail-convergence invariant,
+   monotonicity-turn comparison.  Symbolic rendering verified against
+   the numeric mirror to 1e-15 through the real parser.
+
+   Notable: the write-path units check caught a real transcription
+   error on first authoring — the density intercept is 1 g/cm³ with
+   density units, not dimensionless `one`.
+
+   **Deferred, documented in-script**: activity-coefficient block
+   (needs the species/index layer — exercises no new machinery);
+   π minted closure-local pending a seed-floor decision; no
+   curation-lineage predicate yet (smooth→sharp parentage is in doc
+   strings only — candidate for a ruling).
+
+4. Next: interpolated-closure binding class (numeric-table side of
+   §26), then the standing queue: constants migration → data-layer
    machinery → mixture-key derivability → entity-foundation states
    inversion → conversion-distribution migration → flashlight per
    `cell-01-design-draft.md`.
