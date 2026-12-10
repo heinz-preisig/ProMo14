@@ -427,6 +427,14 @@ independently citable.)*
   variable declare it, the resolve gesture refuses a positive
   dimension mismatch; undeclared on either side is unverifiable,
   never dimensionless.  (§23 — ruled 2026-12-10)
+- **R-DATA-21** `promo:feedsVariable` on a quantity record is an
+  optional, multi-valued matching hint naming the library/ontology
+  variable(s) the record can feed — a reference, never an identity
+  claim; values stay local.  Pin-required per the R-DATA-5
+  precedent: every reference must resolve to a `promo:Variable`
+  visible in the artefact's resolution scope — remediation is
+  pinning the owning line, never weakening the discipline.  (§23 —
+  ruled 2026-12-10)
 
 ## PROC — process & documentation
 

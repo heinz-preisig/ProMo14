@@ -227,3 +227,75 @@ def test_authored_data_resolves_into_model(client):
     assert row["value"] == 81.39
     assert row["valueReference"] == cell
     assert row["resolvedVersion"] == "v1"
+
+
+# ---------------------------------------------------------------------------
+# feedsVariable — optional matching hints, pin-required (R-DATA-21)
+# ---------------------------------------------------------------------------
+
+LIB = "https://example.org/library"
+LIB_VAR = f"{LIB}#V_7"
+ONTO_CONST = ("https://w3id.org/promo/ontology#const_zero")
+
+
+def _make_library(store):
+    store.create_artefact_graph(
+        LIB, "Library", uses=[str(store.ONTOLOGY_GRAPH_IRI)])
+    gl = store.dataset.get_context(URIRef(LIB))
+    gl.add((URIRef(LIB_VAR), RDF.type, PROMO["Variable"]))
+
+
+def test_feeds_variable_pin_required_then_remediated(client):
+    """Ruled 2026-12-10: the reference is pin-required per the
+    R-DATA-5 precedent — you may only reference what you can see."""
+    store = graph_store.get_store()
+    _make_library(store)
+    # Without the usesLibrary pin the reference is refused — loudly,
+    # with the remediation named.
+    r = client.put("/api/data/quantity", json={
+        "iri": MOLARMASS, "label": "molar mass",
+        "feedsVariable": [LIB_VAR]})
+    assert r.status_code == 422
+    assert "resolution scope" in r.json()["detail"]
+    assert "usesLibrary" in r.json()["detail"]
+    # Pinning the owning line is the remediation — then the same
+    # write lands and roundtrips.
+    gd = store.dataset.get_context(URIRef(DATA))
+    gd.add((URIRef(DATA), PROMO["usesLibrary"], URIRef(LIB)))
+    r = client.put("/api/data/quantity", json={
+        "iri": MOLARMASS, "label": "molar mass",
+        "feedsVariable": [LIB_VAR]})
+    assert r.status_code == 200, r.text
+    assert r.json()["feedsVariable"] == [LIB_VAR]
+    rows = client.get("/api/data/quantities",
+                      params={"graph": DATA}).json()["quantities"]
+    assert rows[0]["feedsVariable"] == [LIB_VAR]
+
+
+def test_feeds_variable_ontology_scope_accepted(client):
+    """The fixture pins the ontology — seeded constants are visible,
+    so referencing them needs no extra pin (scope-transitive)."""
+    r = client.put("/api/data/quantity", json={
+        "iri": MOLARMASS, "label": "molar mass",
+        "feedsVariable": [ONTO_CONST]})
+    assert r.status_code == 200, r.text
+    assert r.json()["feedsVariable"] == [ONTO_CONST]
+
+
+def test_feeds_variable_nonexistent_refused(client):
+    r = client.put("/api/data/quantity", json={
+        "iri": MOLARMASS, "label": "x",
+        "feedsVariable": ["https://example.org/nowhere#V_99"]})
+    assert r.status_code == 422
+
+
+def test_feeds_variable_replace_semantics(client):
+    client.put("/api/data/quantity", json={
+        "iri": MOLARMASS, "label": "molar mass",
+        "feedsVariable": [ONTO_CONST]})
+    # Upsert with a different list replaces; upsert without clears.
+    client.put("/api/data/quantity", json={
+        "iri": MOLARMASS, "label": "molar mass"})
+    rows = client.get("/api/data/quantities",
+                      params={"graph": DATA}).json()["quantities"]
+    assert rows[0]["feedsVariable"] == []

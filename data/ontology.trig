@@ -150,6 +150,9 @@
     promo:extractionFidelity a rdf:Property ;
         promo:doc "On a promo:SourceLocation: ontology-seeded instance (Verified, OcrUnverified, ManualTranscription) — the honest uncertainty channel, queryable (R-DATA-6)." .
 
+    promo:feedsVariable a rdf:Property ;
+        promo:doc "On a promo:DataQuantity: an optional, multi-valued matching hint naming the library/ontology variable(s) this record's quantity can feed (ruled 2026-12-10).  A reference, never an identity claim — values stay local; the library is the suite's quantity vocabulary and variable IRIs are rename-stable keys.  Pin-required per the R-DATA-5 precedent: the referenced variable must be a promo:Variable visible in the artefact's resolution scope — pin the owning line (usesLibrary/usesOntology) before referencing it." .
+
     promo:fillPattern a rdf:Property ;
         promo:doc "On a promo:ValueFill: JSON list like promo:coordinate but with '*' allowed per segment — '*' matches every element on that axis.  The most specific matching selector wins; equal-specificity overlaps are fill-conflict problems.  See docs/value-fill.md." .
 
@@ -978,7 +981,7 @@
         promo:rhsLatex "\\left( {H}_{N} \\circ {C_{p,N}}^{-1} \\right)" .
 
     <https://w3id.org/promo/library#E_T_cap/expression> a promo:Expression ;
-        promo:hasArguments _:n00eae1258b0242d599e665dae35d9a95b1 ;
+        promo:hasArguments _:nd6d5f5915f8b448ab17ad8150b1c743cb1 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#E_1> a promo:Equation ;
@@ -996,7 +999,7 @@
         promo:rhsLatex "\\frac{\\partial {U}_{N}}{\\partial {S}_{N}}" .
 
     <https://w3id.org/promo/ontology#E_1/expression> a promo:Expression ;
-        promo:hasArguments _:n00eae1258b0242d599e665dae35d9a95b2 ;
+        promo:hasArguments _:nd6d5f5915f8b448ab17ad8150b1c743cb2 ;
         promo:hasOperation promolg:PartialDerivative .
 
     <https://w3id.org/promo/ontology#E_7> a promo:Equation ;
@@ -1013,7 +1016,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_7/expression> a promo:Expression ;
-        promo:hasArguments _:n00eae1258b0242d599e665dae35d9a95b3 ;
+        promo:hasArguments _:nd6d5f5915f8b448ab17ad8150b1c743cb3 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#E_8> a promo:Equation ;
@@ -1030,7 +1033,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_8/expression> a promo:Expression ;
-        promo:hasArguments _:n00eae1258b0242d599e665dae35d9a95b4 ;
+        promo:hasArguments _:nd6d5f5915f8b448ab17ad8150b1c743cb4 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#V_21> a promo:Variable ;
@@ -1233,7 +1236,7 @@
         promo:rhsLatex "\\left( N^A \\circ {e}^{0} \\right)" .
 
     <https://w3id.org/promo/ontology#eq_const_F/expression> a promo:Expression ;
-        promo:hasArguments _:n00eae1258b0242d599e665dae35d9a95b5 ;
+        promo:hasArguments _:nd6d5f5915f8b448ab17ad8150b1c743cb5 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#eq_const_R> a promo:Equation ;
@@ -1249,7 +1252,7 @@
         promo:rhsLatex "\\left( N^A \\circ k_{B} \\right)" .
 
     <https://w3id.org/promo/ontology#eq_const_R/expression> a promo:Expression ;
-        promo:hasArguments _:n00eae1258b0242d599e665dae35d9a95b6 ;
+        promo:hasArguments _:nd6d5f5915f8b448ab17ad8150b1c743cb6 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#etype_convection_transport> a promo:EntityType ;
@@ -1749,41 +1752,41 @@
         promo:name "physical" ;
         promo:parent <https://w3id.org/promo/ontology#domain_universe> .
 
-    _:n00eae1258b0242d599e665dae35d9a95b1 rdf:first <https://w3id.org/promo/library#V_45> ;
-        rdf:rest _:n00eae1258b0242d599e665dae35d9a95b7 .
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb1 rdf:first <https://w3id.org/promo/library#V_45> ;
+        rdf:rest _:nd6d5f5915f8b448ab17ad8150b1c743cb7 .
 
-    _:n00eae1258b0242d599e665dae35d9a95b10 rdf:first <https://w3id.org/promo/ontology#const_Boltz> ;
-        rdf:rest () .
-
-    _:n00eae1258b0242d599e665dae35d9a95b11 rdf:first <https://w3id.org/promo/ontology#V_7> ;
-        rdf:rest () .
-
-    _:n00eae1258b0242d599e665dae35d9a95b12 a promo:Expression ;
-        promo:hasArguments _:n00eae1258b0242d599e665dae35d9a95b8 ;
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb10 a promo:Expression ;
+        promo:hasArguments _:nd6d5f5915f8b448ab17ad8150b1c743cb11 ;
         promo:hasOperation promolg:inv .
 
-    _:n00eae1258b0242d599e665dae35d9a95b2 rdf:first <https://w3id.org/promo/ontology#V_5> ;
-        rdf:rest _:n00eae1258b0242d599e665dae35d9a95b11 .
-
-    _:n00eae1258b0242d599e665dae35d9a95b3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb11 rdf:first <https://w3id.org/promo/library#V_48> ;
         rdf:rest () .
 
-    _:n00eae1258b0242d599e665dae35d9a95b4 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb12 rdf:first <https://w3id.org/promo/ontology#const_e> ;
         rdf:rest () .
 
-    _:n00eae1258b0242d599e665dae35d9a95b5 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
-        rdf:rest _:n00eae1258b0242d599e665dae35d9a95b9 .
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb2 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:nd6d5f5915f8b448ab17ad8150b1c743cb9 .
 
-    _:n00eae1258b0242d599e665dae35d9a95b6 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
-        rdf:rest _:n00eae1258b0242d599e665dae35d9a95b10 .
-
-    _:n00eae1258b0242d599e665dae35d9a95b7 rdf:first _:n00eae1258b0242d599e665dae35d9a95b12 ;
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:n00eae1258b0242d599e665dae35d9a95b8 rdf:first <https://w3id.org/promo/library#V_48> ;
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb4 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:n00eae1258b0242d599e665dae35d9a95b9 rdf:first <https://w3id.org/promo/ontology#const_e> ;
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb5 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
+        rdf:rest _:nd6d5f5915f8b448ab17ad8150b1c743cb12 .
+
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb6 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
+        rdf:rest _:nd6d5f5915f8b448ab17ad8150b1c743cb8 .
+
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb7 rdf:first _:nd6d5f5915f8b448ab17ad8150b1c743cb10 ;
+        rdf:rest () .
+
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb8 rdf:first <https://w3id.org/promo/ontology#const_Boltz> ;
+        rdf:rest () .
+
+    _:nd6d5f5915f8b448ab17ad8150b1c743cb9 rdf:first <https://w3id.org/promo/ontology#V_7> ;
         rdf:rest () .
 }
 

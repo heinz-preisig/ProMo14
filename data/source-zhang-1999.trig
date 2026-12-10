@@ -66,6 +66,9 @@
     promo:extractionFidelity a rdf:Property ;
         promo:doc "On a promo:SourceLocation: ontology-seeded instance (Verified, OcrUnverified, ManualTranscription) — the honest uncertainty channel, queryable (R-DATA-6)." .
 
+    promo:feedsVariable a rdf:Property ;
+        promo:doc "On a promo:DataQuantity: an optional, multi-valued matching hint naming the library/ontology variable(s) this record's quantity can feed (ruled 2026-12-10).  A reference, never an identity claim — values stay local; the library is the suite's quantity vocabulary and variable IRIs are rename-stable keys.  Pin-required per the R-DATA-5 precedent: the referenced variable must be a promo:Variable visible in the artefact's resolution scope — pin the owning line (usesLibrary/usesOntology) before referencing it." .
+
     promo:fillPattern a rdf:Property ;
         promo:doc "On a promo:ValueFill: JSON list like promo:coordinate but with '*' allowed per segment — '*' matches every element on that axis.  The most specific matching selector wins; equal-specificity overlaps are fill-conflict problems.  See docs/value-fill.md." .
 

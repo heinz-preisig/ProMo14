@@ -198,7 +198,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
                      PROMO["derivativeSemantics"],
                      PROMO["casNumber"], PROMO["inChI"],
                      PROMO["aggregationState"], PROMO["subjectKey"],
-                     PROMO["unitVector"]):
+                     PROMO["unitVector"], PROMO["feedsVariable"]):
             if (term, RDF.type, RDF.Property) not in graph:
                 graph.add((term, RDF.type, RDF.Property))
                 added += 1

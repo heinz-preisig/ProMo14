@@ -58,12 +58,18 @@ class QuantityIn(BaseModel):
     # target; resolve refuses positive mismatches.  Optional —
     # undeclared means unverifiable, never dimensionless.
     unitVector: Optional[List[int]] = None
+    # Optional multi-valued matching hint (R-DATA-21): the
+    # library/ontology variables this record's quantity can feed.
+    # Pin-required — every reference must resolve to a promo:Variable
+    # in the artefact's resolution scope.
+    feedsVariable: List[str] = Field(default_factory=list)
 
 
 class QuantityOut(BaseModel):
     iri: str
     label: str = ""
     unitVector: Optional[List[int]] = None
+    feedsVariable: List[str] = Field(default_factory=list)
     values: Dict[str, Any] = Field(default_factory=dict)
     table: Optional[Dict[str, Any]] = None
 
@@ -141,6 +147,8 @@ def _quantity_out(graph, q: URIRef) -> QuantityOut:
         iri=str(q),
         label=str(label) if label is not None else "",
         unitVector=vector,
+        feedsVariable=[str(o) for o in graph.objects(
+            q, PROMO["feedsVariable"])],
         values=store.value_cells(graph, q),
         table=store.table_surface(graph, q))
 
@@ -217,6 +225,27 @@ def put_quantity(body: QuantityIn,
             detail=f"quantity IRI must live in the artefact's IRI space "
                    f"({graph_iri}#…): {body.iri}")
     _check_unit_vector(body.unitVector)
+    # Pin-required references (R-DATA-21): every feedsVariable target
+    # must be a promo:Variable visible in this artefact's resolution
+    # scope — the R-DATA-5 pattern, one mechanism: you may only
+    # reference what you can see.  Remediation is pinning the owning
+    # line, never weakening the reference discipline.
+    if body.feedsVariable:
+        scope = [store.dataset.graph(iri)
+                 for iri in store.resolution_scope(graph.identifier)]
+        missing = []
+        for ref in body.feedsVariable:
+            r = URIRef(ref)
+            if not any((r, RDF.type, PROMO["Variable"]) in sg
+                       for sg in scope):
+                missing.append(ref)
+        if missing:
+            raise HTTPException(
+                status_code=422,
+                detail="not a promo:Variable in this artefact's "
+                       "resolution scope: " + ", ".join(missing) +
+                       " — pin the owning line (usesLibrary/"
+                       "usesOntology) before referencing it")
     q = URIRef(body.iri)
     if (q, RDF.type, PROMO["DataQuantity"]) not in graph:
         graph.add((q, RDF.type, PROMO["DataQuantity"]))
@@ -229,6 +258,9 @@ def put_quantity(body: QuantityIn,
                    Literal(json.dumps(body.unitVector))))
     else:
         graph.remove((q, PROMO["unitVector"], None))
+    graph.remove((q, PROMO["feedsVariable"], None))
+    for ref in dict.fromkeys(body.feedsVariable):
+        graph.add((q, PROMO["feedsVariable"], URIRef(ref)))
     store.declare_vocabulary(graph)
     store.dirty = True
     return _quantity_out(graph, q)

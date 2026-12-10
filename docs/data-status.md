@@ -31,6 +31,11 @@ instantiation-side cells as reference + snapshot (R-DATA-11, see
   variables is the curator's selection act at resolve time.  The
   resolve gesture refuses positive dimension mismatches when both
   sides declare vectors.
+- **`promo:feedsVariable` matching hints** (R-DATA-21) — optional,
+  multi-valued references to the library/ontology variables the
+  record can feed.  Pin-required: each reference must resolve to a
+  `promo:Variable` in the artefact's resolution scope, enforced at
+  write time with the pin named as remediation.
 - **Scalars and coordinate tables** hang off the record through the
   ordinary value-cell machinery (`docs/value-cells.md` — same
   coordinate-key convention, scalar = the single empty key `""`).
@@ -75,12 +80,11 @@ into instantiation cells, pin-disciplined and atomic — 2026-12-10),
 
 ## Open
 
-- **Quantity identity** (the Q3-B question, units settled
-  2026-12-10): records carry `rdfs:label` + `promo:unitVector` but
-  no machine-readable link to what the quantity *is*.  The leading
-  candidate is an optional multi-valued record→variable reference
-  (the library is already the quantity vocabulary) — its pin
-  question is under discussion; auto-instantiation matching is the
-  force that will shape it.
-- Table-axis identity is part of the same question — axis IRIs pass
-  through mechanically for now.
+- **Auto-instantiation matching semantics**: whether
+  `feedsVariable` is necessary evidence or merely strong evidence
+  (alongside dimension/species/label signals) is item-3 design
+  space — the vocabulary is settled (R-DATA-21), the matching
+  algorithm is not.
+- **Table-axis identity** — axis IRIs pass through mechanically
+  for now; whether axes should carry the same feedsVariable-style
+  identity hints is part of the same future discussion.

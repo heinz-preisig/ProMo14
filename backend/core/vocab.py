@@ -254,6 +254,16 @@ VOCAB_DOCS = {
         "metadata: on data records it is the import transformation's "
         "machine-checkable target, and the resolve gesture refuses "
         "positive dimension mismatches (ruled 2026-12-10).",
+    "feedsVariable":
+        "On a promo:DataQuantity: an optional, multi-valued matching "
+        "hint naming the library/ontology variable(s) this record's "
+        "quantity can feed (ruled 2026-12-10).  A reference, never "
+        "an identity claim — values stay local; the library is the "
+        "suite's quantity vocabulary and variable IRIs are "
+        "rename-stable keys.  Pin-required per the R-DATA-5 "
+        "precedent: the referenced variable must be a promo:Variable "
+        "visible in the artefact's resolution scope — pin the owning "
+        "line (usesLibrary/usesOntology) before referencing it.",
 }
 
 # Universal constants seeded into every ontology (ADR-008): pre-bound

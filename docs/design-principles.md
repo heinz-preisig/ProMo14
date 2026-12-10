@@ -1065,9 +1065,19 @@ where to live before they reach a model.
   transformation's machine-checkable target, and the resolve
   gesture refuses a positive dimension mismatch when both sides
   declare — undeclared is unverifiable, never dimensionless.
-  Deliberately open: how much machine-readable quantity *identity*
-  (beyond `rdfs:label` browsing) the records need —
-  auto-instantiation matching is the force that will answer it.
+  Quantity *identity* is a reference, not a taxonomy (ruled
+  2026-12-10, R-DATA-21): the optional multi-valued
+  `promo:feedsVariable` hint names the library/ontology variables
+  the record can feed — the var/expr library already *is* the
+  suite's quantity vocabulary, so a parallel quantity-kind
+  taxonomy would duplicate it, and variable IRIs are rename-stable
+  keys.  The reference is pin-required per the R-DATA-5 precedent
+  — you may only reference what you can see; depending on the
+  quantity vocabulary is honest dependency, while the *values*
+  stay local and carry nothing.  Whether auto-instantiation
+  matching treats the hint as necessary or merely as evidence
+  remains item-3 design space.  Still open: table-axis identity —
+  axis IRIs pass through mechanically for now.
 - **Constants are not data** — the dividing rule is epistemic, not
   numerical.  Exact-by-definition constants (the SI-2019 exact
   set, exact-derived `F`/`R`) live in the ontology citing the
