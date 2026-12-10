@@ -3,7 +3,8 @@
 Normative statement of the coordinate-enumeration convention for
 multi-indexed value tables: ν parameter tables and initial-condition
 pins stored on a variable as `promo:ValueCell` resources.  Last updated
-2026-09-28; IC-pin semantics clarified 2026-12-02.
+2026-09-28; IC-pin semantics clarified 2026-12-02; reference+snapshot
+resolve channel added 2026-12-10.
 
 *IC-pin semantics (clarified 2026-12-02, design-principles §2):* a
 state accumulator is slot-is-total — the ODE slot carries the
@@ -59,6 +60,41 @@ artefact.  Seed-floor tables (the §41 `e_i` basis vectors, ruled
 2026-11-23) live on the ontology and reach every pinning artefact
 this way; an artefact may still pin a local cell over the floor
 value.
+
+## The resolve channel — reference + snapshot (R-DATA-11)
+
+Curated data-artefact values enter instantiation-side cells only
+through the explicit resolve gesture — never through resolution scope
+(`usesData` is a resource pin, not a resolution pin):
+
+    POST /api/instantiate/values/resolve?graph=<receiving artefact>
+    { "sourceGraph": <data artefact or frozen version IRI>,
+      "resolutions": [{ "variable": <iri>, "key": <coord key>,
+                        "sourceCell": <curated cell iri> }] }
+
+The gesture copies the source cell's value into the receiving
+artefact's cell for `variable` at `key` (deterministic cell IRI, so
+re-resolution is the update gesture) and stamps:
+
+- **`promo:valueReference`** — the source cell IRI; selection,
+  provenance and upgrade paths read this, never the snapshot value.
+- **`promo:resolvedVersion`** — the source artefact's version stamp
+  (`promo:versionInfo`, or the graph IRI when resolving from a draft).
+
+Enforcement and discipline:
+
+- The receiving artefact must pin the source data artefact in
+  `usesData` — the line pin satisfies resolution from any of its
+  frozen versions.  Pins are never auto-stamped; remediation goes
+  through `PUT /api/catalogue/pins`.
+- Batches are atomic: every source cell must exist and carry a value
+  before any write lands — a reference to a hole is a curation error.
+- Staleness is advisory: `GET /api/instantiate/values/stale?graph=`
+  (and the assembly report's `stale-value-reference` problems)
+  compare resolved-version against the source line's latest frozen
+  version.  Draft-resolved cells never go stale — draft drift is
+  authoring, not versioning.  Stale snapshots are never silently
+  repaired; re-resolution is the only update path.
 
 ## Coordinate keys
 

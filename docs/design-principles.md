@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-12-08.
+Living — realigned to rulings through 2026-12-10.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -159,13 +159,18 @@ mechanism sub-index.
 
 One `rdflib.Dataset`; every artefact is a named graph (draft + frozen
 versions).  Pins (`usesOntology`, `usesLibrary`, `usesSpecies`,
-`usesAssignment`, `usesModel`, `usesDataSource`) form a dependency
+`usesAssignment`, `usesModel`, `usesDataSource`, `usesClosure`,
+`usesData`) form a dependency
 DAG — the resolution
 scope is self-first, then pins breadth-first.  Reads resolve across the
 scope; writes go to the editable graph only (`editable_param` vs
 `graph_param`).  `usesDataSource` joined the discipline with R-DATA-5
 (2026-12-03): artefacts pin every data source their provenance links
-reference.
+reference.  `usesData` (2026-12-09) pins the subject-scoped data
+artefacts an artefact resolves values from — a resource pin like
+`usesDataSource`, never a resolution pin: data artefacts carry
+values, not var/expr content, so scope must never flow them
+implicitly; the explicit copy gesture is the only channel.
 
 *Deviates from:* file-per-model and global-namespace approaches — every
 resource is graph-scoped and versioned by artefact line.
@@ -1058,7 +1063,14 @@ where to live before they reach a model.
   by design, the staleness diagnostic is mandatory: resolved-
   version against the data artefact's current version, flagged
   never silently updated, corrections only through explicit
-  re-resolve.
+  re-resolve.  Resolution is pin-disciplined like provenance
+  linking (R-DATA-5 shape): the receiving artefact must already
+  pin the data artefact in `usesData` — the gesture *uses* the
+  declared dependency rather than declaring it, because silent
+  pin mutation would hide a structural decision inside a data
+  gesture.  Batches are atomic: partial adoption would leave the
+  curation state ambiguous, so every source cell validates
+  before any write lands.  (enforcement ruled 2026-12-10)
 - **Empirical closures partition because they contradict each
   other by design.**  Physical facts cannot contradict; fifteen
   hundred equations of state can and do.  Contradicting content

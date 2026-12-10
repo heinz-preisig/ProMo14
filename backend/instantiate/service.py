@@ -51,7 +51,8 @@ from backend.core.capabilities import (
 )
 from backend.core.config import get_data_dir
 from backend.core.graph_store import PROMO, get_store
-from backend.core.iri import assignments_graph_iri, occurrence_prefix
+from backend.core.iri import (assignments_graph_iri, canonical_graph_iri,
+                              occurrence_prefix)
 from backend.core.deps import editable_param, graph_param, resolve_graph
 from backend.ontology.rdf_context import scoped_context
 
@@ -291,6 +292,48 @@ class ValueCellsIn(BaseModel):
 class ValueCellsOut(BaseModel):
     variable: str
     values: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ResolveEntry(BaseModel):
+    """One cell adoption: the curated value at ``sourceCell`` (in the
+    data artefact) becomes the instantiation-side value of ``variable``
+    at coordinate ``key`` — reference + snapshot (R-DATA-11)."""
+
+    variable: str
+    key: str = ""
+    sourceCell: str
+
+
+class ResolveValuesIn(BaseModel):
+    """POST body for the resolve gesture: a batch of cell adoptions
+    from one data artefact.  Atomic — every entry validates before any
+    write lands."""
+
+    sourceGraph: str
+    resolutions: List[ResolveEntry]
+
+
+class ResolvedCellOut(BaseModel):
+    variable: str
+    key: str
+    cell: str
+    value: Any
+    valueReference: str
+    resolvedVersion: str
+
+
+class ResolveValuesOut(BaseModel):
+    resolved: List[ResolvedCellOut]
+
+
+class StaleValueOut(BaseModel):
+    """One stale instantiation-side cell (R-DATA-11 advisory row)."""
+
+    cell: str
+    variable: str
+    reference: str
+    resolved: str
+    current: str
 
 
 class IcNeedOut(BaseModel):
@@ -1217,6 +1260,89 @@ def get_values(
     return ValueCellsOut(
         variable=variable,
         values=store.value_cells(graph, variable))
+
+
+@router.post("/values/resolve", response_model=ResolveValuesOut)
+def resolve_values(
+    body: ResolveValuesIn,
+    graph_iri: Optional[str] = Depends(editable_param),
+) -> ResolveValuesOut:
+    """The R-DATA-11 resolve gesture: adopt curated values from a data
+    artefact into instantiation-side cells — reference + snapshot.
+
+    The artefact named by ``?graph=`` must pin the source data artefact
+    in its ``usesData`` set — the same discipline as provenance linking
+    (R-DATA-5): resolution IS the dependency use, and pins are managed
+    through the catalogue, never silently auto-stamped.  Either the
+    source graph IRI itself or its artefact line (when resolving from
+    a frozen version) satisfies the pin.
+
+    Re-resolution is the explicit update gesture: the deterministic
+    cell IRI overwrites value, reference and version stamp.  Values
+    never flow implicitly — this copy is the only channel.
+
+    Atomic batch: every entry's source cell is validated (exists in
+    the source artefact and carries a value) before any write lands.
+    """
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    source_iri = URIRef(canonical_graph_iri(body.sourceGraph))
+    source = store.dataset.graph(source_iri)
+    if not len(source):
+        raise HTTPException(
+            status_code=404,
+            detail=f"no such artefact: {body.sourceGraph}")
+    pins = {str(o) for o in graph.objects(
+        graph.identifier, PROMO["usesData"])}
+    line = source.value(source.identifier, PROMO["versionOf"])
+    line = str(line) if line is not None else str(source.identifier)
+    if str(source.identifier) not in pins and line not in pins:
+        raise HTTPException(
+            status_code=422,
+            detail=f"{graph_iri} does not pin {line} in its usesData "
+                   "set — update usesData before resolving (same "
+                   "discipline as R-DATA-5 provenance linking)")
+    failures = []
+    for entry in body.resolutions:
+        if source.value(URIRef(entry.sourceCell), PROMO["value"]) is None:
+            failures.append(
+                f"{entry.variable} key '{entry.key}': source cell "
+                f"carries no value: {entry.sourceCell}")
+    if failures:
+        raise HTTPException(
+            status_code=422,
+            detail="resolution refused — nothing written:\n"
+                   + "\n".join(failures))
+    out = []
+    for entry in body.resolutions:
+        cell = store.resolve_value_cell(
+            graph, entry.variable, entry.key, source, entry.sourceCell)
+        stamp = graph.value(cell, PROMO["resolvedVersion"])
+        out.append(ResolvedCellOut(
+            variable=entry.variable,
+            key=entry.key,
+            cell=str(cell),
+            value=graph.value(cell, PROMO["value"]).toPython(),
+            valueReference=str(entry.sourceCell),
+            resolvedVersion=str(stamp) if stamp is not None else ""))
+    return ResolveValuesOut(resolved=out)
+
+
+@router.get("/values/stale", response_model=List[StaleValueOut])
+def get_stale_values(
+    graph_iri: Optional[str] = Depends(graph_param),
+) -> List[StaleValueOut]:
+    """Standalone R-DATA-11 staleness scan — the rows the instantiation
+    report surfaces as ``stale-value-reference`` problems, without
+    running full assembly.  Advisory, read-only: staleness is flagged,
+    never silently repaired; re-resolution is the update gesture."""
+    if not graph_iri:
+        raise HTTPException(
+            status_code=400,
+            detail="graph= (artefact IRI) is required")
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    return [StaleValueOut(**row) for row in store.stale_value_cells(graph)]
 
 
 def _filter_fixed_unbound(store, model_graph, report) -> None:

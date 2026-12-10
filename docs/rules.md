@@ -1,6 +1,6 @@
 # Rules — ProMo suite
 
-Living — realigned to rulings through 2026-12-08.
+Living — realigned to rulings through 2026-12-10.
 
 **The normative extract.** Every rule below is imperative, citable by
 ID, and — where machinery exists — enforced by a guard or test named
@@ -260,7 +260,8 @@ independently citable.)*
 
 - **R-ART-1** Everything is a named graph in one `rdflib.Dataset`;
   pins (`usesOntology`/`usesLibrary`/`usesSpecies`/`usesAssignment`/
-  `usesModel`/`usesDataSource`/`usesClosure`) form a dependency DAG;
+  `usesModel`/`usesDataSource`/`usesClosure`/`usesData`) form a
+  dependency DAG;
   resolution is self-first then pins breadth-first.  (§6 — audit:
   slash-free IRIs, acyclic pins)
 - **R-ART-2** `data/*.trig` is serialized persistence — mutations go
@@ -363,7 +364,15 @@ independently citable.)*
   the model artefact never carries values.  Stale-reference
   diagnostics are mandatory and advisory — flag, never silently
   update; corrections propagate only through explicit re-resolve.
-  (§23 — same provenance)
+  Resolution is an explicit gesture
+  (`POST /api/instantiate/values/resolve`) and joins the R-DATA-5
+  enforcement shape: the receiving artefact must pin the source
+  data artefact in `usesData` — the line pin satisfies resolution
+  from any of its frozen versions — never silently auto-stamped.
+  `usesData` is a resource pin, never a resolution pin: data
+  values enter instantiation cells only through this copy
+  gesture, never through scope.  (§23 — same provenance;
+  enforcement ruled 2026-12-10)
 - **R-DATA-12** Empirical closures live in separate pinned var/expr
   artefact lines per family — contradicting content never shares
   one flat namespace.  Closure equations stay symbolic (R-EQ-1
