@@ -371,8 +371,14 @@ independently citable.)*
   from any of its frozen versions — never silently auto-stamped.
   `usesData` is a resource pin, never a resolution pin: data
   values enter instantiation cells only through this copy
-  gesture, never through scope.  (§23 — same provenance;
-  enforcement ruled 2026-12-10)
+  gesture, never through scope.  Direct curation coexists with
+  provenance by value: a value-table rewrite that restates a
+  cell's value unchanged preserves its reference and version
+  stamps; a changed value drops them — hand-curation is the
+  deliberate end of the resolution record, never a side effect
+  of an unrelated save.  (§23 — same provenance;
+  enforcement ruled 2026-12-10; curation coexistence ruled
+  2026-12-10)
 - **R-DATA-12** Empirical closures live in separate pinned var/expr
   artefact lines per family — contradicting content never shares
   one flat namespace.  Closure equations stay symbolic (R-EQ-1

@@ -65,12 +65,21 @@ class QuantityIn(BaseModel):
     feedsVariable: List[str] = Field(default_factory=list)
 
 
+class QuantityCellOut(BaseModel):
+    """One value cell of a record — the IRI is what the resolve
+    gesture adopts (``sourceCell``)."""
+    cell: str
+    value: Any
+
+
 class QuantityOut(BaseModel):
     iri: str
     label: str = ""
     unitVector: Optional[List[int]] = None
     feedsVariable: List[str] = Field(default_factory=list)
     values: Dict[str, Any] = Field(default_factory=dict)
+    # Per-key cell detail: the resolve picker adopts by cell IRI.
+    cells: Dict[str, QuantityCellOut] = Field(default_factory=dict)
     table: Optional[Dict[str, Any]] = None
 
 
@@ -143,6 +152,12 @@ def _quantity_out(graph, q: URIRef) -> QuantityOut:
             vector = [int(x) for x in json.loads(str(raw))]
         except (json.JSONDecodeError, ValueError, TypeError):
             vector = None
+    # Per-key cell IRIs — the same machinery as the instantiate-side
+    # read; the details reader is the single definition of key
+    # serialisation and carries the cell IRI verbatim.
+    cells = {key: QuantityCellOut(cell=meta["cell"],
+                                  value=meta["value"])
+             for key, meta in store.value_cell_details(graph, q).items()}
     return QuantityOut(
         iri=str(q),
         label=str(label) if label is not None else "",
@@ -150,6 +165,7 @@ def _quantity_out(graph, q: URIRef) -> QuantityOut:
         feedsVariable=[str(o) for o in graph.objects(
             q, PROMO["feedsVariable"])],
         values=store.value_cells(graph, q),
+        cells=cells,
         table=store.table_surface(graph, q))
 
 

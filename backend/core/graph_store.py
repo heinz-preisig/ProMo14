@@ -706,8 +706,28 @@ class RdfStore(PersistenceMixin, SeedMixin):
         docs/value-fill.md).  Existing cells and fills of the variable
         are wiped first (replace semantics, like ``add_variable_dict``
         aliases).
+
+        R-DATA-11 provenance survives the wipe selectively: cell IRIs
+        are deterministic (``sha1(variable|key)``), so a rewrite of an
+        unchanged value lands on the same cell — its
+        ``valueReference``/``resolvedVersion`` stamps are restored,
+        since the snapshot still reflects the source.  A rewritten
+        cell whose value CHANGED keeps no stamps: hand-curation breaks
+        provenance deliberately, and erasing it wholesale on an
+        innocent save would silently destroy the resolution record.
         """
         var = URIRef(str(variable))
+        # Capture provenance before the wipe — keyed by cell IRI
+        # (deterministic), so the rewrite can match value-unchanged
+        # cells to their resolution record.
+        prior: Dict[str, tuple] = {}
+        for old_cell in list(graph.objects(var, PROMO["valueCell"])):
+            old_ref = graph.value(old_cell, PROMO["valueReference"])
+            if old_ref is not None:
+                prior[str(old_cell)] = (
+                    graph.value(old_cell, PROMO["value"]),
+                    old_ref,
+                    graph.value(old_cell, PROMO["resolvedVersion"]))
         for obj, link in ((PROMO["ValueCell"], PROMO["valueCell"]),
                           (PROMO["ValueFill"], PROMO["valueFill"])):
             for cell in list(graph.objects(var, link)):
@@ -747,6 +767,17 @@ class RdfStore(PersistenceMixin, SeedMixin):
                     graph.add((cell, PROMO["atIndexElement"],
                                URIRef(el)))
             graph.set((cell, PROMO["value"], _as_literal(value)))
+            # Provenance restore: same cell IRI + unchanged value →
+            # the snapshot still reflects the source, so the
+            # resolution record is accurate as it stands.  A changed
+            # value is deliberate hand-curation — the stamps stay
+            # dropped.
+            old = prior.get(str(cell))
+            if (old is not None and old[0] is not None
+                    and old[0] == _as_literal(value)):
+                graph.set((cell, PROMO["valueReference"], old[1]))
+                if old[2] is not None:
+                    graph.set((cell, PROMO["resolvedVersion"], old[2]))
 
     def value_cells(
         self,
@@ -788,6 +819,44 @@ class RdfStore(PersistenceMixin, SeedMixin):
             val = graph.value(fill, PROMO["value"])
             if val is not None:
                 out[self._coord_key(elements)] = val.toPython()
+        return out
+
+    def value_cell_details(
+        self,
+        graph: Graph,
+        variable: Union[str, URIRef],
+    ) -> Dict[str, Dict[str, Any]]:
+        """Reference-aware companion of ``value_cells``: per key the
+        cell IRI, the value, plus the R-DATA-11 stamps when the cell
+        was adopted by resolution — ``reference`` (source cell IRI)
+        and ``resolvedVersion``.  Keys are cell coordinates only —
+        fill patterns never carry references (they are local
+        curation, not snapshots)."""
+        var = URIRef(str(variable))
+        out: Dict[str, Dict[str, Any]] = {}
+        for cell in graph.objects(var, PROMO["valueCell"]):
+            coord = graph.value(cell, PROMO["coordinate"])
+            if coord is not None:
+                try:
+                    elements = json.loads(str(coord))
+                except ValueError:
+                    elements = []
+            else:
+                elements = sorted(
+                    str(e) for e in
+                    graph.objects(cell, PROMO["atIndexElement"]))
+            val = graph.value(cell, PROMO["value"])
+            if val is None:
+                continue
+            ref = graph.value(cell, PROMO["valueReference"])
+            stamp = graph.value(cell, PROMO["resolvedVersion"])
+            out[self._coord_key(elements)] = {
+                "cell": str(cell),
+                "value": val.toPython(),
+                "reference": str(ref) if ref is not None else None,
+                "resolvedVersion": (str(stamp) if stamp is not None
+                                    else None),
+            }
         return out
 
     def resolve_value_cell(
@@ -860,7 +929,9 @@ class RdfStore(PersistenceMixin, SeedMixin):
         means curation moved on since resolution.  Draft-resolved
         cells never go stale — drift in drafts is authoring, not
         versioning.  Read-only diagnostic rows: cell, variable,
-        reference, resolved and current stamps.
+        coordinate key, reference, resolved and current stamps.  The
+        key rides along because re-resolution — the rows' only
+        consumer gesture — names cells by ``(variable, key)``.
         """
         rows: List[Dict[str, Any]] = []
         for var in graph.subjects(PROMO["valueCell"], None):
@@ -903,9 +974,20 @@ class RdfStore(PersistenceMixin, SeedMixin):
                     continue
                 stamp = sorted(versions)[-1][1]
                 if stamp != str(resolved):
+                    coord = graph.value(cell, PROMO["coordinate"])
+                    if coord is not None:
+                        try:
+                            elements = json.loads(str(coord))
+                        except ValueError:
+                            elements = []
+                    else:
+                        elements = sorted(
+                            str(e) for e in graph.objects(
+                                cell, PROMO["atIndexElement"]))
                     rows.append({
                         "cell": str(cell),
                         "variable": str(var),
+                        "key": self._coord_key(elements),
                         "reference": str(ref),
                         "resolved": str(resolved),
                         "current": stamp,

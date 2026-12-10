@@ -177,6 +177,9 @@ def test_stale_values_endpoint_lifecycle(client):
     assert rows[0]["resolved"] == "v1"
     assert rows[0]["current"] == "v2"
     assert rows[0]["variable"] == var
+    # The coordinate key rides along — re-resolution names cells by
+    # (variable, key), and the row is the gesture's only input.
+    assert rows[0]["key"] == ""
     # The snapshot is untouched — advisory only.
     rr = client.get("/api/instantiate/values",
                     params={"variable": var, "graph": MODEL})
@@ -259,3 +262,61 @@ def test_resolve_undeclared_either_side_adopts_unchecked(client):
             {"variable": var, "key": "", "sourceCell": src_cell}],
     })
     assert r.status_code == 200, r.text
+
+
+def test_values_read_carries_reference_stamps(client):
+    """The reference-aware read: after resolution the per-key detail
+    carries source cell + version; direct curation reads as nulls."""
+    store = graph_store.get_store()
+    var = f"{MODEL}#M_ZnO"
+    store.freeze_version("v1", DATA)
+    src_cell = _source_cell(store)
+    rr = client.post("/api/instantiate/values/resolve", json={
+        "sourceGraph": f"{DATA}/v1",
+        "resolutions": [
+            {"variable": var, "key": "", "sourceCell": src_cell}],
+    })
+    assert rr.status_code == 200, rr.text
+    r = client.get("/api/instantiate/values",
+                   params={"variable": var, "graph": MODEL})
+    detail = r.json()["cells"][""]
+    assert detail["value"] == 81.39
+    assert detail["reference"] == src_cell
+    assert detail["resolvedVersion"] == "v1"
+    assert detail["cell"].startswith(MODEL)
+
+
+def test_put_preserves_provenance_on_unchanged_values(client):
+    """R-DATA-11 provenance survives an innocent save: PUT rewrites
+    the whole table, but a cell rewritten with its UNCHANGED value
+    keeps its resolution stamps — hand-edits to other cells must not
+    erode the resolution record.  A cell whose value CHANGED drops
+    the stamps: the snapshot no longer reflects the source, and the
+    drop is the deliberate hand-curation signal."""
+    store = graph_store.get_store()
+    store.freeze_version("v1", DATA)
+    src_cell = _source_cell(store)
+    var = f"{MODEL}#M_ZnO"
+    assert client.post("/api/instantiate/values/resolve", json={
+        "sourceGraph": f"{DATA}/v1",
+        "resolutions": [
+            {"variable": var, "key": "", "sourceCell": src_cell}],
+    }).status_code == 200
+    # Innocent save — same value rewritten: stamps survive.
+    r = client.put("/api/instantiate/values", json={
+        "variable": var, "values": {"": 81.39},
+    })
+    assert r.status_code == 200, r.text
+    detail = r.json()["cells"][""]
+    assert detail["reference"] == src_cell
+    assert detail["resolvedVersion"] == "v1"
+    # Hand-edit — the value changes: stamps drop with the snapshot's
+    # accuracy.
+    r = client.put("/api/instantiate/values", json={
+        "variable": var, "values": {"": 80.0},
+    })
+    assert r.status_code == 200, r.text
+    detail = r.json()["cells"][""]
+    assert detail["value"] == 80.0
+    assert detail["reference"] is None
+    assert detail["resolvedVersion"] is None

@@ -1107,7 +1107,15 @@ where to live before they reach a model.
   pin mutation would hide a structural decision inside a data
   gesture.  Batches are atomic: partial adoption would leave the
   curation state ambiguous, so every source cell validates
-  before any write lands.  (enforcement ruled 2026-12-10)
+  before any write lands.  Direct curation coexists with
+  provenance by value, not by key: a hand-save rewriting a cell
+  with its value unchanged keeps the resolution stamps (the
+  snapshot still reflects the source — information destruction
+  should be deliberate, never a side effect of an innocent
+  save), while a changed value drops them, because the snapshot
+  no longer reflects the source and the drop is the honest
+  record of hand-curation.  (enforcement ruled 2026-12-10;
+  curation coexistence 2026-12-10)
 - **Empirical closures partition because they contradict each
   other by design.**  Physical facts cannot contradict; fifteen
   hundred equations of state can and do.  Contradicting content

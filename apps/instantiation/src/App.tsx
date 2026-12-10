@@ -1,21 +1,30 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   bundleUrl,
   exportToDir,
   generateCode,
+  getQuantities,
+  getStaleValues,
+  getValues,
   GRAPH_IRI,
+  loadCatalogue,
   loadReport,
   putValues,
+  resolveValues,
   saveStore,
   solveInitial,
   VARS_IRI,
 } from './api'
 import type {
+  CatalogueLine,
   CodeOut,
   EntityInstantiation,
   ExportOut,
   InitialOut,
   InstantiationReport,
+  Quantity,
+  StaleValue,
+  ValueCellMeta,
   VarBinding,
 } from './types'
 import { useStoreDirty } from '@promo/ui'
@@ -249,6 +258,251 @@ function EntityCard({
   )
 }
 
+/** Short display form of a coordinate key — fragment per element,
+ *  "|"-positions joined by ' · '; the empty key is the scalar cell. */
+function keyLabel(key: string): string {
+  if (key === '') return 'scalar'
+  return key.split('|')
+    .map((e) => e.split(/[/#]/).pop() || e)
+    .join(' · ')
+}
+
+/** One selectable adoption source: a frozen version of a pinned data
+ *  line or its live draft.  Frozen-first ordering — reproducibility
+ *  is the default, the draft is the early-curation-loop exception. */
+interface SourceOption {
+  key: string
+  graphIri: string
+  label: string
+  draft: boolean
+}
+
+function sourceOptions(lines: CatalogueLine[]): SourceOption[] {
+  return lines.flatMap((line) => {
+    // Latest-first by publication date — the same ordering the
+    // staleness scan uses for "current" (unstamped versions sink).
+    const vers = [...line.versions].sort((a, b) =>
+      (b.published_on ?? '').localeCompare(a.published_on ?? ''))
+    const opts: SourceOption[] = vers.map((v) => ({
+      key: v.iri,
+      graphIri: v.iri,
+      label: `${line.label} — ${v.version}`,
+      draft: false,
+    }))
+    opts.push({
+      key: line.iri,
+      graphIri: line.iri,
+      label: `${line.label} — draft (live)`,
+      draft: true,
+    })
+    return opts
+  })
+}
+
+/** The resolve picker: adopt curated data-artefact cells into one
+ *  variable's instantiation-side table — reference + snapshot
+ *  (R-DATA-11).  Keys adopt VERBATIM: a coordinate key is meaningful
+ *  identity when the axes agree (species rows keyed by component
+ *  IRI), and the schema records no axis semantics that could verify
+ *  a mapping — hence the multi-position caution instead of a false
+ *  promise. */
+function ResolvePicker({
+  variable, lines, onResolved, onClose,
+}: {
+  variable: string
+  lines: CatalogueLine[]
+  onResolved: () => void
+  onClose: () => void
+}) {
+  const options = useMemo(() => sourceOptions(lines), [lines])
+  const [sourceKey, setSourceKey] = useState<string>(options[0]?.key ?? '')
+  const [quantities, setQuantities] = useState<Quantity[] | null>(null)
+  const [quantityIri, setQuantityIri] = useState<string>('')
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+
+  const source = options.find((o) => o.key === sourceKey)
+
+  // Quantity records of the chosen source, ranked: records that
+  // declare feeding THIS variable first (R-DATA-21 evidential hint),
+  // then alphabetically.  The default selection follows the ranking.
+  useEffect(() => {
+    if (!source) return
+    let cancelled = false
+    setQuantities(null)
+    setErr(null)
+    getQuantities(source.graphIri)
+      .then((qs) => {
+        if (cancelled) return
+        const ranked = [...qs].sort((a, b) => {
+          const am = a.feedsVariable.includes(variable) ? 0 : 1
+          const bm = b.feedsVariable.includes(variable) ? 0 : 1
+          if (am !== bm) return am - bm
+          return a.label.localeCompare(b.label)
+        })
+        setQuantities(ranked)
+        if (ranked.length) setQuantityIri((prev) =>
+          ranked.some((q) => q.iri === prev) ? prev : ranked[0].iri)
+      })
+      .catch((e) => { if (!cancelled) setErr(String(e)) })
+    return () => { cancelled = true }
+  }, [source?.graphIri, variable])
+
+  const quantity = quantities?.find((q) => q.iri === quantityIri)
+
+  // Row selection resets to all-rows when the quantity changes —
+  // partial adoption is the deliberate exception, not the default.
+  useEffect(() => {
+    if (quantity) setSelected(new Set(Object.keys(quantity.cells)))
+    else setSelected(new Set())
+  }, [quantityIri, quantities])
+
+  const keys = quantity ? Object.keys(quantity.cells).sort() : []
+  const multiPosition = keys.some((k) => k.includes('|'))
+
+  const adopt = async () => {
+    if (!source || !quantity) return
+    setBusy(true)
+    setErr(null)
+    try {
+      const resolutions = keys
+        .filter((k) => selected.has(k))
+        .map((k) => ({
+          variable,
+          key: k,               // verbatim — see the caution above
+          sourceCell: quantity.cells[k].cell,
+        }))
+      if (!resolutions.length) {
+        setErr('no rows selected')
+        return
+      }
+      await resolveValues(source.graphIri, resolutions)
+      onResolved()
+    } catch (e) {
+      setErr(String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div style={{
+      border: '1px solid #2563eb', borderRadius: 6, padding: 10,
+      marginTop: 6, background: '#f8faff',
+    }}>
+      <div style={{ fontSize: 14, marginBottom: 6 }}>
+        <b>resolve from data</b>{' '}
+        <span style={{ color: '#888', fontSize: 13 }}>
+          reference + snapshot — re-resolution is the update gesture
+        </span>
+        <button
+          style={{ border: 'none', background: 'none', float: 'right',
+                   color: '#666', cursor: 'pointer', fontSize: 14 }}
+          onClick={onClose}
+        >✕</button>
+      </div>
+      {!lines.length && (
+        <div style={{ fontSize: 13, color: '#b45309' }}>
+          this artefact pins no data lines in its usesData set — pin
+          one through the catalogue before resolving (same discipline
+          as provenance linking)
+        </div>
+      )}
+      {lines.length > 0 && (
+        <>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 6,
+                        flexWrap: 'wrap', alignItems: 'center' }}>
+            <select
+              style={{ ...S.select, fontSize: 13 }}
+              value={sourceKey}
+              onChange={(e) => setSourceKey(e.target.value)}
+              title='data source — frozen versions are reproducible; the live draft is the early-curation loop'
+            >
+              {options.map((o) => (
+                <option key={o.key} value={o.key}>{o.label}</option>
+              ))}
+            </select>
+            <select
+              style={{ ...S.select, fontSize: 13 }}
+              value={quantityIri}
+              onChange={(e) => setQuantityIri(e.target.value)}
+              disabled={!quantities?.length}
+              title='quantity record — records declaring this variable in feedsVariable rank first'
+            >
+              {(quantities ?? []).map((q) => (
+                <option key={q.iri} value={q.iri}>
+                  {q.label || q.iri.split(/[/#]/).pop()}
+                  {q.feedsVariable.includes(variable) ? ' ✓ feeds' : ''}
+                </option>
+              ))}
+            </select>
+            {quantities !== null && !quantities.length && (
+              <span style={{ fontSize: 13, color: '#888' }}>
+                no quantity records in this source
+              </span>
+            )}
+          </div>
+          {multiPosition && (
+            <div style={{
+              fontSize: 13, color: '#b45309', background: '#fffbeb',
+              border: '1px solid #f59e0b', borderRadius: 4,
+              padding: '4px 8px', marginBottom: 6,
+            }}>
+              caution: multi-position keys — the record schema does not
+              verify axis meanings; keys adopt verbatim and positions
+              must agree by curation, not by check
+            </div>
+          )}
+          {quantity && (
+            <table style={{ ...S.table, marginBottom: 6 }}>
+              <tbody>
+                {keys.map((k) => (
+                  <tr key={k}>
+                    <td style={{ ...S.td, width: 24 }}>
+                      <input
+                        type='checkbox'
+                        checked={selected.has(k)}
+                        onChange={(e) => setSelected((prev) => {
+                          const next = new Set(prev)
+                          if (e.target.checked) next.add(k)
+                          else next.delete(k)
+                          return next
+                        })}
+                      />
+                    </td>
+                    <td style={{ ...S.td, fontSize: 13, color: '#666' }}>
+                      {keyLabel(k)}
+                    </td>
+                    <td style={{ ...S.td, textAlign: 'right',
+                                 fontFamily: 'monospace', fontSize: 13 }}>
+                      {quantity.cells[k].value}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {err && (
+            <div style={{ color: '#dc2626', fontSize: 13,
+                          marginBottom: 6, whiteSpace: 'pre-wrap' }}>
+              {err}
+            </div>
+          )}
+          <button
+            style={{ ...S.btn(true), padding: '4px 12px', fontSize: 13 }}
+            disabled={busy || !quantity || !selected.size}
+            title='adopt the selected rows — destination keys are the source keys verbatim; existing cells at those keys are overwritten'
+            onClick={adopt}
+          >
+            {busy ? '…' : `adopt ${selected.size} row${selected.size !== 1 ? 's' : ''}`}
+          </button>
+        </>
+      )}
+    </div>
+  )
+}
+
 /** Bindings that take §20 value cells: parameter slots (ν) and state
  *  IC pins, plus anything that already carries a table. */
 function editableBindings(report: InstantiationReport) {
@@ -271,6 +525,14 @@ function seedCells(report: InstantiationReport) {
   return out
 }
 
+/** Display form of a resolved-version stamp — frozen stamps are
+ *  short tags; a draft-resolved cell carries the source graph IRI
+ *  (R-DATA-11: draft drift is authoring, never staleness). */
+function stampLabel(stamp: string | null | undefined): string {
+  if (!stamp) return ''
+  return stamp.includes('://') ? 'draft' : stamp
+}
+
 function ValuesCard({
   report, lab, onSaved,
 }: {
@@ -282,6 +544,12 @@ function ValuesCard({
     () => seedCells(report))
   const [saving, setSaving] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [meta, setMeta] = useState<
+    Record<string, Record<string, ValueCellMeta>>>({})
+  const [staleRows, setStaleRows] = useState<StaleValue[]>([])
+  const [catalogue, setCatalogue] = useState<CatalogueLine[] | null>(null)
+  const [pickerFor, setPickerFor] = useState<string | null>(null)
+  const [resolving, setResolving] = useState(false)
 
   // Report reloads surface freshly stored cells; keep in-flight edits
   // on other variables untouched.
@@ -294,6 +562,83 @@ function ValuesCard({
       return merged
     })
   }, [report])
+
+  // R-DATA-11 surface: per-key reference metadata and the staleness
+  // scan, refetched with every report reload (saves, adoptions and
+  // re-resolutions all funnel through onSaved → report reload).
+  useEffect(() => {
+    let cancelled = false
+    const vars = Array.from(new Set(
+      editableBindings(report).map(({ v }) => v.var)))
+    Promise.all(vars.map((v) =>
+      getValues(v)
+        .then((out) => [v, out.cells ?? {}] as const)
+        .catch(() => null),
+    )).then((entries) => {
+      if (cancelled) return
+      const m: Record<string, Record<string, ValueCellMeta>> = {}
+      for (const e of entries) if (e) m[e[0]] = e[1]
+      setMeta(m)
+    })
+    getStaleValues()
+      .then((r) => { if (!cancelled) setStaleRows(r) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [report])
+
+  const staleByCell = useMemo(
+    () => new Map(staleRows.map((r) => [r.cell, r])), [staleRows])
+
+  const loadLines = async (): Promise<CatalogueLine[]> => {
+    if (catalogue) return catalogue
+    const lines = await loadCatalogue()
+    setCatalogue(lines)
+    return lines
+  }
+
+  /** The pinned data lines of THIS artefact — the picker's source
+   *  set.  Pins name line IRIs (the draft); a version-graph pin also
+   *  admits its line. */
+  const dataLines = (lines: CatalogueLine[]): CatalogueLine[] => {
+    const me = lines.find((l) => l.iri === GRAPH_IRI)
+    const pins = new Set(me?.usesData ?? [])
+    return lines.filter((l) => l.type === 'data'
+      && (pins.has(l.iri) || l.versions.some((v) => pins.has(v.iri))))
+  }
+
+  /** The explicit update gesture: re-resolve each stale cell against
+   *  the CURRENT frozen version of its source line — one atomic
+   *  batch per source.  Never silently repaired: this button is the
+   *  only channel. */
+  const reresolve = async (rows: StaleValue[]) => {
+    setResolving(true)
+    setErr(null)
+    try {
+      const lines = await loadLines()
+      const byGraph = new Map<string, StaleValue[]>()
+      for (const row of rows) {
+        const lineIri = row.reference.split('#')[0]
+        const line = lines.find((l) => l.iri === lineIri)
+        const ver = line?.versions.find((v) => v.version === row.current)
+        if (!ver) {
+          throw new Error(
+            `cannot re-resolve: version '${row.current}' of `
+            + `${line?.label ?? lineIri} is not in the catalogue`)
+        }
+        byGraph.set(ver.iri, [...(byGraph.get(ver.iri) ?? []), row])
+      }
+      for (const [sourceGraph, group] of byGraph) {
+        await resolveValues(sourceGraph, group.map((r) => ({
+          variable: r.variable, key: r.key, sourceCell: r.reference,
+        })))
+      }
+      onSaved()
+    } catch (e) {
+      setErr(String(e))
+    } finally {
+      setResolving(false)
+    }
+  }
 
   const rows = editableBindings(report)
   const subs = subsetsOf(report)
@@ -328,6 +673,9 @@ function ValuesCard({
             .map(([k, val]) => [k, String(val)])),
         },
       }))
+      // provenance after the rewrite — unchanged values keep their
+      // resolution stamps, edited cells deliberately drop them.
+      if (res.cells) setMeta((prev) => ({ ...prev, [v.var]: res.cells ?? {} }))
       onSaved()
     } catch (e) {
       setErr(String(e))
@@ -387,6 +735,9 @@ function ValuesCard({
             }))}
           />
         )
+        // staleness surface for this variable — the report's
+        // stale-value-reference problem rows mirror these.
+        const varStale = staleRows.filter((r) => r.variable === v.var)
         return (
           <div key={v.instance} style={{ marginBottom: 10 }}>
             <div style={{ fontSize: 14, marginBottom: 4 }}>
@@ -408,13 +759,41 @@ function ValuesCard({
                   </span>
                 ))}
               </span>
-              <button
-                style={{ ...S.btn(false), float: 'right', padding: '2px 10px', fontSize: 13 }}
-                disabled={saving === v.var}
-                onClick={() => save(v)}
-              >
-                {saving === v.var ? '…' : 'save cells'}
-              </button>
+              <span style={{ float: 'right', display: 'flex', gap: 4 }}>
+                <button
+                  style={{ ...S.btn(false), padding: '2px 10px', fontSize: 13 }}
+                  disabled={saving === v.var}
+                  onClick={() => save(v)}
+                >
+                  {saving === v.var ? '…' : 'save cells'}
+                </button>
+                {varStale.length > 0 && (
+                  <button
+                    style={{ ...S.btn(false), padding: '2px 10px',
+                             fontSize: 13, borderColor: '#dc2626',
+                             color: '#dc2626' }}
+                    disabled={resolving}
+                    title={`re-resolve ${varStale.length} stale cell${varStale.length > 1 ? 's' : ''} against the current frozen version — the explicit update gesture (R-DATA-11)`}
+                    onClick={() => reresolve(varStale)}
+                  >
+                    {resolving ? '…' : `re-resolve ${varStale.length}`}
+                  </button>
+                )}
+                <button
+                  style={{ ...S.btn(false), padding: '2px 10px', fontSize: 13 }}
+                  title='adopt curated values from a pinned data artefact — reference + snapshot'
+                  onClick={async () => {
+                    if (pickerFor === v.var) { setPickerFor(null); return }
+                    try { await loadLines() } catch (e) {
+                      setErr(String(e))
+                      return
+                    }
+                    setPickerFor(v.var)
+                  }}
+                >
+                  resolve…
+                </button>
+              </span>
             </div>
             <table style={S.table}>
               <tbody>
@@ -444,6 +823,12 @@ function ValuesCard({
                 {keys.map((k) => {
                   const filled = (tbl[k] ?? '').trim() === ''
                     ? resolveFill(tbl, k, subs) : null
+                  // R-DATA-11 provenance: a resolved cell shows its
+                  // version stamp; the staleness scan flips it red
+                  // when curation moved on.  Absent reference = direct
+                  // local curation — no badge.
+                  const m = meta[v.var]?.[k]
+                  const stale = m?.cell ? staleByCell.get(m.cell) : undefined
                   return (
                     <tr key={k}>
                       <td style={{ ...S.td, fontSize: 13, color: '#666' }}>
@@ -460,6 +845,17 @@ function ValuesCard({
                       </td>
                       <td style={{ ...S.td, textAlign: 'right' }}>
                         {editInput(k)}
+                        {m?.reference && (
+                          <span
+                            title={`resolved from ${m.reference}\nversion ${m.resolvedVersion}${stale ? `\ncurrent is ${stale.current} — re-resolve to update` : ''}`}
+                            style={{ ...S.badge(stale ? '#dc2626' : '#0d9488'),
+                                     marginLeft: 4, cursor: 'default' }}
+                          >
+                            {stale
+                              ? `stale ${stampLabel(m.resolvedVersion)}→${stampLabel(stale.current)}`
+                              : `⇄ ${stampLabel(m.resolvedVersion)}`}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   )
@@ -470,6 +866,17 @@ function ValuesCard({
               ...prev,
               [v.var]: { ...prev[v.var], [k]: val },
             }))} />
+            {pickerFor === v.var && (
+              <ResolvePicker
+                variable={v.var}
+                lines={catalogue ? dataLines(catalogue) : []}
+                onResolved={() => {
+                  setPickerFor(null)
+                  onSaved()
+                }}
+                onClose={() => setPickerFor(null)}
+              />
+            )}
           </div>
         )
       })}

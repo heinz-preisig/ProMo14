@@ -299,3 +299,18 @@ def test_feeds_variable_replace_semantics(client):
     rows = client.get("/api/data/quantities",
                       params={"graph": DATA}).json()["quantities"]
     assert rows[0]["feedsVariable"] == []
+
+
+def test_quantities_expose_cell_iris(client):
+    """The resolve picker adopts by cell IRI — the read carries them
+    per coordinate key."""
+    client.put("/api/data/quantity",
+               json={"iri": MOLARMASS, "label": "molar mass"})
+    client.put("/api/data/quantity/values",
+               json={"iri": MOLARMASS, "values": {"": 81.39}})
+    rows = client.get("/api/data/quantities",
+                      params={"graph": DATA}).json()["quantities"]
+    cells = rows[0]["cells"]
+    assert set(cells) == {""}
+    assert cells[""]["value"] == 81.39
+    assert cells[""]["cell"].startswith(DATA)

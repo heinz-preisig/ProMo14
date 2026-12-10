@@ -289,9 +289,23 @@ class ValueCellsIn(BaseModel):
     values: Dict[str, Any] = Field(default_factory=dict)
 
 
+class ValueCellMeta(BaseModel):
+    """One cell's value plus its R-DATA-11 stamps when resolution-
+    adopted — ``None`` reference/version mean direct local
+    curation."""
+    cell: Optional[str] = None
+    value: Any
+    reference: Optional[str] = None
+    resolvedVersion: Optional[str] = None
+
+
 class ValueCellsOut(BaseModel):
     variable: str
     values: Dict[str, Any] = Field(default_factory=dict)
+    # Reference-aware per-key detail (additive): the resolve UI's
+    # provenance display and staleness surface.  Cell coordinates
+    # only — fill patterns carry no references.
+    cells: Dict[str, ValueCellMeta] = Field(default_factory=dict)
 
 
 class ResolveEntry(BaseModel):
@@ -327,10 +341,13 @@ class ResolveValuesOut(BaseModel):
 
 
 class StaleValueOut(BaseModel):
-    """One stale instantiation-side cell (R-DATA-11 advisory row)."""
+    """One stale instantiation-side cell (R-DATA-11 advisory row).
+    ``key`` is the cell's coordinate key — re-resolution names cells
+    by ``(variable, key)``."""
 
     cell: str
     variable: str
+    key: str = ""
     reference: str
     resolved: str
     current: str
@@ -1242,7 +1259,9 @@ def put_values(
     store.set_value_cells(graph, body.variable, body.values)
     return ValueCellsOut(
         variable=body.variable,
-        values=store.value_cells(graph, body.variable))
+        values=store.value_cells(graph, body.variable),
+        cells={k: ValueCellMeta(**meta) for k, meta in
+               store.value_cell_details(graph, body.variable).items()})
 
 
 @router.get("/values", response_model=ValueCellsOut)
@@ -1259,7 +1278,9 @@ def get_values(
     graph = resolve_graph(store, graph_iri)
     return ValueCellsOut(
         variable=variable,
-        values=store.value_cells(graph, variable))
+        values=store.value_cells(graph, variable),
+        cells={k: ValueCellMeta(**meta) for k, meta in
+               store.value_cell_details(graph, variable).items()})
 
 
 @router.post("/values/resolve", response_model=ResolveValuesOut)

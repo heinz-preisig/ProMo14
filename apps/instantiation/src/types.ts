@@ -123,10 +123,82 @@ export interface ExportOut {
   problems: string[]
 }
 
+/** One cell's value plus its R-DATA-11 stamps when resolution-
+ *  adopted — null reference/version mean direct local curation. */
+export interface ValueCellMeta {
+  cell: string | null
+  value: number
+  reference: string | null
+  resolvedVersion: string | null
+}
+
 /** GET/PUT /api/instantiate/values response. */
 export interface ValueCellsOut {
   variable: string
   values: Record<string, number>
+  /** Reference-aware per-key detail — cell coordinates only; fill
+   *  patterns carry no references. */
+  cells?: Record<string, ValueCellMeta>
+}
+
+/** GET /api/instantiate/values/stale row — one instantiation-side
+ *  cell whose resolved version no longer matches the source data
+ *  line's latest frozen version (R-DATA-11 advisory). */
+export interface StaleValue {
+  cell: string
+  variable: string
+  key: string
+  reference: string
+  resolved: string
+  current: string
+}
+
+/** POST /api/instantiate/values/resolve response row. */
+export interface ResolvedCell {
+  variable: string
+  key: string
+  cell: string
+  value: number
+  valueReference: string
+  resolvedVersion: string
+}
+
+export interface ResolveOut {
+  resolved: ResolvedCell[]
+}
+
+/** Data-artefact quantity record (GET /api/data/quantities) — the
+ *  picker's adoption source.  ``cells`` carries the source cell IRIs
+ *  the resolve gesture names. */
+export interface QuantityCell {
+  cell: string
+  value: number
+}
+
+export interface Quantity {
+  iri: string
+  label: string
+  unitVector: number[] | null
+  feedsVariable: string[]
+  values: Record<string, number>
+  cells: Record<string, QuantityCell>
+}
+
+/** Catalogue artefact line (GET /api/catalogue) — versions sorted
+ *  ascending by version string; ``usesData`` pins are line IRIs. */
+export interface CatalogueVersion {
+  version: string
+  iri: string
+  published_on: string | null
+}
+
+export interface CatalogueLine {
+  iri: string
+  type: string
+  label: string
+  status: string
+  versions: CatalogueVersion[]
+  usesData: string[]
 }
 
 /** POST /api/instantiate/initial response — the in-service t=0

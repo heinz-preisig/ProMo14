@@ -2,7 +2,8 @@
 
 Implementation status of the §23 data layer (design-principles.md):
 where numbers live before they reach a model.  Living document —
-realigned to rulings through 2026-12-10.
+realigned to rulings through 2026-12-10 (reference UI landed the
+same day).
 
 ## Concept
 
@@ -61,7 +62,42 @@ instantiation-side cells as reference + snapshot (R-DATA-11, see
 
 Companion surfaces: `POST /api/instantiate/values/resolve` (adoption
 into instantiation cells, pin-disciplined and atomic — 2026-12-10),
-`GET /api/instantiate/values/stale` (advisory staleness scan).
+`GET /api/instantiate/values/stale` (advisory staleness scan — rows
+carry the coordinate `key`, re-resolution's only input),
+`GET/PUT /api/instantiate/values` (reference-aware: per-key cell
+IRI, source reference and resolved version ride along in `cells`;
+`GET /api/data/quantities` exposes the source cell IRIs per key the
+resolve gesture names).
+
+**Provenance under direct curation** (ruled 2026-12-10): a
+value-table PUT that restates a cell's value unchanged preserves
+its resolution stamps — cell IRIs are deterministic, so the rewrite
+lands on the same cell and an innocent save never erodes the
+resolution record.  A changed value drops the stamps: hand-curation
+is the deliberate end of provenance.
+
+## The resolve UI (instantiation app, 2026-12-10)
+
+The instantiation app's values card carries the resolution surface:
+
+- **Provenance display** — resolved cells show a version badge
+  (`⇄ v1`, or `draft` for draft-adopted); unreferenced cells are
+  direct local curation and show nothing.
+- **Staleness** — the scan flips the badge red
+  (`stale v1→v2`); the per-variable **re-resolve** button is the
+  explicit update gesture, re-resolving all of the variable's stale
+  cells against the CURRENT frozen version of each source line, one
+  atomic batch per source.
+- **The resolve picker** — version-aware: frozen versions of each
+  pinned data line latest-first, the live draft last (frozen is the
+  reproducible default, the draft the early-curation loop).
+  Quantity records rank `feedsVariable` matches first (R-DATA-21's
+  evidential reading).  Rows adopt selectively and **keys adopt
+  verbatim** — a coordinate key is meaningful identity when axes
+  agree (species rows keyed by component IRI), and the record
+  schema stores no axis semantics that could verify a mapping.
+  Multi-position keys therefore carry a visible caution: positions
+  must agree by curation, not by check.
 
 ## Implementation state
 
