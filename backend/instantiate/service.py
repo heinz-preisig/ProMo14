@@ -1302,12 +1302,41 @@ def resolve_values(
             detail=f"{graph_iri} does not pin {line} in its usesData "
                    "set — update usesData before resolving (same "
                    "discipline as R-DATA-5 provenance linking)")
+    def _vector_of(scope_graphs, subject: URIRef) -> Optional[list]:
+        for sg in scope_graphs:
+            raw = sg.value(subject, PROMO["unitVector"])
+            if raw is not None:
+                try:
+                    return [int(x) for x in json.loads(str(raw))]
+                except (json.JSONDecodeError, ValueError, TypeError):
+                    return None
+        return None
+
+    target_scope = [store.dataset.graph(iri)
+                    for iri in store.resolution_scope(graph.identifier)]
     failures = []
     for entry in body.resolutions:
-        if source.value(URIRef(entry.sourceCell), PROMO["value"]) is None:
+        cell_iri = URIRef(entry.sourceCell)
+        if source.value(cell_iri, PROMO["value"]) is None:
             failures.append(
                 f"{entry.variable} key '{entry.key}': source cell "
                 f"carries no value: {entry.sourceCell}")
+            continue
+        # Dimension check (R-DATA-20, ruled 2026-12-10): when both
+        # the source record and the target variable declare unit
+        # vectors, a positive mismatch is adoption corruption —
+        # refused like a valueless hole.  Undeclared on either side
+        # is unverifiable, never dimensionless: adopt unchecked.
+        record = source.value(None, PROMO["valueCell"], cell_iri)
+        if record is not None:
+            rec_vec = _vector_of([source], URIRef(str(record)))
+            var_vec = _vector_of(target_scope, URIRef(entry.variable))
+            if (rec_vec is not None and var_vec is not None
+                    and rec_vec != var_vec):
+                failures.append(
+                    f"{entry.variable} key '{entry.key}': dimension "
+                    f"mismatch — record {record} carries {rec_vec}, "
+                    f"the variable declares {var_vec}")
     if failures:
         raise HTTPException(
             status_code=422,

@@ -421,8 +421,12 @@ independently citable.)*
   model variables is the curator's selection act at resolve time,
   not an identity claim.  Scalars and coordinate-keyed tables
   reuse the value-cell machinery verbatim; tabulated measurements
-  reuse the TableSurface shape (R-DATA-15/16).  (§23 — ruled
-  2026-12-10)
+  reuse the TableSurface shape (R-DATA-15/16).  Records carry
+  `promo:unitVector` — the same 8-exponent convention as variables
+  — as verification metadata: when both the record and the target
+  variable declare it, the resolve gesture refuses a positive
+  dimension mismatch; undeclared on either side is unverifiable,
+  never dimensionless.  (§23 — ruled 2026-12-10)
 
 ## PROC — process & documentation
 

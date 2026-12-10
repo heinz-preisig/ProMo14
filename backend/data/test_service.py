@@ -105,6 +105,32 @@ def test_quantity_values_roundtrip(client):
     assert (cell, RDF.type, PROMO["ValueCell"]) in g
 
 
+def test_quantity_unit_vector_roundtrip_and_width_gate(client):
+    """Ruled 2026-12-10 (Q3-A): records carry the 8-exponent
+    unitVector as verification metadata — the import transformation's
+    machine-checkable target."""
+    molar_mass = [0, 0, -1, 1, 0, 0, 0, 0]   # mass·amount⁻¹
+    r = client.put("/api/data/quantity", json={
+        "iri": MOLARMASS, "label": "molar mass",
+        "unitVector": molar_mass})
+    assert r.status_code == 200, r.text
+    assert r.json()["unitVector"] == molar_mass
+    rows = client.get("/api/data/quantities",
+                      params={"graph": DATA}).json()["quantities"]
+    assert rows[0]["unitVector"] == molar_mass
+    # Width/type violations are client errors — never silently stored.
+    for bad in ([0, 0, -1, 1, 0, 0, 0], [0] * 7 + [0.5], [0] * 9):
+        r = client.put("/api/data/quantity", json={
+            "iri": MOLARMASS, "label": "x", "unitVector": bad})
+        assert r.status_code == 422, bad
+    # Upsert without the field clears it — replace semantics throughout.
+    client.put("/api/data/quantity",
+               json={"iri": MOLARMASS, "label": "molar mass"})
+    rows = client.get("/api/data/quantities",
+                      params={"graph": DATA}).json()["quantities"]
+    assert rows[0]["unitVector"] is None
+
+
 def test_quantity_values_missing_record_404(client):
     r = client.put("/api/data/quantity/values",
                    json={"iri": MOLARMASS, "values": {"": 1.0}})
@@ -118,9 +144,10 @@ def test_quantity_table_roundtrip_and_method_gate(client):
     temp = f"{DATA}#temperature"
     client.put("/api/data/quantity",
                json={"iri": temp, "label": "temperature"})
+    kelvin = [0, 0, 0, 0, 1, 0, 0, 0]   # temperature exponent
     body = {
         "iri": KAPPA_T,
-        "axes": [{"variable": temp, "units": [0, 0, 0, 1, 0, 0, 0],
+        "axes": [{"variable": temp, "units": kelvin,
                   "grid": [298.0, 323.0]}],
         "values": [1.2, 1.5],
         "method": _method_iri(store),
@@ -141,6 +168,12 @@ def test_quantity_table_roundtrip_and_method_gate(client):
     r = client.put("/api/data/quantity/table", json=bad2)
     assert r.status_code == 422
     assert "ontology-seeded" in r.json()["detail"]
+    # Axis units follow the 8-element unitVector convention.
+    bad3 = dict(body, axes=[dict(body["axes"][0],
+                                 units=[0, 0, 0, 1, 0, 0, 0])])
+    r = client.put("/api/data/quantity/table", json=bad3)
+    assert r.status_code == 422
+    assert "8 integer" in r.json()["detail"]
 
 
 def test_delete_quantity_cascades(client):

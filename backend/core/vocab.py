@@ -245,6 +245,15 @@ VOCAB_DOCS = {
         "data artefacts never reference var/expr variables; the "
         "match to model variables is the curator's selection act "
         "at resolve time, not an identity claim.",
+    "unitVector":
+        "On a variable or a promo:DataQuantity: JSON list of 8 SI "
+        "dimension exponents (time, length, amount, mass, "
+        "temperature, current, light, nil — the Units-class field "
+        "order).  Storage is coherent-standard-units-only "
+        "(R-DATA-4), so the vector is verification and display "
+        "metadata: on data records it is the import transformation's "
+        "machine-checkable target, and the resolve gesture refuses "
+        "positive dimension mismatches (ruled 2026-12-10).",
 }
 
 # Universal constants seeded into every ontology (ADR-008): pre-bound

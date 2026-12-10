@@ -1058,8 +1058,15 @@ where to live before they reach a model.
   it is a judgement.  Scalars and coordinate tables reuse the
   value-cell machinery verbatim; tabulated measurements reuse the
   ruled TableSurface shape (axes naming in-artefact quantity
-  nodes).  Deliberately open: how much machine-readable quantity
-  identity (beyond `rdfs:label` browsing) the records need —
+  nodes).  Records carry `promo:unitVector` — the same 8-exponent
+  convention as variables — as *verification* metadata (ruled
+  2026-12-10): storage is coherent standard units (R-DATA-4), so
+  the vector is never a conversion instruction; it is the import
+  transformation's machine-checkable target, and the resolve
+  gesture refuses a positive dimension mismatch when both sides
+  declare — undeclared is unverifiable, never dimensionless.
+  Deliberately open: how much machine-readable quantity *identity*
+  (beyond `rdfs:label` browsing) the records need —
   auto-instantiation matching is the force that will answer it.
 - **Constants are not data** — the dividing rule is epistemic, not
   numerical.  Exact-by-definition constants (the SI-2019 exact

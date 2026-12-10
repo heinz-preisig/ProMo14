@@ -20,6 +20,7 @@ shaped.
 
 from __future__ import annotations
 
+import json
 from typing import Any, Dict, List, Optional
 
 from fastapi import Depends, HTTPException
@@ -51,11 +52,18 @@ class QuantityIn(BaseModel):
     land through their own endpoints; this record is the carrier."""
     iri: str
     label: str = ""
+    # 8 SI dimension exponents (time, length, amount, mass,
+    # temperature, current, light, nil) — verification metadata per
+    # R-DATA-4/20: the import transformation's machine-checkable
+    # target; resolve refuses positive mismatches.  Optional —
+    # undeclared means unverifiable, never dimensionless.
+    unitVector: Optional[List[int]] = None
 
 
 class QuantityOut(BaseModel):
     iri: str
     label: str = ""
+    unitVector: Optional[List[int]] = None
     values: Dict[str, Any] = Field(default_factory=dict)
     table: Optional[Dict[str, Any]] = None
 
@@ -74,7 +82,7 @@ class QuantityValuesIn(BaseModel):
 
 class TableAxisIn(BaseModel):
     variable: str            # axis quantity node — in-artefact by convention
-    units: List[int]         # SI dimension exponents, the unitVector convention
+    units: List[int]         # 8 SI dimension exponents — the unitVector convention
     grid: List[float]        # sorted grid coordinates
 
 
@@ -93,6 +101,21 @@ class QuantityTableIn(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+_UNIT_VECTOR_WIDTH = 8   # the equation.units.Units field count
+
+
+def _check_unit_vector(vec: Optional[List[int]]) -> None:
+    if vec is None:
+        return
+    if len(vec) != _UNIT_VECTOR_WIDTH or not all(
+            isinstance(x, int) for x in vec):
+        raise HTTPException(
+            status_code=422,
+            detail=f"unitVector must be {_UNIT_VECTOR_WIDTH} integer "
+                   f"dimension exponents (time, length, amount, mass, "
+                   f"temperature, current, light, nil)")
+
+
 def _quantity_or_422(graph, iri: str) -> URIRef:
     """The record must exist *in this artefact* — values never land
     on foreign content, and scope-leakage would shadow-write."""
@@ -107,9 +130,17 @@ def _quantity_or_422(graph, iri: str) -> URIRef:
 def _quantity_out(graph, q: URIRef) -> QuantityOut:
     store = get_store()
     label = graph.value(q, RDFS.label)
+    raw = graph.value(q, PROMO["unitVector"])
+    vector = None
+    if raw is not None:
+        try:
+            vector = [int(x) for x in json.loads(str(raw))]
+        except (json.JSONDecodeError, ValueError, TypeError):
+            vector = None
     return QuantityOut(
         iri=str(q),
         label=str(label) if label is not None else "",
+        unitVector=vector,
         values=store.value_cells(graph, q),
         table=store.table_surface(graph, q))
 
@@ -185,6 +216,7 @@ def put_quantity(body: QuantityIn,
             status_code=422,
             detail=f"quantity IRI must live in the artefact's IRI space "
                    f"({graph_iri}#…): {body.iri}")
+    _check_unit_vector(body.unitVector)
     q = URIRef(body.iri)
     if (q, RDF.type, PROMO["DataQuantity"]) not in graph:
         graph.add((q, RDF.type, PROMO["DataQuantity"]))
@@ -192,6 +224,11 @@ def put_quantity(body: QuantityIn,
         graph.set((q, RDFS.label, Literal(body.label)))
     else:
         graph.remove((q, RDFS.label, None))
+    if body.unitVector is not None:
+        graph.set((q, PROMO["unitVector"],
+                   Literal(json.dumps(body.unitVector))))
+    else:
+        graph.remove((q, PROMO["unitVector"], None))
     store.declare_vocabulary(graph)
     store.dirty = True
     return _quantity_out(graph, q)
@@ -258,6 +295,8 @@ def put_quantity_table(body: QuantityTableIn,
             detail=f"not an ontology-seeded interpolation method in "
                    f"scope: {body.method} — methods enter only through "
                    f"ontology edits (R-DATA-16)")
+    for axis in body.axes:
+        _check_unit_vector(axis.units)
     try:
         store.set_table_surface(
             graph, q,

@@ -8,7 +8,7 @@ disciplined like provenance linking (R-DATA-5), atomic per batch.
 from pathlib import Path
 
 import pytest
-from rdflib import RDF, URIRef
+from rdflib import RDF, Literal, URIRef
 
 from backend.core import graph_store
 from backend.core.graph_store import PROMO
@@ -190,3 +190,72 @@ def test_stale_values_endpoint_lifecycle(client):
     r = client.get("/api/instantiate/values/stale",
                    params={"graph": MODEL})
     assert r.json() == []
+
+
+# ---------------------------------------------------------------------------
+# Dimension validation at resolve time (R-DATA-20, ruled 2026-12-10)
+# ---------------------------------------------------------------------------
+
+MOLAR_MASS_VEC = [0, 0, -1, 1, 0, 0, 0, 0]   # mass·amount⁻¹
+KELVIN_VEC = [0, 0, 0, 0, 1, 0, 0, 0]
+
+
+def _stamp_vector(store, graph_iri: str, subject: str, vec) -> None:
+    import json as _json
+    g = store.dataset.get_context(URIRef(graph_iri))
+    g.set((URIRef(subject), PROMO["unitVector"],
+           Literal(_json.dumps(vec))))
+
+
+def test_resolve_refuses_positive_dimension_mismatch(client):
+    """Both sides declared + disagreeing = adoption corruption,
+    refused atomically like a valueless hole."""
+    store = graph_store.get_store()
+    src_var = f"{DATA}#molarMass"
+    var = f"{MODEL}#M_ZnO"
+    _stamp_vector(store, DATA, src_var, MOLAR_MASS_VEC)
+    _stamp_vector(store, MODEL, var, KELVIN_VEC)
+    src_cell = _source_cell(store)
+    r = client.post("/api/instantiate/values/resolve", json={
+        "sourceGraph": DATA,
+        "resolutions": [
+            {"variable": var, "key": "", "sourceCell": src_cell}],
+    })
+    assert r.status_code == 422
+    assert "dimension mismatch" in r.json()["detail"]
+    assert "nothing written" in r.json()["detail"]
+    gm = store.dataset.get_context(URIRef(MODEL))
+    assert list(gm.subjects(PROMO["valueCell"], None)) == []
+
+
+def test_resolve_adopts_matching_vectors(client):
+    store = graph_store.get_store()
+    src_var = f"{DATA}#molarMass"
+    var = f"{MODEL}#M_ZnO"
+    _stamp_vector(store, DATA, src_var, MOLAR_MASS_VEC)
+    _stamp_vector(store, MODEL, var, list(MOLAR_MASS_VEC))
+    src_cell = _source_cell(store)
+    r = client.post("/api/instantiate/values/resolve", json={
+        "sourceGraph": DATA,
+        "resolutions": [
+            {"variable": var, "key": "", "sourceCell": src_cell}],
+    })
+    assert r.status_code == 200, r.text
+    assert r.json()["resolved"][0]["value"] == 81.39
+
+
+def test_resolve_undeclared_either_side_adopts_unchecked(client):
+    """Undeclared is unverifiable, never dimensionless — the check is
+    positive-mismatch-only, so partial metadata never blocks adoption."""
+    store = graph_store.get_store()
+    src_var = f"{DATA}#molarMass"
+    var = f"{MODEL}#M_ZnO"
+    # Record declares, variable does not.
+    _stamp_vector(store, DATA, src_var, MOLAR_MASS_VEC)
+    src_cell = _source_cell(store)
+    r = client.post("/api/instantiate/values/resolve", json={
+        "sourceGraph": DATA,
+        "resolutions": [
+            {"variable": var, "key": "", "sourceCell": src_cell}],
+    })
+    assert r.status_code == 200, r.text

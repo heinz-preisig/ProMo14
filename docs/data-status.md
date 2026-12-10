@@ -23,9 +23,14 @@ instantiation-side cells as reference + snapshot (R-DATA-11, see
   are exact-match, never subsumption.
 - **`promo:DataQuantity` records** — local quantity nodes in the
   artefact's own IRI space (`{data}#molarMass`), carrying
-  `rdfs:label` browsing metadata.  Never references to var/expr
+  `rdfs:label` browsing metadata and `promo:unitVector`
+  verification metadata (the 8-exponent SI dimension vector, same
+  convention as variables — the import transformation's
+  machine-checkable target).  Never references to var/expr
   variables: imported data precedes modelling; the match to model
-  variables is the curator's selection act at resolve time.
+  variables is the curator's selection act at resolve time.  The
+  resolve gesture refuses positive dimension mismatches when both
+  sides declare vectors.
 - **Scalars and coordinate tables** hang off the record through the
   ordinary value-cell machinery (`docs/value-cells.md` — same
   coordinate-key convention, scalar = the single empty key `""`).
@@ -70,10 +75,12 @@ into instantiation cells, pin-disciplined and atomic — 2026-12-10),
 
 ## Open
 
-- **Quantity identity/units metadata** (the Q3 question): records
-  currently carry only `rdfs:label` — no machine-readable quantity
-  kind, no units vector.  Auto-instantiation matching is the force
-  that will answer how much identity the records need; label-only
-  is the interim honest minimum, additive when ruled.
+- **Quantity identity** (the Q3-B question, units settled
+  2026-12-10): records carry `rdfs:label` + `promo:unitVector` but
+  no machine-readable link to what the quantity *is*.  The leading
+  candidate is an optional multi-valued record→variable reference
+  (the library is already the quantity vocabulary) — its pin
+  question is under discussion; auto-instantiation matching is the
+  force that will shape it.
 - Table-axis identity is part of the same question — axis IRIs pass
   through mechanically for now.

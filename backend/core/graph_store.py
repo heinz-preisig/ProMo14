@@ -197,7 +197,8 @@ class RdfStore(PersistenceMixin, SeedMixin):
                      PROMO["differentiabilityOrder"],
                      PROMO["derivativeSemantics"],
                      PROMO["casNumber"], PROMO["inChI"],
-                     PROMO["aggregationState"], PROMO["subjectKey"]):
+                     PROMO["aggregationState"], PROMO["subjectKey"],
+                     PROMO["unitVector"]):
             if (term, RDF.type, RDF.Property) not in graph:
                 graph.add((term, RDF.type, RDF.Property))
                 added += 1
@@ -928,7 +929,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
         R-DATA-15: the variable becomes an opaque tabled surface — no
         defining equation can exist; interpolation is binding/codegen
         machinery.  ``axes`` is the ordered signature: one dict per
-        axis ``{"variable": <iri>, "units": [7 ints], "grid":
+        axis ``{"variable": <iri>, "units": [8 ints], "grid":
         [sorted floats]}``; ``values`` is the flat row-major array
         (len = product of grid lengths); ``method`` is the ontology-
         seeded interpolation-method instance (R-DATA-16).  One table

@@ -166,6 +166,9 @@
 
     promo:target a rdf:Property .
 
+    promo:unitVector a rdf:Property ;
+        promo:doc "On a variable or a promo:DataQuantity: JSON list of 8 SI dimension exponents (time, length, amount, mass, temperature, current, light, nil — the Units-class field order).  Storage is coherent-standard-units-only (R-DATA-4), so the vector is verification and display metadata: on data records it is the import transformation's machine-checkable target, and the resolve gesture refuses positive dimension mismatches (ruled 2026-12-10)." .
+
     promo:usesAssignment a rdf:Property .
 
     promo:usesClosure a rdf:Property ;
