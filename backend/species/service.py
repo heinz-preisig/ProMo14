@@ -45,12 +45,18 @@ _SPECIES_TYPES = ("Component", "Allocation", "Reaction")
 class ComponentDoc(BaseModel):
     iri: str
     label: str = ""
+    casNumber: str = ""   # R-DATA-9 primary external registry key
+    inChI: str = ""       # R-DATA-9 secondary external registry key
 
 
 class AllocationDoc(BaseModel):
     iri: str
     label: str = ""
     members: List[str] = Field(default_factory=list)   # Component IRIs
+    # R-DATA-9: declared ontology-seeded aggregation-state instance
+    # (aggstate_*).  Declared, never derived; the mixture key carries
+    # this node exactly — no subsumption in joins.
+    aggregationState: str = ""
 
 
 class ReactionDoc(BaseModel):
@@ -95,11 +101,15 @@ def get_species(graph_iri: Optional[str] = Depends(graph_param)
     doc = SpeciesDocument()
     for s in graph.subjects(RDF.type, PROMO["Component"]):
         doc.components.append(ComponentDoc(
-            iri=str(s), label=_one(graph, s, RDFS.label) or ""))
+            iri=str(s), label=_one(graph, s, RDFS.label) or "",
+            casNumber=_one(graph, s, PROMO["casNumber"]) or "",
+            inChI=_one(graph, s, PROMO["inChI"]) or ""))
     for s in graph.subjects(RDF.type, PROMO["Allocation"]):
         doc.allocations.append(AllocationDoc(
             iri=str(s), label=_one(graph, s, RDFS.label) or "",
-            members=_members(graph, s, PROMO["member"])))
+            members=_members(graph, s, PROMO["member"]),
+            aggregationState=(
+                _one(graph, s, PROMO["aggregationState"]) or "")))
     for s in graph.subjects(RDF.type, PROMO["Reaction"]):
         doc.reactions.append(ReactionDoc(
             iri=str(s), label=_one(graph, s, RDFS.label) or "",
@@ -128,6 +138,10 @@ def put_species(
             graph.set((s, RDFS.label, Literal(c.label)))
         graph.set((s, PROMO["internalID"],
                    Literal(c.iri.rsplit("/", 1)[-1])))
+        if c.casNumber:
+            graph.set((s, PROMO["casNumber"], Literal(c.casNumber)))
+        if c.inChI:
+            graph.set((s, PROMO["inChI"], Literal(c.inChI)))
 
     for a in doc.allocations:
         s = URIRef(a.iri)
@@ -138,6 +152,9 @@ def put_species(
                    Literal(a.iri.rsplit("/", 1)[-1])))
         for m in a.members:
             graph.add((s, PROMO["member"], URIRef(m)))
+        if a.aggregationState:
+            graph.set((s, PROMO["aggregationState"],
+                       URIRef(a.aggregationState)))
 
     for r in doc.reactions:
         s = URIRef(r.iri)

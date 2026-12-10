@@ -338,11 +338,22 @@ independently citable.)*
 - **R-DATA-8** `promo:provenance` applies uniformly to variables,
   equations, networks and value cells; `promo:DataSource` covers
   experimental records as well as literature.  (ruled 2026-12-03)
-- **R-DATA-9** Species key on external registry identifiers (CAS,
-  InChI); data artefacts join species schemes on the same key.
-  Mixtures key on (canonical component set, state of aggregation),
-  derivable from species-scheme content — never hand-synchronised.
-  (§23 — ruled 2026-12-05)
+- **R-DATA-9** Species key on external registry identifiers: two
+  flat literal predicates `promo:casNumber` / `promo:inChI` on
+  `promo:Component`; data artefacts join species schemes on the
+  same key.  Mixtures key on (canonical component set, state of
+  aggregation), derivable from species-scheme content — never
+  hand-synchronised, never stored.  Component identity is the
+  fallback chain CAS → InChI → ProMo IRI; canonical ordering is
+  lexicographic over identity keys.  State of aggregation is
+  *declared* on allocations (`promo:aggregationState`), never
+  derived — aqueous is a data-organisation fact, not a consequence
+  of water presence.  Aggregation states are ontology-seeded
+  instances in a `promo:parent` hierarchy (the R-DATA-6 pattern);
+  the key carries the declared node **exactly** — the hierarchy
+  serves refinement and selection, never subsumption in joins.
+  (§23 — ruled 2026-12-05; key semantics refined 2026-12-10,
+  `backend/species/keys.py`, `test_keys`)
 - **R-DATA-10** Exact-by-definition constants (the SI-2019 exact
   set and exact-derived `F`/`R`) live in the ontology citing the
   defining authority.  Anything measured — however precisely,

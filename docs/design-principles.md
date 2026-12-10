@@ -1006,6 +1006,36 @@ where to live before they reach a model.
   needs no new identity machinery.  Mixtures key on (canonical
   component set, state of aggregation), derivable from species-
   scheme content — identity computed, never hand-synchronised.
+  Refined 2026-12-10 with the key semantics:
+  - *The hierarchy of aggregation states is forced, not optional.*
+    γ- and β-MnO₂ carry different formation data but share one CAS
+    number and one InChI — registry keys are crystal-structure-
+    blind by construction.  The polymorph distinction cannot live
+    in the species key; it must live in the state axis.  Hence
+    states are ontology-seeded instances in a `promo:parent` tree
+    (gas/liquid/solid, aqueous under liquid — refinements arrive
+    with their consumers), not a flat value set.
+  - *The join is exact-node identity, never subsumption.*  A
+    mixture keyed at a refined node must not silently match data
+    keyed at its parent: polymorph formation energies differ by
+    kJ/mol — tens of millivolt per electron — and silent fallback
+    corrupts electrochemistry invisibly.  The hierarchy serves
+    refinement and selection; fallback, if ever wanted, is an
+    explicit curation gesture with an advisory, same class as the
+    staleness diagnostic.
+  - *`aqueous` is declared, never derived.*  In the thermodynamic
+    tables `aq` names a standard-state convention — how the data
+    is organised — not merely the presence of water.  Deriving it
+    from component inspection would misread the tables and take a
+    curation decision out of the curator's hands.  Declared on the
+    allocation; inconsistency (aqueous without water) is advisory
+    surface material, not a derivation rule.
+  - *Component identity degrades gracefully.*  The fallback chain
+    CAS → InChI → ProMo IRI keeps keys derivable for unregistered
+    species; the ProMo leg cannot join across artefacts, which is
+    honest — unregistered species have no cross-artefact identity
+    to join on.  Canonical ordering is lexicographic over identity
+    keys, so authoring order never affects identity.
 - **Constants are not data** — the dividing rule is epistemic, not
   numerical.  Exact-by-definition constants (the SI-2019 exact
   set, exact-derived `F`/`R`) live in the ontology citing the

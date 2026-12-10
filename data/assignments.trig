@@ -11,6 +11,9 @@
     promo:Closure a rdfs:Class ;
         promo:doc "Artefact type: a var/expr artefact line carrying empirical closure content — fitted correlations, regime-indexed forms, opaque tabled surfaces (R-DATA-12/15).  Contradicting closures never share one flat namespace: alternative fits live in separate lines, pinned selectively via promo:usesClosure." .
 
+    promo:Data a rdfs:Class ;
+        promo:doc "Artefact type: a subject-scoped data artefact — where values live before they reach a model (R-DATA-2/11, §23).  Ordinary named graph, frozen, versioned, pinned like everything else; values carry provenance links per R-DATA-3/5/7/8.  Carries no var/expr content — hence usesData is NOT a resolution pin." .
+
     promo:DataSource a rdfs:Class ;
         promo:doc "Artefact type: a named graph representing one external data source — publication, database snapshot, or experimental record (R-DATA-8).  Carries promo:sourceCitation, promo:sourceDOI, promo:sourceType, promo:sourceLicense, promo:retrievalDate.  Sources freeze/version/pin like any artefact.  See docs/provenance-proposal.md." .
 
@@ -40,8 +43,14 @@
 
     promo:Version a rdfs:Class .
 
+    promo:aggregationState a rdf:Property ;
+        promo:doc "On a promo:Allocation: the declared ontology-seeded aggregation-state instance (aggstate_*).  Declared, never derived — aqueous is a data-organisation fact (standard-state convention), not a consequence of water presence.  Mixture keys carry the declared node exactly (R-DATA-9): no subsumption in joins even though the instances form a promo:parent tree." .
+
     promo:atIndexElement a rdf:Property ;
         promo:doc "promo:ValueCell → index element IRI, for graph navigation.  Unordered — the authoritative element order is the cell's promo:coordinate literal." .
+
+    promo:casNumber a rdf:Property ;
+        promo:doc "On a promo:Component: the species' CAS registry number (literal) — primary external registry key per R-DATA-9.  Data artefacts join species schemes on this key." .
 
     promo:closed a rdf:Property .
 
@@ -83,6 +92,9 @@
 
     promo:hasSubPlan a rdf:Property .
 
+    promo:inChI a rdf:Property ;
+        promo:doc "On a promo:Component: the species' InChI string (literal) — secondary external registry key per R-DATA-9, used when no CAS number is curated." .
+
     promo:inSource a rdf:Property ;
         promo:doc "promo:SourceLocation → promo:DataSource: the source this location points into." .
 
@@ -102,6 +114,9 @@
         promo:doc "Record → promo:SourceLocation: where this content was extracted from.  Attaches to variables, equations, networks AND value cells uniformly (R-DATA-8); network-level is the default, per-record links override.  Multiple links allowed." .
 
     promo:publishedOn a rdf:Property .
+
+    promo:resolvedVersion a rdf:Property ;
+        promo:doc "On a promo:ValueCell carrying a promo:valueReference: the version stamp of the source data artefact at resolution time (R-DATA-11).  The staleness diagnostic compares it against the data artefact's current version — flagged, never silently updated; corrections propagate only through an explicit re-resolve." .
 
     promo:retrievalDate a rdf:Property ;
         promo:doc "On a promo:DataSource: ISO date the source was retrieved." .
@@ -134,6 +149,9 @@
     promo:usesClosure a rdf:Property ;
         promo:doc "Artefact pin: the closure lines this artefact draws its empirical closure content from (R-DATA-17).  Unlike usesDataSource this IS a resolution pin — closure variables and equations resolve through it — because closure lines carry var/expr content.  The behaviour linker draws closure candidates only from pinned closure lines." .
 
+    promo:usesData a rdf:Property ;
+        promo:doc "Artefact pin: the data artefacts this artefact's value references resolve into (R-DATA-11 reference+snapshot).  Like usesDataSource this is NOT a resolution pin — data artefacts carry values, never var/expr content — but joins the pin discipline for dependency-closure validation: an artefact pins every data artefact its references point into." .
+
     promo:usesDataSource a rdf:Property ;
         promo:doc "Artefact pin: the data sources this artefact's provenance links reference (R-DATA-5) — joins the pin discipline like usesOntology/usesSpecies for dependency-closure validation." .
 
@@ -151,6 +169,9 @@
     promo:valueFill a rdf:Property ;
         promo:doc "Variable → promo:ValueFill: a fill rule covering a region of the variable's value table.  See docs/value-fill.md." .
 
+    promo:valueReference a rdf:Property ;
+        promo:doc "promo:ValueCell → promo:ValueCell: the curated data-layer cell this instantiation cell was resolved from (R-DATA-11 reference+snapshot).  The reference gives selection, provenance and upgrade paths; the copied promo:value is the reproducibility snapshot — the model artefact stays immutable and value-free." .
+
     promo:versionInfo a rdf:Property .
 
     promo:versionOf a rdf:Property .
@@ -163,7 +184,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_convection_transport> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_29> ;
-        promo:hasEquationSequence _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b1 ;
+        promo:hasEquationSequence _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb1 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_123>,
             <https://w3id.org/promo/library#V_124>,
             <https://w3id.org/promo/library#V_125>,
@@ -179,7 +200,7 @@
     <https://w3id.org/promo/library/assignments#assignment_etype_diffusion_transport> a promo:BehaviourAssignment ;
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_diffusion_transport> ;
-        promo:hasEquationSequence _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b2 ;
+        promo:hasEquationSequence _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb2 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_42>,
             <https://w3id.org/promo/library#V_54>,
             <https://w3id.org/promo/ontology#F_diff> ;
@@ -197,7 +218,7 @@
     <https://w3id.org/promo/library/assignments#assignment_etype_heat_transport> a promo:BehaviourAssignment ;
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_heat_transport> ;
-        promo:hasEquationSequence _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b4 ;
+        promo:hasEquationSequence _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb4 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/library#V_50>,
             <https://w3id.org/promo/library#V_54>,
             <https://w3id.org/promo/ontology#F_heat> ;
@@ -208,7 +229,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_lumped> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_29> ;
-        promo:hasEquationSequence _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b5 ;
+        promo:hasEquationSequence _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb5 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/ontology#V_11>,
             <https://w3id.org/promo/ontology#V_115>,
             <https://w3id.org/promo/ontology#V_34> ;
@@ -227,7 +248,7 @@
         promo:closed true ;
         promo:forEntityType <https://w3id.org/promo/ontology#etype_lumped_qss> ;
         promo:hasBaseEquation <https://w3id.org/promo/library#E_29> ;
-        promo:hasEquationSequence _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b6 ;
+        promo:hasEquationSequence _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb6 ;
         promo:hasInstantiatedVariable <https://w3id.org/promo/ontology#V_11>,
             <https://w3id.org/promo/ontology#V_115>,
             <https://w3id.org/promo/ontology#V_34> ;
@@ -241,100 +262,100 @@
             <https://w3id.org/promo/library#V_56> ;
         promo:hasStateVariable <https://w3id.org/promo/library#V_57> .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b1 rdf:first <https://w3id.org/promo/library#E_4> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b7 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb1 rdf:first <https://w3id.org/promo/library#E_4> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb7 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b10 rdf:first <https://w3id.org/promo/library#E_fKin> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b11 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb10 rdf:first <https://w3id.org/promo/library#E_fPot> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb11 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b11 rdf:first <https://w3id.org/promo/library#E_z> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b12 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb11 rdf:first <https://w3id.org/promo/library#E_fPflow> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb17 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b12 rdf:first <https://w3id.org/promo/library#E_fPot> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b16 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb12 rdf:first <https://w3id.org/promo/library#E_fP> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb13 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b13 rdf:first <https://w3id.org/promo/library#E_fP> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b14 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb13 rdf:first <https://w3id.org/promo/library#E_fl> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb14 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b14 rdf:first <https://w3id.org/promo/library#E_fl> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b17 .
-
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b15 rdf:first <https://w3id.org/promo/library#E_fPot> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b18 .
-
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b16 rdf:first <https://w3id.org/promo/library#E_fPflow> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b19 .
-
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b17 rdf:first <https://w3id.org/promo/library#E_29> ;
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb14 rdf:first <https://w3id.org/promo/library#E_29> ;
         rdf:rest () .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b18 rdf:first <https://w3id.org/promo/library#E_fPflow> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b20 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb15 rdf:first <https://w3id.org/promo/library#E_fPot> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb16 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b19 rdf:first <https://w3id.org/promo/library#E_aw> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b21 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb16 rdf:first <https://w3id.org/promo/library#E_fPflow> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb18 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b2 rdf:first <https://w3id.org/promo/library#E_41> ;
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb17 rdf:first <https://w3id.org/promo/library#E_aw> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb19 .
+
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb18 rdf:first <https://w3id.org/promo/library#E_aw> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb20 .
+
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb19 rdf:first <https://w3id.org/promo/library#E_al> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb21 .
+
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb2 rdf:first <https://w3id.org/promo/library#E_41> ;
         rdf:rest () .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b20 rdf:first <https://w3id.org/promo/library#E_aw> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b22 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb20 rdf:first <https://w3id.org/promo/library#E_al> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb22 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b21 rdf:first <https://w3id.org/promo/library#E_al> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b23 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb21 rdf:first <https://w3id.org/promo/library#E_amech> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb23 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b22 rdf:first <https://w3id.org/promo/library#E_al> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b24 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb22 rdf:first <https://w3id.org/promo/library#E_amech> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb24 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b23 rdf:first <https://w3id.org/promo/library#E_amech> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b25 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb23 rdf:first <https://w3id.org/promo/library#E_dEmdt> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb25 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b24 rdf:first <https://w3id.org/promo/library#E_amech> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b26 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb24 rdf:first <https://w3id.org/promo/library#E_dEmdt> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb26 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b25 rdf:first <https://w3id.org/promo/library#E_dEmdt> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b27 .
-
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b26 rdf:first <https://w3id.org/promo/library#E_dEmdt> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b28 .
-
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b27 rdf:first <https://w3id.org/promo/library#E_29> ;
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb25 rdf:first <https://w3id.org/promo/library#E_29> ;
         rdf:rest () .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b28 rdf:first <https://w3id.org/promo/library#E_29> ;
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb26 rdf:first <https://w3id.org/promo/library#E_29> ;
         rdf:rest () .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b29 rdf:first <https://w3id.org/promo/library#E_F_g> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b30 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb27 rdf:first <https://w3id.org/promo/library#E_F_g> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb28 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b30 rdf:first <https://w3id.org/promo/library#E_dPdt> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b10 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb28 rdf:first <https://w3id.org/promo/library#E_dPdt> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb8 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b31 rdf:first <https://w3id.org/promo/library#E_F_g> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b32 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb29 rdf:first <https://w3id.org/promo/library#E_F_g> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb30 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b32 rdf:first <https://w3id.org/promo/library#E_dPdt> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b8 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb30 rdf:first <https://w3id.org/promo/library#E_dPdt> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb31 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b33 rdf:first <https://w3id.org/promo/library#E_fmom> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b13 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb31 rdf:first <https://w3id.org/promo/library#E_z> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb33 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b4 rdf:first <https://w3id.org/promo/library#E_28> ;
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb32 rdf:first <https://w3id.org/promo/library#E_fmom> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb12 .
+
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb33 rdf:first <https://w3id.org/promo/library#E_fKin> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb15 .
+
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb4 rdf:first <https://w3id.org/promo/library#E_28> ;
         rdf:rest () .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b5 rdf:first <https://w3id.org/promo/library#E_m_def> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b29 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb5 rdf:first <https://w3id.org/promo/library#E_m_def> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb27 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b6 rdf:first <https://w3id.org/promo/library#E_m_def> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b31 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb6 rdf:first <https://w3id.org/promo/library#E_m_def> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb29 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b7 rdf:first <https://w3id.org/promo/library#E_v_str> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b33 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb7 rdf:first <https://w3id.org/promo/library#E_v_str> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb32 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b8 rdf:first <https://w3id.org/promo/library#E_z> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b9 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb8 rdf:first <https://w3id.org/promo/library#E_fKin> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb9 .
 
-    _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b9 rdf:first <https://w3id.org/promo/library#E_fKin> ;
-        rdf:rest _:n9b67d2b8ebb24043a8cbe5fe0d8e8fc8b15 .
+    _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb9 rdf:first <https://w3id.org/promo/library#E_z> ;
+        rdf:rest _:nbe803d9fcc4a4a1aaa2370d3ba590c6bb10 .
 }
 

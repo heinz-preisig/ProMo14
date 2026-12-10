@@ -8,6 +8,9 @@
     promo:Closure a rdfs:Class ;
         promo:doc "Artefact type: a var/expr artefact line carrying empirical closure content — fitted correlations, regime-indexed forms, opaque tabled surfaces (R-DATA-12/15).  Contradicting closures never share one flat namespace: alternative fits live in separate lines, pinned selectively via promo:usesClosure." .
 
+    promo:Data a rdfs:Class ;
+        promo:doc "Artefact type: a subject-scoped data artefact — where values live before they reach a model (R-DATA-2/11, §23).  Ordinary named graph, frozen, versioned, pinned like everything else; values carry provenance links per R-DATA-3/5/7/8.  Carries no var/expr content — hence usesData is NOT a resolution pin." .
+
     promo:DataSource a rdfs:Class ;
         promo:doc "Artefact type: a named graph representing one external data source — publication, database snapshot, or experimental record (R-DATA-8).  Carries promo:sourceCitation, promo:sourceDOI, promo:sourceType, promo:sourceLicense, promo:retrievalDate.  Sources freeze/version/pin like any artefact.  See docs/provenance-proposal.md." .
 
@@ -37,8 +40,14 @@
 
     promo:Version a rdfs:Class .
 
+    promo:aggregationState a rdf:Property ;
+        promo:doc "On a promo:Allocation: the declared ontology-seeded aggregation-state instance (aggstate_*).  Declared, never derived — aqueous is a data-organisation fact (standard-state convention), not a consequence of water presence.  Mixture keys carry the declared node exactly (R-DATA-9): no subsumption in joins even though the instances form a promo:parent tree." .
+
     promo:atIndexElement a rdf:Property ;
         promo:doc "promo:ValueCell → index element IRI, for graph navigation.  Unordered — the authoritative element order is the cell's promo:coordinate literal." .
+
+    promo:casNumber a rdf:Property ;
+        promo:doc "On a promo:Component: the species' CAS registry number (literal) — primary external registry key per R-DATA-9.  Data artefacts join species schemes on this key." .
 
     promo:coordinate a rdf:Property ;
         promo:doc "On a promo:ValueCell: JSON list of index-element IRIs ordered by the variable's indexStructure — the authoritative cell coordinate.  Flat enumerations of a table walk the coordinate product last-index-fastest (C order).  See docs/value-cells.md." .
@@ -64,6 +73,9 @@
 
     promo:hasSubPlan a rdf:Property .
 
+    promo:inChI a rdf:Property ;
+        promo:doc "On a promo:Component: the species' InChI string (literal) — secondary external registry key per R-DATA-9, used when no CAS number is curated." .
+
     promo:inSource a rdf:Property ;
         promo:doc "promo:SourceLocation → promo:DataSource: the source this location points into." .
 
@@ -83,6 +95,9 @@
         promo:doc "Record → promo:SourceLocation: where this content was extracted from.  Attaches to variables, equations, networks AND value cells uniformly (R-DATA-8); network-level is the default, per-record links override.  Multiple links allowed." .
 
     promo:publishedOn a rdf:Property .
+
+    promo:resolvedVersion a rdf:Property ;
+        promo:doc "On a promo:ValueCell carrying a promo:valueReference: the version stamp of the source data artefact at resolution time (R-DATA-11).  The staleness diagnostic compares it against the data artefact's current version — flagged, never silently updated; corrections propagate only through an explicit re-resolve." .
 
     promo:retrievalDate a rdf:Property ;
         promo:doc "On a promo:DataSource: ISO date the source was retrieved." .
@@ -115,6 +130,9 @@
     promo:usesClosure a rdf:Property ;
         promo:doc "Artefact pin: the closure lines this artefact draws its empirical closure content from (R-DATA-17).  Unlike usesDataSource this IS a resolution pin — closure variables and equations resolve through it — because closure lines carry var/expr content.  The behaviour linker draws closure candidates only from pinned closure lines." .
 
+    promo:usesData a rdf:Property ;
+        promo:doc "Artefact pin: the data artefacts this artefact's value references resolve into (R-DATA-11 reference+snapshot).  Like usesDataSource this is NOT a resolution pin — data artefacts carry values, never var/expr content — but joins the pin discipline for dependency-closure validation: an artefact pins every data artefact its references point into." .
+
     promo:usesDataSource a rdf:Property ;
         promo:doc "Artefact pin: the data sources this artefact's provenance links reference (R-DATA-5) — joins the pin discipline like usesOntology/usesSpecies for dependency-closure validation." .
 
@@ -131,6 +149,9 @@
 
     promo:valueFill a rdf:Property ;
         promo:doc "Variable → promo:ValueFill: a fill rule covering a region of the variable's value table.  See docs/value-fill.md." .
+
+    promo:valueReference a rdf:Property ;
+        promo:doc "promo:ValueCell → promo:ValueCell: the curated data-layer cell this instantiation cell was resolved from (R-DATA-11 reference+snapshot).  The reference gives selection, provenance and upgrade paths; the copied promo:value is the reproducibility snapshot — the model artefact stays immutable and value-free." .
 
     promo:versionInfo a rdf:Property .
 

@@ -836,6 +836,51 @@ def test_seed_interpolation_methods(tmp_path):
     assert len(g) == before
 
 
+def test_seed_aggregation_states(tmp_path):
+    """R-DATA-9 regression (ruled 2026-12-10): the seed floor carries
+    the hierarchical aggregation-state taxonomy — gas/liquid/solid
+    plus aqueous parented under liquid — instances of one seeded
+    class; the key predicates self-declare; re-seed idempotent."""
+    store = RdfStore(tmp_path)
+    store.load()
+    g = store.ontology_graph
+    base = str(store.ONTOLOGY_GRAPH_IRI)
+
+    cls = store.mint_iri(base, "aggclass_aggregation_state")
+    assert (cls, RDF.type, RDFS.Class) in g
+    for frag in ("aggstate_gas", "aggstate_liquid", "aggstate_aqueous",
+                 "aggstate_solid"):
+        iri = store.mint_iri(base, frag)
+        assert (iri, RDF.type, cls) in g, frag
+        assert g.value(iri, RDFS.label) is not None
+    # The hierarchy: aqueous is-a liquid.  Key joins never use this —
+    # it exists for refinement and selection only.
+    assert (store.mint_iri(base, "aggstate_aqueous"), PROMO["parent"],
+            store.mint_iri(base, "aggstate_liquid")) in g
+    # gas/liquid/solid are roots (no parent link).
+    for frag in ("aggstate_gas", "aggstate_liquid", "aggstate_solid"):
+        assert g.value(store.mint_iri(base, frag),
+                       PROMO["parent"]) is None, frag
+
+    # Key predicates self-declare with convention docs.
+    for prop in ("casNumber", "inChI", "aggregationState"):
+        assert (PROMO[prop], RDF.type, RDF.Property) in g, prop
+        assert g.value(PROMO[prop], PROMO["doc"]) is not None, prop
+
+    # Parent links resurrect: delete the aqueous→liquid link, re-apply
+    # the floor, the seeded structure is restored.
+    aq = store.mint_iri(base, "aggstate_aqueous")
+    liq = store.mint_iri(base, "aggstate_liquid")
+    g.remove((aq, PROMO["parent"], liq))
+    store.apply_seed_floor(g, base)
+    assert (aq, PROMO["parent"], liq) in g
+
+    # Idempotent: re-applying the floor changes nothing.
+    before = len(g)
+    store.apply_seed_floor(g, base)
+    assert len(g) == before
+
+
 def test_table_surface_roundtrip(tmp_path):
     """R-DATA-15 storage channel: set_table_surface validates the
     flat length against the axis product, round-trips axes/values/

@@ -2,7 +2,7 @@
 
 Implementation status of §20 in
 `docs/behaviour-linker-design-discussion.md` (species allocation and
-distribution).  Last updated 2026-12-06.
+distribution).  Last updated 2026-12-10.
 
 ## Concept
 
@@ -52,14 +52,60 @@ visible below only as migration-era inputs to the current engine.
 
 A `promo:Species` graph (catalogue type `species`) holds:
 
-- `promo:Component` — a species (the `S` element).
-- `promo:Allocation` — a named injectable set, `promo:member`→Component.
+- `promo:Component` — a species (the `S` element), optionally keyed
+  by `promo:casNumber` / `promo:inChI` literals (R-DATA-9, below).
+- `promo:Allocation` — a named injectable set, `promo:member`→Component,
+  optionally carrying `promo:aggregationState`→ seeded `aggstate_*`
+  instance (R-DATA-9, below).
 - `promo:Reaction` — `promo:reactant`/`promo:product`→Component.
   The two predicates name the written orientation only (BL §61); the
   schema names are retained for compatibility.
 
 Service: `GET`/`PUT /api/species/species?graph=` (whole-document,
 mirrors the modeller pattern).  Edited in the standalone `/species` SPA.
+
+## Registry keys & mixture keys (R-DATA-9, implemented 2026-12-10)
+
+Species key on external registry identifiers so data artefacts can
+join species schemes without new identity machinery:
+
+- `promo:casNumber` / `promo:inChI` — two flat literal predicates on
+  `promo:Component` (ruled: flat predicates, not a typed-key-node
+  design — the registry space is exactly two in practice; a third
+  arrives as an ordinary ontology vocabulary extension).
+- `promo:aggregationState` on `promo:Allocation` — the declared
+  ontology-seeded state instance.  The seed floor
+  (`seed._seed_aggregation_states`) carries a `promo:parent`
+  hierarchy: `gas` / `liquid` / `solid` roots, `aqueous` under
+  `liquid` (instances of `aggclass_aggregation_state`).  Declared,
+  never derived: `aqueous` is a data-organisation fact (the
+  standard-state convention of the thermodynamic tables), not a
+  consequence of water presence.  Hierarchy is forced because
+  registry keys are crystal-structure-blind (γ/β-MnO₂ share CAS
+  and InChI) — polymorph distinctions must live in the state axis;
+  refinements arrive with their first consumer.
+
+Mixture keys derive from scheme content — never stored, never
+hand-synchronised — in `backend/species/keys.py` (single definition
+site, pure functions; library-layer only, script-driven per the
+TableSurface precedent, no HTTP endpoint yet):
+
+- component identity = fallback chain CAS → InChI → ProMo IRI
+- canonical ordering = lexicographic over identity keys (authoring
+  order never affects identity); duplicates collapse
+- key format `<state-iri>|<key1>|<key2>|…` — the declared state node
+  **exactly**: no subsumption in joins, even though the instances
+  form a hierarchy (silent fallback would corrupt polymorph-
+  sensitive formation data)
+- curation errors raise `MixtureKeyError`: no aggregation state
+  declared, no members, member not declared in the scheme — never
+  silently repaired
+
+Regression: `backend/species/test_keys.py` (12 tests),
+`test_seed_aggregation_states`, roundtrip fields in
+`test_species_roundtrip`.  The species SPA does not yet surface the
+new fields — authoring is API/script-driven until the curation
+surfaces arrive.
 
 **Ruled (2026-09-23):** the artefact is a *named reaction scheme* —
 abstract and reusable.  Components are generic (`A`, `B`, `C` …);

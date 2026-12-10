@@ -38,13 +38,17 @@ def test_species_roundtrip(client):
     graph = _fresh_species_graph()
     doc = {
         "components": [
-            {"iri": f"{graph}/Component_A", "label": "A"},
-            {"iri": f"{graph}/Component_B", "label": "B"},
+            {"iri": f"{graph}/Component_A", "label": "A",
+             "casNumber": "7732-18-5", "inChI": "InChI=1S/H2O/h1H2"},
+            {"iri": f"{graph}/Component_B", "label": "B",
+             "inChI": "InChI=1S/K.H2O/h;1H2/q+1;;/p-1"},
             {"iri": f"{graph}/Component_C", "label": "C"},
         ],
         "allocations": [
             {"iri": f"{graph}/Allocation_feed", "label": "feed",
-             "members": [f"{graph}/Component_A", f"{graph}/Component_B"]},
+             "members": [f"{graph}/Component_A", f"{graph}/Component_B"],
+             "aggregationState":
+                 "https://w3id.org/promo/ontology#aggstate_aqueous"},
         ],
         "reactions": [
             {"iri": f"{graph}/Reaction_r1", "label": "r1",
@@ -60,14 +64,25 @@ def test_species_roundtrip(client):
     assert r.status_code == 200, r.text
     out = r.json()
 
-    comps = {c["iri"]: c["label"] for c in out["components"]}
-    assert comps == {f"{graph}/Component_A": "A",
-                     f"{graph}/Component_B": "B",
-                     f"{graph}/Component_C": "C"}
+    comps = {c["iri"]: c for c in out["components"]}
+    assert {k: v["label"] for k, v in comps.items()} == {
+        f"{graph}/Component_A": "A",
+        f"{graph}/Component_B": "B",
+        f"{graph}/Component_C": "C"}
+    # R-DATA-9 registry keys round-trip; absent keys read back empty.
+    assert comps[f"{graph}/Component_A"]["casNumber"] == "7732-18-5"
+    assert comps[f"{graph}/Component_A"]["inChI"] == "InChI=1S/H2O/h1H2"
+    assert comps[f"{graph}/Component_B"]["casNumber"] == ""
+    assert comps[f"{graph}/Component_B"]["inChI"] == \
+        "InChI=1S/K.H2O/h;1H2/q+1;;/p-1"
+    assert comps[f"{graph}/Component_C"]["casNumber"] == ""
+    assert comps[f"{graph}/Component_C"]["inChI"] == ""
 
     alloc = {a["iri"]: a for a in out["allocations"]}
     assert alloc[f"{graph}/Allocation_feed"]["members"] == [
         f"{graph}/Component_A", f"{graph}/Component_B"]
+    assert alloc[f"{graph}/Allocation_feed"]["aggregationState"] == \
+        "https://w3id.org/promo/ontology#aggstate_aqueous"
 
     rxn = {x["iri"]: x for x in out["reactions"]}
     assert rxn[f"{graph}/Reaction_r1"]["reactants"] == [

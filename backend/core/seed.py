@@ -18,9 +18,9 @@ from rdflib.namespace import RDF, RDFS
 
 from .iri import f_factor_iri
 from .vocab import (
-    PROMO, SEED_CONSTANTS, SEED_DERIVATIVE_SEMANTICS,
-    SEED_EQUATION_CLASSES, SEED_FLOOR, SEED_INTERPOLATION_METHODS,
-    SEED_PROVENANCE_AXES,
+    PROMO, SEED_AGGREGATION_STATES, SEED_CONSTANTS,
+    SEED_DERIVATIVE_SEMANTICS, SEED_EQUATION_CLASSES, SEED_FLOOR,
+    SEED_INTERPOLATION_METHODS, SEED_PROVENANCE_AXES,
 )
 
 
@@ -395,6 +395,7 @@ class SeedMixin:
         self._seed_alignment(g, base)
         self._seed_provenance_axes(g, base)
         self._seed_interpolation_methods(g, base)
+        self._seed_aggregation_states(g, base)
         g.set((g.identifier, PROMO["seedFloor"], Literal(SEED_FLOOR)))
 
     def _seed_provenance_axes(self, g: Graph, base: str) -> None:
@@ -417,6 +418,32 @@ class SeedMixin:
                     continue
                 g.add((iri, RDF.type, cls_iri))
                 g.add((iri, RDFS.label, Literal(label)))
+
+    def _seed_aggregation_states(self, g: Graph, base: str) -> None:
+        """R-DATA-9: seed the aggregation-state taxonomy — gas/liquid/
+        solid plus aqueous under liquid, instances of one plain class
+        linked into a tree by ``promo:parent``.
+
+        Ruled hierarchical 2026-12-10: the tree serves refinement
+        (crystalline/polymorph shades arrive with their consumers)
+        and selection, NEVER subsumption in mixture-key joins — the
+        key carries the declared node exactly.  Idempotent by
+        deterministic IRI; the R-DATA-6 pattern: new states enter
+        only through ontology edits here, never ad hoc in species
+        graphs.  Parent links are re-asserted unconditionally so a
+        deleted link resurrects at the next floor application."""
+        cls_iri = self.mint_iri(base, "aggclass_aggregation_state")
+        if (cls_iri, RDF.type, RDFS.Class) not in g:
+            g.add((cls_iri, RDF.type, RDFS.Class))
+            g.add((cls_iri, RDFS.label, Literal("AggregationState")))
+        for frag, label, parent_frag in SEED_AGGREGATION_STATES:
+            iri = self.mint_iri(base, frag)
+            if (iri, RDF.type, cls_iri) not in g:
+                g.add((iri, RDF.type, cls_iri))
+                g.add((iri, RDFS.label, Literal(label)))
+            if parent_frag is not None:
+                g.add((iri, PROMO["parent"],
+                       self.mint_iri(base, parent_frag)))
 
     def _seed_interpolation_methods(self, g: Graph, base: str) -> None:
         """R-DATA-16: seed the interpolation-method taxonomy — the

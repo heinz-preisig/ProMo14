@@ -214,6 +214,22 @@ VOCAB_DOCS = {
         "instance — interpolant-exact (the interpolant's own "
         "derivative, exact-within-the-fit) vs estimator-noise-model "
         "(identification-flavoured, provenance-bearing) (R-DATA-16).",
+    "casNumber":
+        "On a promo:Component: the species' CAS registry number "
+        "(literal) — primary external registry key per R-DATA-9.  "
+        "Data artefacts join species schemes on this key.",
+    "inChI":
+        "On a promo:Component: the species' InChI string (literal) — "
+        "secondary external registry key per R-DATA-9, used when no "
+        "CAS number is curated.",
+    "aggregationState":
+        "On a promo:Allocation: the declared ontology-seeded "
+        "aggregation-state instance (aggstate_*).  Declared, never "
+        "derived — aqueous is a data-organisation fact (standard-"
+        "state convention), not a consequence of water presence.  "
+        "Mixture keys carry the declared node exactly (R-DATA-9): no "
+        "subsumption in joins even though the instances form a "
+        "promo:parent tree.",
 }
 
 # Universal constants seeded into every ontology (ADR-008): pre-bound
@@ -235,7 +251,7 @@ SEED_CONSTANTS = (
 # migratable seed sequence (``apply_seed_floor``) has run against.
 # Bump when any ``_seed_*`` step's content changes so the catalogue can
 # flag draft ontology forks that predate the current floor.
-SEED_FLOOR = "2026-12-09"
+SEED_FLOOR = "2026-12-10"
 
 
 # R-DATA-16 interpolation-method taxonomy: ontology-seeded instances
@@ -277,6 +293,20 @@ SEED_PROVENANCE_AXES = (
         ("provfit_reviewed", "reviewed"),
         ("provfit_derived", "derived"),
     )),
+)
+
+# R-DATA-9 aggregation-state taxonomy (ruled hierarchical 2026-12-10):
+# ontology-seeded instances forming a promo:parent tree.  Mixtures key
+# on the DECLARED node exactly — the hierarchy serves refinement and
+# selection, never subsumption in key joins.  New states enter only
+# through ontology edits here (the R-DATA-6 pattern); refinements
+# (crystalline/amorphous, polymorph qualification) arrive with their
+# first consumer.  (instance frag, label, parent frag or None)
+SEED_AGGREGATION_STATES = (
+    ("aggstate_gas", "gas", None),
+    ("aggstate_liquid", "liquid", None),
+    ("aggstate_aqueous", "aqueous", "aggstate_liquid"),
+    ("aggstate_solid", "solid", None),
 )
 
 # Top-level equation-class hierarchy, seeded by
