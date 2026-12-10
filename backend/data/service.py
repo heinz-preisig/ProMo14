@@ -1,0 +1,271 @@
+"""Data-artefact authoring — the subject-scoped quantity schema.
+
+Ruled 2026-12-10 (design-principles §23): a data artefact curates
+values about exactly one subject.  The artefact's graph IRI carries
+``promo:subjectKey`` — the exact species or mixture key literal
+(R-DATA-9 derivation); inside, values hang off local
+``promo:DataQuantity`` records — self-contained quantity nodes,
+never references to var/expr variables.  The match to model
+variables is the curator's selection act at resolve time
+(R-DATA-11), not an identity claim.
+
+Scalars and coordinate-keyed tables reuse the ``promo:valueCell``
+machinery verbatim; tabulated measurements reuse the ruled
+``promo:tableSurface`` shape (R-DATA-15/16) with axis IRIs naming
+in-artefact quantity nodes.  Provenance attaches per record through
+the existing ``/api/provenance/links`` channel (R-DATA-5 pin
+enforcement unchanged) — this service adds nothing provenance-
+shaped.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+from fastapi import Depends, HTTPException
+from pydantic import BaseModel, Field
+from rdflib import RDF, RDFS, Literal, URIRef
+
+from backend.core.deps import editable_param, graph_param, resolve_graph
+from backend.core.graph_store import PROMO, get_store
+from backend.equation.errors import VarError
+
+from . import router
+
+
+# ---------------------------------------------------------------------------
+# Schemas
+# ---------------------------------------------------------------------------
+
+
+class SubjectOut(BaseModel):
+    subjectKey: str = ""
+
+
+class SubjectIn(BaseModel):
+    subjectKey: str
+
+
+class QuantityIn(BaseModel):
+    """Upsert of one quantity record's metadata.  Values and tables
+    land through their own endpoints; this record is the carrier."""
+    iri: str
+    label: str = ""
+
+
+class QuantityOut(BaseModel):
+    iri: str
+    label: str = ""
+    values: Dict[str, Any] = Field(default_factory=dict)
+    table: Optional[Dict[str, Any]] = None
+
+
+class QuantitiesOut(BaseModel):
+    quantities: List[QuantityOut] = Field(default_factory=list)
+
+
+class QuantityValuesIn(BaseModel):
+    """Replace one quantity's value-cell table — whole-table replace
+    semantics, same coordinate-key convention as the instantiate
+    channel (``docs/value-cells.md``)."""
+    iri: str
+    values: Dict[str, Any]
+
+
+class TableAxisIn(BaseModel):
+    variable: str            # axis quantity node — in-artefact by convention
+    units: List[int]         # SI dimension exponents, the unitVector convention
+    grid: List[float]        # sorted grid coordinates
+
+
+class QuantityTableIn(BaseModel):
+    """Replace one quantity's table surface (R-DATA-15/16): opaque
+    interpolant — axes in signature order, flat row-major values,
+    ontology-seeded interpolation method."""
+    iri: str
+    axes: List[TableAxisIn]
+    values: List[float]
+    method: str
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def _quantity_or_422(graph, iri: str) -> URIRef:
+    """The record must exist *in this artefact* — values never land
+    on foreign content, and scope-leakage would shadow-write."""
+    q = URIRef(iri)
+    if (q, RDF.type, PROMO["DataQuantity"]) not in graph:
+        raise HTTPException(
+            status_code=404,
+            detail=f"no such quantity record in this artefact: {iri}")
+    return q
+
+
+def _quantity_out(graph, q: URIRef) -> QuantityOut:
+    store = get_store()
+    label = graph.value(q, RDFS.label)
+    return QuantityOut(
+        iri=str(q),
+        label=str(label) if label is not None else "",
+        values=store.value_cells(graph, q),
+        table=store.table_surface(graph, q))
+
+
+# ---------------------------------------------------------------------------
+# Subject key — strict artefact-level scoping
+# ---------------------------------------------------------------------------
+
+
+@router.get("/subject", response_model=SubjectOut)
+def get_subject(graph_iri: Optional[str] = Depends(graph_param)
+                ) -> SubjectOut:
+    """Read the artefact's subject key (empty string when unstamped)."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    key = graph.value(graph.identifier, PROMO["subjectKey"])
+    return SubjectOut(subjectKey=str(key) if key is not None else "")
+
+
+@router.put("/subject", response_model=SubjectOut)
+def put_subject(body: SubjectIn,
+                graph_iri: Optional[str] = Depends(editable_param)
+                ) -> SubjectOut:
+    """Stamp the artefact's subject key — the exact species/mixture
+    key literal (R-DATA-9) this artefact curates data about.  Strict
+    single-subject scoping: one artefact, one key; compendium sources
+    split per subject at import.  Joins are exact-match — the key is
+    metadata describing the subject, never identity machinery."""
+    if not body.subjectKey.strip():
+        raise HTTPException(status_code=422,
+                            detail="subjectKey must be a non-empty key literal")
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    graph.set((graph.identifier, PROMO["subjectKey"],
+               Literal(body.subjectKey)))
+    store.declare_vocabulary(graph)
+    store.dirty = True
+    return SubjectOut(subjectKey=body.subjectKey)
+
+
+# ---------------------------------------------------------------------------
+# Quantity records
+# ---------------------------------------------------------------------------
+
+
+@router.get("/quantities", response_model=QuantitiesOut)
+def get_quantities(graph_iri: Optional[str] = Depends(graph_param)
+                   ) -> QuantitiesOut:
+    """List the artefact's quantity records with their values/tables —
+    the selection surface the resolve gesture browses."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    out = QuantitiesOut()
+    for q in sorted(graph.subjects(RDF.type, PROMO["DataQuantity"])):
+        out.quantities.append(_quantity_out(graph, q))
+    return out
+
+
+@router.put("/quantity", response_model=QuantityOut)
+def put_quantity(body: QuantityIn,
+                 graph_iri: Optional[str] = Depends(editable_param)
+                 ) -> QuantityOut:
+    """Upsert one quantity record's metadata (type + label).
+
+    The record must live in the artefact's own IRI space — a data
+    artefact is self-contained curation, never a layer over foreign
+    nodes.  Values and tables are separate granular PUTs so partial
+    re-imports never wipe sibling content."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    if not body.iri.startswith(f"{graph_iri}#"):
+        raise HTTPException(
+            status_code=422,
+            detail=f"quantity IRI must live in the artefact's IRI space "
+                   f"({graph_iri}#…): {body.iri}")
+    q = URIRef(body.iri)
+    if (q, RDF.type, PROMO["DataQuantity"]) not in graph:
+        graph.add((q, RDF.type, PROMO["DataQuantity"]))
+    if body.label:
+        graph.set((q, RDFS.label, Literal(body.label)))
+    else:
+        graph.remove((q, RDFS.label, None))
+    store.declare_vocabulary(graph)
+    store.dirty = True
+    return _quantity_out(graph, q)
+
+
+@router.delete("/quantity", response_model=QuantitiesOut)
+def delete_quantity(iri: str,
+                    graph_iri: Optional[str] = Depends(editable_param)
+                    ) -> QuantitiesOut:
+    """Remove a quantity record wholesale — its cells, table surface
+    and provenance links go with it; dangling curation debris is
+    worse than an honest hole."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    q = _quantity_or_422(graph, iri)
+    for cell in list(graph.objects(q, PROMO["valueCell"])):
+        graph.remove((cell, None, None))
+    tab = graph.value(q, PROMO["tableSurface"])
+    if tab is not None:
+        graph.remove((tab, None, None))
+    graph.remove((q, None, None))
+    store.dirty = True
+    return get_quantities(graph_iri)
+
+
+@router.put("/quantity/values", response_model=QuantityOut)
+def put_quantity_values(body: QuantityValuesIn,
+                        graph_iri: Optional[str] = Depends(editable_param)
+                        ) -> QuantityOut:
+    """Replace a quantity record's value-cell table — the scalar case
+    is the single empty key ``""``."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    q = _quantity_or_422(graph, body.iri)
+    store.set_value_cells(graph, q, body.values)
+    store.dirty = True
+    return _quantity_out(graph, q)
+
+
+@router.put("/quantity/table", response_model=QuantityOut)
+def put_quantity_table(body: QuantityTableIn,
+                       graph_iri: Optional[str] = Depends(editable_param)
+                       ) -> QuantityOut:
+    """Replace a quantity record's table surface.  The interpolation
+    method must be an ontology-seeded instance visible in the
+    artefact's scope (R-DATA-16 — the R-DATA-6 pattern: methods are
+    a cross-artefact curation axis, never ad hoc literals).  Axis
+    IRIs pass through mechanically — axis identity is part of the
+    open quantity-identity question (Q3, 2026-12-10)."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    q = _quantity_or_422(graph, body.iri)
+    method = URIRef(body.method)
+    cls = store.mint_iri(store.ONTOLOGY_GRAPH_IRI, "interpclass_method")
+    seeded = False
+    for scope_iri in store.resolution_scope(graph.identifier):
+        scope = store.dataset.graph(scope_iri)
+        if (method, RDF.type, cls) in scope:
+            seeded = True
+            break
+    if not seeded:
+        raise HTTPException(
+            status_code=422,
+            detail=f"not an ontology-seeded interpolation method in "
+                   f"scope: {body.method} — methods enter only through "
+                   f"ontology edits (R-DATA-16)")
+    try:
+        store.set_table_surface(
+            graph, q,
+            [a.model_dump() for a in body.axes],
+            body.values, method)
+    except VarError as exc:
+        # Shape/length mismatches are client curation errors, never
+        # server crashes.
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    store.dirty = True
+    return _quantity_out(graph, q)

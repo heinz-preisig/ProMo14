@@ -1,0 +1,196 @@
+"""Tests for the data-artefact authoring endpoints — the subject-
+scoped quantity schema ruled 2026-12-10 (Q1 local quantity records,
+Q2 strict artefact-level subject keys, Q4 TableSurface reuse)."""
+
+from pathlib import Path
+
+import pytest
+from rdflib import RDF, URIRef
+
+from backend.core import graph_store
+from backend.core.graph_store import PROMO
+from backend.main import app
+from backend.testing import GraphClient
+
+DATA = "https://example.org/data/zno"
+MOLARMASS = f"{DATA}#molarMass"
+KAPPA_T = f"{DATA}#kappa"
+
+
+@pytest.fixture()
+def client(tmp_path: Path, monkeypatch):
+    """Yield a ``GraphClient`` bound to a fresh ``promo:Data``
+    artefact in a temp-dir store."""
+    monkeypatch.setenv("PROMO_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(graph_store, "_STORE", None)
+    with GraphClient(app, graph_iri=DATA) as c:
+        store = graph_store.get_store()
+        store.create_artefact_graph(
+            DATA, "Data", uses=[str(store.ONTOLOGY_GRAPH_IRI)])
+        yield c
+    monkeypatch.setattr(graph_store, "_STORE", None)
+
+
+def _method_iri(store) -> str:
+    return str(store.mint_iri(store.ONTOLOGY_GRAPH_IRI,
+                              "interp_multilinear"))
+
+
+# ---------------------------------------------------------------------------
+# Subject key
+# ---------------------------------------------------------------------------
+
+def test_subject_key_roundtrip(client):
+    r = client.get("/api/data/subject", params={"graph": DATA})
+    assert r.status_code == 200
+    assert r.json()["subjectKey"] == ""
+    key = "https://w3id.org/promo/ontology#aggstate_solid|CAS-1314-13-2"
+    r = client.put("/api/data/subject", json={"subjectKey": key})
+    assert r.status_code == 200, r.text
+    r = client.get("/api/data/subject", params={"graph": DATA})
+    assert r.json()["subjectKey"] == key
+    # …and it is a literal on the graph IRI itself — artefact-level
+    # scoping, not per-record metadata.
+    store = graph_store.get_store()
+    g = store.dataset.get_context(URIRef(DATA))
+    assert str(g.value(URIRef(DATA), PROMO["subjectKey"])) == key
+
+
+def test_subject_key_rejects_empty(client):
+    r = client.put("/api/data/subject", json={"subjectKey": "  "})
+    assert r.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# Quantity records
+# ---------------------------------------------------------------------------
+
+def test_quantity_upsert_and_list(client):
+    r = client.put("/api/data/quantity",
+                   json={"iri": MOLARMASS, "label": "molar mass"})
+    assert r.status_code == 200, r.text
+    assert r.json()["label"] == "molar mass"
+    r = client.get("/api/data/quantities", params={"graph": DATA})
+    rows = r.json()["quantities"]
+    assert [q["iri"] for q in rows] == [MOLARMASS]
+    # Relabel upsert: metadata replaces, no duplicate record.
+    client.put("/api/data/quantity",
+               json={"iri": MOLARMASS, "label": "molar mass of ZnO"})
+    rows = client.get("/api/data/quantities",
+                      params={"graph": DATA}).json()["quantities"]
+    assert len(rows) == 1
+    assert rows[0]["label"] == "molar mass of ZnO"
+
+
+def test_quantity_iri_must_be_in_artefact_space(client):
+    """Self-containment: records never layer over foreign nodes."""
+    r = client.put("/api/data/quantity", json={
+        "iri": "https://example.org/other#molarMass", "label": "x"})
+    assert r.status_code == 422
+    assert "IRI space" in r.json()["detail"]
+
+
+def test_quantity_values_roundtrip(client):
+    client.put("/api/data/quantity",
+               json={"iri": MOLARMASS, "label": "molar mass"})
+    r = client.put("/api/data/quantity/values",
+                   json={"iri": MOLARMASS, "values": {"": 81.39}})
+    assert r.status_code == 200, r.text
+    assert r.json()["values"] == {"": 81.39}
+    # Cells exist typed in the artefact graph.
+    store = graph_store.get_store()
+    g = store.dataset.get_context(URIRef(DATA))
+    q = URIRef(MOLARMASS)
+    cell = next(g.objects(q, PROMO["valueCell"]))
+    assert (cell, RDF.type, PROMO["ValueCell"]) in g
+
+
+def test_quantity_values_missing_record_404(client):
+    r = client.put("/api/data/quantity/values",
+                   json={"iri": MOLARMASS, "values": {"": 1.0}})
+    assert r.status_code == 404
+
+
+def test_quantity_table_roundtrip_and_method_gate(client):
+    store = graph_store.get_store()
+    client.put("/api/data/quantity",
+               json={"iri": KAPPA_T, "label": "conductivity"})
+    temp = f"{DATA}#temperature"
+    client.put("/api/data/quantity",
+               json={"iri": temp, "label": "temperature"})
+    body = {
+        "iri": KAPPA_T,
+        "axes": [{"variable": temp, "units": [0, 0, 0, 1, 0, 0, 0],
+                  "grid": [298.0, 323.0]}],
+        "values": [1.2, 1.5],
+        "method": _method_iri(store),
+    }
+    r = client.put("/api/data/quantity/table", json=body)
+    assert r.status_code == 200, r.text
+    tab = r.json()["table"]
+    assert tab["values"] == [1.2, 1.5]
+    assert tab["axes"][0]["grid"] == [298.0, 323.0]
+    assert tab["method"] == _method_iri(store)
+    # Length mismatch is a curation error, surfaced as a clean 422.
+    bad = dict(body, values=[1.0])
+    r = client.put("/api/data/quantity/table", json=bad)
+    assert r.status_code == 422
+    assert "!=" in r.json()["detail"]
+    # An unseeded method literal never passes — R-DATA-16 enforcement.
+    bad2 = dict(body, method="https://example.org/adhoc#mySpline")
+    r = client.put("/api/data/quantity/table", json=bad2)
+    assert r.status_code == 422
+    assert "ontology-seeded" in r.json()["detail"]
+
+
+def test_delete_quantity_cascades(client):
+    client.put("/api/data/quantity",
+               json={"iri": MOLARMASS, "label": "molar mass"})
+    client.put("/api/data/quantity/values",
+               json={"iri": MOLARMASS, "values": {"": 81.39}})
+    r = client.delete("/api/data/quantity",
+                      params={"iri": MOLARMASS})
+    assert r.status_code == 200, r.text
+    assert r.json()["quantities"] == []
+    store = graph_store.get_store()
+    g = store.dataset.get_context(URIRef(DATA))
+    assert list(g.subjects(PROMO["valueCell"], None)) == []
+    assert (URIRef(MOLARMASS), None, None) not in g
+    # Deleting a hole is loud.
+    assert client.delete("/api/data/quantity",
+                         params={"iri": MOLARMASS}).status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# The loop closure: author → freeze → resolve
+# ---------------------------------------------------------------------------
+
+def test_authored_data_resolves_into_model(client):
+    """End-to-end across the two endpoint surfaces: values authored
+    through /api/data are exactly what /values/resolve adopts."""
+    store = graph_store.get_store()
+    client.put("/api/data/subject", json={"subjectKey": "k-zno"})
+    client.put("/api/data/quantity",
+               json={"iri": MOLARMASS, "label": "molar mass"})
+    client.put("/api/data/quantity/values",
+               json={"iri": MOLARMASS, "values": {"": 81.39}})
+    store.freeze_version("v1", DATA)
+    model = "https://example.org/model-zinc"
+    store.create_artefact_graph(
+        model, "Model", uses=[str(store.ONTOLOGY_GRAPH_IRI)],
+        uses_data=[DATA])
+    g = store.dataset.get_context(URIRef(DATA))
+    cell = str(next(g.objects(URIRef(MOLARMASS), PROMO["valueCell"])))
+    r = client.post("/api/instantiate/values/resolve",
+                    params={"graph": model},
+                    json={
+                        "sourceGraph": f"{DATA}/v1",
+                        "resolutions": [{
+                            "variable": f"{model}#M_ZnO", "key": "",
+                            "sourceCell": cell}],
+                    })
+    assert r.status_code == 200, r.text
+    row = r.json()["resolved"][0]
+    assert row["value"] == 81.39
+    assert row["valueReference"] == cell
+    assert row["resolvedVersion"] == "v1"

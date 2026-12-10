@@ -12,8 +12,8 @@ default and are left untouched.
 from __future__ import annotations
 
 from typing import Optional
-from urllib.parse import quote
 
+import httpx
 from fastapi.testclient import TestClient
 
 _MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
@@ -39,6 +39,16 @@ class GraphClient(TestClient):
     def request(self, method, url, **kwargs):
         if (self.graph_iri and method.upper() in _MUTATING
                 and not _has_graph(url, kwargs.get("params"))):
-            sep = "&" if "?" in str(url) else "?"
-            url = f"{url}{sep}graph={quote(self.graph_iri, safe='')}"
+            # httpx *replaces* the URL's query when a params kwarg is
+            # passed, so naive injection either loses the session graph
+            # (DELETE …?iri=…) or loses URL-embedded params like
+            # ?cascade=true.  Merge all three sources into one query.
+            u = httpx.URL(str(url))
+            extra = kwargs.pop("params", None)
+            if extra is not None:
+                if isinstance(extra, dict):
+                    extra = list(extra.items())
+                u = u.copy_merge_params(extra)
+            u = u.copy_merge_params([("graph", self.graph_iri)])
+            return super().request(method, u, **kwargs)
         return super().request(method, url, **kwargs)

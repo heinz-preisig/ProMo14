@@ -412,6 +412,17 @@ independently citable.)*
   requirements on the runtime — smoothness of emitted residuals is a
   curation obligation; event machinery is reserved for physical
   mechanism switching.  (§26 — same provenance)
+- **R-DATA-20** Data artefacts are strictly single-subject: the
+  species/mixture key (R-DATA-9) is stamped once as
+  `promo:subjectKey` on the artefact's graph IRI — compendium
+  sources split per subject at import.  Inside, values hang off
+  local `promo:DataQuantity` records in the artefact's own IRI
+  space — never references to var/expr variables; the match to
+  model variables is the curator's selection act at resolve time,
+  not an identity claim.  Scalars and coordinate-keyed tables
+  reuse the value-cell machinery verbatim; tabulated measurements
+  reuse the TableSurface shape (R-DATA-15/16).  (§23 — ruled
+  2026-12-10)
 
 ## PROC — process & documentation
 

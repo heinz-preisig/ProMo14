@@ -14,6 +14,9 @@
     promo:Data a rdfs:Class ;
         promo:doc "Artefact type: a subject-scoped data artefact — where values live before they reach a model (R-DATA-2/11, §23).  Ordinary named graph, frozen, versioned, pinned like everything else; values carry provenance links per R-DATA-3/5/7/8.  Carries no var/expr content — hence usesData is NOT a resolution pin." .
 
+    promo:DataQuantity a rdfs:Class ;
+        promo:doc "A curated quantity record inside a data artefact (ruled 2026-12-10): the local node values hang off — promo:valueCell scalars/tables or a promo:tableSurface — carrying rdfs:label browsing metadata.  Self-contained: data artefacts never reference var/expr variables; the match to model variables is the curator's selection act at resolve time, not an identity claim." .
+
     promo:DataSource a rdfs:Class ;
         promo:doc "Artefact type: a named graph representing one external data source — publication, database snapshot, or experimental record (R-DATA-8).  Carries promo:sourceCitation, promo:sourceDOI, promo:sourceType, promo:sourceLicense, promo:retrievalDate.  Sources freeze/version/pin like any artefact.  See docs/provenance-proposal.md." .
 
@@ -148,6 +151,9 @@
 
     promo:sourceType a rdf:Property ;
         promo:doc "On a promo:DataSource: one of the ontology-seeded type instances (JournalArticle, DatabaseSnapshot, Thesis, ExperimentalRecord, …) — extensible only via ontology edits (R-DATA-6)." .
+
+    promo:subjectKey a rdf:Property ;
+        promo:doc "On a promo:Data artefact's graph IRI: the exact species or mixture key literal (R-DATA-9 derivation) this artefact curates data about.  Strict single-subject scoping (ruled 2026-12-10): one artefact, one subject — compendium sources split per subject at import.  Joins are exact-match, never subsumption." .
 
     promo:tableAxes a rdf:Property ;
         promo:doc "On a promo:TableSurface: JSON ordered list of axis objects {variable, units, grid} — the argument variables in signature order, their units vectors, and the sorted grid coordinates.  Axis order defines the row-major layout of promo:tableValues." .

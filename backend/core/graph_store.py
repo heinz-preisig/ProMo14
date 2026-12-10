@@ -197,13 +197,13 @@ class RdfStore(PersistenceMixin, SeedMixin):
                      PROMO["differentiabilityOrder"],
                      PROMO["derivativeSemantics"],
                      PROMO["casNumber"], PROMO["inChI"],
-                     PROMO["aggregationState"]):
+                     PROMO["aggregationState"], PROMO["subjectKey"]):
             if (term, RDF.type, RDF.Property) not in graph:
                 graph.add((term, RDF.type, RDF.Property))
                 added += 1
         for term in ([PROMO["Version"], PROMO["ValueCell"],
                       PROMO["ValueFill"], PROMO["SourceLocation"],
-                      PROMO["TableSurface"]]
+                      PROMO["TableSurface"], PROMO["DataQuantity"]]
                      + [PROMO[t] for t in ARTEFACT_TYPES]):
             if (term, RDF.type, RDFS.Class) not in graph:
                 graph.add((term, RDF.type, RDFS.Class))

@@ -1041,6 +1041,26 @@ where to live before they reach a model.
     honest — unregistered species have no cross-artefact identity
     to join on.  Canonical ordering is lexicographic over identity
     keys, so authoring order never affects identity.
+- **Inside the artefact: strict scoping, local quantity records.**
+  (ruled 2026-12-10, R-DATA-20)  The artefact is *strictly*
+  single-subject — the key stamped once as `promo:subjectKey` on
+  the graph IRI — because a key is only meaningful when it is
+  unambiguous which subject every record belongs to; compendium
+  sources split per subject at import, which is cheap because
+  imports are scripted adapters anyway.  Inside, values hang off
+  local `promo:DataQuantity` records in the artefact's own IRI
+  space — never references to var/expr variables.  Imported
+  literature data *precedes* modelling: coupling quantity records
+  to library variables would invert the dependency and confuse
+  the quantity measured with the variable it later feeds.  The
+  match is the curator's selection act at resolve time, not an
+  identity claim — selection carries provenance precisely because
+  it is a judgement.  Scalars and coordinate tables reuse the
+  value-cell machinery verbatim; tabulated measurements reuse the
+  ruled TableSurface shape (axes naming in-artefact quantity
+  nodes).  Deliberately open: how much machine-readable quantity
+  identity (beyond `rdfs:label` browsing) the records need —
+  auto-instantiation matching is the force that will answer it.
 - **Constants are not data** — the dividing rule is epistemic, not
   numerical.  Exact-by-definition constants (the SI-2019 exact
   set, exact-derived `F`/`R`) live in the ontology citing the

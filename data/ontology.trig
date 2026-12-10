@@ -896,6 +896,9 @@
     promo:Data a rdfs:Class ;
         promo:doc "Artefact type: a subject-scoped data artefact — where values live before they reach a model (R-DATA-2/11, §23).  Ordinary named graph, frozen, versioned, pinned like everything else; values carry provenance links per R-DATA-3/5/7/8.  Carries no var/expr content — hence usesData is NOT a resolution pin." .
 
+    promo:DataQuantity a rdfs:Class ;
+        promo:doc "A curated quantity record inside a data artefact (ruled 2026-12-10): the local node values hang off — promo:valueCell scalars/tables or a promo:tableSurface — carrying rdfs:label browsing metadata.  Self-contained: data artefacts never reference var/expr variables; the match to model variables is the curator's selection act at resolve time, not an identity claim." .
+
     promo:DataSource a rdfs:Class ;
         promo:doc "Artefact type: a named graph representing one external data source — publication, database snapshot, or experimental record (R-DATA-8).  Carries promo:sourceCitation, promo:sourceDOI, promo:sourceType, promo:sourceLicense, promo:retrievalDate.  Sources freeze/version/pin like any artefact.  See docs/provenance-proposal.md." .
 
@@ -1088,6 +1091,9 @@
 
     promo:sourceType a rdf:Property ;
         promo:doc "On a promo:DataSource: one of the ontology-seeded type instances (JournalArticle, DatabaseSnapshot, Thesis, ExperimentalRecord, …) — extensible only via ontology edits (R-DATA-6)." .
+
+    promo:subjectKey a rdf:Property ;
+        promo:doc "On a promo:Data artefact's graph IRI: the exact species or mixture key literal (R-DATA-9 derivation) this artefact curates data about.  Strict single-subject scoping (ruled 2026-12-10): one artefact, one subject — compendium sources split per subject at import.  Joins are exact-match, never subsumption." .
 
     promo:tableAxes a rdf:Property ;
         promo:doc "On a promo:TableSurface: JSON ordered list of axis objects {variable, units, grid} — the argument variables in signature order, their units vectors, and the sorted grid coordinates.  Axis order defines the row-major layout of promo:tableValues." .
@@ -1543,7 +1549,7 @@
         promo:rhsLatex "\\left( {H}_{N} \\circ {C_{p,N}}^{-1} \\right)" .
 
     <https://w3id.org/promo/library#E_T_cap/expression> a promo:Expression ;
-        promo:hasArguments _:n72e4c8d7fa234aef9a2719398333d074b1 ;
+        promo:hasArguments _:n431d2ffce8a14f95881ba668201ed5bab1 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#E_1> a promo:Equation ;
@@ -1561,7 +1567,7 @@
         promo:rhsLatex "\\frac{\\partial {U}_{N}}{\\partial {S}_{N}}" .
 
     <https://w3id.org/promo/ontology#E_1/expression> a promo:Expression ;
-        promo:hasArguments _:n72e4c8d7fa234aef9a2719398333d074b2 ;
+        promo:hasArguments _:n431d2ffce8a14f95881ba668201ed5bab2 ;
         promo:hasOperation promolg:PartialDerivative .
 
     <https://w3id.org/promo/ontology#E_7> a promo:Equation ;
@@ -1578,7 +1584,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_7/expression> a promo:Expression ;
-        promo:hasArguments _:n72e4c8d7fa234aef9a2719398333d074b3 ;
+        promo:hasArguments _:n431d2ffce8a14f95881ba668201ed5bab3 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#E_8> a promo:Equation ;
@@ -1595,7 +1601,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_8/expression> a promo:Expression ;
-        promo:hasArguments _:n72e4c8d7fa234aef9a2719398333d074b4 ;
+        promo:hasArguments _:n431d2ffce8a14f95881ba668201ed5bab4 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#V_21> a promo:Variable ;
@@ -1844,7 +1850,7 @@
         promo:rhsLatex "\\left( N^A \\circ {e}^{0} \\right)" .
 
     <https://w3id.org/promo/ontology#eq_const_F/expression> a promo:Expression ;
-        promo:hasArguments _:n72e4c8d7fa234aef9a2719398333d074b5 ;
+        promo:hasArguments _:n431d2ffce8a14f95881ba668201ed5bab5 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#eq_const_R> a promo:Equation ;
@@ -1860,7 +1866,7 @@
         promo:rhsLatex "\\left( N^A \\circ k_{B} \\right)" .
 
     <https://w3id.org/promo/ontology#eq_const_R/expression> a promo:Expression ;
-        promo:hasArguments _:n72e4c8d7fa234aef9a2719398333d074b6 ;
+        promo:hasArguments _:n431d2ffce8a14f95881ba668201ed5bab6 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#eqclass_balance> a promo:EquationClass ;
@@ -2617,41 +2623,41 @@
         promo:name "physical" ;
         promo:parent <https://w3id.org/promo/ontology#domain_universe> .
 
-    _:n72e4c8d7fa234aef9a2719398333d074b1 rdf:first <https://w3id.org/promo/library#V_45> ;
-        rdf:rest _:n72e4c8d7fa234aef9a2719398333d074b9 .
+    _:n431d2ffce8a14f95881ba668201ed5bab1 rdf:first <https://w3id.org/promo/library#V_45> ;
+        rdf:rest _:n431d2ffce8a14f95881ba668201ed5bab7 .
 
-    _:n72e4c8d7fa234aef9a2719398333d074b10 rdf:first <https://w3id.org/promo/ontology#V_7> ;
+    _:n431d2ffce8a14f95881ba668201ed5bab10 rdf:first <https://w3id.org/promo/library#V_48> ;
         rdf:rest () .
 
-    _:n72e4c8d7fa234aef9a2719398333d074b11 a promo:Expression ;
-        promo:hasArguments _:n72e4c8d7fa234aef9a2719398333d074b12 ;
+    _:n431d2ffce8a14f95881ba668201ed5bab11 rdf:first <https://w3id.org/promo/ontology#const_e> ;
+        rdf:rest () .
+
+    _:n431d2ffce8a14f95881ba668201ed5bab12 rdf:first <https://w3id.org/promo/ontology#const_Boltz> ;
+        rdf:rest () .
+
+    _:n431d2ffce8a14f95881ba668201ed5bab2 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:n431d2ffce8a14f95881ba668201ed5bab8 .
+
+    _:n431d2ffce8a14f95881ba668201ed5bab3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+        rdf:rest () .
+
+    _:n431d2ffce8a14f95881ba668201ed5bab4 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+        rdf:rest () .
+
+    _:n431d2ffce8a14f95881ba668201ed5bab5 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
+        rdf:rest _:n431d2ffce8a14f95881ba668201ed5bab11 .
+
+    _:n431d2ffce8a14f95881ba668201ed5bab6 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
+        rdf:rest _:n431d2ffce8a14f95881ba668201ed5bab12 .
+
+    _:n431d2ffce8a14f95881ba668201ed5bab7 rdf:first _:n431d2ffce8a14f95881ba668201ed5bab9 ;
+        rdf:rest () .
+
+    _:n431d2ffce8a14f95881ba668201ed5bab8 rdf:first <https://w3id.org/promo/ontology#V_7> ;
+        rdf:rest () .
+
+    _:n431d2ffce8a14f95881ba668201ed5bab9 a promo:Expression ;
+        promo:hasArguments _:n431d2ffce8a14f95881ba668201ed5bab10 ;
         promo:hasOperation promolg:inv .
-
-    _:n72e4c8d7fa234aef9a2719398333d074b12 rdf:first <https://w3id.org/promo/library#V_48> ;
-        rdf:rest () .
-
-    _:n72e4c8d7fa234aef9a2719398333d074b2 rdf:first <https://w3id.org/promo/ontology#V_5> ;
-        rdf:rest _:n72e4c8d7fa234aef9a2719398333d074b10 .
-
-    _:n72e4c8d7fa234aef9a2719398333d074b3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
-        rdf:rest () .
-
-    _:n72e4c8d7fa234aef9a2719398333d074b4 rdf:first <https://w3id.org/promo/ontology#V_11> ;
-        rdf:rest () .
-
-    _:n72e4c8d7fa234aef9a2719398333d074b5 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
-        rdf:rest _:n72e4c8d7fa234aef9a2719398333d074b8 .
-
-    _:n72e4c8d7fa234aef9a2719398333d074b6 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
-        rdf:rest _:n72e4c8d7fa234aef9a2719398333d074b7 .
-
-    _:n72e4c8d7fa234aef9a2719398333d074b7 rdf:first <https://w3id.org/promo/ontology#const_Boltz> ;
-        rdf:rest () .
-
-    _:n72e4c8d7fa234aef9a2719398333d074b8 rdf:first <https://w3id.org/promo/ontology#const_e> ;
-        rdf:rest () .
-
-    _:n72e4c8d7fa234aef9a2719398333d074b9 rdf:first _:n72e4c8d7fa234aef9a2719398333d074b11 ;
-        rdf:rest () .
 }
 

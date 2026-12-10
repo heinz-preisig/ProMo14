@@ -230,6 +230,21 @@ VOCAB_DOCS = {
         "Mixture keys carry the declared node exactly (R-DATA-9): no "
         "subsumption in joins even though the instances form a "
         "promo:parent tree.",
+    "subjectKey":
+        "On a promo:Data artefact's graph IRI: the exact species or "
+        "mixture key literal (R-DATA-9 derivation) this artefact "
+        "curates data about.  Strict single-subject scoping (ruled "
+        "2026-12-10): one artefact, one subject — compendium sources "
+        "split per subject at import.  Joins are exact-match, never "
+        "subsumption.",
+    "DataQuantity":
+        "A curated quantity record inside a data artefact (ruled "
+        "2026-12-10): the local node values hang off — "
+        "promo:valueCell scalars/tables or a promo:tableSurface — "
+        "carrying rdfs:label browsing metadata.  Self-contained: "
+        "data artefacts never reference var/expr variables; the "
+        "match to model variables is the curator's selection act "
+        "at resolve time, not an identity claim.",
 }
 
 # Universal constants seeded into every ontology (ADR-008): pre-bound

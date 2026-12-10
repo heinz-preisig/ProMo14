@@ -17,7 +17,10 @@ through pins.
 
 **The authoritative data is the coordinate→value map, not a flat list.**
 Every cell carries its own coordinate; flat enumerations are derived
-projections, never stored meaning in themselves.
+projections, never stored meaning in themselves.  The machinery is
+subject-agnostic: cells hang off instantiation-side variables *and*
+off `promo:DataQuantity` records in data artefacts (R-DATA-20) — the
+coordinate-key convention is identical in both homes.
 
 ```turtle
 <var>  promo:valueCell  <cell> .
