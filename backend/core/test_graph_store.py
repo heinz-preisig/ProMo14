@@ -384,6 +384,34 @@ def test_seed_basis_vectors(tmp_path):
     assert store.value_cells(ont, ex) == {"x": 1, "y": 0, "z": 0}
 
 
+def test_seed_pi_constant(tmp_path):
+    """2026-12-11: π is a floor-seeded universal constant — exact
+    mathematics, not measurement.  Equations are symbolic-only, so
+    the constant must exist as a referenceable variable wherever a
+    closed form uses trigonometric structure (empirical blending
+    windows, geometric factors).  Deterministic internalID, pre-bound
+    value, latex alias — the ADR-008 constant pattern."""
+    store = RdfStore(tmp_path)
+    store.load()
+    ont = store.ontology_graph
+    pi = URIRef(f"{PVAR}const_pi")
+    assert (pi, RDF.type, PROMO["Variable"]) in ont
+    assert str(ont.value(pi, PROMO["internalID"])) == "const_pi"
+    assert str(ont.value(pi, PROMO["value"])) == "3.141592653589793"
+    aliases = json.loads(str(ont.value(pi, PROMO["aliases"])))
+    assert aliases["latex"] == r"\pi"
+    # Idempotent floor: re-seed neither duplicates nor drifts.
+    store._seed_constants(ont, ONTO)
+    assert len(list(ont.subjects(RDF.type, PROMO["Variable"]))) == \
+        len(set(ont.subjects(RDF.type, PROMO["Variable"])))
+    # Deletion resurrects — constants are floor content, not
+    # user-deletable initial state.
+    ont.remove((pi, None, None))
+    store._seed_constants(ont, ONTO)
+    assert (pi, RDF.type, PROMO["Variable"]) in ont
+    assert str(ont.value(pi, PROMO["value"])) == "3.141592653589793"
+
+
 def test_binding_cells_resolve_pin_scope(tmp_path):
     """Value cells seeded on a pinned artefact (the ontology floor's
     ``e_i`` basis vectors) reach a binding through the artefact's

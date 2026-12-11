@@ -314,3 +314,59 @@ def test_quantities_expose_cell_iris(client):
     assert set(cells) == {""}
     assert cells[""]["value"] == 81.39
     assert cells[""]["cell"].startswith(DATA)
+
+
+# ---------------------------------------------------------------------------
+# coefficientsFor — the empirical-model backlink (ruled 2026-12-11)
+# ---------------------------------------------------------------------------
+
+CLOSURE = "https://example.org/closure-tableIV"
+
+
+def _make_closure(store):
+    store.create_artefact_graph(
+        CLOSURE, "Closure", uses=[str(store.ONTOLOGY_GRAPH_IRI)])
+
+
+def test_coefficients_for_roundtrip(client):
+    """The backlink is artefact-level meaning: a URIRef on the graph
+    IRI naming the closure line this artefact's records are the
+    fitted coefficient set of.  Fitted coefficients belong to exactly
+    one empirical model form — never to the physical property."""
+    store = graph_store.get_store()
+    _make_closure(store)
+    r = client.get("/api/data/coefficients-for", params={"graph": DATA})
+    assert r.status_code == 200
+    assert r.json()["coefficientsFor"] == ""
+    r = client.put("/api/data/coefficients-for",
+                   json={"coefficientsFor": CLOSURE})
+    assert r.status_code == 200, r.text
+    r = client.get("/api/data/coefficients-for", params={"graph": DATA})
+    assert r.json()["coefficientsFor"] == CLOSURE
+    # …as a resource reference on the graph IRI itself, not a literal.
+    g = store.dataset.get_context(URIRef(DATA))
+    assert (URIRef(DATA), PROMO["coefficientsFor"], URIRef(CLOSURE)) in g
+    # Replace semantics — one backlink, never a collection: the
+    # coefficient set of exactly one empirical model form.
+    other = "https://example.org/closure-other"
+    store.create_artefact_graph(
+        other, "Closure", uses=[str(store.ONTOLOGY_GRAPH_IRI)])
+    client.put("/api/data/coefficients-for",
+               json={"coefficientsFor": other})
+    assert len(list(g.objects(URIRef(DATA),
+                              PROMO["coefficientsFor"]))) == 1
+
+
+def test_coefficients_for_rejects_empty(client):
+    r = client.put("/api/data/coefficients-for",
+                   json={"coefficientsFor": "  "})
+    assert r.status_code == 422
+
+
+def test_coefficients_for_target_must_exist(client):
+    """The backlink names an existing artefact line — a dangling
+    IRI is a curation error, never stored."""
+    r = client.put("/api/data/coefficients-for", json={
+        "coefficientsFor": "https://example.org/no-such-closure"})
+    assert r.status_code == 422
+    assert "no such artefact" in r.json()["detail"]

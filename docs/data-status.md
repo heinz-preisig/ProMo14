@@ -2,8 +2,8 @@
 
 Implementation status of the §23 data layer (design-principles.md):
 where numbers live before they reach a model.  Living document —
-realigned to rulings through 2026-12-10 (reference UI and fill
-assistance landed the same day).
+realigned to rulings through 2026-12-11 (species-independence
+amendment + the coefficientsFor backlink).
 
 ## Concept
 
@@ -16,12 +16,16 @@ instantiation-side cells as reference + snapshot (R-DATA-11, see
 
 ## The artefact schema (R-DATA-20, ruled 2026-12-10)
 
-- **Strictly single-subject.**  `promo:subjectKey` on the artefact's
-  graph IRI carries the exact species or mixture key literal
-  (R-DATA-9 derivation — pipe-joined state-iri + identity keys for
-  mixtures, CAS/InChI/ProMo-IRI for species).  One artefact, one
-  subject; compendium sources split per subject at import.  Joins
-  are exact-match, never subsumption.
+- **Strictly single-subject** — when species-subject at all.
+  `promo:subjectKey` on the artefact's graph IRI carries the exact
+  species or mixture key literal (R-DATA-9 derivation — pipe-joined
+  state-iri + identity keys for mixtures, CAS/InChI/ProMo-IRI for
+  species).  One artefact, one subject; compendium sources split
+  per subject at import.  Joins are exact-match, never
+  subsumption.  Amended 2026-12-11: species-independent artefacts
+  — empirical-model coefficient sets, environment constants —
+  carry no `subjectKey` at all; absence IS the species-independence
+  declaration, never a missing-curation default.
 - **`promo:DataQuantity` records** — local quantity nodes in the
   artefact's own IRI space (`{data}#molarMass`), carrying
   `rdfs:label` browsing metadata and `promo:unitVector`
@@ -44,6 +48,16 @@ instantiation-side cells as reference + snapshot (R-DATA-11, see
   (R-DATA-15/16): axes name in-artefact quantity nodes, values are
   flat row-major JSON, the interpolation method is an ontology-seeded
   instance — enforced at authoring time.
+- **`promo:coefficientsFor` backlinks** (R-DATA-23, ruled
+  2026-12-11) — a coefficient-set artefact stamps the closure
+  artefact its records are the fitted coefficient set of, as a
+  single-valued resource reference on the graph IRI.  Fitted
+  coefficients belong to exactly one empirical model form — never
+  to the physical property, never shared across closure families.
+  Distinct from the `usesClosure` pin: the pin is scope plumbing
+  (feedsVariable validation can see closure variables), the
+  declaration is meaning.  The target must be an existing artefact
+  line, enforced at write time.
 - **Provenance** attaches per record through the existing
   `/api/provenance/links` channel — `usesDataSource` pin enforcement
   (R-DATA-5) unchanged; the data service adds nothing
@@ -54,6 +68,7 @@ instantiation-side cells as reference + snapshot (R-DATA-11, see
 | endpoint | gesture |
 |----------|---------|
 | `GET/PUT /subject` | read/stamp the artefact's `promo:subjectKey` |
+| `GET/PUT /coefficients-for` | read/stamp the artefact's `promo:coefficientsFor` backlink (R-DATA-23) |
 | `GET /quantities` | list quantity records with values/tables — the selection surface |
 | `PUT /quantity` | upsert a record (type + label); IRI must be in-artefact |
 | `DELETE /quantity` | remove a record — cells, table, provenance links cascade |
@@ -149,9 +164,18 @@ channel.
 
 - Backend service `backend/data/service.py` with regression coverage
   in `backend/data/test_service.py` — including the end-to-end loop
-  author → freeze → resolve.
-- Vocabulary `promo:subjectKey` / `promo:DataQuantity` self-declaring
-  through `declare_vocabulary`.
+  author → freeze → resolve and the coefficientsFor write gates
+  (non-empty, existing-artefact target, single-valued replace).
+- Vocabulary `promo:subjectKey` / `promo:DataQuantity` /
+  `promo:coefficientsFor` self-declaring through
+  `declare_vocabulary`.
+- **π joins the seeded universal constants** (2026-12-11):
+  `const_pi` floor-seeded beside zero/one/half — exact mathematics,
+  not measurement, so it stays in the ontology under the ADR-008
+  constant pattern rather than entering the data layer.  Empirical
+  blending windows and geometric factors need it as a referenceable
+  symbol (equations are symbolic-only).  Regression:
+  `test_seed_pi_constant`.
 - Authoring is **API/script-driven only** — no curation UI exists.
   Import adapters (`author_*.py` precedent) are the expected volume
   channel; quantity IRIs are adapter-chosen names inside the

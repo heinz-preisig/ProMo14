@@ -236,7 +236,10 @@ VOCAB_DOCS = {
         "curates data about.  Strict single-subject scoping (ruled "
         "2026-12-10): one artefact, one subject — compendium sources "
         "split per subject at import.  Joins are exact-match, never "
-        "subsumption.",
+        "subsumption.  Amended 2026-12-11: species-independent "
+        "artefacts (closure coefficient sets, environment constants) "
+        "carry no subjectKey — absence IS the species-independence "
+        "declaration, not missing curation.",
     "DataQuantity":
         "A curated quantity record inside a data artefact (ruled "
         "2026-12-10): the local node values hang off — "
@@ -264,6 +267,18 @@ VOCAB_DOCS = {
         "precedent: the referenced variable must be a promo:Variable "
         "visible in the artefact's resolution scope — pin the owning "
         "line (usesLibrary/usesOntology) before referencing it.",
+    "coefficientsFor":
+        "On a promo:Data artefact's graph IRI: the closure artefact "
+        "this artefact's records are the fitted coefficient set of "
+        "(ruled 2026-12-11).  The semantic backlink of the empirical-"
+        "model binding — fitted coefficients belong to exactly one "
+        "empirical model form, never to the physical property and "
+        "never shared across closure families.  Distinct from the "
+        "usesClosure pin: the pin is scope plumbing (feedsVariable "
+        "validation), this declaration is meaning — what the data "
+        "artefact IS.  Absent on subject-free artefacts that are "
+        "not coefficient sets (environment constants, measured "
+        "species data).",
 }
 
 # Universal constants seeded into every ontology (ADR-008): pre-bound
@@ -279,13 +294,18 @@ SEED_CONSTANTS = (
     ("const_zero", "zero", "0", "0", None),
     ("const_one", "one", "1", "1", None),
     ("const_half", "half", "0.5", r"\frac{1}{2}", None),
+    # π — exact mathematics, not measurement.  Needed wherever a
+    # closed form uses trigonometric structure (empirical blending
+    # windows, geometric factors); equations are symbolic-only, so
+    # the constant must exist as a referenceable variable.
+    ("const_pi", "pi", "3.141592653589793", r"\pi", None),
 )
 
 # Seed-floor revision stamped as ``promo:seedFloor`` on every graph the
 # migratable seed sequence (``apply_seed_floor``) has run against.
 # Bump when any ``_seed_*`` step's content changes so the catalogue can
 # flag draft ontology forks that predate the current floor.
-SEED_FLOOR = "2026-12-10"
+SEED_FLOOR = "2026-12-11"
 
 
 # R-DATA-16 interpolation-method taxonomy: ontology-seeded instances

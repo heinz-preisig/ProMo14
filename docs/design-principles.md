@@ -1157,12 +1157,28 @@ where to live before they reach a model.
   each swappable.  The model pins its closures like it pins its
   species scheme; the behaviour linker sees pinned closures only.
   Closure equations stay symbolic — fitted coefficients are data
-  even when species-independent, their subject arguably the
-  closure family itself.  Applicability domains are the one thing
-  closures have that physical facts never do: validity ranges as
-  metadata with advisory diagnostics, never hard enforcement.
-  Taxonomy shallow and ontology-extensible — the field is too big
-  and too sparse in public data to design up front.
+  even when species-independent.  Where those coefficients live
+  was settled 2026-12-11 (R-DATA-20 amended, R-DATA-23): the
+  coefficient set of an empirical model form is *species-
+  independent by construction* — its artefact carries no
+  `subjectKey` at all, absence being the species-independence
+  declaration rather than a curation hole.  What the artefact IS
+  is declared by `promo:coefficientsFor` on its graph IRI: the
+  semantic backlink naming the closure artefact whose form the
+  coefficients fit.  Fitted coefficients belong to exactly one
+  empirical model form — never to the physical property (the
+  same measured physics fits every form; the coefficients do
+  not), never shared across closure families — so the stamp is
+  single-valued and a refit against a different form is a
+  different artefact.  The backlink is meaning; the `usesClosure`
+  pin the artefact also carries is scope plumbing — it makes the
+  closure variables visible so `feedsVariable` hints can name
+  them (R-DATA-21 pin discipline unchanged).  Applicability
+  domains are the one thing closures have that physical facts
+  never do: validity ranges as metadata with advisory
+  diagnostics, never hard enforcement.  Taxonomy shallow and
+  ontology-extensible — the field is too big and too sparse in
+  public data to design up front.
 - **Computed data is ordinary modelling.**  A meta-model is a
   model of a specimen — a blob of mixture in equilibrium at pinned
   composition and temperature — built in the ordinary editors.

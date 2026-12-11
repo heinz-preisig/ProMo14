@@ -433,6 +433,13 @@ independently citable.)*
   variable declare it, the resolve gesture refuses a positive
   dimension mismatch; undeclared on either side is unverifiable,
   never dimensionless.  (§23 — ruled 2026-12-10)
+  Amended 2026-12-11: the single-subject discipline applies to
+  species- or mixture-subject artefacts.  Species-independent
+  artefacts — empirical-model coefficient sets (R-DATA-23),
+  environment constants — carry no `subjectKey` at all: absence
+  IS the species-independence declaration, never a missing-
+  curation default, and joins treat absence as exactly-matchable
+  by no species key.
 - **R-DATA-21** `promo:feedsVariable` on a quantity record is an
   optional, multi-valued matching hint naming the library/ontology
   variable(s) the record can feed — a reference, never an identity
@@ -463,6 +470,20 @@ independently citable.)*
   line at its latest frozen version, else the live draft — draft
   drift is authoring, and authors need fresh curation matchable.
   (§23 — ruled 2026-12-10)
+- **R-DATA-23** A data artefact holding fitted coefficients stamps
+  `promo:coefficientsFor` on its graph IRI naming the closure
+  artefact its records are the fitted coefficient set of — the
+  semantic backlink of the empirical-model binding.  Fitted
+  coefficients belong to exactly one empirical model form, never
+  to the physical property, never shared across closure families:
+  refitting against a different form is a different artefact.
+  The stamp is single-valued (replace semantics) and must name an
+  existing artefact line in the store.  Distinct from the
+  `usesClosure` pin: the pin is scope plumbing (it makes closure
+  variables visible for `feedsVariable` validation), the
+  declaration is meaning — what the data artefact IS.  Absent on
+  subject-free artefacts that are not coefficient sets.
+  (§23 — ruled 2026-12-11)
 
 ## PROC — process & documentation
 

@@ -1,13 +1,16 @@
 """Data-artefact authoring — the subject-scoped quantity schema.
 
-Ruled 2026-12-10 (design-principles §23): a data artefact curates
-values about exactly one subject.  The artefact's graph IRI carries
-``promo:subjectKey`` — the exact species or mixture key literal
-(R-DATA-9 derivation); inside, values hang off local
-``promo:DataQuantity`` records — self-contained quantity nodes,
-never references to var/expr variables.  The match to model
-variables is the curator's selection act at resolve time
-(R-DATA-11), not an identity claim.
+Ruled 2026-12-10 (design-principles §23), amended 2026-12-11: a
+data artefact curates values about one coherent scope.  Species-
+or mixture-subject artefacts carry ``promo:subjectKey`` on the
+graph IRI — the exact key literal (R-DATA-9 derivation);
+species-independent artefacts (empirical-model coefficient sets,
+environment constants) carry no subjectKey at all — absence IS
+the species-independence declaration, never a missing-curation
+default.  Inside, values hang off local ``promo:DataQuantity``
+records — self-contained quantity nodes, never references to
+var/expr variables.  The match to model variables is the curator's
+selection act at resolve time (R-DATA-11), not an identity claim.
 
 Scalars and coordinate-keyed tables reuse the ``promo:valueCell``
 machinery verbatim; tabulated measurements reuse the ruled
@@ -45,6 +48,14 @@ class SubjectOut(BaseModel):
 
 class SubjectIn(BaseModel):
     subjectKey: str
+
+
+class CoefficientsForOut(BaseModel):
+    coefficientsFor: str = ""
+
+
+class CoefficientsForIn(BaseModel):
+    coefficientsFor: str
 
 
 class QuantityIn(BaseModel):
@@ -203,6 +214,53 @@ def put_subject(body: SubjectIn,
     store.declare_vocabulary(graph)
     store.dirty = True
     return SubjectOut(subjectKey=body.subjectKey)
+
+
+# ---------------------------------------------------------------------------
+# Empirical-model backlink — what a coefficient artefact IS
+# ---------------------------------------------------------------------------
+
+
+@router.get("/coefficients-for", response_model=CoefficientsForOut)
+def get_coefficients_for(graph_iri: Optional[str] = Depends(graph_param)
+                         ) -> CoefficientsForOut:
+    """Read the artefact's empirical-model backlink (empty when the
+    artefact is not a closure coefficient set)."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    target = graph.value(graph.identifier, PROMO["coefficientsFor"])
+    return CoefficientsForOut(
+        coefficientsFor=str(target) if target is not None else "")
+
+
+@router.put("/coefficients-for", response_model=CoefficientsForOut)
+def put_coefficients_for(body: CoefficientsForIn,
+                         graph_iri: Optional[str] = Depends(editable_param)
+                         ) -> CoefficientsForOut:
+    """Stamp the empirical-model backlink (ruled 2026-12-11): the
+    closure artefact this artefact's records are the fitted
+    coefficient set of.  Fitted coefficients belong to exactly one
+    empirical model form — never to the physical property, never
+    shared across closure families.  Distinct from the usesClosure
+    pin: the pin is scope plumbing, this declaration is meaning.
+    The target must be an existing artefact line in the store."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    target = URIRef(body.coefficientsFor)
+    if not body.coefficientsFor.strip():
+        raise HTTPException(status_code=422,
+                            detail="coefficientsFor must name a closure "
+                                   "artefact IRI")
+    target_graph = store.dataset.graph(target)
+    if len(target_graph) == 0:
+        raise HTTPException(
+            status_code=422,
+            detail=f"no such artefact in the store: "
+                   f"{body.coefficientsFor}")
+    graph.set((graph.identifier, PROMO["coefficientsFor"], target))
+    store.declare_vocabulary(graph)
+    store.dirty = True
+    return CoefficientsForOut(coefficientsFor=body.coefficientsFor)
 
 
 # ---------------------------------------------------------------------------
