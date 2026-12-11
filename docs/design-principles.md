@@ -978,11 +978,21 @@ Entity-foundation discussion 2026-12-05, user-ruled; full narrative
   family, form-named per line (Shomate, NASA polynomials, cp(T)
   forms are future sibling lines, each internally consistent);
   `Cp` carries no pre-bound value because it is specimen data —
-  the amount of material lives inside the datum.  The honest
-  long-run form of the family is numeric inversion of the
-  species fundamental relation H(T,p,n) — the §23 meta-model
-  path — with the linear member remaining as the explicitly
-  approximate cheapest closure.  The migration also exposed a
+  the amount of material lives inside the datum.  The family's
+  computational frame (the base block diagram): the thermal
+  state integrates dH/dt, physics reads temperature off the
+  state, so computing T is solving the caloric inverse problem
+  — inverting H(T) = ∫ cp(T) dT, nonlinear in general,
+  algebraic exactly when cp is constant (the linearity is what
+  constant cp INDUCES in the H–T relation, not an assumption
+  about H).  Since enthalpy is defined up to an additive
+  reference, any member is self-consistent only when the IC
+  datum and the inversion share one reference — the reference
+  lives inside the H datum.  The honest long-run form is
+  numeric inversion of the species fundamental relation
+  H(T,p,n) — the §23 meta-model path — with the linear member
+  remaining as the explicitly approximate cheapest closure.
+  The migration also exposed a
   write-path hole (open): equations are validated against the
   *requested* graph scope but stored in the *owning* graph by
   IRI — `E_T_cap` passed validation in library scope while

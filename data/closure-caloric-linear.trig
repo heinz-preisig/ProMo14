@@ -174,7 +174,7 @@
         promo:usesOntology <https://w3id.org/promo/ontology> .
 
     <https://w3id.org/promo/closure-caloric-linear#E_T_cl> a promo:Equation ;
-        promo:doc "linear caloric inverse — T = H/Cp, the exact inverse of Cp = ParDiff(H, T) for a temperature-independent heat capacity.  The simplest member of the caloric closure family; cp(T) forms (Shomate, NASA polynomials) are alternative lines." ;
+        promo:doc "linear caloric inverse — T = H/Cp, the algebraic degenerate case of the caloric inverse problem: inverting H(T) = integral cp(T) dT with cp constant.  Exact inverse of Cp = ParDiff(H, T) for a temperature-independent heat capacity.  Self-consistent only when the H datum and the inversion share one enthalpy reference.  The simplest member of the caloric closure family; cp(T) forms (Shomate, NASA polynomials) are alternative lines." ;
         promo:equationClass <https://w3id.org/promo/ontology#eqclass_generic> ;
         promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
         promo:incidenceList "[\"https://w3id.org/promo/closure-caloric-linear#V_116\", \"https://w3id.org/promo/closure-caloric-linear#V_117\"]" ;
@@ -186,7 +186,7 @@
         promo:rhsLatex "\\left( H_{cl} \\circ {Cp_{cl}}^{-1} \\right)" .
 
     <https://w3id.org/promo/closure-caloric-linear#E_T_cl/expression> a promo:Expression ;
-        promo:hasArguments _:Naf45ab45c33f4abdb05ca9e11ffbcee4 ;
+        promo:hasArguments _:N89d2a1c40f63448b8595986988346826 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/closure-caloric-linear#V_116> a promo:Variable ;
@@ -194,7 +194,7 @@
         promo:aliases "{\"global_ID\": \"https://w3id.org/promo/closure-caloric-linear#V_116\"}" ;
         promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
             <https://w3id.org/promo/ontology#term_info_role_output> ;
-        promo:doc "Enthalpy of the lump — closure INPUT, bound at behaviour-linking time (R-DATA-17).  The capacitance state of the thermal lump in the enthalpy frame: at constant pressure the heat input goes into H." ;
+        promo:doc "Enthalpy state of the lump — closure INPUT, bound at behaviour-linking time (R-DATA-17).  The integrated capacitance state: dH/dt integrates over the lump's history (constant-pressure frame — heat input goes into H).  Enthalpy is defined up to an additive reference; consistent inversion requires the IC datum and this closure to share one reference — the reference lives inside the H datum, same class as the lump's amount living inside the Cp datum." ;
         promo:frozen false ;
         promo:imported false ;
         promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
@@ -209,7 +209,7 @@
         promo:axisValue <https://w3id.org/promo/ontology#term_determination_constant>,
             <https://w3id.org/promo/ontology#term_function_coefficient>,
             <https://w3id.org/promo/ontology#term_info_role_parameter> ;
-        promo:doc "Total heat capacity of the lump at constant pressure — the linear-caloric coefficient.  NO pre-bound value: Cp is specimen data, bound at instantiation through the data layer (the air amount lives inside the Cp datum).  Epistemically the inverse capacitance of the lump — the single fitted coefficient of the linear caloric form." ;
+        promo:doc "Total heat capacity of the lump at constant pressure — the CONSTANT of the linear caloric form.  In the general family cp(T) is temperature-dependent and H(T) is its integral; here cp is constant, so the H–T relation is linear (the linearity the constant induces, not an assumption about H).  NO pre-bound value: Cp is specimen data, bound at instantiation through the data layer (the amount of material lives inside the datum)." ;
         promo:frozen false ;
         promo:imported false ;
         promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
@@ -223,7 +223,7 @@
         promo:aliases "{\"global_ID\": \"https://w3id.org/promo/closure-caloric-linear#V_118\"}" ;
         promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
             <https://w3id.org/promo/ontology#term_info_role_output> ;
-        promo:doc "Temperature of the lump — closure OUTPUT.  Computed from the enthalpy state under the constant-Cp idealization; binds onto the model's thermal effort at linking time." ;
+        promo:doc "Temperature of the lump — closure OUTPUT.  In the base block diagram the thermal state integrates dH/dt and physics reads T off the state: solving the caloric inverse problem, nonlinear in general (the inverse of H(T) = integral cp(T) dT), algebraic here under constant Cp.  Binds onto the model's thermal effort at linking time." ;
         promo:frozen false ;
         promo:hasEquation <https://w3id.org/promo/closure-caloric-linear#E_T_cl> ;
         promo:imported false ;
@@ -233,17 +233,17 @@
         promo:portVariable false ;
         promo:unitVector "[0, 0, 0, 0, 1, 0, 0, 0]" .
 
-    _:N0b884bd334d0451d9f774118295082c2 rdf:first <https://w3id.org/promo/closure-caloric-linear#V_117> ;
-        rdf:rest () .
-
-    _:Naf45ab45c33f4abdb05ca9e11ffbcee4 rdf:first <https://w3id.org/promo/closure-caloric-linear#V_116> ;
-        rdf:rest _:Nf684fba925314e23879b21feed12ed90 .
-
-    _:Nec4ac3d05d584d34954fa15cbb045a81 a promo:Expression ;
-        promo:hasArguments _:N0b884bd334d0451d9f774118295082c2 ;
+    _:N1a983248bbe84068a0115b293a50b6c8 a promo:Expression ;
+        promo:hasArguments _:N9511c5cec9864e4db24333dfaa3ed757 ;
         promo:hasOperation promolg:inv .
 
-    _:Nf684fba925314e23879b21feed12ed90 rdf:first _:Nec4ac3d05d584d34954fa15cbb045a81 ;
+    _:N89d2a1c40f63448b8595986988346826 rdf:first <https://w3id.org/promo/closure-caloric-linear#V_116> ;
+        rdf:rest _:Na5c1a9abd76b4b80869c381b443d7035 .
+
+    _:N9511c5cec9864e4db24333dfaa3ed757 rdf:first <https://w3id.org/promo/closure-caloric-linear#V_117> ;
+        rdf:rest () .
+
+    _:Na5c1a9abd76b4b80869c381b443d7035 rdf:first _:N1a983248bbe84068a0115b293a50b6c8 ;
         rdf:rest () .
 }
 
