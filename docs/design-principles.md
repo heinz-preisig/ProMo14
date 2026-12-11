@@ -1116,6 +1116,39 @@ where to live before they reach a model.
   no longer reflects the source and the drop is the honest
   record of hand-curation.  (enforcement ruled 2026-12-10;
   curation coexistence 2026-12-10)
+- **Fill assistance is transparent evidence, never a score, and
+  fills holes only — never curation.**  Keeping an overview of
+  value-cell coverage is the hard part of instantiation,
+  especially in multi-species models where a species-indexed
+  parameter multiplies into a dozen cells.  Matching data records
+  to cells therefore shows its working: an evidence vector —
+  species exact/unverified/na through the R-DATA-9 subjectKey
+  join, dimension compatible/unverified under the same positive-
+  mismatch refusal as the resolve gesture, the curator's
+  `feedsVariable` hint, frozen-version preference — ranked
+  lexicographically, never weighted into a number, because a
+  weight hides the joining decision inside arithmetic the user
+  cannot dispute, while the vector shows exactly which channels
+  agree and which are unverifiable.  Hard structural filters
+  exclude before evidence applies: species-mismatched or
+  mixture-scoped records never land on a component cell (the
+  multi-species noise filter — with ten species each curating
+  the same quantity, exact-key exclusion is what keeps a cell's
+  proposal list at one), dimension mismatches never propose,
+  and multi-position keys carry no candidates because a scalar
+  source cannot honestly fix several index positions at once.
+  Auto-fill exists but is deliberately conservative and always
+  an explicit user gesture: after exact-species and hint
+  filtering, exactly one survivor with *declared* dimension
+  compatibility is obvious — unverifiable is not agreement, so
+  undeclared metadata never auto-fills.  Everything short of
+  obviousness is the review tier: proposals shown with their
+  evidence, adopted row by row through the same resolve
+  channel.  And assistance never revises: a cell already
+  carrying a value is curation, skipped and reported, because
+  overwriting curation is the re-resolve gesture's exclusive
+  domain — a wrong silent fill is a worse failure than an
+  honest hole.  (ruled 2026-12-10)
 - **Empirical closures partition because they contradict each
   other by design.**  Physical facts cannot contradict; fifteen
   hundred equations of state can and do.  Contradicting content

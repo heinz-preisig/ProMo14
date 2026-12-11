@@ -55,6 +55,16 @@ from backend.core.iri import (assignments_graph_iri, canonical_graph_iri,
                               occurrence_prefix)
 from backend.core.deps import editable_param, graph_param, resolve_graph
 from backend.ontology.rdf_context import scoped_context
+from backend.species.keys import (
+    MixtureKeyError,
+    allocation_mixture_key,
+    component_identity_key,
+)
+from backend.species.service import (
+    AllocationDoc,
+    ComponentDoc,
+    SpeciesDocument,
+)
 
 from backend.equation.canonical import Argument, ic_targets
 from backend.equation.canonical_rdf import read_rhs_expression
@@ -73,6 +83,12 @@ from .builder import (
     is_initialise_class,
 )
 from .builder import build as build_model
+from .match import (
+    SourceRecord,
+    SpeciesContext,
+    TargetVariable,
+    match_variable,
+)
 from .emit_common import emit_data, inst_name
 from .emit_julia import (emit_julia, julia_project, julia_run_script,
                          julia_shell_script)
@@ -351,6 +367,49 @@ class StaleValueOut(BaseModel):
     reference: str
     resolved: str
     current: str
+
+
+class CandidateProposalOut(BaseModel):
+    """One record proposing to fill one cell — evidence transparent,
+    never weighted (ruled shape 2026-12-10: evidential ranking over
+    hard structural filters, explicit adoption).  ``obvious`` marks
+    the auto-fill tier's unique survivor."""
+
+    record: str
+    line: str
+    sourceGraph: str
+    version: str = ""
+    frozen: bool = False
+    sourceCell: str
+    value: Any = None
+    label: str = ""
+    species: str                      # exact | unverified | na
+    dimension: str                    # compatible | unverified
+    hint: bool = False
+    obvious: bool = False
+
+
+class CandidateCellOut(BaseModel):
+    key: str
+    kind: str                         # scalar | species | indexed | multi
+    proposals: List[CandidateProposalOut] = Field(default_factory=list)
+
+
+class CandidateVariableOut(BaseModel):
+    variable: str
+    entityType: str
+    cells: List[CandidateCellOut] = Field(default_factory=list)
+
+
+class AutofillOut(BaseModel):
+    """The fill-obvious gesture's audit trail: what was adopted,
+    what was left because a cell already carries a value, and any
+    per-(variable, source) batch failures.  Never silent — the rows
+    are the user's review of what the gesture did."""
+
+    adopted: List[ResolvedCellOut] = Field(default_factory=list)
+    skippedFilled: int = 0
+    failures: List[str] = Field(default_factory=list)
 
 
 class IcNeedOut(BaseModel):
@@ -1283,6 +1342,90 @@ def get_values(
                store.value_cell_details(graph, variable).items()})
 
 
+def _unit_vector(scope_graphs, subject: URIRef) -> Optional[list]:
+    """The subject's declared 8-exponent SI unit vector (R-DATA-20
+    verification metadata), first scope graph that carries it —
+    ``None`` when undeclared or unparseable.  Undeclared is
+    unverifiable, never dimensionless."""
+    for sg in scope_graphs:
+        raw = sg.value(subject, PROMO["unitVector"])
+        if raw is not None:
+            try:
+                return [int(x) for x in json.loads(str(raw))]
+            except (json.JSONDecodeError, ValueError, TypeError):
+                return None
+    return None
+
+
+def _resolve_batch(store, graph, source_graph: str,
+                   entries) -> List[ResolvedCellOut]:
+    """One atomic R-DATA-11 adoption batch from a single source
+    artefact — the resolve endpoint's core, shared with the
+    fill-obvious gesture so pin validation, dimension refusal and
+    the write discipline exist in exactly one place.
+
+    Raises HTTPException before any write when validation fails."""
+    source_iri = URIRef(canonical_graph_iri(source_graph))
+    source = store.dataset.graph(source_iri)
+    if not len(source):
+        raise HTTPException(
+            status_code=404,
+            detail=f"no such artefact: {source_graph}")
+    pins = {str(o) for o in graph.objects(
+        graph.identifier, PROMO["usesData"])}
+    line = source.value(source.identifier, PROMO["versionOf"])
+    line = str(line) if line is not None else str(source.identifier)
+    if str(source.identifier) not in pins and line not in pins:
+        raise HTTPException(
+            status_code=422,
+            detail=f"{graph.identifier} does not pin {line} in its "
+                   "usesData set — update usesData before resolving "
+                   "(same discipline as R-DATA-5 provenance linking)")
+    target_scope = [store.dataset.graph(iri)
+                    for iri in store.resolution_scope(graph.identifier)]
+    failures = []
+    for entry in entries:
+        cell_iri = URIRef(entry.sourceCell)
+        if source.value(cell_iri, PROMO["value"]) is None:
+            failures.append(
+                f"{entry.variable} key '{entry.key}': source cell "
+                f"carries no value: {entry.sourceCell}")
+            continue
+        # Dimension check (R-DATA-20, ruled 2026-12-10): when both
+        # the source record and the target variable declare unit
+        # vectors, a positive mismatch is adoption corruption —
+        # refused like a valueless hole.  Undeclared on either side
+        # is unverifiable, never dimensionless: adopt unchecked.
+        record = source.value(None, PROMO["valueCell"], cell_iri)
+        if record is not None:
+            rec_vec = _unit_vector([source], URIRef(str(record)))
+            var_vec = _unit_vector(target_scope, URIRef(entry.variable))
+            if (rec_vec is not None and var_vec is not None
+                    and rec_vec != var_vec):
+                failures.append(
+                    f"{entry.variable} key '{entry.key}': dimension "
+                    f"mismatch — record {record} carries {rec_vec}, "
+                    f"the variable declares {var_vec}")
+    if failures:
+        raise HTTPException(
+            status_code=422,
+            detail="resolution refused — nothing written:\n"
+                   + "\n".join(failures))
+    out = []
+    for entry in entries:
+        cell = store.resolve_value_cell(
+            graph, entry.variable, entry.key, source, entry.sourceCell)
+        stamp = graph.value(cell, PROMO["resolvedVersion"])
+        out.append(ResolvedCellOut(
+            variable=entry.variable,
+            key=entry.key,
+            cell=str(cell),
+            value=graph.value(cell, PROMO["value"]).toPython(),
+            valueReference=str(entry.sourceCell),
+            resolvedVersion=str(stamp) if stamp is not None else ""))
+    return out
+
+
 @router.post("/values/resolve", response_model=ResolveValuesOut)
 def resolve_values(
     body: ResolveValuesIn,
@@ -1307,75 +1450,9 @@ def resolve_values(
     """
     store = get_store()
     graph = resolve_graph(store, graph_iri)
-    source_iri = URIRef(canonical_graph_iri(body.sourceGraph))
-    source = store.dataset.graph(source_iri)
-    if not len(source):
-        raise HTTPException(
-            status_code=404,
-            detail=f"no such artefact: {body.sourceGraph}")
-    pins = {str(o) for o in graph.objects(
-        graph.identifier, PROMO["usesData"])}
-    line = source.value(source.identifier, PROMO["versionOf"])
-    line = str(line) if line is not None else str(source.identifier)
-    if str(source.identifier) not in pins and line not in pins:
-        raise HTTPException(
-            status_code=422,
-            detail=f"{graph_iri} does not pin {line} in its usesData "
-                   "set — update usesData before resolving (same "
-                   "discipline as R-DATA-5 provenance linking)")
-    def _vector_of(scope_graphs, subject: URIRef) -> Optional[list]:
-        for sg in scope_graphs:
-            raw = sg.value(subject, PROMO["unitVector"])
-            if raw is not None:
-                try:
-                    return [int(x) for x in json.loads(str(raw))]
-                except (json.JSONDecodeError, ValueError, TypeError):
-                    return None
-        return None
-
-    target_scope = [store.dataset.graph(iri)
-                    for iri in store.resolution_scope(graph.identifier)]
-    failures = []
-    for entry in body.resolutions:
-        cell_iri = URIRef(entry.sourceCell)
-        if source.value(cell_iri, PROMO["value"]) is None:
-            failures.append(
-                f"{entry.variable} key '{entry.key}': source cell "
-                f"carries no value: {entry.sourceCell}")
-            continue
-        # Dimension check (R-DATA-20, ruled 2026-12-10): when both
-        # the source record and the target variable declare unit
-        # vectors, a positive mismatch is adoption corruption —
-        # refused like a valueless hole.  Undeclared on either side
-        # is unverifiable, never dimensionless: adopt unchecked.
-        record = source.value(None, PROMO["valueCell"], cell_iri)
-        if record is not None:
-            rec_vec = _vector_of([source], URIRef(str(record)))
-            var_vec = _vector_of(target_scope, URIRef(entry.variable))
-            if (rec_vec is not None and var_vec is not None
-                    and rec_vec != var_vec):
-                failures.append(
-                    f"{entry.variable} key '{entry.key}': dimension "
-                    f"mismatch — record {record} carries {rec_vec}, "
-                    f"the variable declares {var_vec}")
-    if failures:
-        raise HTTPException(
-            status_code=422,
-            detail="resolution refused — nothing written:\n"
-                   + "\n".join(failures))
-    out = []
-    for entry in body.resolutions:
-        cell = store.resolve_value_cell(
-            graph, entry.variable, entry.key, source, entry.sourceCell)
-        stamp = graph.value(cell, PROMO["resolvedVersion"])
-        out.append(ResolvedCellOut(
-            variable=entry.variable,
-            key=entry.key,
-            cell=str(cell),
-            value=graph.value(cell, PROMO["value"]).toPython(),
-            valueReference=str(entry.sourceCell),
-            resolvedVersion=str(stamp) if stamp is not None else ""))
-    return ResolveValuesOut(resolved=out)
+    return ResolveValuesOut(
+        resolved=_resolve_batch(store, graph, body.sourceGraph,
+                                body.resolutions))
 
 
 @router.get("/values/stale", response_model=List[StaleValueOut])
@@ -1393,6 +1470,259 @@ def get_stale_values(
     store = get_store()
     graph = resolve_graph(store, graph_iri)
     return [StaleValueOut(**row) for row in store.stale_value_cells(graph)]
+
+
+# ---------------------------------------------------------------------------
+# Fill assistance — candidate matching and the fill-obvious gesture.
+# Ruled shape (user, 2026-12-10): matching is transparent evidence,
+# never weighted scores; auto-fill covers only the obvious tier and
+# is an explicit user gesture, never silent.  The matching algebra
+# itself is pure and lives in backend.instantiate.match — this layer
+# only extracts plain structures from the store.
+# ---------------------------------------------------------------------------
+
+
+def _frozen_versions(store, line: str) -> List[Tuple[str, str, str]]:
+    """``(published_on, version_info, graph_iri)`` rows of a line's
+    frozen versions, sorted — the latest row is the snapshot data
+    consumers read.  Same line-level comparison as the staleness
+    scan."""
+    rows = []
+    for cand in store.dataset.graphs():
+        if str(cand.value(cand.identifier,
+                          PROMO["versionOf"]) or "") == line:
+            info = cand.value(cand.identifier, PROMO["versionInfo"])
+            if info is not None:
+                date = cand.value(cand.identifier, PROMO["publishedOn"])
+                rows.append((str(date or ""), str(info),
+                             str(cand.identifier)))
+    return sorted(rows)
+
+
+def _data_lines(store, pins) -> List[str]:
+    """Normalise ``usesData`` pins to artefact line IRIs — a version-
+    graph pin contributes its line.  Deterministic order."""
+    lines: List[str] = []
+    for pin in sorted(pins):
+        g = store.dataset.graph(URIRef(pin))
+        vo = g.value(g.identifier, PROMO["versionOf"])
+        line = str(vo) if vo is not None else pin
+        if line not in lines:
+            lines.append(line)
+    return lines
+
+
+def _species_context(store, model_graph):
+    """The species scheme's join surface: component identity keys
+    (R-DATA-9 fallback chain) plus mixture keys per allocation —
+    both derived through backend.species.keys, never reimplemented.
+    Curation errors (MixtureKeyError) yield no key for that
+    allocation: no honest join, no match."""
+    sg_iri = _species_pin(model_graph)
+    if not sg_iri:
+        return SpeciesContext(), {}
+    sg = resolve_graph(store, sg_iri)
+    comp_keys: Dict[str, str] = {}
+    comp_docs = []
+    for c in sg.subjects(RDF.type, PROMO["Component"]):
+        cas = sg.value(c, PROMO["casNumber"])
+        inchi = sg.value(c, PROMO["inChI"])
+        cas_s = str(cas) if cas is not None else ""
+        inchi_s = str(inchi) if inchi is not None else ""
+        comp_keys[str(c)] = component_identity_key(cas_s, inchi_s, str(c))
+        comp_docs.append(ComponentDoc(
+            iri=str(c), casNumber=cas_s, inChI=inchi_s))
+    alloc_docs = []
+    for a in sg.subjects(RDF.type, PROMO["Allocation"]):
+        members = sorted(str(m) for m in sg.objects(a, PROMO["member"]))
+        state = sg.value(a, PROMO["aggregationState"])
+        alloc_docs.append(AllocationDoc(
+            iri=str(a), members=members,
+            aggregationState=str(state) if state is not None else ""))
+    doc = SpeciesDocument(components=comp_docs, allocations=alloc_docs)
+    mixture_keys: Dict[str, str] = {}
+    for a in alloc_docs:
+        try:
+            mixture_keys[a.iri] = allocation_mixture_key(doc, a.iri)
+        except MixtureKeyError:
+            pass
+    return SpeciesContext(comp_keys=comp_keys), mixture_keys
+
+
+def _source_records(store, lines) -> List[SourceRecord]:
+    """The candidate source set: scalar-carrying quantity records of
+    every pinned data line, read at the latest frozen version when
+    one exists (the snapshot data consumers should use), else the
+    live draft — draft drift is authoring, and authors need their
+    fresh curation matchable too."""
+    records: List[SourceRecord] = []
+    for line in lines:
+        versions = _frozen_versions(store, line)
+        if versions:
+            _, version, giri = versions[-1]
+            frozen = True
+        else:
+            version, giri, frozen = "", line, False
+        g = store.dataset.graph(URIRef(giri))
+        if not len(g):
+            continue
+        # The subject key is the artefact LINE's self-description —
+        # freeze copies triples verbatim, so the triple's subject is
+        # the line IRI in drafts and frozen versions alike.
+        subj = g.value(URIRef(line), PROMO["subjectKey"])
+        subject = str(subj) if subj is not None else ""
+        for rec in g.subjects(RDF.type, PROMO["DataQuantity"]):
+            vec = _unit_vector([g], rec)
+            feeds = frozenset(
+                str(o) for o in g.objects(rec, PROMO["feedsVariable"]))
+            scalar = store.value_cell_details(g, str(rec)).get("")
+            label = g.value(rec, RDFS.label)
+            records.append(SourceRecord(
+                record=str(rec), line=line, graph=giri,
+                version=version, frozen=frozen, subject=subject,
+                label=(str(label) if label is not None
+                       else str(rec).rsplit("#", 1)[-1]),
+                unit_vector=tuple(vec) if vec is not None else None,
+                feeds=feeds,
+                scalar_cell=scalar["cell"] if scalar else None,
+                scalar_value=scalar["value"] if scalar else None))
+    return records
+
+
+def _coord_keys(indices: Dict[str, Optional[List[str]]]) -> List[str]:
+    """All coordinate keys of a binding — the cartesian product of
+    its index element sets in ``indexStructure`` order, ``|``-joined,
+    scalar the single empty key.  Mirrors the client convention
+    verbatim (docs/value-cells.md): an unbound index (null element
+    set) collapses the product to nothing — no honest cells."""
+    keys = [""]
+    for els in indices.values():
+        keys = [f"{k}|{e}" if k else e
+                for k in keys for e in (els or [])]
+    return keys
+
+
+def _target_variables(store, model_graph, report,
+                      mixture_by_alloc) -> List[TargetVariable]:
+    """The editable variables of the host occurrence — parameters,
+    inputs and unvalued constants, the same set the UI's coverage
+    logic treats as fill targets.  Occurrence-overlay content is
+    v1-deferred, as it is for the resolve gesture: value cells key
+    by variable IRI without occurrence scoping."""
+    scope = [store.dataset.graph(iri)
+             for iri in store.resolution_scope(model_graph.identifier)]
+    out: List[TargetVariable] = []
+    for e in report.entity_types:
+        if getattr(e, "occurrence", ""):
+            continue
+        mkeys = set()
+        for node in e.nodes:
+            alloc = model_graph.value(
+                URIRef(node), PROMO["speciesAllocation"])
+            if alloc is not None and str(alloc) in mixture_by_alloc:
+                mkeys.add(mixture_by_alloc[str(alloc)])
+        for v in e.variables:
+            if not (v.binding in ("parameter", "input")
+                    or (v.binding == "constant" and v.value is None)):
+                continue
+            vec = _unit_vector(scope, URIRef(v.var))
+            out.append(TargetVariable(
+                var=v.var, entity_type=e.entity_type,
+                keys=tuple(_coord_keys(v.indices)),
+                unit_vector=tuple(vec) if vec is not None else None,
+                mixture_keys=frozenset(mkeys)))
+    return out
+
+
+def _match_inputs(store, model_graph, report):
+    """Compose the plain matching inputs: targets, records, species
+    context — the service layer's whole contribution before the pure
+    algebra runs."""
+    ctx, mixture_by_alloc = _species_context(store, model_graph)
+    pins = {str(o) for o in model_graph.objects(
+        model_graph.identifier, PROMO["usesData"])}
+    records = _source_records(store, _data_lines(store, pins))
+    targets = _target_variables(
+        store, model_graph, report, mixture_by_alloc)
+    return targets, records, ctx
+
+
+@router.get("/candidates", response_model=List[CandidateVariableOut])
+def get_candidates(
+    graph_iri: Optional[str] = Depends(graph_param),
+) -> List[CandidateVariableOut]:
+    """Evidence-carried fill candidates for every editable variable's
+    concrete cells — the review panel's content.  Read-only: matching
+    never writes; adoption is the resolve gesture's channel (manual
+    rows) or the fill-obvious gesture (the ``obvious`` tier)."""
+    if not graph_iri:
+        raise HTTPException(
+            status_code=400,
+            detail="graph= (model artefact IRI) is required")
+    store = get_store()
+    model_graph = resolve_graph(store, graph_iri)
+    asm = _assemble_instantiation(graph_iri, None, None)
+    targets, records, ctx = _match_inputs(store, model_graph, asm.report)
+    out = []
+    for t in targets:
+        cells = []
+        for m in match_variable(t, records, ctx):
+            cells.append(CandidateCellOut(
+                key=m.key, kind=m.kind,
+                proposals=[CandidateProposalOut(
+                    record=p.record.record, line=p.record.line,
+                    sourceGraph=p.record.graph,
+                    version=p.record.version, frozen=p.record.frozen,
+                    sourceCell=p.record.scalar_cell,
+                    value=p.record.scalar_value, label=p.record.label,
+                    species=p.species, dimension=p.dimension,
+                    hint=p.hint, obvious=(p is m.fill))
+                    for p in m.proposals]))
+        out.append(CandidateVariableOut(
+            variable=t.var, entityType=t.entity_type, cells=cells))
+    return out
+
+
+@router.post("/values/autofill", response_model=AutofillOut)
+def autofill_values(
+    graph_iri: Optional[str] = Depends(editable_param),
+) -> AutofillOut:
+    """The fill-obvious gesture: adopt every cell's unique obvious
+    candidate through the resolve path — reference + snapshot, pin-
+    and dimension-validated exactly like manual resolution.
+
+    Empty cells only: a cell already carrying a value is curation,
+    and curation is never overwritten by assistance — it is reported
+    as ``skippedFilled``.  The response is the gesture's audit
+    trail, shown to the user verbatim: assistance is transparent
+    about what it did, never silent."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    asm = _assemble_instantiation(graph_iri, None, None)
+    targets, records, ctx = _match_inputs(store, graph, asm.report)
+    groups: Dict[Tuple[str, str], List[ResolveEntry]] = {}
+    skipped = 0
+    for t in targets:
+        current = store.value_cells(graph, t.var)
+        for m in match_variable(t, records, ctx):
+            if m.fill is None:
+                continue
+            existing = current.get(m.key)
+            if existing is not None and str(existing).strip() != "":
+                skipped += 1
+                continue
+            groups.setdefault((t.var, m.fill.record.graph), []).append(
+                ResolveEntry(variable=t.var, key=m.key,
+                             sourceCell=m.fill.record.scalar_cell))
+    adopted: List[ResolvedCellOut] = []
+    failures: List[str] = []
+    for (var, source), batch in sorted(groups.items()):
+        try:
+            adopted.extend(_resolve_batch(store, graph, source, batch))
+        except HTTPException as exc:
+            failures.append(f"{var}: {exc.detail}")
+    return AutofillOut(adopted=adopted, skippedFilled=skipped,
+                       failures=failures)
 
 
 def _filter_fixed_unbound(store, model_graph, report) -> None:

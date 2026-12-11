@@ -167,6 +167,48 @@ export interface ResolveOut {
   resolved: ResolvedCell[]
 }
 
+/** One record proposing to fill one cell — evidence transparent,
+ *  never weighted (ruled shape 2026-12-10: evidential ranking over
+ *  hard structural filters, explicit adoption).  ``obvious`` marks
+ *  the auto-fill tier's unique survivor. */
+export interface CandidateProposal {
+  record: string
+  line: string
+  sourceGraph: string
+  version: string
+  frozen: boolean
+  sourceCell: string
+  value: number | null
+  label: string
+  species: string       // exact | unverified | na
+  dimension: string     // compatible | unverified
+  hint: boolean
+  obvious: boolean
+}
+
+export interface CandidateCell {
+  key: string
+  kind: string          // scalar | species | indexed | multi
+  proposals: CandidateProposal[]
+}
+
+/** GET /api/instantiate/candidates row — one editable variable with
+ *  the evidence-carried proposals of every concrete cell. */
+export interface CandidateVariable {
+  variable: string
+  entityType: string
+  cells: CandidateCell[]
+}
+
+/** POST /api/instantiate/values/autofill response — the fill-obvious
+ *  gesture's audit trail, shown verbatim: what was adopted, what was
+ *  left because a cell already carries a value, what failed. */
+export interface AutofillOut {
+  adopted: ResolvedCell[]
+  skippedFilled: number
+  failures: string[]
+}
+
 /** Data-artefact quantity record (GET /api/data/quantities) — the
  *  picker's adoption source.  ``cells`` carries the source cell IRIs
  *  the resolve gesture names. */

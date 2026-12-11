@@ -2,8 +2,8 @@
 
 Implementation status of the §23 data layer (design-principles.md):
 where numbers live before they reach a model.  Living document —
-realigned to rulings through 2026-12-10 (reference UI landed the
-same day).
+realigned to rulings through 2026-12-10 (reference UI and fill
+assistance landed the same day).
 
 ## Concept
 
@@ -67,7 +67,11 @@ carry the coordinate `key`, re-resolution's only input),
 `GET/PUT /api/instantiate/values` (reference-aware: per-key cell
 IRI, source reference and resolved version ride along in `cells`;
 `GET /api/data/quantities` exposes the source cell IRIs per key the
-resolve gesture names).
+resolve gesture names),
+`GET /api/instantiate/candidates` (evidence-carried fill candidates
+per editable variable and cell — read-only, matching never writes),
+`POST /api/instantiate/values/autofill` (the fill-obvious gesture —
+explicit, empty cells only, audit-trail response).
 
 **Provenance under direct curation** (ruled 2026-12-10): a
 value-table PUT that restates a cell's value unchanged preserves
@@ -99,6 +103,48 @@ The instantiation app's values card carries the resolution surface:
   Multi-position keys therefore carry a visible caution: positions
   must agree by curation, not by check.
 
+## Fill assistance (ruled R-DATA-22, 2026-12-10)
+
+Matching semantics — the question left open below — is now ruled:
+evidence vectors, never weighted scores.  The pure algebra lives in
+`backend/instantiate/match.py` (unit-tested without a store); the
+service layer only extracts plain structures.
+
+- **Evidence channels** — species exact/unverified/na through the
+  R-DATA-9 `subjectKey` join (species keys and exact mixture keys,
+  derived via `backend/species/keys.py`, never reimplemented);
+  dimension compatible/unverified (positive mismatch excluded, same
+  refusal as resolve); the `feedsVariable` hint; frozen-version
+  preference.  Ranking is lexicographic; labels never rank.
+- **Hard filters** — dimension mismatch; species-mismatched or
+  mixture-scoped records on single-component cells (the multi-species
+  noise filter); non-scalar source records (v1 — coordinate-keyed
+  rows stay manual-picker content); multi-position target keys (a
+  scalar cannot honestly fix several positions).
+- **The obvious tier** — exact-species filter, then hint filter,
+  then exactly one survivor with declared dimension compatibility.
+  Unverifiable is not agreement: undeclared dimensions never
+  auto-fill.  Scalar cells on species-carrying entities join mixture
+  artefacts exactly when the entity type's nodes share one mixture
+  key; species records survive there as transparently unverified —
+  never excluded, since the variable may be species-free content.
+- **The gesture** — `POST /values/autofill` adopts every empty
+  cell's obvious candidate through the same `_resolve_batch` path
+  as manual resolution (one atomic batch per variable per source).
+  Filled cells are curation: skipped, counted, never overwritten.
+  The response is the audit trail — adopted rows, skip count,
+  per-batch failures.
+- **Version surface** — each pinned line read at its latest frozen
+  version when one exists, else the live draft.
+
+The instantiation app's **fill-assistance card** (above the values
+card) carries the coverage strip — per-variable covered/total plus
+the obvious/review/no-candidate hole tiers — the fill-obvious
+button with its audit display, and the review panel: every cell's
+surviving proposals with evidence badges (species/dimension/hint/
+frozen), each adoptable row-by-row through the ordinary resolve
+channel.
+
 ## Implementation state
 
 - Backend service `backend/data/service.py` with regression coverage
@@ -116,11 +162,14 @@ The instantiation app's values card carries the resolution surface:
 
 ## Open
 
-- **Auto-instantiation matching semantics**: whether
-  `feedsVariable` is necessary evidence or merely strong evidence
-  (alongside dimension/species/label signals) is item-3 design
-  space — the vocabulary is settled (R-DATA-21), the matching
-  algorithm is not.
 - **Table-axis identity** — axis IRIs pass through mechanically
   for now; whether axes should carry the same feedsVariable-style
-  identity hints is part of the same future discussion.
+  identity hints is future design space.  Non-scalar source records
+  and multi-position target keys are v1 exclusions from candidate
+  matching (R-DATA-22) for the same reason — the record schema
+  stores no axis semantics that could verify a mapping.
+- **The pure-substance overlap** — a mixture of exactly one species
+  is physically identical to the species, but the keys differ by
+  construction (mixture keys carry the aggregation-state IRI).
+  Matching currently treats them as distinct subjects; any
+  conversion is modelling, not key manipulation.

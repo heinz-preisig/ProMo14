@@ -1,4 +1,6 @@
 import type {
+  AutofillOut,
+  CandidateVariable,
   CatalogueLine,
   CodeOut,
   ExportOut,
@@ -108,6 +110,27 @@ export async function resolveValues(
   })
   if (!res.ok) throw new Error(await res.text())
   return res.json() as Promise<ResolveOut>
+}
+
+/** Evidence-carried fill candidates for every editable variable's
+ *  concrete cells — the review panel's content.  Read-only: matching
+ *  never writes; adoption is the resolve gesture's channel or the
+ *  fill-obvious gesture for the ``obvious`` tier. */
+export async function getCandidates(): Promise<CandidateVariable[]> {
+  const res = await apiFetch('/api/instantiate/candidates')
+  if (!res.ok) throw new Error(await res.text())
+  return res.json() as Promise<CandidateVariable[]>
+}
+
+/** The fill-obvious gesture: adopt every empty cell's unique obvious
+ *  candidate through the resolve path — explicit, never silent, and
+ *  the response is the audit trail (adopted / skipped / failures). */
+export async function autofillValues(): Promise<AutofillOut> {
+  const res = await apiFetch('/api/instantiate/values/autofill', {
+    method: 'POST',
+  })
+  if (!res.ok) throw new Error(await res.text())
+  return res.json() as Promise<AutofillOut>
 }
 
 /** The artefact catalogue — lines with their frozen versions and

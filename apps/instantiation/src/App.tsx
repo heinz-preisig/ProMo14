@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
+  autofillValues,
   bundleUrl,
   exportToDir,
   generateCode,
+  getCandidates,
   getQuantities,
   getStaleValues,
   getValues,
@@ -16,6 +18,9 @@ import {
   VARS_IRI,
 } from './api'
 import type {
+  AutofillOut,
+  CandidateProposal,
+  CandidateVariable,
   CatalogueLine,
   CodeOut,
   EntityInstantiation,
@@ -531,6 +536,337 @@ function seedCells(report: InstantiationReport) {
 function stampLabel(stamp: string | null | undefined): string {
   if (!stamp) return ''
   return stamp.includes('://') ? 'draft' : stamp
+}
+
+/** Evidence badges for one proposal — the transparent vector, never
+ *  a score: species exact/unverified/na, dimension compatible/
+ *  unverified (mismatches never survive the structural filter), the
+ *  curator's feedsVariable hint, frozen-version preference. */
+function EvidenceBadges({ p }: { p: CandidateProposal }) {
+  return (
+    <span style={{ display: 'inline-flex', gap: 3, marginLeft: 6 }}>
+      <span
+        style={S.badge(
+          p.species === 'exact' ? '#059669'
+          : p.species === 'unverified' ? '#f59e0b' : '#94a3b8')}
+        title={p.species === 'exact'
+          ? 'species identity exact — R-DATA-9 subjectKey join'
+          : p.species === 'unverified'
+            ? 'species applicability unverified — the variable may be species-free content; review'
+            : 'no species context applies to this cell'}
+      >
+        {p.species === 'exact' ? 'species ✓'
+          : p.species === 'unverified' ? 'species ?' : 'species —'}
+      </span>
+      <span
+        style={S.badge(
+          p.dimension === 'compatible' ? '#059669' : '#94a3b8')}
+        title={p.dimension === 'compatible'
+          ? 'unit vectors declared and agreeing'
+          : 'dimension unverified — undeclared on one side is unverifiable, never dimensionless'}
+      >
+        {p.dimension === 'compatible' ? 'dim ✓' : 'dim ?'}
+      </span>
+      {p.hint && (
+        <span style={S.badge('#2563eb')}
+              title="the record declares this variable in feedsVariable — the curator's hint">
+          ✓ feeds
+        </span>
+      )}
+      <span
+        style={S.badge(p.frozen ? '#0d9488' : '#94a3b8')}
+        title={p.frozen
+          ? `frozen version ${p.version} — reproducible snapshot`
+          : 'live draft — the early-curation loop; drift is authoring'}
+      >
+        {p.frozen ? p.version : 'draft'}
+      </span>
+    </span>
+  )
+}
+
+/** The fill-assistance card: coverage overview across every editable
+ *  variable, the explicit fill-obvious gesture with its audit trail,
+ *  and the review panel — every cell's surviving proposals with
+ *  transparent evidence, adoptable row by row through the same
+ *  resolve channel.  Matching never writes; every write here is a
+ *  deliberate click. */
+function FillCard({
+  report, lab, onSaved,
+}: {
+  report: InstantiationReport
+  lab: (i: string | null | undefined) => string
+  onSaved: () => void
+}) {
+  const [cands, setCands] = useState<CandidateVariable[] | null>(null)
+  const [candsErr, setCandsErr] = useState<string | null>(null)
+  const [audit, setAudit] = useState<AutofillOut | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [adopting, setAdopting] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [showReview, setShowReview] = useState(false)
+
+  // Candidates derive from the same assembly as the report — reload
+  // together so adoptions, saves and data-curation all refresh the
+  // evidence the user acts on.
+  useEffect(() => {
+    let cancelled = false
+    getCandidates()
+      .then((c) => { if (!cancelled) { setCands(c); setCandsErr(null) } })
+      .catch((e) => {
+        if (!cancelled) { setCands(null); setCandsErr(String(e)) }
+      })
+    return () => { cancelled = true }
+  }, [report])
+
+  const subs = subsetsOf(report)
+  const byVar = useMemo(
+    () => new Map((cands ?? []).map((c) => [c.variable, c])), [cands])
+
+  /** Per-variable coverage + match tiers.  A filled cell is curation
+   *  (or fill-pattern coverage) — assistance never revises it.  Of
+   *  the holes: ``obvious`` is what the gesture would fill, ``review``
+   *  has surviving proposals short of obviousness, ``none`` has no
+   *  candidate at all — the honest gap list. */
+  const rows = useMemo(() => editableBindings(report).map(({ entityType, v }) => {
+    const keys = coordKeys(v.indices)
+    const tbl = Object.fromEntries(
+      Object.entries(v.values ?? {}).map(([k, x]) => [k, String(x)]))
+    const filled = keys.filter(
+      (k) => (tbl[k] ?? '').trim() !== ''
+        || resolveFill(tbl, k, subs) !== null).length
+    const cv = byVar.get(v.var)
+    let obvious = 0
+    let review = 0
+    let none = 0
+    for (const cell of cv?.cells ?? []) {
+      const isFilled = (tbl[cell.key] ?? '').trim() !== ''
+        || resolveFill(tbl, cell.key, subs) !== null
+      if (isFilled) continue
+      if (cell.proposals.some((p) => p.obvious)) obvious++
+      else if (cell.proposals.length) review++
+      else none++
+    }
+    return { entityType, v, total: keys.length, filled, obvious, review, none }
+  }), [report, byVar, subs])
+
+  const totals = rows.reduce(
+    (acc, r) => ({
+      total: acc.total + r.total, filled: acc.filled + r.filled,
+      obvious: acc.obvious + r.obvious, review: acc.review + r.review,
+      none: acc.none + r.none,
+    }),
+    { total: 0, filled: 0, obvious: 0, review: 0, none: 0 })
+
+  const fillObvious = async () => {
+    setBusy(true)
+    setErr(null)
+    try {
+      const out = await autofillValues()
+      setAudit(out)
+      onSaved()
+    } catch (e) {
+      setErr(String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Row-level adoption — the same resolve channel as the picker,
+   *  one (variable, key) at a time, exactly as proposed: no key
+   *  transformation, no reinterpretation. */
+  const adopt = async (variable: string, key: string, p: CandidateProposal) => {
+    const id = `${variable}|${key}|${p.record}`
+    setAdopting(id)
+    setErr(null)
+    try {
+      await resolveValues(p.sourceGraph, [
+        { variable, key, sourceCell: p.sourceCell }])
+      onSaved()
+    } catch (e) {
+      setErr(String(e))
+    } finally {
+      setAdopting(null)
+    }
+  }
+
+  const reviewVars = (cands ?? [])
+    .map((cv) => ({
+      cv,
+      cells: cv.cells.filter((c) => c.proposals.length > 0),
+    }))
+    .filter(({ cells }) => cells.length > 0)
+
+  return (
+    <div style={S.card}>
+      <h3 style={S.h3}>
+        Fill assistance{' '}
+        <span style={{ float: 'right', display: 'flex', gap: 6 }}>
+          <button
+            style={{ ...S.btn(false), padding: '2px 10px', fontSize: 13 }}
+            onClick={() => setShowReview((s) => !s)}
+          >
+            {showReview ? 'hide review' : 'review…'}
+          </button>
+          <button
+            style={{ ...S.btn(true), padding: '2px 10px', fontSize: 13 }}
+            disabled={busy || totals.obvious === 0}
+            title="adopt every empty cell's unique obvious candidate — reference + snapshot, exactly like manual resolution; filled cells are never overwritten"
+            onClick={fillObvious}
+          >
+            {busy ? '…' : `fill ${totals.obvious} obvious`}
+          </button>
+        </span>
+      </h3>
+      <div style={{ fontSize: 13, color: '#888', marginBottom: 8 }}>
+        coverage overview and data-backed fill proposals — evidence
+        transparent, adoption always explicit
+      </div>
+      {err && (
+        <div style={{ color: '#dc2626', fontSize: 13, marginBottom: 8,
+                      whiteSpace: 'pre-wrap' }}>
+          {err}
+        </div>
+      )}
+      {candsErr && (
+        <div style={{ fontSize: 13, color: '#b45309', marginBottom: 8 }}>
+          candidates unavailable: {candsErr}
+        </div>
+      )}
+      {audit && (
+        <div style={{
+          fontSize: 13, border: '1px solid #0d9488', borderRadius: 4,
+          background: '#f0fdfa', padding: '4px 8px', marginBottom: 8,
+        }}>
+          fill-obvious adopted <b>{audit.adopted.length}</b> cell
+          {audit.adopted.length !== 1 ? 's' : ''}
+          {audit.skippedFilled > 0 &&
+            ` · ${audit.skippedFilled} already filled — left untouched`}
+          {audit.failures.length > 0 && (
+            <div style={{ color: '#dc2626', whiteSpace: 'pre-wrap' }}>
+              {audit.failures.join('\n')}
+            </div>
+          )}
+          <button
+            style={{ border: 'none', background: 'none', float: 'right',
+                     color: '#666', cursor: 'pointer' }}
+            onClick={() => setAudit(null)}
+          >✕</button>
+        </div>
+      )}
+      <table style={{ ...S.table, marginBottom: showReview ? 8 : 0 }}>
+        <thead>
+          <tr>
+            <th style={S.th}>variable</th>
+            <th style={{ ...S.th, textAlign: 'right' }}>covered</th>
+            <th style={{ ...S.th, textAlign: 'right' }}>obvious</th>
+            <th style={{ ...S.th, textAlign: 'right' }}>review</th>
+            <th style={{ ...S.th, textAlign: 'right' }}>no candidate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ entityType, v, total, filled, obvious, review, none }) => (
+            <tr key={v.instance}>
+              <td style={S.td}>
+                <b>{lab(v.var)}</b>{' '}
+                <span style={{ color: '#888', fontSize: 12 }}>
+                  {lab(entityType)}
+                </span>
+              </td>
+              <td style={{ ...S.td, textAlign: 'right' }}>
+                <span style={S.badge(
+                  filled === total && total > 0 ? '#059669'
+                  : filled > 0 ? '#f59e0b' : '#94a3b8')}>
+                  {filled}/{total}
+                </span>
+              </td>
+              <td style={{ ...S.td, textAlign: 'right',
+                           color: obvious ? '#059669' : '#bbb',
+                           fontFamily: 'monospace', fontSize: 13 }}>
+                {obvious || '—'}
+              </td>
+              <td style={{ ...S.td, textAlign: 'right',
+                           color: review ? '#b45309' : '#bbb',
+                           fontFamily: 'monospace', fontSize: 13 }}>
+                {review || '—'}
+              </td>
+              <td style={{ ...S.td, textAlign: 'right',
+                           color: none ? '#64748b' : '#bbb',
+                           fontFamily: 'monospace', fontSize: 13 }}>
+                {none || '—'}
+              </td>
+            </tr>
+          ))}
+          {rows.length > 1 && (
+            <tr style={{ fontWeight: 600 }}>
+              <td style={S.td}>total</td>
+              <td style={{ ...S.td, textAlign: 'right' }}>
+                {totals.filled}/{totals.total}
+              </td>
+              <td style={{ ...S.td, textAlign: 'right' }}>{totals.obvious}</td>
+              <td style={{ ...S.td, textAlign: 'right' }}>{totals.review}</td>
+              <td style={{ ...S.td, textAlign: 'right' }}>{totals.none}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+      {showReview && (
+        <div style={{ borderTop: '1px solid #eee', paddingTop: 6 }}>
+          {reviewVars.length === 0 && (
+            <div style={{ fontSize: 13, color: '#888' }}>
+              no proposals — pin data artefacts in usesData and curate
+              scalar quantity records to make cells fillable
+            </div>
+          )}
+          {reviewVars.map(({ cv, cells }) => (
+            <div key={cv.variable} style={{ marginBottom: 8 }}>
+              <div style={{ fontSize: 14, marginBottom: 2 }}>
+                <b>{lab(cv.variable)}</b>
+              </div>
+              {cells.map((cell) => (
+                <div key={cell.key || '∅'} style={{ marginLeft: 10,
+                                                    marginBottom: 4 }}>
+                  <div style={{ fontSize: 13, color: '#666' }}>
+                    {keyLabel(cell.key)}
+                    {cell.proposals.some((p) => p.obvious) && (
+                      <span style={{ ...S.badge('#059669'), marginLeft: 6 }}>
+                        obvious
+                      </span>
+                    )}
+                  </div>
+                  {cell.proposals.map((p) => {
+                    const id = `${cv.variable}|${cell.key}|${p.record}`
+                    return (
+                      <div key={p.record}
+                           style={{ display: 'flex', alignItems: 'center',
+                                    gap: 6, marginLeft: 12, fontSize: 13,
+                                    padding: '1px 0',
+                                    opacity: p.obvious ? 1 : 0.92 }}>
+                        <span style={{ fontFamily: 'monospace' }}>
+                          {p.value ?? '—'}
+                        </span>
+                        <span style={{ color: '#555' }}>{p.label}</span>
+                        <EvidenceBadges p={p} />
+                        <button
+                          style={{ ...S.btn(false), padding: '0 8px',
+                                   fontSize: 12, marginLeft: 'auto' }}
+                          disabled={adopting !== null}
+                          title={`adopt into ${lab(cv.variable)} at ${keyLabel(cell.key)} — reference + snapshot (R-DATA-11)`}
+                          onClick={() => adopt(cv.variable, cell.key, p)}
+                        >
+                          {adopting === id ? '…' : 'adopt'}
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 function ValuesCard({
@@ -1268,6 +1604,15 @@ export default function App() {
         <div>
           {report && (
             <SolveCard report={report} lab={lab} />
+          )}
+          {report && (
+            <FillCard
+              report={report}
+              lab={lab}
+              onSaved={() => {
+                loadReport().then(setReport).catch(() => {})
+              }}
+            />
           )}
           {report && (
             <ValuesCard

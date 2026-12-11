@@ -441,6 +441,28 @@ independently citable.)*
   visible in the artefact's resolution scope — remediation is
   pinning the owning line, never weakening the discipline.  (§23 —
   ruled 2026-12-10)
+- **R-DATA-22** Fill assistance matches by transparent evidence,
+  never weighted scores, and writes only through explicit gesture.
+  Candidate matching carries evidence vectors — species
+  exact/unverified/na (R-DATA-9 `subjectKey` joins), dimension
+  compatible/unverified, the `feedsVariable` hint, frozen-version
+  preference — ranked lexicographically; labels are display-only,
+  never evidence.  Hard structural filters exclude before evidence
+  applies: positive dimension mismatch (the resolve gesture's own
+  refusal), species-mismatched or mixture-scoped records on
+  single-component cells, non-scalar source records, and
+  multi-position target keys.  The auto-fill tier is deliberately
+  conservative: after exact-species filtering and hint filtering,
+  exactly one surviving proposal with *declared* dimension
+  compatibility is obvious — unverifiable metadata is never
+  agreement.  Fill-obvious is an explicit user gesture adopting
+  through the resolve path — reference + snapshot, pin- and
+  dimension-validated identically — and touches empty cells only:
+  a cell already carrying a value is curation, skipped and
+  reported, never overwritten.  Candidates read each pinned data
+  line at its latest frozen version, else the live draft — draft
+  drift is authoring, and authors need fresh curation matchable.
+  (§23 — ruled 2026-12-10)
 
 ## PROC — process & documentation
 
