@@ -156,7 +156,7 @@
         promo:doc "On a promo:DataSource: one of the ontology-seeded type instances (JournalArticle, DatabaseSnapshot, Thesis, ExperimentalRecord, …) — extensible only via ontology edits (R-DATA-6)." .
 
     promo:subjectKey a rdf:Property ;
-        promo:doc "On a promo:Data artefact's graph IRI: the exact species or mixture key literal (R-DATA-9 derivation) this artefact curates data about.  Strict single-subject scoping (ruled 2026-12-10): one artefact, one subject — compendium sources split per subject at import.  Joins are exact-match, never subsumption." .
+        promo:doc "On a promo:Data artefact's graph IRI: the exact species or mixture key literal (R-DATA-9 derivation) this artefact curates data about.  Strict single-subject scoping (ruled 2026-12-10): one artefact, one subject — compendium sources split per subject at import.  Joins are exact-match, never subsumption.  Amended 2026-12-11: species-independent artefacts (closure coefficient sets, environment constants) carry no subjectKey — absence IS the species-independence declaration, not missing curation." .
 
     promo:tableAxes a rdf:Property ;
         promo:doc "On a promo:TableSurface: JSON ordered list of axis objects {variable, units, grid} — the argument variables in signature order, their units vectors, and the sorted grid coordinates.  Axis order defines the row-major layout of promo:tableValues." .
