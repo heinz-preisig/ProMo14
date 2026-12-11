@@ -38,6 +38,17 @@ numberings collide.
 - **R-ONT-5** Roles are declared in the ontology (grouping supertypes,
   `requiresMechanism`, `targetEntityType`), never derived from scale
   signatures or hardcoded per-gesture exceptions.  (§14, §16)
+- **R-ONT-6** Equations stored in the ontology graph reference only
+  floor-resolvable operands — the floor pins nothing and everything
+  pins it, so an upward reference dangles in every artefact that
+  pins only the ontology.  Empirical forms (fitted or idealized
+  inverses like the constant-Cp caloric `T = H/Cp`) are closure
+  content (R-DATA-12), never floor content — no matter which
+  variable they compute.  Equation alternatives nest inside the
+  variable record in the variable's home graph, so the invariant
+  is graph-level and the equation's own IRI namespace is
+  irrelevant.  (§22 — ruled 2026-12-11, the E_T_cap migration;
+  regression `test_ontology_floor_equations_are_self_contained`)
 
 ## EQ — equations
 

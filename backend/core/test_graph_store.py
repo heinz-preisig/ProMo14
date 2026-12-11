@@ -412,6 +412,32 @@ def test_seed_pi_constant(tmp_path):
     assert str(ont.value(pi, PROMO["value"])) == "3.141592653589793"
 
 
+def test_ontology_floor_equations_are_self_contained(tmp_path):
+    """2026-12-11 ruling (the E_T_cap migration): equations stored in
+    the ontology graph never reference operands outside the floor.
+    The ontology pins nothing and everything pins it, so an upward
+    reference dangles in every artefact that pins only the floor —
+    empirical forms (the constant-Cp caloric inverse was the case)
+    are closure content, never floor content.  Equation alternatives
+    nest inside variable records in the variable's home graph, so
+    the invariant is graph-level: every incidence entry of every
+    equation in the ontology graph resolves under the ontology
+    namespace."""
+    store = RdfStore(tmp_path)
+    store.load()
+    ont = store.ontology_graph
+    base = f"{ONTO}#"
+    offenders = []
+    for e in ont.subjects(RDF.type, PROMO["Equation"]):
+        inc = ont.value(e, PROMO["incidenceList"])
+        if inc is None:
+            continue
+        for ref in json.loads(str(inc)):
+            if not str(ref).startswith(base):
+                offenders.append((str(e), str(ref)))
+    assert offenders == []
+
+
 def test_binding_cells_resolve_pin_scope(tmp_path):
     """Value cells seeded on a pinned artefact (the ontology floor's
     ``e_i`` basis vectors) reach a binding through the artefact's

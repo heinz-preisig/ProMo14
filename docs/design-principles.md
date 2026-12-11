@@ -969,7 +969,25 @@ Entity-foundation discussion 2026-12-05, user-ruled; full narrative
 - **Temperature is derived, never state.**  The energy state is
   `U`; temperature is read off through the material's caloric
   surface — constant heat capacity is the linear degenerate case,
-  `Cp(T)` is data-layer content.
+  `Cp(T)` is data-layer content.  Enforced 2026-12-11: the
+  bootstrap-era `E_T_cap` alternative (`T := H·inv(Cp)`) sat on
+  the floor variable `ontology#T` — empirical content polluting
+  the definitional frame, and structurally illegitimate anyway
+  since its operands lived in the library (R-ONT-6).  Migrated
+  to `closure-caloric-linear` — the seed of the caloric closure
+  family, form-named per line (Shomate, NASA polynomials, cp(T)
+  forms are future sibling lines, each internally consistent);
+  `Cp` carries no pre-bound value because it is specimen data —
+  the amount of material lives inside the datum.  The honest
+  long-run form of the family is numeric inversion of the
+  species fundamental relation H(T,p,n) — the §23 meta-model
+  path — with the linear member remaining as the explicitly
+  approximate cheapest closure.  The migration also exposed a
+  write-path hole (open): equations are validated against the
+  *requested* graph scope but stored in the *owning* graph by
+  IRI — `E_T_cap` passed validation in library scope while
+  landing in the ontology, where it dangled.  Owning-graph
+  scope validation is enforcement machinery yet to be ruled.
 - **Losses are fluxes on explicit arcs** with their own transfer
   closures (radiation/convection to the environment), never sink
   patches or boundary-condition terms inside balances.  Without a

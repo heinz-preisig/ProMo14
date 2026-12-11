@@ -406,13 +406,18 @@ def main():
         "thermodynamic E_18 (U + p*V), which needs U/V states these "
         "lumps don't carry.",
         "physical")
-    alt_eq(
-        V_T, "E_T_cap",
-        "( H * inv( Cp ) )",
-        "capacitance temperature — T = H/Cp, the exact inverse of "
-        "Cp = ParDiff(H, T) for a temperature-independent heat "
-        "capacity.  Cp is the lump's TOTAL heat capacity (J/K).",
-        "physical")
+    # E_T_cap (T := H*inv(Cp)) is NOT authored here anymore — ruled
+    # 2026-12-11: the constant-Cp inverse is empirical content (the
+    # linear member of the caloric closure family), never ontology-
+    # floor content; floor variables cannot carry alternatives whose
+    # operands live outside the floor.  Migrated to the
+    # closure-caloric-linear artefact line by
+    # scripts/migrate_caloric_closure.py — consumers pin it via
+    # usesClosure (R-DATA-17).  The assignment sequences below still
+    # reference the historical {LIB}#E_T_cap IRI: re-running this
+    # script end-to-end needs the closure-line successor wired in
+    # first (the wire/room assignments are not in the store anyway —
+    # the charge_05 frame is partially retired).
 
     # ================== 4. assignments ================================
     ET_LOAD = f"{ONT}#etype_load"
