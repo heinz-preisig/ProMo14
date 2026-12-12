@@ -407,17 +407,17 @@ def main():
         "lumps don't carry.",
         "physical")
     # E_T_cap (T := H*inv(Cp)) is NOT authored here anymore — ruled
-    # 2026-12-11: the constant-Cp inverse is empirical content (the
-    # linear member of the caloric closure family), never ontology-
-    # floor content; floor variables cannot carry alternatives whose
-    # operands live outside the floor.  Migrated to the
-    # closure-caloric-linear artefact line by
-    # scripts/migrate_caloric_closure.py — consumers pin it via
-    # usesClosure (R-DATA-17).  The assignment sequences below still
-    # reference the historical {LIB}#E_T_cap IRI: re-running this
-    # script end-to-end needs the closure-line successor wired in
-    # first (the wire/room assignments are not in the store anyway —
-    # the charge_05 frame is partially retired).
+    # 2026-12-11: an authored inverse is the wrong frame entirely.
+    # The architecture is the root formulation — H = integral cp(T)
+    # dT as canonical algebra, the DAE solver inverting numerically
+    # — and the empirical content is only the cp(T) form, supplied
+    # by closure lines as foreign alternatives on canonical Cp
+    # (R-DATA-24): closure-cp-constant is the seed, authored by
+    # scripts/reshape_cp_closure.py.  The assignment sequences below
+    # still reference the historical {LIB}#E_T_cap IRI: re-running
+    # this script end-to-end needs the closure-line successor wired
+    # in first (the wire/room assignments are not in the store
+    # anyway — the charge_05 frame is partially retired).
 
     # ================== 4. assignments ================================
     ET_LOAD = f"{ONT}#etype_load"
