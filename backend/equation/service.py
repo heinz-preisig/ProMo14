@@ -810,6 +810,132 @@ def update_variable(
 
 
 # ---------------------------------------------------------------------------
+# Foreign equation alternatives — the closure consumption write path
+# ---------------------------------------------------------------------------
+# Ruled 2026-12-11 (the caloric root-formulation ruling): empirical
+# closures supply form equations as *alternatives on canonical
+# variables* — Cp := c0 on library#V_48, never copies on closure-local
+# formals.  The equation triples are hosted in the closure graph
+# itself, anchored to the canonical variable IRI: home graphs stay
+# clean (R-ONT-6), nothing resolves the alternative without the
+# usesClosure pin (R-DATA-17), and ``_load_variables`` merges it for
+# pinned consumers (home metadata wins — the anchor is deliberately
+# sparse).  The normal variable write path cannot author this:
+# ``_write_graph`` routes records home by IRI prefix, so it needs its
+# own endpoint.
+
+class AlternativeRequest(BaseModel):
+    """One closure-hosted equation alternative on a foreign variable."""
+    variable: str
+    rhs: str
+    internal_id: Optional[str] = None
+    network: Optional[str] = None
+    doc: Optional[str] = ""
+    equation_class: Optional[str] = None
+
+
+@router.post("/alternatives")
+def create_alternative(
+    body: AlternativeRequest,
+    graph_iri: Optional[str] = Depends(editable_param),
+) -> Dict[str, Any]:
+    """Author an equation alternative on a foreign variable, hosted in
+    the selected artefact graph.
+
+    Validation: the variable must resolve in the requested graph's
+    scope (pin discipline — a closure can only attach to variables its
+    pins make visible), the requested graph must not be the variable's
+    home (the normal write path owns home content), and the rhs must
+    check in the requested scope.  Replace semantics apply per
+    ``internal_id``: re-posting the same id on the same variable in the
+    same graph replaces that equation.  The anchor is sparse by
+    contract — type + hasEquation only; metadata stays home.
+    """
+    _assert_absolute_iri(body.variable)
+    store = get_store()
+    if graph_iri is None:
+        raise HTTPException(
+            status_code=422,
+            detail="foreign alternatives need an explicit ?graph= target")
+    graph = resolve_graph(store, graph_iri)
+    _assert_editable_graph(store, graph)
+
+    subject = URIRef(body.variable)
+    home = _home_graph(store, body.variable)
+    if home is not None and home.identifier == graph.identifier:
+        raise HTTPException(status_code=422, detail=(
+            "the requested graph is the variable's home — author "
+            "alternatives there through the normal variable write path"))
+
+    context = scoped_context(store, graph_iri)
+    variables = context.variables()
+    var = variables.get(body.variable)
+    if var is None:
+        raise HTTPException(status_code=422, detail=(
+            f"{body.variable} does not resolve in the requested "
+            "graph's scope — foreign attachment requires pin visibility"))
+
+    internal_id = body.internal_id or store.next_internal_id("E")
+    eq_iri = str(equation_iri(graph.identifier, internal_id))
+
+    # Replace semantics: an equation with the same internal id already
+    # anchored on this variable in this graph goes first.
+    eq_subject = URIRef(eq_iri)
+    if (subject, PROMO["hasEquation"], eq_subject) in graph:
+        _remove_equation(graph, eq_subject)
+        graph.remove((subject, PROMO["hasEquation"], eq_subject))
+
+    # Validate the rhs in the requested graph's scope — unresolved
+    # operands or unit violations reject the write before any mutation.
+    equation_network = body.network or var.network
+    space = CompileSpace(
+        variables,
+        context.indices(),
+        variable_definition_network=var.network,
+        expression_definition_network=equation_network,
+        accessible_networks=context.accessible_networks(equation_network),
+        network_tree=context.tree(),
+    )
+    try:
+        checked = check(parse(body.rhs), space, Var(var.label))
+        expression = from_checked(checked, space)
+        latex = render(checked, space, "latex")
+    except (ParseError, VarError) as exc:
+        raise HTTPException(status_code=422, detail={
+            "uncheckable_equations": [
+                {"equation": eq_iri,
+                 "error": f"{type(exc).__name__}: {exc}"}]})
+
+    eq = eq_subject
+    graph.add((subject, RDF.type, PROMO["Variable"]))
+    graph.add((subject, PROMO["hasEquation"], eq))
+    graph.add((eq, RDF.type, PROMO["Equation"]))
+    graph.add((eq, PROMO["internalID"], Literal(internal_id)))
+    graph.add((eq, PROMO["lhs"], subject))
+    graph.add((eq, PROMO["rhs"], Literal(body.rhs)))
+    graph.add((eq, PROMO["rhsLatex"], Literal(latex)))
+    graph.add((eq, PROMO["incidenceList"],
+               Literal(json.dumps(sorted(checked.incidence)))))
+    if equation_network:
+        graph.add((eq, PROMO["network"], Literal(equation_network)))
+    if var.domain_iri:
+        graph.add((eq, PROMO["domain"], URIRef(var.domain_iri)))
+    if body.equation_class:
+        graph.add((eq, PROMO["equationClass"], Literal(body.equation_class)))
+    if body.doc:
+        graph.add((eq, PROMO["doc"], Literal(body.doc)))
+    attach_rhs_expression(graph, eq, expression, expression_iri(eq_iri))
+    return {
+        "iri": eq_iri,
+        "internal_id": internal_id,
+        "variable": body.variable,
+        "rhs": body.rhs,
+        "incidence_list": sorted(checked.incidence),
+        "graph": str(graph.identifier),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Variable mutability — usage guard
 # ---------------------------------------------------------------------------
 # Policy (design doc §18): while a variable is referenced by an equation its

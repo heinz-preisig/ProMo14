@@ -969,35 +969,38 @@ Entity-foundation discussion 2026-12-05, user-ruled; full narrative
 - **Temperature is derived, never state.**  The energy state is
   `U`; temperature is read off through the material's caloric
   surface — constant heat capacity is the linear degenerate case,
-  `Cp(T)` is data-layer content.  Enforced 2026-12-11: the
-  bootstrap-era `E_T_cap` alternative (`T := H·inv(Cp)`) sat on
-  the floor variable `ontology#T` — empirical content polluting
-  the definitional frame, and structurally illegitimate anyway
-  since its operands lived in the library (R-ONT-6).  Migrated
-  to `closure-caloric-linear` — the seed of the caloric closure
-  family, form-named per line (Shomate, NASA polynomials, cp(T)
-  forms are future sibling lines, each internally consistent);
-  `Cp` carries no pre-bound value because it is specimen data —
-  the amount of material lives inside the datum.  The family's
-  computational frame (the base block diagram): the thermal
-  state integrates dH/dt, physics reads temperature off the
-  state, so computing T is solving the caloric inverse problem
-  — inverting H(T) = ∫ cp(T) dT, nonlinear in general,
-  algebraic exactly when cp is constant (the linearity is what
-  constant cp INDUCES in the H–T relation, not an assumption
-  about H).  Since enthalpy is defined up to an additive
-  reference, any member is self-consistent only when the IC
-  datum and the inversion share one reference — the reference
-  lives inside the H datum.  The honest long-run form is
-  numeric inversion of the species fundamental relation
-  H(T,p,n) — the §23 meta-model path — with the linear member
-  remaining as the explicitly approximate cheapest closure.
-  The migration also exposed a
-  write-path hole (open): equations are validated against the
-  *requested* graph scope but stored in the *owning* graph by
-  IRI — `E_T_cap` passed validation in library scope while
-  landing in the ontology, where it dangled.  Owning-graph
-  scope validation is enforcement machinery yet to be ruled.
+  `Cp(T)` is data-layer content.  The computational frame is the
+  **root formulation** (ruled 2026-12-11, user in dialogue): the
+  thermal state integrates `dH/dt`, and the caloric constraint
+  `H = ∫ cp(T') dT'` is exact thermodynamics — canonical algebra
+  in the library, not empirical content.  Solving for `T` is
+  never authored: the constraint is one algebraic equation in
+  the DAE system and the solver inverts it numerically — the
+  same simultaneous-loop stance as the loss coupling below.
+  What is empirical is exactly and only the cp(T) *form* — a
+  family of form-named closure lines (`closure-cp-constant` the
+  degenerate seed; Shomate, NASA polynomials future siblings),
+  each contributing its form equation as a foreign alternative
+  on the canonical `Cp` (R-DATA-24).  Constant cp is what
+  *induces* linearity in the H–T relation — not an assumption
+  about H, and no inverse equation is ever spelled.  Since
+  enthalpy is defined up to an additive reference, any member
+  is self-consistent only when the IC datum and the constraint
+  share one reference — the reference lives inside the H datum.
+  The honest long-run form is the species fundamental relation
+  H(T,p,n) — the §23 meta-model path.  History: the
+  bootstrap-era `E_T_cap` (`T := H·inv(Cp)`) sat on the floor
+  variable `ontology#T` — empirical content polluting the
+  definitional frame, structurally illegitimate since its
+  operands lived in the library (R-ONT-6), and conceptually the
+  wrong frame (an authored inverse).  Evicted 2026-12-11; the
+  one-day interim `closure-caloric-linear` spelled the inverse
+  on closure-local formals and was deleted the same week when
+  the root formulation exposed the framing as scaffolding.
+  Residual open item: write-path validation in the owning
+  graph's scope is enforcement machinery yet to be ruled (the
+  foreign-alternative endpoint validates in the requested scope
+  by design — it is the requested graph's content).
 - **Losses are fluxes on explicit arcs** with their own transfer
   closures (radiation/convection to the environment), never sink
   patches or boundary-condition terms inside balances.  Without a
@@ -1382,6 +1385,35 @@ belong in the expression language at all.
   (transcription is bulk, mechanical, provenance-annotated work —
   the R-DATA-1 adapter precedent); the equation editor is the
   inspection surface, artefact-class-aware, no fork.
+- **Closures are consumed as foreign alternatives on canonical
+  variables** (R-DATA-24, ruled 2026-12-11 — the caloric root-
+  formulation ruling).  A closure computes *quantities*, and a
+  quantity is its canonical IRI — so the form equation is an
+  alternative on the canonical variable itself, never a copy on a
+  closure-local formal.  Since equation alternatives physically
+  nest in the variable's home graph, foreign attachment inverts
+  the storage: the equation triples live in the closure graph,
+  the anchor on the canonical IRI is sparse (type + `hasEquation`
+  only), and scope resolution merges them for pinned consumers
+  while the home copy owns metadata regardless of load order.
+  Nothing downstream knows or cares: the behaviour linker,
+  instantiation and codegen read the merged alternatives exactly
+  like home-authored ones, and selection is per entity type as
+  always.  Inputs are the canonical variables directly —
+  closure-local input copies are redundant for unit-coherent
+  lines.  What stays closure-local is exactly the coefficient
+  bank: fitted constants with no pre-bound values, fed at
+  instantiation through the data layer (`coefficientsFor`
+  backlinks, `feedsVariable` hints, R-DATA-22 fill assistance).
+  The one structural exception is unit-baked fits — forms whose
+  coefficients silently assume non-coherent input units (the
+  Podlaha mol/cm³ family).  Their inputs cannot be canonical
+  references without conversion semantics; that binding problem
+  is deliberately undesignated rather than papered over with
+  copies.  The first full consumer — a thermal lump closing
+  through `closure-cp-constant` — still needs the canonical
+  integrated caloric constraint authored in the library; that
+  is curation content, not machinery.
 - **Deployed closures are curated smooth** (amended same day,
   R-DATA-18).  Derivatives of closure content are unavoidable —
   numerically (implicit integration needs `∂κ/∂c`-type Jacobian

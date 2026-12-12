@@ -243,16 +243,35 @@ class RdfContext(EquationContext):
                 label = graph.value(term, RDFS.label)
                 if label is not None:
                     term_label[str(term)] = str(label)
+        home_flags: Dict[str, bool] = {}
         for graph in self._all_graphs():
+            gid = str(graph.identifier)
             for s in graph.subjects(RDF.type, PROMO["Variable"]):
                 iri = str(s)
                 network, domain_iri = _domain_membership(graph, s)
                 var = self._build_variable(
                     graph, s, iri, network, domain_iri, term_axis,
                     term_label)
+                # The IRI prefix names home: the copy in the variable's
+                # owning graph is authoritative for metadata.  Foreign
+                # copies — closure-hosted anchors attaching equation
+                # alternatives (the 2026-12-11 consumption pattern) —
+                # contribute equations only; they are deliberately
+                # sparse and must never shadow the home copy even when
+                # scope order loads them first.
+                is_home = iri.rsplit("#", 1)[0] == gid
                 existing = variables.get(iri)
                 if existing is None:
                     variables[iri] = var
+                    home_flags[iri] = is_home
+                elif is_home and not home_flags[iri]:
+                    # Home copy arriving after a foreign anchor: take
+                    # its metadata, keep the already-merged equations.
+                    merged = getattr(var, "equations")
+                    merged.update(getattr(existing, "equations"))
+                    setattr(var, "equations", merged)
+                    variables[iri] = var
+                    home_flags[iri] = True
                 else:
                     # Same variable in several graphs: merge equations
                     # rather than dropping one copy.

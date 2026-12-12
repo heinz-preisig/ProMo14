@@ -495,6 +495,28 @@ independently citable.)*
   declaration is meaning — what the data artefact IS.  Absent on
   subject-free artefacts that are not coefficient sets.
   (§23 — ruled 2026-12-11)
+- **R-DATA-24** A symbolic closure line contributes its form
+  equations as *alternatives on the canonical variables they
+  compute* — never as equations on closure-local copies of those
+  quantities.  The equation triples are hosted in the closure
+  graph, anchored sparse to the canonical variable IRI: the anchor
+  carries only the type marker and the `hasEquation` link; all
+  variable metadata (label, units, classifications, index
+  structures) lives exclusively in the variable's home graph, and
+  the home copy wins the scope merge regardless of load order.
+  Authoring goes through the foreign-alternative write path
+  (`POST /api/equation/alternatives`), which validates pin
+  visibility and rhs checkability in the closure's own scope and
+  refuses home-graph targets — the normal variable write path
+  routes home by IRI and can never author foreign content.
+  Inputs a form equation references are the canonical variables
+  directly — closure-local input copies are redundant for
+  unit-coherent closures and forbidden for the quantities they
+  duplicate.  Closures whose fitted forms bake non-coherent units
+  into coefficients (the Podlaha mol/cm³ family) cannot attach
+  canonically without conversion semantics — that binding problem
+  is separate, undesignated, and not a license for closure-local
+  quantity copies in coherent lines.  (§26 — ruled 2026-12-11)
 
 ## PROC — process & documentation
 

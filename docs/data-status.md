@@ -183,6 +183,23 @@ channel.
 - Interpolation-method taxonomy holds only `interp_multilinear`
   (C0) — new methods enter through ontology edits as consumers
   arrive (R-DATA-16).
+- **Closure consumption machinery landed** (R-DATA-24, ruled
+  2026-12-11): symbolic closures contribute form equations as
+  *foreign alternatives on canonical variables* — sparse anchors
+  (type + `hasEquation` only) in the closure graph, equation
+  triples on closure turf, home graphs untouched.  Read side:
+  `_load_variables` merges cross-graph alternatives with
+  home-preference metadata (the home copy owns label/units/
+  classifications regardless of scope load order; regression
+  `backend/ontology/test_closure_alternatives.py`).  Write side:
+  `POST /api/equation/alternatives` validates pin visibility and
+  rhs checkability in the closure's own scope, refuses home-graph
+  targets, replaces per internal id (regression
+  `backend/equation/test_alternatives.py`).  First content:
+  `closure-cp-constant` hosts `Cp := c0` on `library#V_48`, its
+  coefficient `c0` valueless and specimen-fed — coefficient
+  feeding through fill assistance is machinery-complete but
+  awaits a real consuming model for its end-to-end test.
 
 ## Open
 
@@ -197,3 +214,11 @@ channel.
   construction (mixture keys carry the aggregation-state IRI).
   Matching currently treats them as distinct subjects; any
   conversion is modelling, not key manipulation.
+- **Unit-baked closure inputs** — fits whose coefficients silently
+  assume non-coherent input units (the Podlaha mol/cm³ family)
+  cannot attach canonically under R-DATA-24: their inputs are not
+  the canonical SI quantities.  Conversion semantics at binding
+  time is undesignated design space — deliberately not papered
+  over with closure-local quantity copies.  The Podlaha line
+  keeps its pre-ruling closure-local interface variables until
+  this is ruled.
