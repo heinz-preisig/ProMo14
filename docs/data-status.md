@@ -222,3 +222,24 @@ channel.
   over with closure-local quantity copies.  The Podlaha line
   keeps its pre-ruling closure-local interface variables until
   this is ruled.
+- **Empirical-form templates and fit ingestion** — *deferred
+  2026-12-12 (user), to be treated with the identification
+  problem when that thread opens.*  The preserved design space
+  from the 2026-12-12 discussion: algebraic form templates are
+  quantity-agnostic (`polynomial-in-T` instantiates for cp,
+  viscosity, density alike — the closure line is the
+  instantiation, the template the algebraic object); coefficient
+  units are mechanically derivable from template + lhs units
+  (`units(cn) = units(lhs)·units(arg)⁻ⁿ`), so a template library
+  would emit coefficient banks with correct units and catch
+  fitters' unit errors at ingestion; the library should mirror
+  what databases ship (Shomate, NASA-7/9, DIPPR numbered forms);
+  degree is part of form identity under R-DATA-23 form-exactness;
+  the ingestion keystone is a fit-record channel meeting the
+  experimentalist in their habitat (a JSON/YAML record — form id,
+  coefficients, units, validity range, provenance — consumed in
+  one gesture); templates are the natural home for declared
+  input-unit conventions, which would frame the unit-baked
+  binding problem above; uncertainty/covariance capture has no
+  schema anywhere yet.  None of this blocks the consumption
+  machinery — closure authoring by script continues meanwhile.
