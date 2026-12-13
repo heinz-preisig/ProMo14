@@ -337,6 +337,11 @@ class PersistenceMixin:
         for graph in self.dataset.graphs():
             for rdf_type in (PROMO["Variable"], PROMO["Equation"], PROMO["Index"]):
                 for subject in graph.subjects(RDF.type, rdf_type):
+                    if str(subject).rsplit("#", 1)[0] != str(graph.identifier):
+                        # Foreign reference hosted in this graph
+                        # (R-DATA-24 sparse anchor), not content —
+                        # stays sparse, no domain stamp.
+                        continue
                     if graph.value(subject, PROMO["inDomain"]) is not None:
                         continue
                     name = graph.value(subject, PROMO["network"])
@@ -474,6 +479,14 @@ class PersistenceMixin:
                 continue
             in_ont = str(g.identifier) == ont
             for s in list(g.subjects(RDF.type, PROMO["Variable"])):
+                if str(s).rsplit("#", 1)[0] != str(g.identifier):
+                    # R-DATA-24 foreign sparse anchor: the subject is
+                    # a reference hosted to attach equation
+                    # alternatives, not a definition.  Keying/rehoming
+                    # applies to a variable in its home graph only —
+                    # never mint an internalID onto an anchor, never
+                    # rewrite it into a local copy.
+                    continue
                 iid = g.value(s, PROMO["internalID"])
                 iid_str = str(iid).strip() if iid is not None else ""
                 local = local_name(s)

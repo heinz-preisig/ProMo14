@@ -1147,3 +1147,85 @@ def test_resolve_value_cell_reference_and_snapshot(tmp_path):
     # Vocabulary self-declares.
     assert (PROMO["valueReference"], RDF.type, RDF.Property) in gm
     assert (PROMO["resolvedVersion"], RDF.type, RDF.Property) in gm
+
+
+def test_foreign_sparse_anchor_survives_migrations(tmp_path):
+    """R-DATA-24: a closure graph hosts a sparse anchor of a canonical
+    variable to attach foreign equation alternatives.  The anchor is a
+    reference, not a definition — the load-time migrations must leave
+    it untouched: no internalID minted onto it, no rehome into the
+    closure namespace, no rewrite of the equation's lhs, no inDomain
+    stamp.  Regression for the 2026-12-13 round-trip corruption where
+    ``library#V_48`` in closure-cp-constant was re-keyed to a local
+    ``V_348`` stub and the alternative's lhs followed it."""
+    lib_iri = "https://example.org/library"
+    clo_iri = "https://example.org/closure"
+    store = RdfStore(tmp_path)
+    lib = store.dataset.get_context(URIRef(lib_iri))
+    clo = store.dataset.get_context(URIRef(clo_iri))
+    canon = URIRef(f"{lib_iri}#V_48")
+    eq = URIRef(f"{clo_iri}#E_5")
+    coeff = URIRef(f"{clo_iri}#V_7")
+    dom = URIRef(f"{lib_iri}#domain_physical")
+
+    # Home record in the library graph — full metadata.
+    lib.add((canon, RDF.type, PROMO["Variable"]))
+    lib.add((canon, PROMO["internalID"], Literal("V_48")))
+    lib.add((canon, PROMO["inDomain"], dom))
+
+    # Sparse anchor in the closure graph: type + hasEquation only.
+    clo.add((canon, RDF.type, PROMO["Variable"]))
+    clo.add((canon, PROMO["hasEquation"], eq))
+
+    # The foreign alternative equation — closure-native content whose
+    # lhs is the canonical variable.
+    clo.add((eq, RDF.type, PROMO["Equation"]))
+    clo.add((eq, PROMO["internalID"], Literal("E_5")))
+    clo.add((eq, PROMO["lhs"], canon))
+    clo.add((eq, PROMO["network"], Literal("physical")))
+    clo.add((eq, PROMO["inDomain"], dom))
+
+    # Closure-native coefficient, already conforming.
+    clo.add((coeff, RDF.type, PROMO["Variable"]))
+    clo.add((coeff, PROMO["internalID"], Literal("V_7")))
+
+    store._migrate_variable_iris_keyed()
+    store._migrate_domain_membership()
+
+    # The anchor is byte-level untouched: same subject, still sparse.
+    assert (canon, RDF.type, PROMO["Variable"]) in clo
+    assert (canon, PROMO["hasEquation"], eq) in clo
+    assert clo.value(canon, PROMO["internalID"]) is None
+    assert clo.value(canon, PROMO["inDomain"]) is None
+    # The equation still computes the canonical variable — the lhs
+    # was not rewritten to a closure-local copy.
+    assert clo.value(eq, PROMO["lhs"]) == canon
+    # Nothing was minted or rehomed into the closure namespace: the
+    # only closure-local variable is the coefficient.
+    closure_vars = {
+        str(s) for s in clo.subjects(RDF.type, PROMO["Variable"])
+        if str(s).rsplit("#", 1)[0] == clo_iri
+    }
+    assert closure_vars == {str(coeff)}
+
+
+def test_keyed_migration_still_rekeys_home_variables(tmp_path):
+    """The foreign-anchor guard must not weaken the migration's own
+    job: a home-graph variable whose IRI does not key on its
+    internalID is still re-keyed, references following."""
+    lib_iri = "https://example.org/library"
+    store = RdfStore(tmp_path)
+    lib = store.dataset.get_context(URIRef(lib_iri))
+    legacy = URIRef(f"{lib_iri}#heat_capacity")
+    ref_eq = URIRef(f"{lib_iri}#E_1")
+    lib.add((legacy, RDF.type, PROMO["Variable"]))
+    lib.add((legacy, PROMO["internalID"], Literal("V_3")))
+    lib.add((ref_eq, RDF.type, PROMO["Equation"]))
+    lib.add((ref_eq, PROMO["lhs"], legacy))
+
+    store._migrate_variable_iris_keyed()
+
+    keyed = URIRef(f"{lib_iri}#V_3")
+    assert (keyed, RDF.type, PROMO["Variable"]) in lib
+    assert (legacy, None, None) not in lib
+    assert lib.value(ref_eq, PROMO["lhs"]) == keyed
