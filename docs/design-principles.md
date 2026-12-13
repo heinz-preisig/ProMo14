@@ -28,8 +28,11 @@ code.
 
 The expression language has **no numeric literals by design** — equations
 carry *all* relations; instantiation carries only literal numbers.
-Computed values and initial conditions must be `initialise`-class
-equations, never expression-valued cells.
+Computed values must be `initialise`-class equations — relations
+that hold *only* at time zero — never expression-valued cells.
+Initial conditions are data, not equations: direct value-cell pins
+or measured secondary-state values inverted through the
+state-variable box (§27, ruled 2026-12-13).
 
 *Decision:* user-ruled 2026-10-28 (`docs/value-expression.md` records the
 rejection after an implemented-then-reverted attempt).  Do not re-propose.
@@ -987,6 +990,11 @@ Entity-foundation discussion 2026-12-05, user-ruled; full narrative
   enthalpy is defined up to an additive reference, any member
   is self-consistent only when the IC datum and the constraint
   share one reference — the reference lives inside the H datum.
+  Amended 2026-12-13 (§27): the reference is honest curation
+  data — the consistent `(T₀, H₀)` pair is established first
+  and the reference then adopted at the initial state — and the
+  state stays absolute always, difference quantities (`ΔH`)
+  never being authored.
   The honest long-run form is the species fundamental relation
   H(T,p,n) — the §23 meta-model path.  History: the
   bootstrap-era `E_T_cap` (`T := H·inv(Cp)`) sat on the floor
@@ -1240,6 +1248,14 @@ variable** for two different concepts.  They are now separate terms.
   parameters are fellow leaves of the numeric-input kind.  The term
   aligns with the seeded `function:fundamental-state` /
   `secondary-state` classification axis.
+- **Primary states** — added 2026-12-13 (§27): the conserved
+  quantities, which *can* be derived from the fundamental state
+  (enthalpy via Legendre transformation is the example) yet take
+  a special role — they are what the dynamic balances integrate
+  and the token flows transport.  Fundamental/derived asks how
+  the graph defines a quantity; primary/secondary asks what role
+  it plays in the dynamic state — a quantity can be derived and
+  primary at once.  The class is open-ended and ontology-seeded.
 - **Port variables** — exclusively the model-topology exchange sense:
   what is exchanged or read across a contact between two entities.
   Supply and demand are two roles of the one exchange concept
@@ -1448,6 +1464,123 @@ belong in the expression language at all.
   noise models and scaling analyses apply is deferred analysis —
   the first consumer drives it.
 
+## 27. Initial conditions — the state-variable box is direction-neutral; determination is structural
+
+Ruled in dialogue 2026-12-13.  Two threads that had been open since
+the caloric root-formulation ruling — how a non-causal constraint is
+hosted in the machinery, and how initial conditions are determined —
+turned out to be one design.  The trigger case: the thermal state
+integrates `dH/dt`, the physics reads temperature off the state, and
+what is known at time zero is the measured temperature, not the
+enthalpy.
+
+- **Fundamental / primary / secondary — three classes, not two.**
+  The *fundamental* state is the foundation of the var/expr bipartite
+  graph (`U, S, V, n` — the leaves, §24).  The **primary state** is
+  the conserved quantities — the quantities the dynamic balances
+  integrate and the token flows transport.  They may coincide with
+  fundamental variables (`n`) or be derived from them (`H` by
+  Legendre transformation); derivation does not cost them the role,
+  and the class is open-ended — more conserved quantities with this
+  flavour arrive as the physics widens.  The **secondary state** is
+  everything determined from the primary state — the conjugate
+  intensives (`T`, `p`, `μ`) and all downstream quantities.  The
+  classification is ontology-seeded vocabulary consumed by machinery
+  and editors, never hard-coded anywhere.
+
+- **The state-variable box is one object, direction-neutral.**
+  All relations determining secondary from primary states — the
+  determination chain the var/expr graph supplies — form one
+  collection of residuals over primary and secondary variables.
+  It is not a causal chain even at runtime: the caloric constraint
+  `H = ∫cp(T')dT'` is authored explicit-in-H, so reading `T` off
+  the state is already a numerical inversion *inside* the forward
+  pass (the classical root-in-the-integration-loop).  There is
+  therefore one object with two consumption contexts: at runtime
+  the integrator hands over the primary states and the box yields
+  the secondaries; at time zero measured secondaries are pinned
+  and the same residuals yield the primary states.  **Direction
+  is never authored** — no inverse equation is ever written, for
+  any consumer: inversion is a numerical act over the one authored
+  form, warm-started and monotone-guaranteed (`cp > 0` is
+  thermodynamic stability), exact in one step whenever the
+  residual is affine.  The empirical tradition shipping `cp(T)`
+  means the authored form is explicit in the inventory direction —
+  so the time-zero direction is forward evaluation, and only the
+  runtime direction ever pays iteration.
+
+- **Initial conditions are per-variable data in two modes.**  Each
+  primary state needs exactly one independent condition at time
+  zero, arriving either *directly* — a measured or otherwise known
+  value of the primary state itself — or *indirectly* — measured
+  values of secondary states from which the box determines the
+  primary.  The choice is per-variable, not per-model; mixed
+  specification is the normal case, and the indirect mode is the
+  common one in practice because instruments read intensives.
+  Both modes are rows in the one simultaneous time-zero solve:
+  pins are residuals, the box equations are residuals — there is
+  no separate inversion computation, no pipeline, and nothing
+  piecemeal.  Initial-condition values are **data, never
+  parameters and never equations**: they live in value cells
+  (R-DATA-11 reference+snapshot rules apply) on the pinned
+  variable — primary or secondary alike.  Provenance-rich
+  measurement records (instrument, uncertainty, noise model) are
+  identification-thread business and deliberately out of scope.
+
+- **Sufficiency is structural, never numerical-after-the-fact.**
+  Whether a set of measurements and direct pins determines the
+  primary state is a matching question on the time-zero incidence:
+  bipartite matching answers solvability, and Dulmage–Mendelsohn
+  decomposition names the offenders — which states lack a
+  condition, which measurements conflict — *before* anything is
+  solved.  Numerical rank failure at solve time is the reactive
+  anti-pattern: it reports that something failed, never what is
+  missing.  The analysis needs no symbolic differentiation —
+  incidence is syntactic occurrence, already carried by the
+  var/expr graph; the machinery is graph algorithms adjacent to
+  the scheduler's existing SCC/tearing work.  The forward
+  architecture produces index-1 problems by construction, so no
+  Pantelides/σ-method index reduction is needed; should
+  identification one day invert the integration itself, index
+  reduction is that thread's business.
+
+- **Reference states are honest data — no delta quantities.**
+  Conserved-quantity states are absolute in formulation, always:
+  difference quantities (`ΔH` and its engineering kin) are never
+  authored as states, because the frame must scale to reactive
+  systems where formation enthalpies anchor the scale absolutely.
+  The initial state is a consistent pair — `(T₀, H₀)` must lie on
+  the material's caloric curve, established by the time-zero
+  determination or by consistent reading from the material's data
+  — and the reference state of the constraint is then *adopted* at
+  the initial state: `T_ref = T₀`, `H_ref = H₀`.  The reference is
+  thereby a certified point on the implicit curve, which seeds the
+  runtime inversion exactly at the start and warm thereafter.
+  Reference adoption is curation of honest data, never a
+  restructuring of quantities.
+
+- **Cleanup consequences.**  The `initialise` equation class is
+  narrowed to its one legitimate meaning: relations that hold
+  *only* at time zero (initial-equilibrium assumptions and their
+  kin) — a temporal-scope classification, never a direction.  An
+  all-time relation such as the caloric constraint is never
+  initialise-class business, and duplicating it into that class
+  re-introduces exactly the two-representations drift the ruling
+  forbids.  `SolveRoot`/`Root(...)` is retired: it was the
+  machinery's early embryo of the same idea, but it *authors* a
+  solve-for directive — implicitness is a matching outcome, not
+  authored content.  The `par["ic0_*"]` caller channel is
+  conceptually wrong-home legacy (initial conditions are data),
+  tolerated until the value-cell pin channel covers secondary
+  variables.
+
+Machinery consequences, all pending implementation: the time-zero
+pin channel extended to secondary-state variables; runtime hosting
+of non-causal residual carriers in the scheduler/matching layer
+(the degenerate-loop case — one residual resolving its one open
+incidence variable); the structural sufficiency analysis at plan
+time; editor support for the two specification modes per variable.
+
 ## Open deviations / known gaps
 
 *Grouped 2026-12-07 (design review): implementation gaps are ruled
@@ -1456,6 +1589,20 @@ await rulings; deviation records and standing lessons are kept for
 orientation, not action.*
 
 ### Implementation gaps
+
+- **IC/constraint machinery (§27)** — ruled 2026-12-13,
+  implementation pending: the time-zero pin channel extended to
+  secondary-state variables (value-cell fed, replacing the
+  wrong-home `par["ic0_*"]` legacy), runtime hosting of non-causal
+  residual carriers in the scheduler/matching layer (the
+  degenerate-loop case — one residual resolving its one open
+  incidence variable, distinct from the prescribed-state embryo),
+  the structural time-zero sufficiency analysis (bipartite
+  matching + DM decomposition over the t=0 incidence), ontology
+  seeding of the `primary-state` classification, editor support
+  for the two per-variable IC specification modes, and retirement
+  of the vestigial `SolveRoot`/`Root(...)` construct (never
+  exercised by content; runtime emission path incomplete).
 
 - Transport **interface arity** — opened 2026-11-10; ruled: derive,
   don't declare.  Topology is per-instance by construction: *N*

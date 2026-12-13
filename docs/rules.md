@@ -1,6 +1,6 @@
 # Rules — ProMo suite
 
-Living — realigned to rulings through 2026-12-10.
+Living — realigned to rulings through 2026-12-13.
 
 **The normative extract.** Every rule below is imperative, citable by
 ID, and — where machinery exists — enforced by a guard or test named
@@ -49,6 +49,12 @@ numberings collide.
   is graph-level and the equation's own IRI namespace is
   irrelevant.  (§22 — ruled 2026-12-11, the E_T_cap migration;
   regression `test_ontology_floor_equations_are_self_contained`)
+- **R-ONT-7** State classification is ontology-seeded vocabulary:
+  fundamental (the graph leaves), primary (the conserved
+  quantities carrying the dynamic-state role), secondary
+  (determinations).  Machinery and editors consume the
+  classification, never hard-code variable roles.  (§27 —
+  `primary-state` seeding pending)
 
 ## EQ — equations
 
@@ -58,9 +64,11 @@ numberings collide.
   `promo:value` channel on library variables is evicted — values
   enter only through the data layer at instantiation.  (§2, §23 —
   audit per design-review §2)
-- **R-EQ-2** Computed values and initial conditions are
-  `initialise`-class equations.  Expression-valued cells are rejected
-  (user-ruled 2026-10-28) — do not re-propose.  (§2)
+- **R-EQ-2** Computed values are `initialise`-class
+  equations — relations holding only at time zero.  Initial
+  conditions are data, never equations (R-DATA-25).
+  Expression-valued cells are rejected (user-ruled 2026-10-28)
+  — do not re-propose.  (§2, §27)
 - **R-EQ-3** A recorded equation must be a true relation.  State
   accumulation is `x := Integral(dx :: t in [to, t])` — bare running
   integral, slot-is-total, initial content via IC pins, never an
@@ -142,6 +150,14 @@ numberings collide.
   Codegen evaluates eagerly: both branches fully, then elementwise
   sign-mask selection; masked evaluation is a deferred refinement
   that changes no semantics.  (§25, BL §62)
+- **R-EQ-20** Equation direction is never authored: an equation
+  record is a direction-neutral residual; causality is a
+  consumption decision of each context (runtime forward pass,
+  time-zero determination).  Inverse spellings of invertible
+  relations are forbidden content — inversion is a numerical act
+  over the one authored form.  `SolveRoot`/`Root(...)` is retired:
+  implicitness is a matching outcome, never an authored directive.
+  (§27)
 
 ## TOK — token model
 
@@ -319,6 +335,19 @@ independently citable.)*
   not flat picks; identity pairing wins at ports, ambiguity is only
   among token-comparable substitutes.  (BL §41 lumped-balance
   rulings — gather tests)
+- **R-INS-9** Time-zero determination is one simultaneous solve:
+  runtime equations participate as residuals, direct pins land on
+  primary states, measurement pins land on secondary-state
+  variables — the inverse-box determination emerges from the same
+  system, never a separate computation path.  Pin channels cover
+  secondary-state variables exactly like primary states.  (§27 —
+  secondary pin channel pending)
+- **R-INS-10** Initial-condition sufficiency is structural, never
+  numerical-after-the-fact: bipartite matching and DM
+  decomposition over the time-zero incidence report which states
+  lack a condition and which measurements conflict, before
+  anything is solved.  Diagnostics only — structure is never
+  auto-rewritten.  (§27 — machinery pending)
 
 ## DATA — external data import
 
@@ -517,6 +546,14 @@ independently citable.)*
   canonically without conversion semantics — that binding problem
   is separate, undesignated, and not a license for closure-local
   quantity copies in coherent lines.  (§26 — ruled 2026-12-11)
+- **R-DATA-25** Initial-condition values — direct primary-state
+  and measured secondary-state alike — are instantiation data
+  living in value cells under the R-DATA-11 reference+snapshot
+  discipline; they are never `par` slots, never equation content.
+  The `par["ic0_*"]` caller channel is tolerated legacy pending
+  the value-cell pin channel.  Provenance-rich measurement records
+  (instrument, uncertainty, noise model) are identification-thread
+  business.  (§27 — ruled 2026-12-13)
 
 ## PROC — process & documentation
 
