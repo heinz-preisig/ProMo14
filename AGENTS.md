@@ -36,6 +36,11 @@ rules, the ontology, and the test suite.
   machines that have it; hub serves `apps/*/dist`, not Vite sources).
 - Writes need `?graph=` on `editable_param` endpoints; reads take
   lenient `graph_param` and resolve across the artefact's scope.
+- Memory is the crash-recovery channel — update it at intra-session
+  milestones (rulings in dialogue, implementation complete but
+  uncommitted, observed user authoring, plan/queue changes), never
+  only at commit time.  A crash should leave memory at most one
+  milestone stale.
 
 ## House style
 
