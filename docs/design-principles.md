@@ -1256,6 +1256,17 @@ variable** for two different concepts.  They are now separate terms.
   the graph defines a quantity; primary/secondary asks what role
   it plays in the dynamic state — a quantity can be derived and
   primary at once.  The class is open-ended and ontology-seeded.
+  Realized 2026-12-14: the primary/secondary pair lives on a
+  dedicated **state-role** axis — since a variable picks one term
+  per axis and a state can be fundamental *and* primary (`n`) or
+  derived *and* primary (`H`) at once, the dynamic role can never
+  be a third sibling under `function:state`.  The legacy
+  `function:secondary-state` pairing with `fundamental-state`
+  predates the ruling — it stays, unconsumed, until consumers
+  prove it dead.  Term IRIs are identity, labels are display:
+  renaming a term is a one-label edit and every reference in
+  every artefact follows untouched, so vocabulary choices are
+  cheap to revisit.
 - **Port variables** — exclusively the model-topology exchange sense:
   what is exchanged or read across a contact between two entities.
   Supply and demand are two roles of the one exchange concept
@@ -1486,7 +1497,10 @@ enthalpy.
   everything determined from the primary state — the conjugate
   intensives (`T`, `p`, `μ`) and all downstream quantities.  The
   classification is ontology-seeded vocabulary consumed by machinery
-  and editors, never hard-coded anywhere.
+  and editors, never hard-coded anywhere.  Seeded 2026-12-14: the
+  pair lives on the dedicated state-role axis (§24 — orthogonal to
+  fundamental/derived because the classes overlap), consumers match
+  term IRIs never labels.
 
 - **The state-variable box is one object, direction-neutral.**
   All relations determining secondary from primary states — the
@@ -1661,11 +1675,11 @@ orientation, not action.*
   degenerate-loop case — one residual resolving its one open
   incidence variable, distinct from the prescribed-state embryo),
   the structural time-zero sufficiency analysis (bipartite
-  matching + DM decomposition over the t=0 incidence), ontology
-  seeding of the `primary-state` classification, editor support
-  for the two per-variable IC specification modes, and retirement
-  of the vestigial `SolveRoot`/`Root(...)` construct (never
-  exercised by content; runtime emission path incomplete).  Plus
+  matching + DM decomposition over the t=0 incidence), editor
+  support for the two per-variable IC specification modes, and
+  retirement of the vestigial `SolveRoot`/`Root(...)` construct
+  (never exercised by content; runtime emission path incomplete).
+  Plus
   the §28 solver side (ruled 2026-12-14): emission of the nested
   inverse-box solves — warm-started Newton for cell-local boxes,
   sparse linear algebra for network-coupled ones — exact reduced

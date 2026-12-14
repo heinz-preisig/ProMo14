@@ -305,7 +305,7 @@ SEED_CONSTANTS = (
 # migratable seed sequence (``apply_seed_floor``) has run against.
 # Bump when any ``_seed_*`` step's content changes so the catalogue can
 # flag draft ontology forks that predate the current floor.
-SEED_FLOOR = "2026-12-11"
+SEED_FLOOR = "2026-12-14"
 
 
 # R-DATA-16 interpolation-method taxonomy: ontology-seeded instances

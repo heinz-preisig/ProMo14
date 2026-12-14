@@ -935,6 +935,46 @@ def test_seed_aggregation_states(tmp_path):
     assert len(g) == before
 
 
+def test_seed_state_role_axis(tmp_path):
+    """§27/R-ONT-7 regression (terminology ruled 2026-12-14): the
+    seed floor carries the dynamic-role classification axis —
+    primary-state/secondary-state — orthogonal to the function axis
+    because a state can be fundamental AND primary or derived AND
+    primary at once (one term per axis structurally).  Seeded on the
+    physical domain; idempotent re-seed; deleted terms resurrect."""
+    store = RdfStore(tmp_path)
+    store.load()
+    g = store.ontology_graph
+    base = str(store.ONTOLOGY_GRAPH_IRI)
+
+    axis = store.mint_iri(base, "axis_staterole_physical")
+    assert (axis, RDF.type, PROMO["ClassificationAxis"]) in g
+    assert g.value(axis, PROMO["name"]).toPython() == "state-role"
+    assert g.value(axis, PROMO["hasDomain"]) == \
+        store.mint_iri(base, "domain_physical")
+
+    for frag, label in (
+        ("term_staterole_primary_state", "primary-state"),
+        ("term_staterole_secondary_state", "secondary-state"),
+    ):
+        iri = store.mint_iri(base, frag)
+        assert (iri, RDF.type, PROMO["AxisTerm"]) in g, frag
+        assert g.value(iri, RDFS.label).toPython() == label
+        assert g.value(iri, PROMO["hasAxis"]) == axis
+
+    # Resurrection: drop a term entirely, re-apply — it comes back.
+    primary = store.mint_iri(base, "term_staterole_primary_state")
+    g.remove((primary, None, None))
+    store.apply_seed_floor(g, base)
+    assert (primary, RDF.type, PROMO["AxisTerm"]) in g
+    assert g.value(primary, PROMO["hasAxis"]) == axis
+
+    # Idempotent: re-applying the floor changes nothing.
+    before = len(g)
+    store.apply_seed_floor(g, base)
+    assert len(g) == before
+
+
 def test_table_surface_roundtrip(tmp_path):
     """R-DATA-15 storage channel: set_table_surface validates the
     flat length against the axis product, round-trips axes/values/

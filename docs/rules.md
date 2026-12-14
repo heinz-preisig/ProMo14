@@ -50,11 +50,12 @@ numberings collide.
   irrelevant.  (§22 — ruled 2026-12-11, the E_T_cap migration;
   regression `test_ontology_floor_equations_are_self_contained`)
 - **R-ONT-7** State classification is ontology-seeded vocabulary:
-  fundamental (the graph leaves), primary (the conserved
-  quantities carrying the dynamic-state role), secondary
-  (determinations).  Machinery and editors consume the
-  classification, never hard-code variable roles.  (§27 —
-  `primary-state` seeding pending)
+  fundamental (the graph leaves, function axis); primary/secondary
+  (integrator-carried conserved vs box-determined) on the
+  dedicated state-role axis — orthogonal to fundamental/derived,
+  never a sibling under `function:state`.  Machinery and editors
+  consume the classification, never hard-code variable roles;
+  consumers match term IRIs, never labels.  (§27)
 
 ## EQ — equations
 

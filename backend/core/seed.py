@@ -396,6 +396,7 @@ class SeedMixin:
         self._seed_provenance_axes(g, base)
         self._seed_interpolation_methods(g, base)
         self._seed_aggregation_states(g, base)
+        self._seed_state_role_axis(g, base)
         g.set((g.identifier, PROMO["seedFloor"], Literal(SEED_FLOOR)))
 
     def _seed_provenance_axes(self, g: Graph, base: str) -> None:
@@ -1348,4 +1349,34 @@ class SeedMixin:
         for frag in ("etype_point", "etype_transport_system"):
             g.remove((self.mint_iri(base, frag),
                       PROMO["hasScaleValue"], molecular_time))
+
+    def _seed_state_role_axis(self, g: Graph, base: str) -> None:
+        """§27/R-ONT-7 (terminology ruled 2026-12-14): the dynamic-role
+        axis — ``primary-state``/``secondary-state``.
+
+        Orthogonal to the function axis by design: primary/secondary
+        asks what role a state plays in the dynamic integration
+        (integrator-carried conserved quantity vs box-determined),
+        while fundamental/derived asks how the graph defines the
+        quantity.  A variable can be fundamental AND primary (``n``)
+        or derived AND primary (``H``), and a variable picks one term
+        per axis — hence a dedicated axis, never a third sibling
+        under ``function:state``.  The legacy ``function:secondary-
+        state`` pairing with ``fundamental-state`` predates the
+        ruling and stays untouched; retirement is deferred until
+        consumers show it dead.  Idempotent by deterministic IRI."""
+        phys_iri = self.mint_iri(base, "domain_physical")
+        if (phys_iri, RDF.type, PROMO["Domain"]) not in g:
+            return
+        axis_iri = self.mint_iri(base, "axis_staterole_physical")
+        if (axis_iri, RDF.type, PROMO["ClassificationAxis"]) not in g:
+            self.add_classification_axis(g, axis_iri, phys_iri,
+                                         "state-role")
+        for frag, label in (
+            ("term_staterole_primary_state", "primary-state"),
+            ("term_staterole_secondary_state", "secondary-state"),
+        ):
+            term_iri = self.mint_iri(base, frag)
+            if (term_iri, RDF.type, PROMO["AxisTerm"]) not in g:
+                self.add_axis_term(g, term_iri, axis_iri, label)
 
