@@ -90,10 +90,17 @@ exists**.  ``Variable.type`` is a derived display kind tag computed
 from the classifications at load (``kind_tag``) — convenience for the
 editors, never persisted, never semantic.
 
-Physical-branch axes (seeded): ``determination`` {constant, variable}
-and ``function`` {state — with ``fundamental-state`` and
+Physical-branch axes (seeded): ``determination`` {constant, variable},
+``function`` {state — with ``fundamental-state`` and
 ``secondary-state`` as child terms — effort, flow, frame, reaction,
-parameter}.
+parameter}, and ``state-role`` {``primary-state``,
+``secondary-state``} (seeded 2026-12-14, R-ONT-7: the
+dynamic-integration role, orthogonal to ``function`` — fundamental
+*and* primary / derived *and* primary both occur, so the pair lives
+on its own axis; consumers match term IRIs, never labels — the
+state-role ``secondary-state`` label deliberately collides with the
+legacy function child, which stays unconsumed until consumers prove
+it dead).
 ``port``/``derived`` are **not** axis terms — port-ness is the
 structural ``promo:portVariable`` flag, derived-ness is implied by
 having equations.  The information branch keeps a single ``role`` axis.
