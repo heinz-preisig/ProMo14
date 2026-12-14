@@ -491,7 +491,7 @@
         promo:rhsLatex "\\left( {U}_{N} + \\left( {p}_{N} \\circ {V}_{N} \\right) \\right)" .
 
     <https://w3id.org/promo/library#E_18/expression> a promo:Expression ;
-        promo:hasArguments _:naa291aa4a44544db9cd151c4233a6d8cb11 ;
+        promo:hasArguments _:N41fbe7fb61754cd08c8ef0838ad66689 ;
         promo:hasOperation promolg:Add .
 
     <https://w3id.org/promo/library#E_19> a promo:Equation ;
@@ -1281,6 +1281,41 @@
         promo:hasArguments _:naa291aa4a44544db9cd151c4233a6d8cb55 ;
         promo:hasOperation promolg:Instantiate .
 
+    <https://w3id.org/promo/library#E_84> a promo:Equation ;
+        promo:created "2026-12-14T21:29:03.434Z" ;
+        promo:doc "" ;
+        promo:equationClass <https://w3id.org/promo/ontology#eqclass_instantiate> ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:internalID "E_84" ;
+        promo:lhs <https://w3id.org/promo/library#V_349> ;
+        promo:modified "2026-12-14T21:29:03.434Z" ;
+        promo:network "physical" ;
+        promo:rhs "Instantiate(T)" ;
+        promo:rhsExpression <https://w3id.org/promo/library#E_84/expression> ;
+        promo:rhsLatex "x := \\mathrm{inst}\\left( {T}_{N} \\right)" .
+
+    <https://w3id.org/promo/library#E_84/expression> a promo:Expression ;
+        promo:hasArguments _:N4fddb487d9f94525927dc3bc0d4f1329 ;
+        promo:hasOperation promolg:Instantiate .
+
+    <https://w3id.org/promo/library#E_86> a promo:Equation ;
+        promo:created "2026-12-14T21:29:55.779Z" ;
+        promo:doc "" ;
+        promo:equationClass <https://w3id.org/promo/ontology#eqclass_generic> ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:incidenceList "[\"https://w3id.org/promo/library#V_348\", \"https://w3id.org/promo/library#V_349\", \"https://w3id.org/promo/library#V_48\", \"https://w3id.org/promo/ontology#V_9\"]" ;
+        promo:internalID "E_86" ;
+        promo:lhs <https://w3id.org/promo/library#V_45> ;
+        promo:modified "2026-12-14T21:29:55.779Z" ;
+        promo:network "physical" ;
+        promo:rhs "H_ref + Integral( Cp :: T in [T_ref, T] )" ;
+        promo:rhsExpression <https://w3id.org/promo/library#E_86/expression> ;
+        promo:rhsLatex "{H^{ref}}_{N} + \\int_{{T^{ref}}_{N}}^{{T}_{N}} C_{p,N} \\, d{T}_{N}" .
+
+    <https://w3id.org/promo/library#E_86/expression> a promo:Expression ;
+        promo:hasArguments _:N00308fad9be74b61a38a3c48ca5e195b ;
+        promo:hasOperation promolg:Add .
+
     <https://w3id.org/promo/library#E_A_me> a promo:Equation ;
         promo:doc "THE HELMHOLTZ SURFACE in natural variables (T, V, n): A = ntot·R·T·alpha.  CoolProp Methane — the §19 fundamental relation, ready for symbolic differentiation (mu = ParDiff(A, n))." ;
         promo:equationClass <https://w3id.org/promo/ontology#eqclass_generic> ;
@@ -1391,7 +1426,7 @@
         promo:rhsLatex "\\int_{t^o}^{t} {\\dot{H}}_{N} \\, dt" .
 
     <https://w3id.org/promo/library#E_H/expression> a promo:Expression ;
-        promo:hasArguments _:naa291aa4a44544db9cd151c4233a6d8cb62 ;
+        promo:hasArguments _:N33d1cb8d49d042f4a005f54c5a74acf5 ;
         promo:hasOperation promolg:DefiniteIntegral .
 
     <https://w3id.org/promo/library#E_P_def> a promo:Equation ;
@@ -3556,26 +3591,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
         promo:unitVector "[-2, 2, 0, 1, 0, 0, 0, 0]" .
 
-    <https://w3id.org/promo/library#V_348> a promo:Variable ;
-        rdfs:label "H_ref" ;
-        promo:axisValue <https://w3id.org/promo/ontology#term_determination_constant>,
-            <https://w3id.org/promo/ontology#term_extensity_extensive>,
-            <https://w3id.org/promo/ontology#term_function_secondary_state>,
-            <https://w3id.org/promo/ontology#term_info_role_parameter> ;
-        promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
-        promo:doc "Reference enthalpy" ;
-        promo:frozen false ;
-        promo:hasEquation <https://w3id.org/promo/library#E_83> ;
-        promo:imported false ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
-        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
-        promo:instanceOf <https://w3id.org/promo/library#V_45> ;
-        promo:internalID "V_348" ;
-        promo:latex "{H^{ref}}" ;
-        promo:network "physical" ;
-        promo:portVariable true ;
-        promo:unitVector "[-2, 2, 0, 1, 0, 0, 0, 0]" .
-
     <https://w3id.org/promo/library#V_40> a promo:Variable ;
         rdfs:label "kCnovY" ;
         promo:aliases "{\"latex\": \"{{k^c}_y}\", \"global_ID\": \"https://w3id.org/promo/library#V_40\"}" ;
@@ -4515,6 +4530,44 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
         promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" .
 
+    <https://w3id.org/promo/library#V_348> a promo:Variable ;
+        rdfs:label "H_ref" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_determination_constant>,
+            <https://w3id.org/promo/ontology#term_extensity_extensive>,
+            <https://w3id.org/promo/ontology#term_function_secondary_state>,
+            <https://w3id.org/promo/ontology#term_info_role_parameter> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
+        promo:doc "Reference enthalpy" ;
+        promo:frozen false ;
+        promo:hasEquation <https://w3id.org/promo/library#E_83> ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:instanceOf <https://w3id.org/promo/library#V_45> ;
+        promo:internalID "V_348" ;
+        promo:latex "{H^{ref}}" ;
+        promo:network "physical" ;
+        promo:portVariable true ;
+        promo:unitVector "[-2, 2, 0, 1, 0, 0, 0, 0]" .
+
+    <https://w3id.org/promo/library#V_349> a promo:Variable ;
+        rdfs:label "T_ref" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_determination_constant>,
+            <https://w3id.org/promo/ontology#term_extensity_intensive>,
+            <https://w3id.org/promo/ontology#term_function_secondary_state> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
+        promo:doc "Initial temperature" ;
+        promo:frozen false ;
+        promo:hasEquation <https://w3id.org/promo/library#E_84> ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:internalID "V_349" ;
+        promo:latex "{T^{ref}}" ;
+        promo:network "physical" ;
+        promo:portVariable false ;
+        promo:unitVector "[0, 0, 0, 0, 1, 0, 0, 0]" .
+
     <https://w3id.org/promo/library#V_50> a promo:Variable ;
         rdfs:label "kQX" ;
         promo:aliases "{\"latex\": \"{{k^q}_x}\", \"global_ID\": \"https://w3id.org/promo/library#V_50\"}" ;
@@ -5405,26 +5458,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
         promo:value "10.0" .
 
-    <https://w3id.org/promo/library#V_48> a promo:Variable ;
-        rdfs:label "Cp" ;
-        promo:aliases "{\"latex\": \"{C_p}\", \"global_ID\": \"https://w3id.org/promo/library#V_48\"}" ;
-        promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
-            <https://w3id.org/promo/ontology#term_function_state>,
-            <https://w3id.org/promo/ontology#term_info_role_parameter> ;
-        promo:carriesToken <https://w3id.org/promo/ontology#token_entropy> ;
-        promo:doc "total heat capacity at constant pressure" ;
-        promo:frozen false ;
-        promo:hasEquation <https://w3id.org/promo/library#E_21> ;
-        promo:imported false ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
-        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
-        promo:internalID "V_48" ;
-        promo:latex "{C_p}" ;
-        promo:network "physical" ;
-        promo:portVariable false ;
-        promo:tokenVector "{\"token_entropy\": 1}" ;
-        promo:unitVector "[-2, 2, 0, 1, -1, 0, 0, 0]" .
-
     <https://w3id.org/promo/library#V_79> a promo:Variable ;
         rdfs:label "fnd" ;
         promo:aliases "{\"latex\": \"{\\\\hat{n}^d}\", \"global_ID\": \"https://w3id.org/promo/library#V_79\"}" ;
@@ -5464,6 +5497,26 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         promo:network "physical" ;
         promo:portVariable false ;
         promo:unitVector "[1, 0, -1, 0, 0, 1, 0, 0]" .
+
+    <https://w3id.org/promo/library#V_48> a promo:Variable ;
+        rdfs:label "Cp" ;
+        promo:aliases "{\"latex\": \"{C_p}\", \"global_ID\": \"https://w3id.org/promo/library#V_48\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
+            <https://w3id.org/promo/ontology#term_function_state>,
+            <https://w3id.org/promo/ontology#term_info_role_parameter> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_entropy> ;
+        promo:doc "total heat capacity at constant pressure" ;
+        promo:frozen false ;
+        promo:hasEquation <https://w3id.org/promo/library#E_21> ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:internalID "V_48" ;
+        promo:latex "{C_p}" ;
+        promo:network "physical" ;
+        promo:portVariable false ;
+        promo:tokenVector "{\"token_entropy\": 1}" ;
+        promo:unitVector "[-2, 2, 0, 1, -1, 0, 0, 0]" .
 
     <https://w3id.org/promo/library#V_93> a promo:Variable ;
         rdfs:label "reacRate" ;
@@ -5520,27 +5573,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
         promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
         promo:value "1.11" .
-
-    <https://w3id.org/promo/library#V_45> a promo:Variable ;
-        rdfs:label "H" ;
-        promo:aliases "{\"latex\": \"H\", \"global_ID\": \"https://w3id.org/promo/library#V_45\"}" ;
-        promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
-            <https://w3id.org/promo/ontology#term_function_state>,
-            <https://w3id.org/promo/ontology#term_info_role_parameter> ;
-        promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
-        promo:doc "Enthalpy" ;
-        promo:frozen false ;
-        promo:hasEquation <https://w3id.org/promo/library#E_18>,
-            <https://w3id.org/promo/library#E_H> ;
-        promo:imported false ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
-        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
-        promo:internalID "V_45" ;
-        promo:latex "H" ;
-        promo:network "physical" ;
-        promo:portVariable false ;
-        promo:tokenVector "{\"token_energy\": 1}" ;
-        promo:unitVector "[-2, 2, 0, 1, 0, 0, 0, 0]" .
 
     <https://w3id.org/promo/library#V_58> a promo:Variable ;
         rdfs:label "m" ;
@@ -5621,6 +5653,28 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
         promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
         promo:value "5.0" .
+
+    <https://w3id.org/promo/library#V_45> a promo:Variable ;
+        rdfs:label "H" ;
+        promo:aliases "{\"latex\": \"H\", \"global_ID\": \"https://w3id.org/promo/library#V_45\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
+            <https://w3id.org/promo/ontology#term_function_state>,
+            <https://w3id.org/promo/ontology#term_info_role_parameter> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
+        promo:doc "Enthalpy" ;
+        promo:frozen false ;
+        promo:hasEquation <https://w3id.org/promo/library#E_18>,
+            <https://w3id.org/promo/library#E_86>,
+            <https://w3id.org/promo/library#E_H> ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:internalID "V_45" ;
+        promo:latex "H" ;
+        promo:network "physical" ;
+        promo:portVariable false ;
+        promo:tokenVector "{\"token_energy\": 1}" ;
+        promo:unitVector "[-2, 2, 0, 1, 0, 0, 0, 0]" .
 
     <https://w3id.org/promo/library#V_54> a promo:Variable ;
         rdfs:label "Ayz" ;
@@ -5875,6 +5929,59 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         promo:portVariable false ;
         promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
         promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" .
+
+    _:N00308fad9be74b61a38a3c48ca5e195b rdf:first <https://w3id.org/promo/library#V_348> ;
+        rdf:rest _:N3e12bbbb588b448fac8b701da5254d10 .
+
+    _:N03e6a70474a640a68e0c6c3cd15b1e02 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+        rdf:rest () .
+
+    _:N1aab14053004450392c6bbf190b1e84d rdf:first <https://w3id.org/promo/ontology#V_11> ;
+        rdf:rest _:N8a37e7bdf5bf4cd7a66b6f785ae22185 .
+
+    _:N33205092f6ee4ea5b43f1ce39dd34798 a promo:Expression ;
+        promo:hasArguments _:N950e85807e34401093f189033d10a1d4 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:N33d1cb8d49d042f4a005f54c5a74acf5 rdf:first <https://w3id.org/promo/library#V_103> ;
+        rdf:rest _:N1aab14053004450392c6bbf190b1e84d .
+
+    _:N3afaa228d98a4bc98d744de52def75fc rdf:first _:N33205092f6ee4ea5b43f1ce39dd34798 ;
+        rdf:rest () .
+
+    _:N3d34829ad3f54021be75df592b5d88b1 a promo:Expression ;
+        promo:hasArguments _:N64bb11c03bb44ad38a158a75fb3c1e93 ;
+        promo:hasOperation promolg:DefiniteIntegral .
+
+    _:N3e12bbbb588b448fac8b701da5254d10 rdf:first _:N3d34829ad3f54021be75df592b5d88b1 ;
+        rdf:rest () .
+
+    _:N41fbe7fb61754cd08c8ef0838ad66689 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:N3afaa228d98a4bc98d744de52def75fc .
+
+    _:N4fddb487d9f94525927dc3bc0d4f1329 rdf:first <https://w3id.org/promo/ontology#V_9> ;
+        rdf:rest () .
+
+    _:N64bb11c03bb44ad38a158a75fb3c1e93 rdf:first <https://w3id.org/promo/library#V_48> ;
+        rdf:rest _:Nf21544dfe2b841b58903964c801a8952 .
+
+    _:N6a6cc6efa7444616afbff45b7466e8f3 rdf:first <https://w3id.org/promo/ontology#V_9> ;
+        rdf:rest () .
+
+    _:N8a37e7bdf5bf4cd7a66b6f785ae22185 rdf:first <https://w3id.org/promo/ontology#V_21> ;
+        rdf:rest _:N03e6a70474a640a68e0c6c3cd15b1e02 .
+
+    _:N950e85807e34401093f189033d10a1d4 rdf:first <https://w3id.org/promo/library#V_10> ;
+        rdf:rest _:Nd0dc978eccc045e59f16428fe9b617ca .
+
+    _:Na80d937d788f4d31851401991318932b rdf:first <https://w3id.org/promo/library#V_349> ;
+        rdf:rest _:N6a6cc6efa7444616afbff45b7466e8f3 .
+
+    _:Nd0dc978eccc045e59f16428fe9b617ca rdf:first <https://w3id.org/promo/library#V_23> ;
+        rdf:rest () .
+
+    _:Nf21544dfe2b841b58903964c801a8952 rdf:first <https://w3id.org/promo/ontology#V_9> ;
+        rdf:rest _:Na80d937d788f4d31851401991318932b .
 
     _:naa291aa4a44544db9cd151c4233a6d8cb1 rdf:first <https://w3id.org/promo/library#V_154> ;
         rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb106 .
@@ -6245,9 +6352,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
     _:naa291aa4a44544db9cd151c4233a6d8cb1099 rdf:first <https://w3id.org/promo/library#V_127> ;
         rdf:rest () .
 
-    _:naa291aa4a44544db9cd151c4233a6d8cb11 rdf:first <https://w3id.org/promo/ontology#V_5> ;
-        rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb252 .
-
     _:naa291aa4a44544db9cd151c4233a6d8cb110 rdf:first _:naa291aa4a44544db9cd151c4233a6d8cb111 ;
         rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb112 .
 
@@ -6416,10 +6520,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
 
     _:naa291aa4a44544db9cd151c4233a6d8cb1145 rdf:first _:naa291aa4a44544db9cd151c4233a6d8cb1163 ;
         rdf:rest () .
-
-    _:naa291aa4a44544db9cd151c4233a6d8cb1146 a promo:Expression ;
-        promo:hasArguments _:naa291aa4a44544db9cd151c4233a6d8cb1216 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
 
     _:naa291aa4a44544db9cd151c4233a6d8cb1147 rdf:first _:naa291aa4a44544db9cd151c4233a6d8cb1168 ;
         rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb1169 .
@@ -6675,12 +6775,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
     _:naa291aa4a44544db9cd151c4233a6d8cb1215 a promo:Expression ;
         promo:hasArguments _:naa291aa4a44544db9cd151c4233a6d8cb1262 ;
         promo:hasOperation promolg:Power .
-
-    _:naa291aa4a44544db9cd151c4233a6d8cb1216 rdf:first <https://w3id.org/promo/library#V_10> ;
-        rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb1217 .
-
-    _:naa291aa4a44544db9cd151c4233a6d8cb1217 rdf:first <https://w3id.org/promo/library#V_23> ;
-        rdf:rest () .
 
     _:naa291aa4a44544db9cd151c4233a6d8cb1218 rdf:first _:naa291aa4a44544db9cd151c4233a6d8cb1220 ;
         rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb1221 .
@@ -7794,9 +7888,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         promo:hasArguments _:naa291aa4a44544db9cd151c4233a6d8cb1519 ;
         promo:hasOperation promolg:Subtract .
 
-    _:naa291aa4a44544db9cd151c4233a6d8cb1518 rdf:first <https://w3id.org/promo/ontology#V_11> ;
-        rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb1631 .
-
     _:naa291aa4a44544db9cd151c4233a6d8cb1519 rdf:first <https://w3id.org/promo/ontology#F_conv> ;
         rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb1648 .
 
@@ -8210,12 +8301,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         rdf:rest () .
 
     _:naa291aa4a44544db9cd151c4233a6d8cb1630 rdf:first _:naa291aa4a44544db9cd151c4233a6d8cb533 ;
-        rdf:rest () .
-
-    _:naa291aa4a44544db9cd151c4233a6d8cb1631 rdf:first <https://w3id.org/promo/ontology#V_21> ;
-        rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb1632 .
-
-    _:naa291aa4a44544db9cd151c4233a6d8cb1632 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
     _:naa291aa4a44544db9cd151c4233a6d8cb1633 rdf:first <https://w3id.org/promo/library#V_254> ;
@@ -9124,9 +9209,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
         rdf:rest () .
 
     _:naa291aa4a44544db9cd151c4233a6d8cb251 rdf:first <https://w3id.org/promo/library#V_193> ;
-        rdf:rest () .
-
-    _:naa291aa4a44544db9cd151c4233a6d8cb252 rdf:first _:naa291aa4a44544db9cd151c4233a6d8cb1146 ;
         rdf:rest () .
 
     _:naa291aa4a44544db9cd151c4233a6d8cb253 rdf:first _:naa291aa4a44544db9cd151c4233a6d8cb254 ;
@@ -10468,9 +10550,6 @@ Provenance: Imported from CoolProp 8.1.0 fluid database (Methane), retrieval 202
 
     _:naa291aa4a44544db9cd151c4233a6d8cb619 rdf:first <https://w3id.org/promo/library#V_101> ;
         rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb620 .
-
-    _:naa291aa4a44544db9cd151c4233a6d8cb62 rdf:first <https://w3id.org/promo/library#V_103> ;
-        rdf:rest _:naa291aa4a44544db9cd151c4233a6d8cb1518 .
 
     _:naa291aa4a44544db9cd151c4233a6d8cb620 rdf:first <https://w3id.org/promo/ontology#idx_species> ;
         rdf:rest () .

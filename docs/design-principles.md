@@ -1699,7 +1699,21 @@ orientation, not action.*
   Jacobians via the implicit function theorem, and the
   thermodynamic-space integral machinery (`H = ∫cp dT`, dummy a
   thermodynamic coordinate rather than time), whose first consumer
-  is the canonical caloric constraint.
+  is the canonical caloric constraint.  Consumer status
+  2026-12-14 (evening test-drive): the constraint is authored in
+  the library (`E_86` on `H`, plus the `E_107` accumulator form
+  and the reference pair `H_ref`/`T_ref` as instantiate records),
+  quadrature codegen exists for all three targets — but nothing
+  is exercised: no behaviour assignment wires enthalpy content
+  yet (the lumped assignment is purely mechanical), so the
+  constraint never enters a plan.  Known defect candidate,
+  unexercised: `ic_targets` binds an IC target for *any*
+  definite integral without checking the integration variable
+  is time.  Open design question: whether the caloric constraint
+  wires manually into the assignment's equation sequence or is
+  pulled automatically by the state-box machinery — the
+  determination chain is supplied by the var/expr graph, which
+  reads as auto-inclusion once `H` is a declared state.
 
 - Transport **interface arity** — opened 2026-11-10; ruled: derive,
   don't declare.  Topology is per-instance by construction: *N*
