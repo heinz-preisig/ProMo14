@@ -123,6 +123,10 @@ class PersistenceMixin:
         # canonical migration below sees current operations only.
         self._migrate_product_operators()
         self._migrate_canonical_rhs()
+        # §24/R-ONT-7 (evening revision): legacy fundamental-state and
+        # state-role axis picks converge onto the merged function-axis
+        # terms before anything reads classifications.
+        self._migrate_state_classification_picks()
 
         # Idempotent vocabulary migration: every artefact graph is
         # self-describing (ADR-006).  Besides the declarations,
@@ -651,6 +655,38 @@ class PersistenceMixin:
                         g.remove((s, p, o))
                         g.add((s, p, Literal(text)))
                         changed = True
+        if changed:
+            self.mark_dirty()
+
+    def _migrate_state_classification_picks(self) -> None:
+        """§24/R-ONT-7 (ruled 2026-12-14, evening revision): legacy
+        state-classification picks converge onto the merged
+        function-axis terms.
+
+        The primary/secondary pair lives as children of
+        ``function:state``; fundamental is structural (graph leaves),
+        never authored.  Rewrites: ``function:fundamental-state`` →
+        ``function:primary-state`` — the legacy pick *was* the
+        integrator-carried class in practice (``n`` the witness) —
+        and the same-day state-role axis terms onto their
+        function-axis counterparts.  Idempotent: once rewritten, no
+        retired references remain."""
+        ont = str(self.ONTOLOGY_GRAPH_IRI)
+        primary = self.mint_iri(ont, "term_function_primary_state")
+        secondary = self.mint_iri(ont, "term_function_secondary_state")
+        rewrites = {
+            self.mint_iri(ont, "term_function_fundamental_state"): primary,
+            self.mint_iri(ont, "term_staterole_primary_state"): primary,
+            self.mint_iri(ont, "term_staterole_secondary_state"): secondary,
+        }
+        changed = False
+        for graph in self.dataset.graphs():
+            for old, new in rewrites.items():
+                for s, p, _o in list(
+                        graph.triples((None, PROMO["axisValue"], old))):
+                    graph.remove((s, p, old))
+                    graph.add((s, p, new))
+                    changed = True
         if changed:
             self.mark_dirty()
 

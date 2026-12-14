@@ -137,7 +137,7 @@ class SeedMixin:
                   ])
         seed_axis("function_physical", "function", "function", phys_iri, [
             ("state", None),
-            ("fundamental-state", "state"),
+            ("primary-state", "state"),
             ("secondary-state", "state"),
             ("effort", None),
             ("flow", None),
@@ -396,7 +396,7 @@ class SeedMixin:
         self._seed_provenance_axes(g, base)
         self._seed_interpolation_methods(g, base)
         self._seed_aggregation_states(g, base)
-        self._seed_state_role_axis(g, base)
+        self._seed_state_classification_merge(g, base)
         g.set((g.identifier, PROMO["seedFloor"], Literal(SEED_FLOOR)))
 
     def _seed_provenance_axes(self, g: Graph, base: str) -> None:
@@ -1350,33 +1350,51 @@ class SeedMixin:
             g.remove((self.mint_iri(base, frag),
                       PROMO["hasScaleValue"], molecular_time))
 
-    def _seed_state_role_axis(self, g: Graph, base: str) -> None:
-        """§27/R-ONT-7 (terminology ruled 2026-12-14): the dynamic-role
-        axis — ``primary-state``/``secondary-state``.
+    def _seed_state_classification_merge(self, g: Graph, base: str) -> None:
+        """§24/R-ONT-7 (ruled 2026-12-14, evening revision): the
+        primary/secondary dynamic-role pair lives as children of
+        ``function:state`` — never on a separate axis.
 
-        Orthogonal to the function axis by design: primary/secondary
-        asks what role a state plays in the dynamic integration
-        (integrator-carried conserved quantity vs box-determined),
-        while fundamental/derived asks how the graph defines the
-        quantity.  A variable can be fundamental AND primary (``n``)
-        or derived AND primary (``H``), and a variable picks one term
-        per axis — hence a dedicated axis, never a third sibling
-        under ``function:state``.  The legacy ``function:secondary-
-        state`` pairing with ``fundamental-state`` predates the
-        ruling and stays untouched; retirement is deferred until
-        consumers show it dead.  Idempotent by deterministic IRI."""
+        The morning's orthogonal-axis ruling did not survive contact
+        with the structural facts: fundamental/derived is *computed*
+        (graph leaves / equation presence), never authored, so there
+        is no second authored distinction for the role pair to be
+        orthogonal to.  States never combine with the sibling
+        function terms either — the exclusivity objection is empty —
+        and the merged tree gives is-a-state inheritance for free:
+        a variable classified ``primary-state`` is discoverable as a
+        state transitively, where the split axis needed a second
+        redundant pick.  This migration therefore
+
+        - seeds ``term_function_primary_state`` as a child of
+          ``term_function_state`` on the function axis
+          (``term_function_secondary_state`` already is one — the
+          legacy term IS the merged term, so existing picks carry
+          over untouched);
+        - retires ``term_function_fundamental_state`` — fundamental
+          is structural, an authored term can only contradict the
+          graph;
+        - retires the morning's ``state-role`` axis and its two
+          terms wholesale.
+
+        Data-graph ``axisValue`` picks pointing at the retired IRIs
+        are rewritten onto the merged terms by the load-time
+        ``_migrate_state_classification_picks`` migration.  Removal
+        is naturally idempotent."""
         phys_iri = self.mint_iri(base, "domain_physical")
         if (phys_iri, RDF.type, PROMO["Domain"]) not in g:
             return
-        axis_iri = self.mint_iri(base, "axis_staterole_physical")
-        if (axis_iri, RDF.type, PROMO["ClassificationAxis"]) not in g:
-            self.add_classification_axis(g, axis_iri, phys_iri,
-                                         "state-role")
-        for frag, label in (
-            ("term_staterole_primary_state", "primary-state"),
-            ("term_staterole_secondary_state", "secondary-state"),
-        ):
-            term_iri = self.mint_iri(base, frag)
-            if (term_iri, RDF.type, PROMO["AxisTerm"]) not in g:
-                self.add_axis_term(g, term_iri, axis_iri, label)
+        fun_axis = self.mint_iri(base, "axis_function_physical")
+        state_term = self.mint_iri(base, "term_function_state")
+        primary = self.mint_iri(base, "term_function_primary_state")
+        if (primary, RDF.type, PROMO["AxisTerm"]) not in g:
+            self.add_axis_term(g, primary, fun_axis, "primary-state",
+                               parent=state_term)
+        for frag in ("term_function_fundamental_state",
+                     "term_staterole_primary_state",
+                     "term_staterole_secondary_state",
+                     "axis_staterole_physical"):
+            iri = self.mint_iri(base, frag)
+            g.remove((iri, None, None))
+            g.remove((None, None, iri))
 

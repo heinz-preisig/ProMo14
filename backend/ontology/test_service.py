@@ -118,8 +118,11 @@ def test_seed_axes(client):
     # distinct index objects over the state set).
     function = next(a for a in axes if a["name"] == "function")
     fn_labels = {t["label"] for t in function["terms"]}
-    assert {"state", "fundamental-state", "secondary-state",
+    # R-ONT-7 merged tree (ruled 2026-12-14 evening): primary/secondary
+    # children of state; fundamental retired — structural, never authored.
+    assert {"state", "primary-state", "secondary-state",
             "effort", "flow", "frame", "reaction", "parameter"} <= fn_labels
+    assert "fundamental-state" not in fn_labels
     role = next(a for a in axes if a["name"] == "role")
     role_labels = {t["label"] for t in role["terms"]}
     assert {"state", "differential-state", "input", "output"} <= role_labels

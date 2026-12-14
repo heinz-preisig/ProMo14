@@ -935,44 +935,95 @@ def test_seed_aggregation_states(tmp_path):
     assert len(g) == before
 
 
-def test_seed_state_role_axis(tmp_path):
-    """§27/R-ONT-7 regression (terminology ruled 2026-12-14): the
-    seed floor carries the dynamic-role classification axis —
-    primary-state/secondary-state — orthogonal to the function axis
-    because a state can be fundamental AND primary or derived AND
-    primary at once (one term per axis structurally).  Seeded on the
-    physical domain; idempotent re-seed; deleted terms resurrect."""
+def test_seed_state_classification_merge(tmp_path):
+    """§24/R-ONT-7 regression (ruled 2026-12-14, evening revision):
+    primary/secondary live as children of ``function:state`` —
+    fundamental/derived is structural (graph leaves), never authored,
+    so there is no orthogonal authored distinction and the pair needs
+    no dedicated axis.  The merged tree gives is-a-state inheritance:
+    a primary-state pick is discoverable as a state transitively.
+    Retired: ``function:fundamental-state`` and the same-day
+    state-role axis wholesale."""
     store = RdfStore(tmp_path)
     store.load()
     g = store.ontology_graph
     base = str(store.ONTOLOGY_GRAPH_IRI)
 
-    axis = store.mint_iri(base, "axis_staterole_physical")
-    assert (axis, RDF.type, PROMO["ClassificationAxis"]) in g
-    assert g.value(axis, PROMO["name"]).toPython() == "state-role"
-    assert g.value(axis, PROMO["hasDomain"]) == \
-        store.mint_iri(base, "domain_physical")
-
+    fun_axis = store.mint_iri(base, "axis_function_physical")
+    state = store.mint_iri(base, "term_function_state")
     for frag, label in (
-        ("term_staterole_primary_state", "primary-state"),
-        ("term_staterole_secondary_state", "secondary-state"),
+        ("term_function_primary_state", "primary-state"),
+        ("term_function_secondary_state", "secondary-state"),
     ):
         iri = store.mint_iri(base, frag)
         assert (iri, RDF.type, PROMO["AxisTerm"]) in g, frag
         assert g.value(iri, RDFS.label).toPython() == label
-        assert g.value(iri, PROMO["hasAxis"]) == axis
+        assert g.value(iri, PROMO["hasAxis"]) == fun_axis
+        assert g.value(iri, PROMO["parent"]) == state
 
-    # Resurrection: drop a term entirely, re-apply — it comes back.
-    primary = store.mint_iri(base, "term_staterole_primary_state")
+    # Retired vocabulary stays out: fundamental-state and the
+    # state-role axis with its terms.
+    for frag in ("term_function_fundamental_state",
+                 "term_staterole_primary_state",
+                 "term_staterole_secondary_state",
+                 "axis_staterole_physical"):
+        iri = store.mint_iri(base, frag)
+        assert (iri, None, None) not in g, frag
+        assert (None, None, iri) not in g, frag
+
+    # Resurrection: drop the merged primary term, re-apply — it
+    # comes back under function:state.
+    primary = store.mint_iri(base, "term_function_primary_state")
     g.remove((primary, None, None))
     store.apply_seed_floor(g, base)
     assert (primary, RDF.type, PROMO["AxisTerm"]) in g
-    assert g.value(primary, PROMO["hasAxis"]) == axis
+    assert g.value(primary, PROMO["parent"]) == state
+
+    # …but resurrecting a RETIRED term by hand is undone again.
+    fundamental = store.mint_iri(base, "term_function_fundamental_state")
+    g.add((fundamental, RDF.type, PROMO["AxisTerm"]))
+    store.apply_seed_floor(g, base)
+    assert (fundamental, None, None) not in g
 
     # Idempotent: re-applying the floor changes nothing.
     before = len(g)
     store.apply_seed_floor(g, base)
     assert len(g) == before
+
+
+def test_migrate_state_classification_picks(tmp_path):
+    """§24/R-ONT-7 load-time migration: legacy picks rewrite onto the
+    merged terms — fundamental-state → primary-state (the legacy pick
+    was the integrator-carried class), the state-role axis terms onto
+    their function-axis counterparts.  Idempotent once rewritten."""
+    store = RdfStore(tmp_path)
+    store.load()
+    base = str(store.ONTOLOGY_GRAPH_IRI)
+    ont = store.mint_iri
+    primary = ont(base, "term_function_primary_state")
+    secondary = ont(base, "term_function_secondary_state")
+
+    g = store.ontology_graph
+    var = ont(base, "V_testpick")
+    cases = (
+        ("term_function_fundamental_state", primary),
+        ("term_staterole_primary_state", primary),
+        ("term_staterole_secondary_state", secondary),
+    )
+    for frag, _target in cases:
+        g.add((var, PROMO["axisValue"], ont(base, frag)))
+    store._migrate_state_classification_picks()
+    for frag, target in cases:
+        assert (var, PROMO["axisValue"], ont(base, frag)) not in g
+        assert (var, PROMO["axisValue"], target) in g
+
+    # Idempotent: second run changes nothing (set-semantics graph).
+    before = len(g)
+    store._migrate_state_classification_picks()
+    assert len(g) == before
+
+    # Cleanup so the fixture graph stays pristine for other uses.
+    g.remove((var, PROMO["axisValue"], None))
 
 
 def test_table_surface_roundtrip(tmp_path):

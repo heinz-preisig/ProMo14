@@ -559,11 +559,12 @@ overloads them. This list is normative for new documentation.
   `[node, arc]` is by convention an incidence handle — the shape is
   reserved (§3.5).
 - **Variable class names.** The physical-branch axes are `determination`
-  {constant, variable}, `function` {state, effort, flow, frame,
-  reaction, parameter} and `state-role` {primary-state,
-  secondary-state} (the dynamic-integration role, orthogonal to
-  `function` — R-ONT-7, seeded 2026-12-14); `port`/`derived` are
-  structural facts (flag / equation presence), not axis terms.
+  {constant, variable} and `function` {state — with `primary-state`/
+  `secondary-state` children — effort, flow, frame, reaction,
+  parameter} (R-ONT-7, merged tree ruled 2026-12-14 evening: the
+  dynamic-integration role inherits is-a-state transitively);
+  `port`/`derived` *and* `fundamental` are structural facts (flag /
+  equation presence / graph leaves), not axis terms.
 
 ## 8. Open threads
 

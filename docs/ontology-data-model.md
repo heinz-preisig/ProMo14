@@ -18,17 +18,16 @@ is a single, stable contract with the equation editor:
 > `docs/ontology-design-discussion-2026-09-11.md` (narrative record).
 > Classification axes: physical branch
 > `determination` {constant, variable} + `function` {state — with
-> `fundamental-state`/`secondary-state` children — effort, flow, frame,
-> reaction, parameter} + `state-role` {`primary-state`, `secondary-state`}
-> (seeded 2026-12-14, R-ONT-7: the dynamic-integration role, orthogonal to
-> `function` — a variable can be fundamental *and* primary or derived *and*
-> primary, so the pair is a dedicated axis, never a sibling under
-> `function:state`; the legacy `function:secondary-state` child stays,
-> unconsumed, until consumers prove it dead); information branch `role`;
+> `primary-state`/`secondary-state` children — effort, flow, frame,
+> reaction, parameter} (R-ONT-7, merged tree ruled 2026-12-14 evening:
+> the dynamic-integration role inherits is-a-state transitively;
+> fundamental/derived is structural — graph leaves / equation presence
+> — computed never classified, so the legacy `function:fundamental-state`
+> term and the same-day dedicated state-role axis are both retired,
+> legacy picks rewritten at load); information branch `role`;
 > `port`/`derived` are structural (`promo:portVariable` flag / equation
-> presence), not axis terms.  Consumers match term IRIs, never labels —
-> the state-role `secondary-state` label deliberately collides with the
-> legacy function child.  Variables classify via `promo:axisValue` (§3.2)
+> presence), not axis terms.  Consumers match term IRIs, never labels.
+> Variables classify via `promo:axisValue` (§3.2)
 > — no flat `promo:variableClass` literal exists.
 
 ## 1. What the old ProMo13 code stores
