@@ -1580,6 +1580,69 @@ of non-causal residual carriers in the scheduler/matching layer
 (the degenerate-loop case — one residual resolving its one open
 incidence variable); the structural sufficiency analysis at plan
 time; editor support for the two specification modes per variable.
+The runtime architecture hosting these boxes is ruled in §28.
+
+## 28. The solver architecture is nested — inversion in the integration loop
+
+Ruled in dialogue 2026-12-14.  How the direction-neutral
+state-variable box (§27) is hosted at runtime: numerical inversion
+inside the forward integration loop, *not* a monolithic DAE
+integrator (DASSL/IDA class).  The monolithic scheme was pushed hard
+thirty years ago and never became the default even in large-scale
+practice; the finite-volume community went nested with sparse inner
+solves.  The target problem class confirms the fit: large but sparse
+finite-volume networks mapped from distributed models, not
+refinery-scale equation-oriented simultaneous systems.
+
+- **The two architectures are one algebra.**  Block elimination of
+  the algebraic variables in the monolithic Newton step *is* the
+  nested solve — the Schur complement.  Accuracy therefore does not
+  discriminate between them; what does is where error control lives,
+  what the emitted code depends on, and how much of the structural
+  analysis survives into runtime.
+
+- **The integrator's state vector carries primary states only.**
+  Error control applies to true dynamics exclusively — algebraic
+  variables never enter the step-size test, so the DASSL-family
+  algebraic error-control problem does not arise.  Every derivative
+  evaluation first solves the inverse box: warm-started Newton,
+  machine-precision tight, exact in one step whenever the residual
+  is affine.  The classic objection — inner-solve noise
+  contaminating the outer error estimate — evaporates when boxes
+  are small and solved to machine precision, which the structural
+  analysis below is what guarantees.
+
+- **Stiffness is orthogonal.**  Stiff dynamics demand implicit outer
+  integration in either architecture.  The nested frame supplies
+  exact reduced Jacobians through the implicit function theorem —
+  `dT/dH = 1/cp` for the caloric box — applied through sparse
+  solves, never formed densely.  Nested never means explicit-only
+  or approximate Jacobians.
+
+- **Two species of inverse box, discovered not authored.**
+  *Cell-local* boxes involve one network element's own quantities —
+  the caloric inversion `T(H)` per lump or finite-volume cell — and
+  fall out as trivial SCCs: elementwise-independent over the network
+  index, embarrassingly parallel, scaling-free.  *Network-coupled*
+  boxes span the topology — the pressure field of near-incompressible
+  flow is the canonical case — and are one large sparse elliptic
+  solve per step: the OpenFOAM pressure-projection pattern, itself
+  a nested architecture that demonstrably scales to the largest
+  finite-volume problems in existence.  Box boundaries are
+  matching/SCC fallout over the var/expr incidence, never authored;
+  large sparse inner solves are the one place emission complexity
+  concentrates — sparse linear algebra in generated code, still far
+  lighter than a DASSL-class dependency.
+
+- **Emission weight decides the default.**  §11 demands
+  self-contained bundles: a warm-started Newton plus a standard
+  integrator is emittable as plain generated code in every dialect;
+  a DASSL/IDA-class integrator is a serious external dependency per
+  target.  And because direction is never authored (R-EQ-20), the
+  architecture choice is an emission-backend decision invisible to
+  content — monolithic integration remains a permanent backend
+  option should a future model class demand it.  Nothing in the
+  artefact layer would notice.
 
 ## Open deviations / known gaps
 
@@ -1602,7 +1665,14 @@ orientation, not action.*
   seeding of the `primary-state` classification, editor support
   for the two per-variable IC specification modes, and retirement
   of the vestigial `SolveRoot`/`Root(...)` construct (never
-  exercised by content; runtime emission path incomplete).
+  exercised by content; runtime emission path incomplete).  Plus
+  the §28 solver side (ruled 2026-12-14): emission of the nested
+  inverse-box solves — warm-started Newton for cell-local boxes,
+  sparse linear algebra for network-coupled ones — exact reduced
+  Jacobians via the implicit function theorem, and the
+  thermodynamic-space integral machinery (`H = ∫cp dT`, dummy a
+  thermodynamic coordinate rather than time), whose first consumer
+  is the canonical caloric constraint.
 
 - Transport **interface arity** — opened 2026-11-10; ruled: derive,
   don't declare.  Topology is per-instance by construction: *N*

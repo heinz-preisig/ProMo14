@@ -356,7 +356,14 @@ Species ───┤                                              ├─► Mode
    (entity-type, equation) blocks; state variables are *sources*
    (integrator outputs), which leaves only genuine algebraic loops —
    detected as Tarjan SCCs and reported. Levels of the condensation DAG
-   define the evaluation order.
+   define the evaluation order. (Amended 2026-12-14, §28: genuine loops
+   are not defects but **inverse boxes** — the direction-neutral
+   determination chains of §27. They are hosted numerically inside the
+   integration loop: cell-local boxes solve as elementwise-independent
+   warm-started Newton problems, network-coupled boxes as one sparse
+   solve per step. The integrator's state vector carries primary states
+   only; reduced Jacobians are exact via the implicit function theorem.
+   Box boundaries are SCC fallout, never authored.)
 7. **Meshing** *(planned)* — artefact-to-artefact transform: a distributed
    (PDE) model → a standard lumped model whose nodes are spatial cells.
    Sits after instantiation, before codegen; lumped/event-dynamic systems

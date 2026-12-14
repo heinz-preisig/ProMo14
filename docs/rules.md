@@ -348,6 +348,15 @@ independently citable.)*
   lack a condition and which measurements conflict, before
   anything is solved.  Diagnostics only — structure is never
   auto-rewritten.  (§27 — machinery pending)
+- **R-INS-11** The solver architecture is nested: inverse boxes are
+  solved numerically inside the forward integration loop,
+  warm-started and machine-precision tight; the integrator state
+  vector carries primary states only.  Reduced Jacobians are exact
+  via the implicit function theorem, applied through sparse
+  solves, never formed densely.  Inverse-box boundaries are
+  matching/SCC fallout over the var/expr incidence, never authored
+  content.  Monolithic DAE integration is a permanent backend
+  option, invisible to content.  (§28 — machinery pending)
 
 ## DATA — external data import
 
