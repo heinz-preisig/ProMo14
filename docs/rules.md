@@ -596,7 +596,9 @@ independently citable.)*
   into coefficients (the Podlaha mol/cm³ family) cannot attach
   canonically without conversion semantics — that binding problem
   is separate, undesignated, and not a license for closure-local
-  quantity copies in coherent lines.  (§26 — ruled 2026-12-11)
+  quantity copies in coherent lines.  (§26 — ruled 2026-12-11;
+  anchor typing enforced: `test_heal_anchor_typing`,
+  `test_migrate_config_space_kernel`)
 - **R-DATA-25** Initial-condition values — direct primary-state
   and measured secondary-state alike — are instantiation data
   living in value cells under the R-DATA-11 reference+snapshot

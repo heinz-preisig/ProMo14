@@ -1597,7 +1597,21 @@ enthalpy.
   thereby a certified point on the implicit curve, which seeds the
   runtime inversion exactly at the start and warm thereafter.
   Reference adoption is curation of honest data, never a
-  restructuring of quantities.
+  restructuring of quantities.  Refined 2026-12-15: how far the
+  zero of the frame may be placed is set by conversion, not by
+  convenience.  In the inert corner — no conversion anywhere in
+  the model — zero-at-initial is fully legitimate: the enthalpy
+  scale's absolute position never enters a balance, and
+  `(T_ref, H_ref) = (T₀, 0)` is an honest certified pair.  With
+  conversion present the freedom collapses: shifting the zero
+  species-by-species must leave every reaction invariant, which
+  constrains the shift vector to the element-consistent subspace
+  `im(Eᵀ)` — per-atom contributions, exactly what the atomic
+  balance enforces — so formation tables are the canonical frame
+  and ad-hoc zeros cease to be honest data.  The caloric
+  constraint itself is frame-agnostic as an equation: the frame
+  is a property of the data values and their provenance, never
+  of the relation.
 
 - **Cleanup consequences.**  The `initialise` equation class is
   narrowed to its one legitimate meaning: relations that hold
