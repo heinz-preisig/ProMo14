@@ -775,18 +775,20 @@ def update_variable(
     _validate_variable_latex(record)
     _assert_absolute_iri(iri)
     store = get_store()
-    _resolve_record_domains(store, graph_iri, record)
-    _guard_token_consistency(record)
-    overlaps = _guard_label_collision(store, graph_iri, record, iri)
-    if overlaps:
-        response.headers["X-Label-Overlap"] = json.dumps(overlaps)
+    # Existence precedes content guards: a request against a subject
+    # that is not there is a 404 whatever the payload — running the
+    # label collision guard first reported a misleading 409.
     scope_graph = resolve_graph(store, graph_iri)
-
     subject = URIRef(iri)
     graph = _write_graph(store, subject, scope_graph)
     if (subject, None, None) not in graph:
         raise HTTPException(status_code=404, detail="Variable not found")
     _assert_editable_graph(store, graph)
+    _resolve_record_domains(store, graph_iri, record)
+    _guard_token_consistency(record)
+    overlaps = _guard_label_collision(store, graph_iri, record, iri)
+    if overlaps:
+        response.headers["X-Label-Overlap"] = json.dumps(overlaps)
 
     move_plan = _plan_domain_move(store, graph, iri, record, graph_iri)
     _guard_structural_edit(store, graph, iri, record, graph_iri,

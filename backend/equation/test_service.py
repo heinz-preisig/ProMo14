@@ -380,3 +380,26 @@ def test_cross_network_label_overlap_warns_but_allows(client):
                     json=_var("V_oc", label="fresh", network="root"))
     assert r.status_code == 200, r.text
     assert not r.headers.get("x-label-overlap")
+
+
+def test_put_nonexistent_variable_404s_before_label_guard(client):
+    """PUT against a subject that does not exist is a 404 whatever the
+    payload — the label-collision guard used to run before the
+    existence check and report a misleading 409 (surfaced when a
+    fragment-truncated path IRI 409'd against the very variable it
+    never named)."""
+    r = client.post("/api/equation/variables",
+                    json=_var("V_na", label="clash", network="root"))
+    assert r.status_code == 200, r.text
+    # a different, nonexistent IRI carrying the colliding label
+    ghost = _var("V_ghost", label="clash", network="root")
+    r = client.put(
+        f"/api/equation/variables/{quote(ghost['iri'], safe='')}",
+        json=ghost)
+    assert r.status_code == 404, r.text
+    # control: updating the real variable with its own unchanged
+    # label still passes the self-exclusion
+    r = client.put(
+        f"/api/equation/variables/{quote(f'{BASE}#V_na', safe='')}",
+        json=_var("V_na", label="clash", network="root"))
+    assert r.status_code == 200, r.text
