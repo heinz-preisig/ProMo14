@@ -1,6 +1,6 @@
 # Rules — ProMo suite
 
-Living — realigned to rulings through 2026-12-13.
+Living — realigned to rulings through 2026-12-15.
 
 **The normative extract.** Every rule below is imperative, citable by
 ID, and — where machinery exists — enforced by a guard or test named
@@ -34,7 +34,16 @@ numberings collide.
 - **R-ONT-4** The seed floor carries machinery, not physics: seeded
   constants are the algebraic numerals (`zero`/`one`/`half`) only;
   physical constants are authored library content.  Seed migrations
-  must never resurrect superseded semantics.  (§17)
+  must never resurrect superseded semantics.  (§17)  Amended
+  2026-12-15 with the universal-theory-kernel exception: the floor
+  additionally homes the configuration-space kernel — the quantities
+  of the fundamental relation and their Legendre-lattice definitions
+  (§29) — as curated records migrated from the library, plus the
+  seeded relational facts over them (R-ONT-8).  The exception covers
+  universal structure only: material-specific content (material
+  properties such as `Cp`, fitted constants, empirical closures,
+  rate-determination forms) is never floor content, regardless of
+  which variable it computes.  (§29)
 - **R-ONT-5** Roles are declared in the ontology (grouping supertypes,
   `requiresMechanism`, `targetEntityType`), never derived from scale
   signatures or hardcoded per-gesture exceptions.  (§14, §16)
@@ -50,9 +59,15 @@ numberings collide.
   irrelevant.  (§22 — ruled 2026-12-11, the E_T_cap migration;
   regression `test_ontology_floor_equations_are_self_contained`)
 - **R-ONT-7** State classification is ontology-seeded vocabulary:
-  primary/secondary (integrator-carried conserved vs box-determined)
+  primary/secondary (inventory-content state vs box-determined state)
   are children of `function:state` — a variable classified
-  `primary-state` is discoverable as a state transitively.
+  `primary-state` is discoverable as a state transitively.  The
+  primary criterion is the inventory character — what the system
+  *contains* — never a conservation gate: species amount holds its
+  special role with the configuration space's geometry (reaction
+  sources cost nothing), entropy as transportable content with
+  production; production or consumption shows in the balance
+  structure, not in the classification.  (§27 refined 2026-12-15)
   Fundamental/derived is never authored: it is structural (graph
   leaves / equation presence), computed not classified.  Machinery
   and editors consume the classification, never hard-code variable
@@ -62,6 +77,26 @@ numberings collide.
   reading of fundamental; regressions
   `test_seed_state_classification_merge`,
   `test_migrate_state_classification_picks`)
+- **R-ONT-8** The configuration-space structure is seeded floor
+  content: the conjugate pairs (`T↔S`, `p↔V`, per-species `μ↔n` —
+  `promo:conjugateTo` asserted both directions, RDFS having no
+  inverse) and each potential's natural coordinates
+  (`promo:naturalCoordinate`: `U:(S,V,n)`, `H:(S,p,n)`, `A:(T,V,n)`,
+  `G:(T,p,n)`) are machine-seeded facts over the kernel variables,
+  re-seeded after deletion, conditioned on the referents' presence
+  (a store without the kernel carries no dangling claims).
+  Membership in a pair or a chart is derivable from these facts —
+  never a type or classification claim, no marker classes.  Facts
+  that are representation-relative — which chart a model integrates
+  in, whether `p` is dynamic or algebraically/environmentally
+  determined in a given process model — are never authored anywhere.
+  Application content computing kernel variables (material-property
+  closures, integrator forms over rates) stays in the library
+  anchored to the kernel IRIs (R-DATA-24), never in the floor.
+  (§29 — ruled 2026-12-15; regressions
+  `test_migrate_config_space_kernel`,
+  `test_seed_configuration_space`,
+  `test_ontology_floor_equations_are_self_contained`)
 
 ## EQ — equations
 

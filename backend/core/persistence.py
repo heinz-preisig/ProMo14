@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from rdflib import Dataset, Graph, Literal, URIRef
+from rdflib import BNode, Dataset, Graph, Literal, URIRef
 from rdflib.namespace import RDF
 
 from .iri import (
@@ -127,6 +127,15 @@ class PersistenceMixin:
         # state-role axis picks converge onto the merged function-axis
         # terms before anything reads classifications.
         self._migrate_state_classification_picks()
+        # §29 (ruled 2026-12-15): the configuration-space kernel — the
+        # universal quantities of the fundamental relation and their
+        # Legendre-lattice definitions — lives in the ontology floor,
+        # not the library.  The migration runs after every IRI
+        # normalisation so the canonical ``V_n`` keys are in place.
+        self._migrate_config_space_kernel()
+        # …and the relational facts (conjugate pairs, natural
+        # coordinates) seed once the kernel is resident.
+        self._seed_configuration_space()
 
         # Idempotent vocabulary migration: every artefact graph is
         # self-describing (ADR-006).  Besides the declarations,
@@ -686,6 +695,217 @@ class PersistenceMixin:
                         graph.triples((None, PROMO["axisValue"], old))):
                     graph.remove((s, p, old))
                     graph.add((s, p, new))
+                    changed = True
+        if changed:
+            self.mark_dirty()
+
+    # §29 configuration-space kernel: variable frag → local names of
+    # the lattice equations migrating with it.  Everything else linked
+    # from the record — application closures (``E_mu_ideal``, the
+    # caloric ``E_86``) and the dynamic determination forms
+    # (``E_51``/``E_H`` integrators over the rate variables) — stays
+    # behind in the library, anchored to the migrated IRIs.
+    CONFIG_SPACE_KERNEL = (
+        ("V_6",  ()),          # n — fundamental leaf
+        ("V_23", ()),          # V — fundamental leaf
+        ("V_10", ("E_2",)),    # p_term := −ParDiff(U, V)
+        ("V_35", ("E_5",)),    # chemPot := ParDiff(U, n)
+        ("V_45", ("E_18",)),   # H := U + p_term·V
+        ("V_46", ("E_19",)),   # A := U − T·S
+        ("V_47", ("E_20",)),   # G := U + p_term·V − T·S
+    )
+
+    def _migrate_config_space_kernel(self) -> None:
+        """§29 (ruled 2026-12-15): move the configuration-space kernel
+        into the ontology floor.
+
+        The quantities of the fundamental relation and their
+        Legendre-lattice definitions are universal theory structure,
+        not application content — their home is the floor beside
+        ``U``/``S``/``T``.  Variable records and lattice equations
+        (with their canonical expression trees) relocate from the
+        library graph to the ontology graph; IRIs re-home
+        ``library#X`` → ``ontology#X`` preserving digits (``E_2`` is
+        already ontology-namespaced — a pure relocation).
+
+        Alternatives that are not universal theory stay behind in the
+        library anchored to the migrated IRIs (R-DATA-24): application
+        closures referencing material properties or fitted constants,
+        and the dynamic determination forms referencing rate
+        variables.  Their ``hasEquation`` links re-attach as sparse
+        anchor triples on the new IRIs in the library graph.
+
+        References follow everywhere outside frozen graphs — object
+        position, subject position in foreign graphs (sparse anchors),
+        and literal tokens (``incidenceList``, ``aliases.global_ID``)
+        — the ``_migrate_variable_iris_keyed`` pattern.  Idempotent:
+        once the library carries no kernel variable records, there is
+        nothing to move."""
+        lib_iri = "https://w3id.org/promo/library"
+        ont_iri = str(self.ONTOLOGY_GRAPH_IRI)
+        lib = self.dataset.graph(URIRef(lib_iri))
+        ont = self.ontology_graph
+        if not len(lib) or self.is_frozen(lib):
+            return
+
+        moves: Dict[str, str] = {}
+        relocating: List[URIRef] = []     # subjects moving to the floor
+        migrating_eqs: set = set()        # lattice equation IRIs (str)
+        for vfrag, eq_locals in self.CONFIG_SPACE_KERNEL:
+            old_v = URIRef(f"{lib_iri}#{vfrag}")
+            if (old_v, RDF.type, PROMO["Variable"]) not in lib:
+                continue   # migrated already, or never existed
+            moves[str(old_v)] = f"{ont_iri}#{vfrag}"
+            relocating.append(old_v)
+            for eq in list(lib.objects(old_v, PROMO["hasEquation"])):
+                if str(eq).rsplit("#", 1)[-1] not in eq_locals:
+                    continue
+                relocating.append(eq)
+                migrating_eqs.add(str(eq))
+                if str(eq).startswith(lib_iri + "#"):
+                    moves[str(eq)] = f"{ont_iri}#{str(eq).rsplit('#', 1)[-1]}"
+        if not moves:
+            return
+
+        def rewire(iri: str) -> Optional[str]:
+            """Exact re-home, plus slash-subresources (``<eq>/expression``)."""
+            if iri in moves:
+                return moves[iri]
+            for old, new in moves.items():
+                if iri.startswith(old + "/"):
+                    return new + iri[len(old):]
+            return None
+
+        def closure(host: Graph, root: URIRef) -> List:
+            """The subject plus its structural descendants: blank nodes
+            and ``promo:Expression``-typed subresources.  Variable and
+            index leaf IRIs are references, never structure."""
+            seen: List = []
+            frontier = [root]
+            while frontier:
+                node = frontier.pop()
+                if node in seen:
+                    continue
+                seen.append(node)
+                for _s, _p, o in host.triples((node, None, None)):
+                    if isinstance(o, BNode):
+                        frontier.append(o)
+                    elif (isinstance(o, URIRef)
+                          and (o, RDF.type, PROMO["Expression"]) in host):
+                        frontier.append(o)
+            return seen
+
+        anchors: List = []   # (new variable IRI, stay-behind equation)
+        for subject in relocating:
+            for node in closure(lib, subject):
+                for s, p, o in list(lib.triples((node, None, None))):
+                    lib.remove((s, p, o))
+                    if (p == PROMO["hasEquation"]
+                            and isinstance(o, URIRef)
+                            and str(o) not in migrating_eqs
+                            and node == subject):
+                        # Stay-behind alternative: the link re-attaches
+                        # as an anchor triple in the library, never as
+                        # a floor reference to library content.
+                        anchors.append((URIRef(moves[str(subject)]), o))
+                        continue
+                    ns = s
+                    if isinstance(s, URIRef):
+                        rewired = rewire(str(s))
+                        if rewired is not None:
+                            ns = URIRef(rewired)
+                    no = o
+                    if isinstance(o, URIRef):
+                        rewired = rewire(str(o))
+                        if rewired is not None:
+                            no = URIRef(rewired)
+                    ont.add((ns, p, no))
+        for new_v, eq in anchors:
+            lib.add((new_v, PROMO["hasEquation"], eq))
+
+        # References follow everywhere: subject/object positions in any
+        # graph (sparse anchors, assignment port links, expression
+        # leaves) and IRI tokens inside literals (incidenceList,
+        # aliases.global_ID).
+        token_re = re.compile(
+            "(" + "|".join(
+                re.escape(o) for o in sorted(moves, key=len,
+                                             reverse=True)) + ")"
+            + r"(?![\w./-])")
+        for g in list(self.dataset.contexts()):
+            if not len(g) or self.is_frozen(g):
+                continue
+            for s0, p0, o0 in list(g):
+                s, o = s0, o0
+                if isinstance(s0, URIRef):
+                    rewired = rewire(str(s0))
+                    if rewired is not None:
+                        s = URIRef(rewired)
+                if isinstance(o0, URIRef):
+                    rewired = rewire(str(o0))
+                    if rewired is not None:
+                        o = URIRef(rewired)
+                elif isinstance(o0, Literal):
+                    text = token_re.sub(lambda m: moves[m.group(1)],
+                                        str(o0))
+                    if text != str(o0):
+                        o = Literal(text)
+                if s is not s0 or o is not o0:
+                    g.remove((s0, p0, o0))
+                    g.add((s, p0, o))
+        self.mark_dirty()
+
+    def _seed_configuration_space(self) -> None:
+        """§29: seed the relational configuration-space facts —
+        conjugate pairs and natural coordinates — as floor content.
+
+        The pairs are the theory's intrinsic inventory structure:
+        ``(T,S)``, ``(p,V)``, per-species ``(μ,n)`` — asserted both
+        directions (RDFS has no inverse).  Natural coordinates record
+        each potential's home chart: ``U(S,V,n)``, ``H(S,p,n)``,
+        ``A(T,V,n)``, ``G(T,p,n)``.  Membership is derivable, never a
+        type claim — no marker classes.
+
+        Facts seed only when every referent is present in the floor —
+        a fresh store without the kernel carries no dangling claims —
+        and re-seed after deletion (floor facts are not user content).
+        Idempotent."""
+        ont = self.ontology_graph
+        base = str(self.ONTOLOGY_GRAPH_IRI)
+
+        def v(frag: str) -> URIRef:
+            return URIRef(f"{base}#{frag}")
+
+        def present(node: URIRef) -> bool:
+            return (node, RDF.type, PROMO["Variable"]) in ont
+
+        changed = False
+        for a, b in (("V_9", "V_7"),    # T ↔ S
+                     ("V_10", "V_23"),  # p ↔ V
+                     ("V_35", "V_6")):  # μ ↔ n (species-diagonal)
+            va, vb = v(a), v(b)
+            if not (present(va) and present(vb)):
+                continue
+            for x, y in ((va, vb), (vb, va)):
+                if (x, PROMO["conjugateTo"], y) not in ont:
+                    ont.add((x, PROMO["conjugateTo"], y))
+                    changed = True
+        coordinates = {
+            "V_5":  ("V_7", "V_23", "V_6"),   # U: S, V, n
+            "V_45": ("V_7", "V_10", "V_6"),   # H: S, p, n
+            "V_46": ("V_9", "V_23", "V_6"),   # A: T, V, n
+            "V_47": ("V_9", "V_10", "V_6"),   # G: T, p, n
+        }
+        for pot, coords in coordinates.items():
+            vp = v(pot)
+            if not present(vp):
+                continue
+            for c in coords:
+                vc = v(c)
+                if not present(vc):
+                    continue
+                if (vp, PROMO["naturalCoordinate"], vc) not in ont:
+                    ont.add((vp, PROMO["naturalCoordinate"], vc))
                     changed = True
         if changed:
             self.mark_dirty()

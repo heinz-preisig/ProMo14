@@ -991,6 +991,8 @@
     promo:casNumber a rdf:Property ;
         promo:doc "On a promo:Component: the species' CAS registry number (literal) — primary external registry key per R-DATA-9.  Data artefacts join species schemes on this key." .
 
+    promo:conjugateTo a rdf:Property .
+
     promo:coordinate a rdf:Property ;
         promo:doc "On a promo:ValueCell: JSON list of index-element IRIs ordered by the variable's indexStructure — the authoritative cell coordinate.  Flat enumerations of a table walk the coordinate product last-index-fastest (C order).  See docs/value-cells.md." .
 
@@ -1059,6 +1061,8 @@
         promo:doc "On a promo:SourceLocation: human-readable locator string (e.g. 'Table II, p. 19').  Granularity by minting more locations, not type structure (R-DATA-7)." .
 
     promo:modified a rdf:Property .
+
+    promo:naturalCoordinate a rdf:Property .
 
     promo:occurrencePath a rdf:Property .
 
@@ -1440,10 +1444,6 @@
         promo:portVariable false ;
         promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" .
 
-    <https://w3id.org/promo/ontology#term_determination_variable> a promo:AxisTerm ;
-        rdfs:label "variable" ;
-        promo:hasAxis <https://w3id.org/promo/ontology#axis_determination_physical> .
-
     <https://w3id.org/promo/ontology#term_function_coefficient> a promo:AxisTerm ;
         rdfs:label "coefficient" ;
         promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> ;
@@ -1458,19 +1458,9 @@
         promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> ;
         promo:parent <https://w3id.org/promo/ontology#term_function_parameter> .
 
-    <https://w3id.org/promo/ontology#term_function_primary_state> a promo:AxisTerm ;
-        rdfs:label "primary-state" ;
-        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> ;
-        promo:parent <https://w3id.org/promo/ontology#term_function_state> .
-
     <https://w3id.org/promo/ontology#term_function_reaction> a promo:AxisTerm ;
         rdfs:label "reaction" ;
         promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> .
-
-    <https://w3id.org/promo/ontology#term_function_secondary_state> a promo:AxisTerm ;
-        rdfs:label "secondary-state" ;
-        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> ;
-        promo:parent <https://w3id.org/promo/ontology#term_function_state> .
 
     <https://w3id.org/promo/ontology#term_info_role_differential_state> a promo:AxisTerm ;
         rdfs:label "differential-state" ;
@@ -1572,7 +1562,97 @@
         promo:rhsLatex "\\frac{\\partial {U}_{N}}{\\partial {S}_{N}}" .
 
     <https://w3id.org/promo/ontology#E_1/expression> a promo:Expression ;
-        promo:hasArguments _:n705540ebff414c5bbb97b2c311184458b1 ;
+        promo:hasArguments _:n840e03020c6341edbf6d2337726ddaa6b1 ;
+        promo:hasOperation promolg:PartialDerivative .
+
+    <https://w3id.org/promo/ontology#E_18> a promo:Equation ;
+        promo:created "2026-10-31T16:59:45.783Z" ;
+        promo:doc "enthalpy definition H = U + p*V — internal energy plus the flow-work leg; the conserved content of the thermal balance" ;
+        promo:equationClass <https://w3id.org/promo/ontology#eqclass_generic> ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:incidenceList "[\"https://w3id.org/promo/ontology#V_10\", \"https://w3id.org/promo/ontology#V_23\", \"https://w3id.org/promo/ontology#V_5\"]" ;
+        promo:internalID "E_18" ;
+        promo:lhs <https://w3id.org/promo/ontology#V_45> ;
+        promo:modified "2026-11-22T12:54:46.140Z" ;
+        promo:network "physical" ;
+        promo:rhs "( U + ( p_term * V ) )" ;
+        promo:rhsExpression <https://w3id.org/promo/ontology#E_18/expression> ;
+        promo:rhsLatex "\\left( {U}_{N} + \\left( {p}_{N} \\circ {V}_{N} \\right) \\right)" .
+
+    <https://w3id.org/promo/ontology#E_18/expression> a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb11 ;
+        promo:hasOperation promolg:Add .
+
+    <https://w3id.org/promo/ontology#E_19> a promo:Equation ;
+        promo:created "2026-10-31T17:00:56.882Z" ;
+        promo:doc "Helmholtz energy A = U - T*S — isothermal availability" ;
+        promo:equationClass <https://w3id.org/promo/ontology#eqclass_generic> ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:incidenceList "[\"https://w3id.org/promo/ontology#V_5\", \"https://w3id.org/promo/ontology#V_7\", \"https://w3id.org/promo/ontology#V_9\"]" ;
+        promo:internalID "E_19" ;
+        promo:lhs <https://w3id.org/promo/ontology#V_46> ;
+        promo:modified "2026-11-11T15:53:03.096Z" ;
+        promo:network "physical" ;
+        promo:rhs "( U - ( T * S ) )" ;
+        promo:rhsExpression <https://w3id.org/promo/ontology#E_19/expression> ;
+        promo:rhsLatex "\\left( {U}_{N} - \\left( {T}_{N} \\circ {S}_{N} \\right) \\right)" .
+
+    <https://w3id.org/promo/ontology#E_19/expression> a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb12 ;
+        promo:hasOperation promolg:Subtract .
+
+    <https://w3id.org/promo/ontology#E_2> a promo:Equation ;
+        promo:created "2026-09-21T11:31:22.783Z" ;
+        promo:doc "fundamental relation: p = -dU/dV — the effort of the p*V work leg" ;
+        promo:equationClass <https://w3id.org/promo/ontology#eqclass_generic> ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:incidenceList "[\"https://w3id.org/promo/ontology#V_23\", \"https://w3id.org/promo/ontology#V_5\"]" ;
+        promo:internalID "E_2" ;
+        promo:lhs <https://w3id.org/promo/ontology#V_10> ;
+        promo:modified "2026-11-13T10:49:33.872Z" ;
+        promo:network "physical" ;
+        promo:rhs "neg( ParDiff( U, V ) )" ;
+        promo:rhsExpression <https://w3id.org/promo/ontology#E_2/expression> ;
+        promo:rhsLatex "\\mathrm{neg}\\left( \\frac{\\partial {U}_{N}}{\\partial {V}_{N}} \\right)" .
+
+    <https://w3id.org/promo/ontology#E_2/expression> a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb107 ;
+        promo:hasOperation promolg:neg .
+
+    <https://w3id.org/promo/ontology#E_20> a promo:Equation ;
+        promo:created "2026-10-31T17:02:36.596Z" ;
+        promo:doc "Gibbs free energy G = H - T*S — the equilibrium criterion at fixed T,p" ;
+        promo:equationClass <https://w3id.org/promo/ontology#eqclass_generic> ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:incidenceList "[\"https://w3id.org/promo/ontology#V_10\", \"https://w3id.org/promo/ontology#V_23\", \"https://w3id.org/promo/ontology#V_5\", \"https://w3id.org/promo/ontology#V_7\", \"https://w3id.org/promo/ontology#V_9\"]" ;
+        promo:internalID "E_20" ;
+        promo:lhs <https://w3id.org/promo/ontology#V_47> ;
+        promo:modified "2026-11-11T15:57:49.648Z" ;
+        promo:network "physical" ;
+        promo:rhs "( ( U + ( p_term * V ) ) - ( T * S ) )" ;
+        promo:rhsExpression <https://w3id.org/promo/ontology#E_20/expression> ;
+        promo:rhsLatex "\\left( \\left( {U}_{N} + \\left( {p}_{N} \\circ {V}_{N} \\right) \\right) - \\left( {T}_{N} \\circ {S}_{N} \\right) \\right)" .
+
+    <https://w3id.org/promo/ontology#E_20/expression> a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb13 ;
+        promo:hasOperation promolg:Subtract .
+
+    <https://w3id.org/promo/ontology#E_5> a promo:Equation ;
+        promo:created "2026-10-31T15:19:14.792Z" ;
+        promo:doc "fundamental relation: mu = dU/dn — the effort the diffusive species flow fnd contracts over" ;
+        promo:equationClass <https://w3id.org/promo/ontology#eqclass_generic> ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:incidenceList "[\"https://w3id.org/promo/ontology#V_6\", \"https://w3id.org/promo/ontology#V_5\"]" ;
+        promo:internalID "E_5" ;
+        promo:lhs <https://w3id.org/promo/ontology#V_35> ;
+        promo:modified "2026-10-31T15:19:14.792Z" ;
+        promo:network "physical" ;
+        promo:rhs "ParDiff( U, n )" ;
+        promo:rhsExpression <https://w3id.org/promo/ontology#E_5/expression> ;
+        promo:rhsLatex "\\frac{\\partial {U}_{N}}{\\partial {n}_{N,S}}" .
+
+    <https://w3id.org/promo/ontology#E_5/expression> a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb44 ;
         promo:hasOperation promolg:PartialDerivative .
 
     <https://w3id.org/promo/ontology#E_7> a promo:Equation ;
@@ -1589,7 +1669,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_7/expression> a promo:Expression ;
-        promo:hasArguments _:n705540ebff414c5bbb97b2c311184458b2 ;
+        promo:hasArguments _:n840e03020c6341edbf6d2337726ddaa6b2 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#E_8> a promo:Equation ;
@@ -1606,7 +1686,7 @@
         promo:rhsLatex "x := \\mathrm{inst}\\left( t \\right)" .
 
     <https://w3id.org/promo/ontology#E_8/expression> a promo:Expression ;
-        promo:hasArguments _:n705540ebff414c5bbb97b2c311184458b3 ;
+        promo:hasArguments _:n840e03020c6341edbf6d2337726ddaa6b3 ;
         promo:hasOperation promolg:Instantiate .
 
     <https://w3id.org/promo/ontology#V_21> a promo:Variable ;
@@ -1641,52 +1721,74 @@
         promo:portVariable false ;
         promo:unitVector "[1, 0, 0, 0, 0, 0, 0, 0]" .
 
-    <https://w3id.org/promo/ontology#V_5> a promo:Variable ;
-        rdfs:label "U" ;
+    <https://w3id.org/promo/ontology#V_45> a promo:Variable ;
+        rdfs:label "H" ;
+        promo:aliases "{\"latex\": \"H\", \"global_ID\": \"https://w3id.org/promo/ontology#V_45\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
+            <https://w3id.org/promo/ontology#term_function_primary_state>,
+            <https://w3id.org/promo/ontology#term_info_role_parameter> ;
         promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
-        promo:doc "Internal energy" ;
+        promo:doc "Enthalpy" ;
+        promo:frozen false ;
+        promo:hasEquation <https://w3id.org/promo/ontology#E_18> ;
         promo:imported false ;
         promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
         promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
-        promo:internalID "V_5" ;
-        promo:latex "U" ;
+        promo:internalID "V_45" ;
+        promo:latex "H" ;
+        promo:naturalCoordinate <https://w3id.org/promo/ontology#V_10>,
+            <https://w3id.org/promo/ontology#V_6>,
+            <https://w3id.org/promo/ontology#V_7> ;
         promo:network "physical" ;
-        promo:portVariable true ;
+        promo:portVariable false ;
         promo:tokenVector "{\"token_energy\": 1}" ;
         promo:unitVector "[-2, 2, 0, 1, 0, 0, 0, 0]" .
 
-    <https://w3id.org/promo/ontology#V_7> a promo:Variable ;
-        rdfs:label "S" ;
-        promo:axisValue <https://w3id.org/promo/ontology#term_function_state> ;
-        promo:carriesToken <https://w3id.org/promo/ontology#token_entropy> ;
-        promo:doc "Entropy" ;
-        promo:imported false ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
-        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
-        promo:internalID "V_7" ;
-        promo:latex "S" ;
-        promo:network "physical" ;
-        promo:portVariable true ;
-        promo:tokenVector "{\"token_entropy\": 1}" ;
-        promo:unitVector "[-2, 2, 0, 1, -1, 0, 0, 0]" .
-
-    <https://w3id.org/promo/ontology#V_9> a promo:Variable ;
-        rdfs:label "T" ;
-        promo:aliases "{\"latex\": \"T\", \"global_ID\": \"https://w3id.org/promo/ontology#V_9\"}" ;
-        promo:axisValue <https://w3id.org/promo/ontology#term_function_effort> ;
+    <https://w3id.org/promo/ontology#V_46> a promo:Variable ;
+        rdfs:label "A" ;
+        promo:aliases "{\"latex\": \"A\", \"global_ID\": \"https://w3id.org/promo/ontology#V_46\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
+            <https://w3id.org/promo/ontology#term_function_secondary_state>,
+            <https://w3id.org/promo/ontology#term_info_role_parameter> ;
         promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
-        promo:doc "Temperature" ;
+        promo:doc "Helmholtz energy" ;
         promo:frozen false ;
-        promo:hasEquation <https://w3id.org/promo/ontology#E_1> ;
+        promo:hasEquation <https://w3id.org/promo/ontology#E_19> ;
         promo:imported false ;
         promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
         promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
-        promo:internalID "V_9" ;
-        promo:latex "T" ;
+        promo:internalID "V_46" ;
+        promo:latex "A" ;
+        promo:naturalCoordinate <https://w3id.org/promo/ontology#V_23>,
+            <https://w3id.org/promo/ontology#V_6>,
+            <https://w3id.org/promo/ontology#V_9> ;
         promo:network "physical" ;
         promo:portVariable false ;
-        promo:tokenVector "{\"token_energy\": 1, \"token_entropy\": -1}" ;
-        promo:unitVector "[0, 0, 0, 0, 1, 0, 0, 0]" .
+        promo:tokenVector "{\"energy\": 1}" ;
+        promo:unitVector "[-2, 2, 0, 1, 0, 0, 0, 0]" .
+
+    <https://w3id.org/promo/ontology#V_47> a promo:Variable ;
+        rdfs:label "G" ;
+        promo:aliases "{\"latex\": \"G\", \"global_ID\": \"https://w3id.org/promo/ontology#V_47\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
+            <https://w3id.org/promo/ontology#term_function_secondary_state>,
+            <https://w3id.org/promo/ontology#term_info_role_parameter> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
+        promo:doc "Gibbs free energy" ;
+        promo:frozen false ;
+        promo:hasEquation <https://w3id.org/promo/ontology#E_20> ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:internalID "V_47" ;
+        promo:latex "G" ;
+        promo:naturalCoordinate <https://w3id.org/promo/ontology#V_10>,
+            <https://w3id.org/promo/ontology#V_6>,
+            <https://w3id.org/promo/ontology#V_9> ;
+        promo:network "physical" ;
+        promo:portVariable false ;
+        promo:tokenVector "{\"token_energy\": 1}" ;
+        promo:unitVector "[-2, 2, 0, 1, 0, 0, 0, 0]" .
 
     <https://w3id.org/promo/ontology#aggstate_liquid> a <https://w3id.org/promo/ontology#aggclass_aggregation_state> ;
         rdfs:label "liquid" .
@@ -1872,7 +1974,7 @@
         promo:rhsLatex "\\left( N^A \\circ {e}^{0} \\right)" .
 
     <https://w3id.org/promo/ontology#eq_const_F/expression> a promo:Expression ;
-        promo:hasArguments _:n705540ebff414c5bbb97b2c311184458b4 ;
+        promo:hasArguments _:n840e03020c6341edbf6d2337726ddaa6b4 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#eq_const_R> a promo:Equation ;
@@ -1888,7 +1990,7 @@
         promo:rhsLatex "\\left( N^A \\circ k_{B} \\right)" .
 
     <https://w3id.org/promo/ontology#eq_const_R/expression> a promo:Expression ;
-        promo:hasArguments _:n705540ebff414c5bbb97b2c311184458b5 ;
+        promo:hasArguments _:n840e03020c6341edbf6d2337726ddaa6b5 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/ontology#eqclass_balance> a promo:EquationClass ;
@@ -2108,14 +2210,6 @@
         promo:hasScale <https://w3id.org/promo/ontology#scale_time> ;
         promo:parent <https://w3id.org/promo/ontology#sval_time_nano> .
 
-    <https://w3id.org/promo/ontology#term_extensity_extensive> a promo:AxisTerm ;
-        rdfs:label "extensive" ;
-        promo:hasAxis <https://w3id.org/promo/ontology#axis_extensity> .
-
-    <https://w3id.org/promo/ontology#term_extensity_intensive> a promo:AxisTerm ;
-        rdfs:label "intensive" ;
-        promo:hasAxis <https://w3id.org/promo/ontology#axis_extensity> .
-
     <https://w3id.org/promo/ontology#term_info_role_constant> a promo:AxisTerm ;
         rdfs:label "constant" ;
         promo:hasAxis <https://w3id.org/promo/ontology#axis_role_information> .
@@ -2128,10 +2222,6 @@
         rdfs:label "output" ;
         promo:hasAxis <https://w3id.org/promo/ontology#axis_role_information> .
 
-    <https://w3id.org/promo/ontology#term_info_role_parameter> a promo:AxisTerm ;
-        rdfs:label "parameter" ;
-        promo:hasAxis <https://w3id.org/promo/ontology#axis_role_information> .
-
     <https://w3id.org/promo/ontology#usesOntology> a rdf:Property .
 
     <https://w3id.org/promo/ontology#versionInfo> a rdf:Property .
@@ -2140,6 +2230,28 @@
 
     <https://w3id.org/promo/ontology> a promo:Ontology ;
         promo:seedFloor "2026-12-14.2" .
+
+    <https://w3id.org/promo/ontology#V_35> a promo:Variable ;
+        rdfs:label "chemPot" ;
+        promo:aliases "{\"latex\": \"\\\\mu\", \"global_ID\": \"https://w3id.org/promo/ontology#V_35\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
+            <https://w3id.org/promo/ontology#term_extensity_intensive>,
+            <https://w3id.org/promo/ontology#term_function_effort> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_component_mass> ;
+        promo:conjugateTo <https://w3id.org/promo/ontology#V_6> ;
+        promo:doc "chemical potential" ;
+        promo:frozen false ;
+        promo:hasEquation <https://w3id.org/promo/ontology#E_5> ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node>,
+            <https://w3id.org/promo/ontology#idx_species> ;
+        promo:internalID "V_35" ;
+        promo:latex "\\mu" ;
+        promo:network "physical" ;
+        promo:portVariable false ;
+        promo:tokenVector "{\"token_energy\": 1, \"token_component_mass\": -1}" ;
+        promo:unitVector "[-2, 2, -1, 1, 0, 0, 0, 0]" .
 
     <https://w3id.org/promo/ontology#axis_determination_physical> a promo:ClassificationAxis ;
         promo:hasDomain <https://w3id.org/promo/ontology#domain_physical> ;
@@ -2165,9 +2277,6 @@
         promo:branch "physical" ;
         promo:name "properties" ;
         promo:parent <https://w3id.org/promo/ontology#domain_physical> .
-
-    <https://w3id.org/promo/ontology#eqclass_generic> a promo:EquationClass ;
-        rdfs:label "generic" .
 
     <https://w3id.org/promo/ontology#eqclass_initialise> a promo:EquationClass ;
         rdfs:label "initialise" .
@@ -2238,16 +2347,6 @@
         promo:shortName "A_work" ;
         promo:subIndexOf <https://w3id.org/promo/ontology#idx_arc> .
 
-    <https://w3id.org/promo/ontology#idx_species> a promo:Index ;
-        rdfs:label "species" ;
-        promo:aliases "{\"global_ID\": \"I_1\", \"internal_code\": \"S\"}" ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
-        promo:indexClass "index" ;
-        promo:internalID "I_1" ;
-        promo:network "physical" ;
-        promo:shortName "S" ;
-        promo:token <https://w3id.org/promo/ontology#token_component_mass> .
-
     <https://w3id.org/promo/ontology#idx_x> a promo:Index ;
         rdfs:label "reference coordinate" ;
         promo:aliases "{\"global_ID\": \"I_12\", \"internal_code\": \"X\"}" ;
@@ -2259,12 +2358,20 @@
         promo:shortName "X" ;
         promo:subIndexOf <https://w3id.org/promo/ontology#idx_arc> .
 
-    <https://w3id.org/promo/ontology#term_function_effort> a promo:AxisTerm ;
-        rdfs:label "effort" ;
-        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> .
+    <https://w3id.org/promo/ontology#term_extensity_extensive> a promo:AxisTerm ;
+        rdfs:label "extensive" ;
+        promo:hasAxis <https://w3id.org/promo/ontology#axis_extensity> .
+
+    <https://w3id.org/promo/ontology#term_extensity_intensive> a promo:AxisTerm ;
+        rdfs:label "intensive" ;
+        promo:hasAxis <https://w3id.org/promo/ontology#axis_extensity> .
 
     <https://w3id.org/promo/ontology#term_function_frame> a promo:AxisTerm ;
         rdfs:label "frame" ;
+        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> .
+
+    <https://w3id.org/promo/ontology#term_function_state> a promo:AxisTerm ;
+        rdfs:label "state" ;
         promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> .
 
     <https://w3id.org/promo/ontology#term_info_role_state> a promo:AxisTerm ;
@@ -2371,9 +2478,15 @@
         rdfs:label "particulate" ;
         promo:hasScale <https://w3id.org/promo/ontology#scale_time> .
 
-    <https://w3id.org/promo/ontology#term_function_state> a promo:AxisTerm ;
-        rdfs:label "state" ;
-        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> .
+    <https://w3id.org/promo/ontology#term_function_primary_state> a promo:AxisTerm ;
+        rdfs:label "primary-state" ;
+        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> ;
+        promo:parent <https://w3id.org/promo/ontology#term_function_state> .
+
+    <https://w3id.org/promo/ontology#term_function_secondary_state> a promo:AxisTerm ;
+        rdfs:label "secondary-state" ;
+        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> ;
+        promo:parent <https://w3id.org/promo/ontology#term_function_state> .
 
     <https://w3id.org/promo/ontology#token_manipulation> a promo:Token ;
         rdfs:label "Manipulation" ;
@@ -2398,10 +2511,28 @@
         promo:portVariable false ;
         promo:unitVector "[1, 0, 0, 0, 0, 0, 0, 0]" .
 
+    <https://w3id.org/promo/ontology#idx_species> a promo:Index ;
+        rdfs:label "species" ;
+        promo:aliases "{\"global_ID\": \"I_1\", \"internal_code\": \"S\"}" ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexClass "index" ;
+        promo:internalID "I_1" ;
+        promo:network "physical" ;
+        promo:shortName "S" ;
+        promo:token <https://w3id.org/promo/ontology#token_component_mass> .
+
     <https://w3id.org/promo/ontology#sval_length_macroscopic_uniform> a promo:ScaleValue ;
         rdfs:label "uniform" ;
         promo:hasScale <https://w3id.org/promo/ontology#scale_length> ;
         promo:parent <https://w3id.org/promo/ontology#sval_length_macroscopic> .
+
+    <https://w3id.org/promo/ontology#term_function_effort> a promo:AxisTerm ;
+        rdfs:label "effort" ;
+        promo:hasAxis <https://w3id.org/promo/ontology#axis_function_physical> .
+
+    <https://w3id.org/promo/ontology#term_info_role_parameter> a promo:AxisTerm ;
+        rdfs:label "parameter" ;
+        promo:hasAxis <https://w3id.org/promo/ontology#axis_role_information> .
 
     <https://w3id.org/promo/ontology#axis_extensity> a promo:ClassificationAxis ;
         promo:hasDomain <https://w3id.org/promo/ontology#domain_physical> ;
@@ -2447,9 +2578,125 @@
         rdfs:label "fluid" ;
         promo:hasScale <https://w3id.org/promo/ontology#scale_phase> .
 
+    <https://w3id.org/promo/ontology#term_determination_variable> a promo:AxisTerm ;
+        rdfs:label "variable" ;
+        promo:hasAxis <https://w3id.org/promo/ontology#axis_determination_physical> .
+
     <https://w3id.org/promo/ontology#token_charge> a promo:Token ;
         rdfs:label "Charge" ;
         promo:tokenKind "conserved" .
+
+    <https://w3id.org/promo/ontology#V_10> a promo:Variable ;
+        rdfs:label "p_term" ;
+        promo:aliases "{\"latex\": \"p\", \"global_ID\": \"https://w3id.org/promo/ontology#V_10\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_function_effort> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
+        promo:conjugateTo <https://w3id.org/promo/ontology#V_23> ;
+        promo:doc "Thermodynamic pressure — -dU/dV conjugate to V (p*V work pair); EoS/-del A/del V at the molecular level." ;
+        promo:frozen false ;
+        promo:hasEquation <https://w3id.org/promo/ontology#E_2> ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:internalID "V_10" ;
+        promo:latex "p" ;
+        promo:network "physical" ;
+        promo:portVariable false ;
+        promo:tokenVector "{\"energy\": 1}" ;
+        promo:unitVector "[-2, -1, 0, 1, 0, 0, 0, 0]" .
+
+    <https://w3id.org/promo/ontology#V_23> a promo:Variable ;
+        rdfs:label "V" ;
+        promo:aliases "{\"latex\": \"V\", \"global_ID\": \"https://w3id.org/promo/ontology#V_23\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_determination_variable>,
+            <https://w3id.org/promo/ontology#term_extensity_extensive>,
+            <https://w3id.org/promo/ontology#term_function_secondary_state> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_mass> ;
+        promo:conjugateTo <https://w3id.org/promo/ontology#V_10> ;
+        promo:doc "volum" ;
+        promo:frozen false ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:internalID "V_23" ;
+        promo:latex "V" ;
+        promo:network "physical" ;
+        promo:portVariable true ;
+        promo:tokenVector "{}" ;
+        promo:unitVector "[0, 3, 0, 0, 0, 0, 0, 0]" .
+
+    <https://w3id.org/promo/ontology#V_5> a promo:Variable ;
+        rdfs:label "U" ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
+        promo:doc "Internal energy" ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:internalID "V_5" ;
+        promo:latex "U" ;
+        promo:naturalCoordinate <https://w3id.org/promo/ontology#V_23>,
+            <https://w3id.org/promo/ontology#V_6>,
+            <https://w3id.org/promo/ontology#V_7> ;
+        promo:network "physical" ;
+        promo:portVariable true ;
+        promo:tokenVector "{\"token_energy\": 1}" ;
+        promo:unitVector "[-2, 2, 0, 1, 0, 0, 0, 0]" .
+
+    <https://w3id.org/promo/ontology#V_6> a promo:Variable ;
+        rdfs:label "n" ;
+        promo:aliases "{\"latex\": \"n\", \"global_ID\": \"https://w3id.org/promo/ontology#V_6\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_function_primary_state> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_component_mass> ;
+        promo:conjugateTo <https://w3id.org/promo/ontology#V_35> ;
+        promo:doc "species in mole" ;
+        promo:frozen false ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node>,
+            <https://w3id.org/promo/ontology#idx_species> ;
+        promo:internalID "V_6" ;
+        promo:latex "n" ;
+        promo:network "physical" ;
+        promo:portVariable true ;
+        promo:tokenVector "{\"token_component_mass\": 1}" ;
+        promo:unitVector "[0, 0, 1, 0, 0, 0, 0, 0]" .
+
+    <https://w3id.org/promo/ontology#V_7> a promo:Variable ;
+        rdfs:label "S" ;
+        promo:aliases "{\"latex\": \"S\", \"global_ID\": \"https://w3id.org/promo/ontology#V_7\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_function_primary_state> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_entropy> ;
+        promo:conjugateTo <https://w3id.org/promo/ontology#V_9> ;
+        promo:doc "Entropy" ;
+        promo:frozen false ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:internalID "V_7" ;
+        promo:latex "S" ;
+        promo:network "physical" ;
+        promo:portVariable true ;
+        promo:tokenVector "{\"token_entropy\": 1}" ;
+        promo:unitVector "[-2, 2, 0, 1, -1, 0, 0, 0]" .
+
+    <https://w3id.org/promo/ontology#V_9> a promo:Variable ;
+        rdfs:label "T" ;
+        promo:aliases "{\"latex\": \"T\", \"global_ID\": \"https://w3id.org/promo/ontology#V_9\"}" ;
+        promo:axisValue <https://w3id.org/promo/ontology#term_function_effort> ;
+        promo:carriesToken <https://w3id.org/promo/ontology#token_energy> ;
+        promo:conjugateTo <https://w3id.org/promo/ontology#V_7> ;
+        promo:doc "Temperature" ;
+        promo:frozen false ;
+        promo:hasEquation <https://w3id.org/promo/ontology#E_1> ;
+        promo:imported false ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexStructure <https://w3id.org/promo/ontology#idx_node> ;
+        promo:internalID "V_9" ;
+        promo:latex "T" ;
+        promo:network "physical" ;
+        promo:portVariable false ;
+        promo:tokenVector "{\"token_energy\": 1, \"token_entropy\": -1}" ;
+        promo:unitVector "[0, 0, 0, 0, 1, 0, 0, 0]" .
 
     <https://w3id.org/promo/ontology#etype_mass_transport> a promo:EntityType ;
         rdfs:label "Mass Transport" ;
@@ -2482,6 +2729,9 @@
     <https://w3id.org/promo/ontology#token_entropy> a promo:Token ;
         rdfs:label "Entropy" ;
         promo:tokenKind "conserved" .
+
+    <https://w3id.org/promo/ontology#eqclass_generic> a promo:EquationClass ;
+        rdfs:label "generic" .
 
     <https://w3id.org/promo/ontology#sval_time_continuum> a promo:ScaleValue ;
         rdfs:label "continuum" ;
@@ -2517,10 +2767,6 @@
         promo:temporalType "event-dynamic" ;
         promo:token <https://w3id.org/promo/ontology#token_energy> .
 
-    <https://w3id.org/promo/ontology#token_mass> a promo:Token ;
-        rdfs:label "Mass" ;
-        promo:tokenKind "conserved" .
-
     <https://w3id.org/promo/ontology#token_momentum> a promo:Token ;
         rdfs:label "Momentum" ;
         promo:tokenKind "conserved" .
@@ -2529,32 +2775,23 @@
         rdfs:label "continuum" ;
         promo:hasScale <https://w3id.org/promo/ontology#scale_length> .
 
-    <https://w3id.org/promo/ontology#token_component_mass> a promo:Token ;
-        rdfs:label "Component Mass" ;
-        promo:parent <https://w3id.org/promo/ontology#token_mass> ;
+    <https://w3id.org/promo/ontology#token_mass> a promo:Token ;
+        rdfs:label "Mass" ;
         promo:tokenKind "conserved" .
 
     <https://w3id.org/promo/ontology#axis_function_physical> a promo:ClassificationAxis ;
         promo:hasDomain <https://w3id.org/promo/ontology#domain_physical> ;
         promo:name "function" .
 
-    <https://w3id.org/promo/ontology#token_energy> a promo:Token ;
-        rdfs:label "Energy" ;
-        promo:tokenKind "conserved" .
-
-    <https://w3id.org/promo/ontology#idx_node> a promo:Index ;
-        rdfs:label "node" ;
-        promo:aliases "{\"global_ID\": \"I_2\", \"internal_code\": \"N\"}" ;
-        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
-        promo:indexClass "node" ;
-        promo:internalID "I_2" ;
-        promo:network "physical" ;
-        promo:shortName "N" .
-
     <https://w3id.org/promo/ontology#scale_phase> a promo:ScaleDimension ;
         promo:dimensionKind "content" ;
         promo:hasDomain <https://w3id.org/promo/ontology#domain_physical> ;
         promo:name "phase" .
+
+    <https://w3id.org/promo/ontology#token_component_mass> a promo:Token ;
+        rdfs:label "Component Mass" ;
+        promo:parent <https://w3id.org/promo/ontology#token_mass> ;
+        promo:tokenKind "conserved" .
 
     <https://w3id.org/promo/ontology#token_signal> a promo:Token ;
         rdfs:label "Signal" ;
@@ -2583,10 +2820,23 @@
         promo:network "physical" ;
         promo:shortName "A" .
 
+    <https://w3id.org/promo/ontology#token_energy> a promo:Token ;
+        rdfs:label "Energy" ;
+        promo:tokenKind "conserved" .
+
     <https://w3id.org/promo/ontology#sval_time_macro_event_dynamic> a promo:ScaleValue ;
         rdfs:label "event-dynamic" ;
         promo:hasScale <https://w3id.org/promo/ontology#scale_time> ;
         promo:parent <https://w3id.org/promo/ontology#sval_time_macro> .
+
+    <https://w3id.org/promo/ontology#idx_node> a promo:Index ;
+        rdfs:label "node" ;
+        promo:aliases "{\"global_ID\": \"I_2\", \"internal_code\": \"N\"}" ;
+        promo:inDomain <https://w3id.org/promo/ontology#domain_physical> ;
+        promo:indexClass "node" ;
+        promo:internalID "I_2" ;
+        promo:network "physical" ;
+        promo:shortName "N" .
 
     <https://w3id.org/promo/ontology#domain_universe> a promo:Domain ;
         promo:hasToken <https://w3id.org/promo/ontology#token_signal> ;
@@ -2621,28 +2871,115 @@
         promo:name "physical" ;
         promo:parent <https://w3id.org/promo/ontology#domain_universe> .
 
-    _:n705540ebff414c5bbb97b2c311184458b1 rdf:first <https://w3id.org/promo/ontology#V_5> ;
-        rdf:rest _:n705540ebff414c5bbb97b2c311184458b6 .
+    _:n840e03020c6341edbf6d2337726ddaa6b1 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:n840e03020c6341edbf6d2337726ddaa6b6 .
 
-    _:n705540ebff414c5bbb97b2c311184458b2 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:n840e03020c6341edbf6d2337726ddaa6b2 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:n705540ebff414c5bbb97b2c311184458b3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
+    _:n840e03020c6341edbf6d2337726ddaa6b3 rdf:first <https://w3id.org/promo/ontology#V_11> ;
         rdf:rest () .
 
-    _:n705540ebff414c5bbb97b2c311184458b4 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
-        rdf:rest _:n705540ebff414c5bbb97b2c311184458b7 .
+    _:n840e03020c6341edbf6d2337726ddaa6b4 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
+        rdf:rest _:n840e03020c6341edbf6d2337726ddaa6b7 .
 
-    _:n705540ebff414c5bbb97b2c311184458b5 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
-        rdf:rest _:n705540ebff414c5bbb97b2c311184458b8 .
+    _:n840e03020c6341edbf6d2337726ddaa6b5 rdf:first <https://w3id.org/promo/ontology#const_Avo> ;
+        rdf:rest _:n840e03020c6341edbf6d2337726ddaa6b8 .
 
-    _:n705540ebff414c5bbb97b2c311184458b6 rdf:first <https://w3id.org/promo/ontology#V_7> ;
+    _:n840e03020c6341edbf6d2337726ddaa6b6 rdf:first <https://w3id.org/promo/ontology#V_7> ;
         rdf:rest () .
 
-    _:n705540ebff414c5bbb97b2c311184458b7 rdf:first <https://w3id.org/promo/ontology#const_e> ;
+    _:n840e03020c6341edbf6d2337726ddaa6b7 rdf:first <https://w3id.org/promo/ontology#const_e> ;
         rdf:rest () .
 
-    _:n705540ebff414c5bbb97b2c311184458b8 rdf:first <https://w3id.org/promo/ontology#const_Boltz> ;
+    _:n840e03020c6341edbf6d2337726ddaa6b8 rdf:first <https://w3id.org/promo/ontology#const_Boltz> ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb107 rdf:first _:ne9dfa6316b3b479e82ae3447187103eeb273 ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb11 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb113 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb1121 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb1378 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb113 rdf:first _:ne9dfa6316b3b479e82ae3447187103eeb168 ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb119 a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb120 ;
+        promo:hasOperation promolg:Add .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb12 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb125 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb120 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb182 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb121 rdf:first <https://w3id.org/promo/ontology#V_9> ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb122 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb122 rdf:first <https://w3id.org/promo/ontology#V_7> ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb125 rdf:first _:ne9dfa6316b3b479e82ae3447187103eeb126 ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb126 a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb189 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb127 a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb128 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb128 rdf:first <https://w3id.org/promo/ontology#V_10> ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb165 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb13 rdf:first _:ne9dfa6316b3b479e82ae3447187103eeb119 ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb167 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb137 a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb121 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb1378 rdf:first <https://w3id.org/promo/ontology#V_23> ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb155 rdf:first <https://w3id.org/promo/ontology#V_7> ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb165 rdf:first <https://w3id.org/promo/ontology#V_23> ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb167 rdf:first _:ne9dfa6316b3b479e82ae3447187103eeb137 ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb168 a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb179 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb179 rdf:first <https://w3id.org/promo/ontology#V_10> ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb181 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb181 rdf:first <https://w3id.org/promo/ontology#V_23> ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb182 rdf:first _:ne9dfa6316b3b479e82ae3447187103eeb127 ;
+        rdf:rest () .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb189 rdf:first <https://w3id.org/promo/ontology#V_9> ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb155 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb273 a promo:Expression ;
+        promo:hasArguments _:ne9dfa6316b3b479e82ae3447187103eeb1121 ;
+        promo:hasOperation promolg:PartialDerivative .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb44 rdf:first <https://w3id.org/promo/ontology#V_5> ;
+        rdf:rest _:ne9dfa6316b3b479e82ae3447187103eeb646 .
+
+    _:ne9dfa6316b3b479e82ae3447187103eeb646 rdf:first <https://w3id.org/promo/ontology#V_6> ;
         rdf:rest () .
 }
 

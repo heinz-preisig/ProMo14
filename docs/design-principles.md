@@ -1514,6 +1514,19 @@ enthalpy.
   and editors, never hard-coded anywhere.  Seeded 2026-12-14 as
   children of `function:state` (§24 — the merged tree ruled the
   same evening; consumers match term IRIs never labels).
+  Refined 2026-12-15: the class is not exhausted by strict
+  conservation.  Species amount is primary because it is part of
+  the configuration space — the special role comes with the
+  geometry, and reaction-source terms do not cost it (§29).
+  Entropy is primary as a quantity essential to the study of
+  physical systems — transportable content with production, the
+  second-law inventory — a special role similar to the conserved
+  quantities.  The criterion is thus the inventory character —
+  what the system *contains* (§19) — with the physics of each
+  member on record, never a conservation gate; production or
+  consumption of a content is visible in its balance structure,
+  not in a classification.  Surface coverage `theta` is an open
+  case (open design questions).
 
 - **The state-variable box is one object, direction-neutral.**
   All relations determining secondary from primary states — the
@@ -1670,6 +1683,126 @@ refinery-scale equation-oriented simultaneous systems.
   content — monolithic integration remains a permanent backend
   option should a future model class demand it.  Nothing in the
   artefact layer would notice.
+
+## 29. The configuration space is authored physics structure — conjugate pairs, potentials, and the Legendre lattice
+
+Ruled in dialogue 2026-12-15, seeded by the state-classification
+curation of the same day.  §19 ruled that the framework's physics
+rests on contact geometry; this section fixes what of that
+geometry is *structure the suite may author*, what is *relational
+and must be encoded as such*, and what is *representation-relative
+and must never be authored at all*.  The trigger question — do the
+conjugate pairs affect the machinery of solving equations — has a
+clean answer: the numerical kernel is pair-blind, but the pairs are
+the grammar by which the mathematical framework is *formed*, and
+formation is first-class.  Formulation errors are the highest-cost
+errors — the project's founding motivation — so consistency of the
+formed mathematics is not a future consumer of this structure but
+a present-tense mission consumer, on the same value position as
+numerical reliability itself.
+
+- **The pairs are the absolute content.**  The conjugate pairs —
+  `(T,S)`, `(p,V)`, per-species `(μᵢ,nᵢ)`, `(φ,Z)` for charge,
+  and in mechanics the `(q̇,p)` Legendre pair joining the
+  tangent- and cotangent-bundle pictures — are settled physics the
+  suite does not redefine.  So is the potential set: `U`, `H`,
+  `A`, `G` are the *same* thermodynamic information in four
+  coordinate charts — the Legendre transformation is involutive,
+  nothing is gained or lost — and the mechanical `L`/`H` pair is
+  the same shape.  Each potential is a *complete representation*
+  in its natural coordinates, intrinsic to the potential:
+  `U:(S,V,n)`, `H:(S,p,n)`, `A:(T,V,n)`, `G:(T,p,n)` — one binary
+  choice per conserved pair, the Legendre lattice.  Natural
+  coordinates are a property of the potential, never of the
+  coordinates themselves.
+- **Representation-relative facts are never authored.**  Which
+  member of a pair is the independent coordinate is chart-relative
+  (`p` is conjugate to `V` in the `U`-chart, an independent
+  coordinate in the `H`-chart) — no per-variable classification can
+  express it, and any attempt contradicts some chart.  Which chart
+  a model uses is model authorship, constrained by the §19 ruling
+  that `V` and `n` are never transformed away in the dynamic
+  representation.  This is the same discipline as
+  fundamental/derived (§24): what the structure already determines
+  must not be duplicated by hand.  The pressure pair member makes
+  the split visible: `p` belongs to the configuration space
+  intrinsically, yet in many process models it is not dynamic at
+  all — quasi-static, often absent, or determined by a separate
+  equation set established at the beginning with the environment
+  fixing the pressure distribution across the internal dynamic
+  network.  Configuration-space membership is intrinsic; dynamic
+  presence is model representation — the two never constrain each
+  other.
+- **Implementation (2026-12-15).**  The kernel migrated: the seven
+  quantities (`n`, `V`, `p_term`, `chemPot`, `H`, `A`, `G`) and
+  their five lattice equations (`E_2`, `E_5`, `E_18`, `E_19`,
+  `E_20`) moved from the library into the ontology floor, joining
+  `U`/`S`/`T` — the migration's operand-closure scan confirmed the
+  lattice exactly closed, which is the physical content of the
+  move: the floor now carries the configuration space as authored
+  equations.  What stayed behind is the boundary itself:
+  material-parameterized closures (the caloric `E_86`, the
+  ideal-mixture `E_mu_ideal`) and the dynamic determination forms
+  (the `E_51`/`E_H` integrators over rates) remain library content
+  anchored to the kernel IRIs.  Material properties stay out for a
+  principled reason: `Cp` and its kin are partial-derivative
+  expressions *of* the thermodynamic energy surface(s) —
+  material-specific theory content, not universal structure (§19).
+  `R-ONT-4` gained the universal-theory-kernel exception;
+  `R-ONT-8` rules the relational facts; floor self-containment
+  (`test_ontology_floor_equations_are_self_contained`) is the
+  standing enforcement.  Known gap: a fresh empty store never
+  grows the kernel — the migration moves existing library content
+  and does not author ab initio; if a from-scratch seed is ever
+  wanted, that is a further ruling, not a mechanical addition.
+- **Configuration-space membership is authored, never computed.**
+  Unlike leaf-ness, membership is not readable from the var/expr
+  graph: `T` has a defining equation (`ParDiff(U,S)`) yet is a
+  coordinate, `H` has one (Legendre, E_18) yet is a potential,
+  `cp` has defining equations and is downstream — identical graph
+  shapes, different physics.  The information is genuinely
+  semantic, so authored vocabulary is the honest home; it cannot
+  contradict the graph because the graph does not speak it.
+- **The pairs are the formation grammar.**  `T := ∂U/∂S` reads:
+  differentiate the potential in the direction of the partner.
+  Every definitional intensive relation is pair-indexed, and the
+  integrability conditions are Maxwell's — cross-partials of one
+  potential must agree — so thermodynamic consistency of an
+  authored relation network becomes *checkable structure* rather
+  than curator vigilance: is the network derivable from a single
+  potential, are the cross-partials coherent, is the representation
+  complete.  Completeness has teeth: `H(T,p,n)` — the shape the
+  empirical tables actually ship — is calorically adequate but not
+  a complete representation, since `T` is not a natural coordinate
+  of `H`; nothing may be silently derived from it that completeness
+  does not license.
+- **The solving kernel is pair-blind, with one exception class.**
+  Matching, decomposition, residuals and Jacobians operate on the
+  formed system and need no pair knowledge.  The exception is
+  inversion well-posedness: a chart-relation is invertible where
+  the potential's curvature in the inverted pair is non-degenerate
+  — `cp > 0` is the stability face of this, and across a phase
+  change the caloric relation goes flat and `H → T` inversion is
+  genuinely ill-posed.  Where inversions exist is therefore
+  physics-indexed knowledge, arriving with the thermodynamic-space
+  machinery (§27/§28), not a numerical afterthought.
+- **Vocabulary consequences (ruled 2026-12-15).**  The relational
+  core — the pairs themselves, with their per-species multiplicity,
+  and the natural-coordinate sets on potentials — cannot be axis
+  picks and is seeded as relational floor content: settled physics,
+  machine-seeded, never hand-authored per model.  No checking
+  machinery is built with it — formation-consistency checking
+  arrives with its first consumer.  The thin intrinsic shadow —
+  potential/coordinate membership as axis picks — is deliberately
+  *not* seeded: membership is derivable from the relational facts
+  themselves (a potential is what carries natural coordinates, a
+  coordinate is what participates in a pair), and a redundant axis
+  would re-invite the classification confusion the curation of the
+  same day had just cleaned up.  The chart-change edges already
+  exist as authored equations (E_18 `H`, E_19 `A`, `G`, the
+  `ParDiff` definitions) — the relational facts anchor to the
+  variables those equations define; no new physics content and no
+  equation-class distinction is authored.
 
 ## Open deviations / known gaps
 
@@ -2060,6 +2193,19 @@ orientation, not action.*
   (R-DATA-16) admits them as provenance-bearing instances; which
   noise models and scaling analyses apply is deferred analysis,
   first consumer drives.
+
+- **Surface coverage `theta` — what is it?** — opened 2026-12-15
+  (§27 refinement): coverage is the inventory of the surface-kinetic
+  balance, integrated by the adsorbate rate equations, yet it is
+  neither conserved nor part of the thermodynamic configuration
+  space, and the user-curation dialogue could not place it — "not
+  anymore sure what it is."  It carries the plain `function:state`
+  pick meanwhile as the visible residual of the open case.  The
+  question is whether the primary criterion's inventory character
+  extends to kinetic inventories of this kind or whether a further
+  distinction (surface-phase state? reaction-plane content?) is
+  wanted.  First consumer: the surface-kinetics thread, when a
+  model integrates coverage dynamics.
 
 ### Deviation records and standing lessons
 

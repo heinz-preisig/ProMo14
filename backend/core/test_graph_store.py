@@ -641,6 +641,143 @@ def test_heal_vocab_ns_refs_repoints_and_strips(tmp_path):
     assert str(g.value(eq, PROMO["incidenceList"])) == f'["{home}"]'
 
 
+def test_migrate_config_space_kernel(tmp_path):
+    """§29 (ruled 2026-12-15): the configuration-space kernel — the
+    universal quantities and their Legendre-lattice definitions —
+    moves from the library into the ontology floor.  Lattice equations
+    follow their variables with expression trees and rewritten IRIs;
+    application/dynamic alternatives stay behind anchored; references
+    everywhere rewrite, and re-running is a no-op."""
+    store = RdfStore(tmp_path)
+    store.load()
+    ont = store.ontology_graph
+    lib = store.dataset.get_context(URIRef("https://w3id.org/promo/library"))
+    # p_term with its lattice definition and one stay-behind alternative
+    v_p = URIRef("https://w3id.org/promo/library#V_10")
+    lib.add((v_p, RDF.type, PROMO["Variable"]))
+    lib.add((v_p, RDFS.label, Literal("p_term")))
+    eq = URIRef("https://w3id.org/promo/library#E_2")
+    stay = URIRef("https://w3id.org/promo/library#E_99")
+    lib.add((v_p, PROMO["hasEquation"], eq))
+    lib.add((v_p, PROMO["hasEquation"], stay))
+    lib.add((eq, RDF.type, PROMO["Equation"]))
+    lib.add((eq, PROMO["lhs"], v_p))
+    lib.add((eq, PROMO["incidenceList"], Literal(
+        '["https://w3id.org/promo/library#V_10",'
+        ' "https://w3id.org/promo/library#V_23"]')))
+    # …with a canonical expression tree referencing operand leaves
+    root = URIRef("https://w3id.org/promo/library#E_2/expression")
+    cell = BNode()
+    lib.add((eq, PROMO["rhsExpression"], root))
+    lib.add((root, RDF.type, PROMO["Expression"]))
+    lib.add((root, PROMO["hasOperation"], URIRef(f"{PROMO}neg")))
+    lib.add((root, PROMO["hasArguments"], cell))
+    lib.add((cell, RDF["first"],
+             URIRef("https://w3id.org/promo/library#V_23")))
+    # the stay-behind alternative
+    lib.add((stay, RDF.type, PROMO["Equation"]))
+    lib.add((stay, PROMO["lhs"], v_p))
+    # V leaf, plus a consumer equation referencing the kernel
+    lib.add((URIRef("https://w3id.org/promo/library#V_23"),
+             RDF.type, PROMO["Variable"]))
+    other = URIRef("https://w3id.org/promo/library#E_other")
+    lib.add((other, RDF.type, PROMO["Equation"]))
+    lib.add((other, PROMO["incidenceList"], Literal(
+        '["https://w3id.org/promo/library#V_10"]')))
+
+    store._migrate_config_space_kernel()
+
+    new_p = URIRef(f"{PVAR}V_10")
+    new_v = URIRef(f"{PVAR}V_23")
+    new_eq = URIRef(f"{PVAR}E_2")
+    # kernel records live in the floor, gone from the library
+    assert (new_p, RDF.type, PROMO["Variable"]) in ont
+    assert (new_v, RDF.type, PROMO["Variable"]) in ont
+    assert (v_p, None, None) not in lib
+    assert (URIRef("https://w3id.org/promo/library#V_23"), None, None) not in lib
+    # the lattice equation moved with IRI re-home, label/operands intact
+    assert (new_eq, RDF.type, PROMO["Equation"]) in ont
+    assert (new_eq, PROMO["lhs"], new_p) in ont
+    inc = json.loads(str(ont.value(new_eq, PROMO["incidenceList"])))
+    assert inc == [str(new_p), str(new_v)]
+    # the expression tree moved, leaf references rewritten
+    new_root = URIRef(f"{PVAR}E_2/expression")
+    assert (new_root, RDF.type, PROMO["Expression"]) in ont
+    assert any(o == new_v for o in ont.objects(None, RDF["first"]))
+    assert (None, RDF["first"],
+            URIRef("https://w3id.org/promo/library#V_23")) not in ont
+    # the stay-behind kept its library home, anchored to the new IRI
+    assert (stay, RDF.type, PROMO["Equation"]) in lib
+    assert (new_p, PROMO["hasEquation"], stay) in lib
+    assert (new_p, PROMO["hasEquation"], stay) not in ont
+    assert (stay, PROMO["lhs"], new_p) in lib
+    # consumer literals rewrite in place
+    assert str(lib.value(other, PROMO["incidenceList"])) == \
+        f'["{new_p}"]'
+    # idempotent: a second pass changes nothing
+    before = len(ont), len(lib)
+    store._migrate_config_space_kernel()
+    assert (len(ont), len(lib)) == before
+
+
+def test_migrate_config_space_kernel_relocates_ontology_ns_equation(tmp_path):
+    """``E_2``'s real-world shape: the equation subject is already
+    ontology-namespaced but library-hosted — migration relocates the
+    triples without rewriting the IRI."""
+    store = RdfStore(tmp_path)
+    store.load()
+    ont = store.ontology_graph
+    lib = store.dataset.get_context(URIRef("https://w3id.org/promo/library"))
+    v_p = URIRef("https://w3id.org/promo/library#V_10")
+    eq = URIRef(f"{PVAR}E_2")   # ontology-namespace, library-hosted
+    lib.add((v_p, RDF.type, PROMO["Variable"]))
+    lib.add((v_p, PROMO["hasEquation"], eq))
+    lib.add((eq, RDF.type, PROMO["Equation"]))
+    lib.add((eq, PROMO["lhs"], v_p))
+    store._migrate_config_space_kernel()
+    assert (eq, RDF.type, PROMO["Equation"]) in ont
+    assert (eq, None, None) not in lib
+    assert (eq, PROMO["lhs"], URIRef(f"{PVAR}V_10")) in ont
+
+
+def test_seed_configuration_space(tmp_path):
+    """§29: conjugate pairs assert both directions, natural
+    coordinates record each potential's home chart, facts re-seed
+    after deletion, and nothing seeds while referents are missing."""
+    store = RdfStore(tmp_path)
+    store.load()
+    ont = store.ontology_graph
+    # fresh floor: the kernel is absent — no dangling claims
+    store._seed_configuration_space()
+    assert (None, PROMO["conjugateTo"], None) not in ont
+    assert (None, PROMO["naturalCoordinate"], None) not in ont
+    # kernel residents arrive
+    for frag in ("V_5", "V_6", "V_7", "V_9", "V_10", "V_23",
+                 "V_35", "V_45", "V_46", "V_47"):
+        ont.add((URIRef(f"{PVAR}{frag}"), RDF.type, PROMO["Variable"]))
+    store._seed_configuration_space()
+    pairs = set(ont.triples((None, PROMO["conjugateTo"], None)))
+    for a, b in (("V_9", "V_7"), ("V_10", "V_23"), ("V_35", "V_6")):
+        assert (URIRef(f"{PVAR}{a}"), PROMO["conjugateTo"],
+                URIRef(f"{PVAR}{b}")) in pairs
+        assert (URIRef(f"{PVAR}{b}"), PROMO["conjugateTo"],
+                URIRef(f"{PVAR}{a}")) in pairs
+    g_coords = set(ont.objects(URIRef(f"{PVAR}V_47"),
+                               PROMO["naturalCoordinate"]))
+    assert g_coords == {URIRef(f"{PVAR}V_9"), URIRef(f"{PVAR}V_10"),
+                        URIRef(f"{PVAR}V_6")}
+    u_coords = set(ont.objects(URIRef(f"{PVAR}V_5"),
+                               PROMO["naturalCoordinate"]))
+    assert u_coords == {URIRef(f"{PVAR}V_7"), URIRef(f"{PVAR}V_23"),
+                        URIRef(f"{PVAR}V_6")}
+    # floor facts are not user content — deletion resurrects
+    ont.remove((URIRef(f"{PVAR}V_9"), PROMO["conjugateTo"],
+                URIRef(f"{PVAR}V_7")))
+    store._seed_configuration_space()
+    assert (URIRef(f"{PVAR}V_9"), PROMO["conjugateTo"],
+            URIRef(f"{PVAR}V_7")) in ont
+
+
 ONT2 = "https://example.org/ont2"
 LIB = "https://example.org/lib"
 MODEL = "https://example.org/model"
