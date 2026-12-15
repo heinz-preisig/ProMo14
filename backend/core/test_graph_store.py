@@ -711,6 +711,11 @@ def test_migrate_config_space_kernel(tmp_path):
     assert (new_p, PROMO["hasEquation"], stay) in lib
     assert (new_p, PROMO["hasEquation"], stay) not in ont
     assert (stay, PROMO["lhs"], new_p) in lib
+    # the anchor is a typed sparse variable record (R-DATA-24) —
+    # untyped it never surfaces in variable loading and the
+    # alternative silently drops out of the merged record
+    assert (new_p, RDF.type, PROMO["Variable"]) in lib
+    assert (new_p, PROMO["internalID"], None) not in lib
     # consumer literals rewrite in place
     assert str(lib.value(other, PROMO["incidenceList"])) == \
         f'["{new_p}"]'
@@ -776,6 +781,30 @@ def test_seed_configuration_space(tmp_path):
     store._seed_configuration_space()
     assert (URIRef(f"{PVAR}V_9"), PROMO["conjugateTo"],
             URIRef(f"{PVAR}V_7")) in ont
+
+
+def test_heal_anchor_typing(tmp_path):
+    """R-DATA-24 sparse anchors must be typed promo:Variable —
+    untyped they never surface in variable loading and their
+    alternatives silently drop out of merged records.  The heal
+    types any subject carrying hasEquation links, in every
+    editable graph, idempotently."""
+    store = RdfStore(tmp_path)
+    store.load()
+    lib = store.dataset.get_context(URIRef("https://w3id.org/promo/library"))
+    # an untyped anchor as written by the pre-fix kernel migration
+    foreign = URIRef(f"{PVAR}V_45")
+    alt = URIRef("https://w3id.org/promo/library#E_86")
+    lib.add((foreign, PROMO["hasEquation"], alt))
+    assert (foreign, RDF.type, PROMO["Variable"]) not in lib
+    store._heal_anchor_typing()
+    assert (foreign, RDF.type, PROMO["Variable"]) in lib
+    # nothing else is added — anchors stay sparse
+    assert len(list(lib.triples((foreign, None, None)))) == 2
+    # idempotent: a second pass adds nothing
+    before = len(lib)
+    store._heal_anchor_typing()
+    assert len(lib) == before
 
 
 ONT2 = "https://example.org/ont2"

@@ -133,6 +133,9 @@ class PersistenceMixin:
         # not the library.  The migration runs after every IRI
         # normalisation so the canonical ``V_n`` keys are in place.
         self._migrate_config_space_kernel()
+        # Sparse alternative anchors must be typed promo:Variable to
+        # surface in variable loading — heal pre-existing data.
+        self._heal_anchor_typing()
         # …and the relational facts (conjugate pairs, natural
         # coordinates) seed once the kernel is resident.
         self._seed_configuration_space()
@@ -821,6 +824,10 @@ class PersistenceMixin:
                             no = URIRef(rewired)
                     ont.add((ns, p, no))
         for new_v, eq in anchors:
+            # R-DATA-24 sparse anchor shape: typed Variable, nothing
+            # else — untyped subjects never surface in variable
+            # loading, silently dropping the alternatives.
+            lib.add((new_v, RDF.type, PROMO["Variable"]))
             lib.add((new_v, PROMO["hasEquation"], eq))
 
         # References follow everywhere: subject/object positions in any
@@ -854,6 +861,26 @@ class PersistenceMixin:
                     g.remove((s0, p0, o0))
                     g.add((s, p0, o))
         self.mark_dirty()
+
+    def _heal_anchor_typing(self) -> None:
+        """Sparse alternative anchors (R-DATA-24) must be typed
+        ``promo:Variable``: untyped subjects never surface in variable
+        loading, so their equation alternatives silently drop out of
+        every merged record.  Type any subject that carries
+        ``promo:hasEquation`` links — the predicate is the
+        variable-to-equation link, so its subject is a variable by
+        meaning.  Idempotent; repairs data written before the
+        migration typed its own anchors."""
+        changed = False
+        for g in list(self.dataset.contexts()):
+            if not len(g) or self.is_frozen(g):
+                continue
+            for s in set(g.subjects(PROMO["hasEquation"], None)):
+                if (s, RDF.type, PROMO["Variable"]) not in g:
+                    g.add((s, RDF.type, PROMO["Variable"]))
+                    changed = True
+        if changed:
+            self.mark_dirty()
 
     def _seed_configuration_space(self) -> None:
         """§29: seed the relational configuration-space facts —
