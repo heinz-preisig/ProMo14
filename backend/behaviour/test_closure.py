@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from rdflib import URIRef
+
 from backend.behaviour.closure import (
     EquationInfo,
     Selection,
@@ -17,6 +19,12 @@ from backend.behaviour.closure import (
     evaluate,
 )
 from backend.core import graph_store
+from backend.equation.canonical import (
+    DEFINITE_INTEGRAL,
+    Expression,
+    VariableReference,
+)
+from backend.equation.canonical_rdf import attach_rhs_expression
 from backend.main import app
 from backend.testing import GraphClient
 
@@ -25,21 +33,38 @@ from backend.testing import GraphClient
 # Engine fixtures
 # ---------------------------------------------------------------------------
 
-def _eq(iri: str, lhs: str, incidence=()) -> EquationInfo:
-    return EquationInfo(iri=iri, lhs=lhs, incidence=list(incidence))
+def _eq(iri: str, lhs: str, incidence=(),
+        time_integral: bool = False) -> EquationInfo:
+    return EquationInfo(iri=iri, lhs=lhs, incidence=list(incidence),
+                        time_integral=time_integral)
 
 
 def _graph(*eqs: EquationInfo) -> dict:
     return {e.iri: e for e in eqs}
 
 
-# A small capacity-like behaviour:
-#   E1: s  := f(x, p)      base/state equation
-#   E2: x  := g(s, q)      property law feeding back on state (allowed)
+# A small capacity-like behaviour (corrected state semantics — the
+# state is the time-integral result, the slot relation is its only
+# causal definer):
+#   E1: s  := Integral(...)  the integrator slot (time integral) — base
+#   E2: x  := g(s, q)        property law feeding back on state (allowed)
 #   p, q are endpoints (instantiated / port)
 CHAIN = _graph(
-    _eq("E1", "s", ["x", "p"]),
+    _eq("E1", "s", ["x", "p"], time_integral=True),
     _eq("E2", "x", ["s", "q"]),
+)
+
+
+# A heated-lump-shaped behaviour — the degenerate inverse box:
+#   BAL: dh := legs              the balance — ordinary content
+#   SLOT: h := Integral(dh)      time integral — the integrator slot
+#   CAL: h := caloric(T,Hr,Cp,Tr) direction-neutral caloric constraint
+# With h integrator-pinned and the reference data endpoints, T is the
+# single open incidence of CAL — inversion-resolved.
+THERMAL = _graph(
+    _eq("BAL", "dh", ["flow"]),
+    _eq("SLOT", "h", ["dh"], time_integral=True),
+    _eq("CAL", "h", ["temp", "href", "cp", "tref"]),
 )
 
 
@@ -83,9 +108,9 @@ def test_declared_extra_state_owns_integrator_loop():
     cycle, and its balance's reads of the loop don't violate order
     (dl_elyte dtheta/theta coverage chain)."""
     graph = _graph(
-        _eq("E1", "s", ["x", "u", "p"]),
+        _eq("E1", "s", ["x", "u", "p"], time_integral=True),
         _eq("E2", "x", ["s", "q"]),
-        _eq("E3", "t", ["u"]),       # second state's balance
+        _eq("E3", "t", ["u"], time_integral=True),  # second state's slot
         _eq("E4", "th", ["t"]),      # integral-style feed on t
         _eq("E5", "u", ["th", "s"]), # feeds back through th and s
     )
@@ -124,6 +149,253 @@ def test_stateless_selection_has_no_state_variable():
     report = evaluate(graph, Selection(
         sequence=["E2", "E1"], outputs={"f"}))
     assert report.closed
+
+
+# ---------------------------------------------------------------------------
+# Engine: degenerate inversion resolution (the closure-level inverse box)
+# ---------------------------------------------------------------------------
+
+def test_inversion_resolves_single_open_incidence():
+    """The caloric constraint's lhs is integrator-owned (the slot
+    claims h); every other incidence is pinned except T — inversion
+    resolves T, no duplicate-definition conflict, closure holds."""
+    report = evaluate(THERMAL, Selection(
+        sequence=["BAL", "CAL", "SLOT"], base_equation="SLOT",
+        instantiated={"href", "cp", "tref"}, ports={"flow"},
+        outputs={"temp"}))
+    assert report.inverted == {"temp": "CAL"}
+    assert report.defined["temp"] == "CAL"
+    assert report.defined["h"] == "SLOT"      # the slot keeps the state
+    assert report.defined["dh"] == "BAL"
+    assert not any(c.kind == "duplicate_definition"
+                   for c in report.conflicts)
+    assert report.closed
+
+
+def test_inversion_resolution_is_order_independent():
+    """The slot wins the state whichever sequence position it holds —
+    the discriminator is structural (time integral), not ordering."""
+    report = evaluate(THERMAL, Selection(
+        sequence=["CAL", "BAL", "SLOT"], base_equation="SLOT",
+        instantiated={"href", "cp", "tref"}, ports={"flow"},
+        outputs={"temp"}))
+    assert report.inverted == {"temp": "CAL"}
+    assert report.defined["h"] == "SLOT"
+    assert report.closed
+
+
+def test_output_demand_does_not_auto_pin_inversion():
+    """An output is a demand, not a value endpoint: even when its
+    variable carries a class-based auto-instantiation hint, the hint
+    must not pin the inversion's single open incidence."""
+    report = evaluate(THERMAL, Selection(
+        sequence=["BAL", "CAL", "SLOT"], base_equation="SLOT",
+        instantiated={"href", "cp", "tref"}, ports={"flow"},
+        outputs={"temp"}),
+        auto_instantiated={"temp"})
+    assert report.inverted == {"temp": "CAL"}
+    assert report.closed
+
+
+def test_duplicate_slot_never_inversion_resolves():
+    """Slots are forward-only even when they lose their lhs: a
+    duplicate slot with exactly one open incidence is a conflict, not
+    an inversion resolution."""
+    graph = _graph(
+        _eq("BAL", "dh", ["flow"]),
+        _eq("SLOT", "h", ["dh"], time_integral=True),
+        _eq("SLOT2", "h", ["dh", "temp"], time_integral=True),
+    )
+    report = evaluate(graph, Selection(
+        sequence=["BAL", "SLOT", "SLOT2"], base_equation="SLOT",
+        ports={"flow"}))
+    assert report.defined["h"] == "SLOT"
+    assert "temp" not in report.defined
+    assert report.inverted == {}
+    conflict = [c for c in report.conflicts
+                if c.kind == "duplicate_definition"
+                and c.equation == "SLOT2"]
+    assert conflict
+    assert "forward-only" in conflict[0].detail
+
+
+def test_inversion_pinned_lhs_counts_as_consumed():
+    """The inversion's pinned lhs is an input to the numerical solve:
+    its producer is not dead code, and the resolved target is not
+    self-consuming merely because it appears in the incidence list."""
+    graph = _graph(
+        _eq("Z", "z", []),
+        _eq("PROD", "x", ["z"]),
+        _eq("INV", "x", ["y"]),
+    )
+    report = evaluate(graph, Selection(
+        sequence=["Z", "PROD", "INV"], outputs={"y"}))
+    assert report.inverted == {"y": "INV"}
+    assert report.unconsumed == []
+    assert report.closed
+
+
+def test_inversion_orders_after_algebraic_lhs_producer():
+    """Reordering respects the inversion's read of its pinned lhs even
+    when that lhs is algebraic rather than integrator-supplied."""
+    graph = _graph(
+        _eq("Z", "z", []),
+        _eq("PROD", "x", ["z"]),
+        _eq("INV", "x", ["y"]),
+    )
+    result = apply_move(graph, Selection(
+        sequence=["Z", "PROD", "INV"], outputs={"y"}),
+        kind="reorder", sequence=["INV", "Z", "PROD"])
+    sequence = result["selection"].sequence
+    assert sequence.index("PROD") < sequence.index("INV")
+    assert evaluate(graph, result["selection"]).closed
+
+
+def test_inversion_lhs_dependency_cycle_is_reported():
+    """If the pinned lhs producer itself reads the inversion target,
+    the lhs is not independently pinned: the resulting non-state cycle
+    remains a closure violation."""
+    graph = _graph(
+        _eq("PROD", "x", ["y"]),
+        _eq("INV", "x", ["y"]),
+    )
+    report = evaluate(graph, Selection(
+        sequence=["PROD", "INV"], outputs={"y"}))
+    assert report.inverted == {"y": "INV"}
+    assert report.cycles
+    assert not report.closed
+
+
+def test_overconstraint_zero_open_incidence_is_a_conflict():
+    """When T is otherwise determined too, the caloric constraint
+    resolves nothing — an overconstraint, reported as before."""
+    graph = dict(THERMAL)
+    graph["E_T"] = EquationInfo(iri="E_T", lhs="temp", incidence=[])
+    report = evaluate(graph, Selection(
+        sequence=["BAL", "E_T", "CAL", "SLOT"], base_equation="SLOT",
+        instantiated={"href", "cp", "tref"}, ports={"flow"},
+        outputs={"temp"}))
+    assert "CAL" not in report.defined.values() \
+        or report.defined.get("temp") != "CAL"
+    conflict = [c for c in report.conflicts
+                if c.kind == "duplicate_definition" and c.equation == "CAL"]
+    assert conflict
+    assert "overconstraint" in conflict[0].detail
+
+
+def test_implicit_block_two_open_incidences_is_beyond_degenerate():
+    """Two open incidences are an implicit block — the degenerate
+    machinery refuses it and the conflict says so."""
+    report = evaluate(THERMAL, Selection(
+        sequence=["BAL", "CAL", "SLOT"], base_equation="SLOT",
+        instantiated={"href"}, ports={"flow"},
+        outputs={"temp"}))
+    conflict = [c for c in report.conflicts
+                if c.kind == "duplicate_definition" and c.equation == "CAL"]
+    assert conflict
+    assert "implicit block" in conflict[0].detail
+    assert "temp" not in report.defined
+
+
+def test_algebraic_equation_cannot_claim_a_state():
+    """State integrator-ownership is strict: an algebraic equation on
+    the state lhs must inversion-resolve or conflict — it never
+    defines the state causally, even with no slot present."""
+    graph = _graph(
+        _eq("ALG", "s", ["x"]),
+        _eq("E2", "x", ["q"]),
+    )
+    report = evaluate(graph, Selection(
+        sequence=["ALG", "E2"], base_equation="ALG",
+        ports={"q"}))
+    # x is determined by E2, q is a port: zero open incidences —
+    # overconstraint, and s is never causally defined.
+    assert report.defined.get("s") is None
+    assert any(c.kind == "duplicate_definition" and c.equation == "ALG"
+               for c in report.conflicts)
+    assert any("no integrator-slot relation" in w
+               for w in report.warnings)
+
+
+def test_slot_completeness_warning_without_time_integral():
+    """A declared state with no slot relation in the sequence warns —
+    the integrator owns the variable but nothing defines the slot."""
+    report = evaluate(THERMAL, Selection(
+        sequence=["BAL"], base_equation="SLOT",
+        instantiated={"href", "cp", "tref"}, ports={"flow"}))
+    assert any("no integrator-slot relation" in w
+               for w in report.warnings)
+
+
+def test_reclose_keeps_inversion_resolving_duplicate():
+    """The reorder path re-closes: CAL survives dedupe and reachability
+    pruning because inversion makes it the definer of the output T."""
+    result = apply_move(THERMAL, Selection(
+        sequence=["BAL", "CAL", "SLOT"], base_equation="SLOT",
+        instantiated={"href", "cp", "tref"}, ports={"flow"},
+        outputs={"temp"}),
+        kind="reorder", sequence=["BAL", "CAL", "SLOT"])
+    sel = result["selection"]
+    assert "CAL" in sel.sequence
+    assert "SLOT" in sel.sequence
+    assert result["pruned"] == []
+    report = evaluate(THERMAL, sel)
+    assert report.closed
+    assert report.inverted == {"temp": "CAL"}
+
+
+def test_inversion_lhs_read_roots_state_chain_in_cone():
+    """The inversion reads its pinned lhs — so when the inversion is
+    the output's definer, the slot/balance chain producing that lhs
+    is reachable through it.  Regression: the probe's thermal chain
+    reported unreachable because the cone walk followed incidences
+    only, and H is E_86's lhs, not an incidence."""
+    report = evaluate(THERMAL, Selection(
+        sequence=["BAL", "CAL", "SLOT"], base_equation="SLOT",
+        instantiated={"href", "cp", "tref"}, ports={"flow"},
+        outputs={"temp"}))
+    assert not any("not reachable" in w for w in report.warnings)
+    assert report.closed
+
+
+def test_declared_state_roots_its_slot_without_consumers():
+    """A declared state is itself the demand: its slot chain stays
+    reachable even when nothing reads the accumulated state back —
+    the integrator carries it because it was declared (the momentum
+    state P in etype_lumped, whose export is the rate, not P)."""
+    graph = _graph(
+        _eq("BAL_M", "dm", ["flow"], ),
+        _eq("SLOT_M", "m", ["dm"], time_integral=True),
+        _eq("BAL_P", "dp", ["fP"]),
+        _eq("SLOT_P", "p", ["dp"], time_integral=True),
+    )
+    result = apply_move(graph, Selection(
+        sequence=["BAL_M", "BAL_P", "SLOT_P", "SLOT_M"],
+        base_equation="SLOT_M",
+        ports={"flow", "fP"},
+        outputs={"dp"},                    # the rate exports, not p
+        state_variables={"m", "p"}),
+        kind="reorder",
+        sequence=["BAL_M", "BAL_P", "SLOT_P", "SLOT_M"])
+    assert "SLOT_P" in result["selection"].sequence
+    assert "BAL_P" in result["selection"].sequence
+    report = evaluate(graph, result["selection"])
+    assert not any("not reachable" in w for w in report.warnings)
+    assert report.closed
+
+
+def test_reclose_prunes_true_duplicate_loser():
+    """An overconstraining duplicate still prunes in re-close exactly
+    as plain duplicates always did."""
+    graph = dict(THERMAL)
+    graph["E_T"] = EquationInfo(iri="E_T", lhs="temp", incidence=[])
+    result = apply_move(graph, Selection(
+        sequence=["BAL", "E_T", "CAL", "SLOT"], base_equation="SLOT",
+        instantiated={"href", "cp", "tref"}, ports={"flow"},
+        outputs={"temp"}),
+        kind="reorder", sequence=["BAL", "E_T", "CAL", "SLOT"])
+    assert "CAL" in result["pruned"]
+    assert "CAL" not in result["selection"].sequence
 
 
 # ---------------------------------------------------------------------------
@@ -196,7 +468,7 @@ def test_any_base_equation_yields_state_variable():
     independent of ontology class."""
     graph = _graph(
         EquationInfo(iri="E1", lhs="a", lhs_class="generic",
-                     incidence=["b"]),
+                     incidence=["b"], time_integral=True),
         EquationInfo(iri="E2", lhs="b", lhs_class="generic",
                      incidence=[]),
     )
@@ -270,7 +542,7 @@ def test_auto_instantiated_resolves_without_marking():
 def test_auto_instantiated_offers_override_candidates():
     """The hint is overridable — candidate equations are still listed."""
     graph = _graph(
-        _eq("E1", "s", ["p"]),
+        _eq("E1", "s", ["p"], time_integral=True),
         _eq("E2", "p"),            # could define the constant anyway
     )
     report = evaluate(graph, Selection(
@@ -284,7 +556,7 @@ def test_auto_instantiated_offers_override_candidates():
 def test_auto_instantiated_overridden_by_equation():
     """Selecting a defining equation wins over the class hint."""
     graph = _graph(
-        _eq("E1", "s", ["p"]),
+        _eq("E1", "s", ["p"], time_integral=True),
         _eq("E2", "p"),
     )
     report = evaluate(graph, Selection(
@@ -340,7 +612,7 @@ def test_move_pick_pulls_unique_definers():
     """p's only definer is pulled in automatically; x (two candidates)
     and q (none) stay open."""
     graph = _graph(
-        _eq("E1", "s", ["x", "p", "q"]),
+        _eq("E1", "s", ["x", "p", "q"], time_integral=True),
         _eq("E2", "x", ["s"]),
         _eq("E2b", "x"),
         _eq("E3", "p"),                        # unique definer of p
@@ -355,7 +627,7 @@ def test_move_pick_pulls_unique_definers():
 def test_move_delete_cascades_exclusive_cone():
     """Deleting E2 drops its exclusive provider E3; x reopens."""
     graph = _graph(
-        _eq("E1", "s", ["x", "p"]),
+        _eq("E1", "s", ["x", "p"], time_integral=True),
         _eq("E2", "x", ["s", "q"]),
         _eq("E3", "q"),                        # only feeds E2
     )
@@ -374,7 +646,7 @@ def test_move_pick_exchanges_definer():
     """Picking a different equation for an already-defined variable
     swaps it and prunes the displaced cone."""
     graph = _graph(
-        _eq("E1", "s", ["x", "p"]),
+        _eq("E1", "s", ["x", "p"], time_integral=True),
         _eq("E2", "x", ["s", "q"]),
         _eq("E2b", "x", ["p"]),                # alternative definer
         _eq("E3", "q"),
@@ -390,7 +662,7 @@ def test_move_mark_endpoint_drops_definer():
     """Marking a defined variable instantiated/port ends its
     computation — the definer and its exclusive cone prune."""
     graph = _graph(
-        _eq("E1", "s", ["x", "p"]),
+        _eq("E1", "s", ["x", "p"], time_integral=True),
         _eq("E2", "x", ["s", "q"]),
         _eq("E3", "q"),
     )
@@ -419,7 +691,7 @@ def test_move_reorder_yields_legal_order():
     """A desired permutation is a position hint; the engine emits the
     closest lower-triangular order."""
     graph = _graph(
-        _eq("E1", "s", ["y"]),
+        _eq("E1", "s", ["y"], time_integral=True),
         _eq("E2", "y", ["x"]),
         _eq("E3", "x"),
     )
@@ -474,7 +746,7 @@ def test_move_output_roots_cone():
     """An equation needed only by an output survives — outputs are
     reachability roots alongside the base cone."""
     graph = _graph(
-        _eq("E1", "s", ["x", "p"]),
+        _eq("E1", "s", ["x", "p"], time_integral=True),
         _eq("E2", "x", ["s", "q"]),
         _eq("E4", "m", ["s"]),                  # measurement off state
     )
@@ -495,7 +767,7 @@ def test_move_unmark_output_prunes_cone():
     """Unmarking the only root of a based side-cone prunes it (§21:
     unreachable is a transient)."""
     graph = _graph(
-        _eq("E1", "s", ["x", "p"]),
+        _eq("E1", "s", ["x", "p"], time_integral=True),
         _eq("E2", "x", ["s", "q"]),
         _eq("E4", "m", ["s"]),
     )
@@ -551,7 +823,14 @@ def client(tmp_path: Path, monkeypatch):
 
 
 def _seed_vars():
-    """Two variables + equations in the working ontology graph."""
+    """Two variables + equations in the working ontology graph.
+
+    eq_E1 is the integrator slot — s is the time-integral result
+    (corrected state semantics): its canonical RHS is a definite
+    integral over the time coordinate, which is what makes the slot
+    forward-only at closure.  eq_E2 is ordinary content feeding back
+    on the state.
+    """
     store = graph_store.get_store()
     g = store.ontology_graph
     store.add_variable_dict(g, {
@@ -562,7 +841,8 @@ def _seed_vars():
             "https://w3id.org/promo/ontology#term_function_state"},
         "equations": {"E_1": {
             "iri": "https://w3id.org/promo/ontology#eq_E1",
-            "internal_id": "E_1", "rhs": "x",
+            "internal_id": "E_1",
+            "rhs": "Integral( x :: t in [ to, t ] )",
             "incidence_list": ["https://w3id.org/promo/ontology#var_x"],
         }},
     })
@@ -578,6 +858,19 @@ def _seed_vars():
             "incidence_list": ["https://w3id.org/promo/ontology#var_s"],
         }},
     })
+    # The slot's canonical tree: Integral( x :: t in [ to, t ] ) with
+    # the floor time-coordinate IRI — the structural slot discriminator.
+    time_t = "https://w3id.org/promo/ontology#V_11"
+    time_to = "https://w3id.org/promo/ontology#V_21"
+    var_x = "https://w3id.org/promo/ontology#var_x"
+    attach_rhs_expression(
+        g, URIRef("https://w3id.org/promo/ontology#eq_E1"),
+        Expression(DEFINITE_INTEGRAL, (
+            VariableReference(var_x),
+            VariableReference(time_t),
+            VariableReference(time_to),
+            VariableReference(time_t),
+        )))
     return store
 
 

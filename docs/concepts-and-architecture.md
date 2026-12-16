@@ -1,7 +1,7 @@
 # ProMo — Concepts & Architecture
 
 **Status:** living document — started 2026-10-17; **realigned to rulings
-through 2026-11-12, with selective amendments through 2026-12-06**
+through 2026-11-12, with selective amendments through 2026-12-15**
 (edit rules: `docs/README.md` tier map). Written while
 the suite is under construction; sections are updated as concepts land, not
 frozen.
@@ -224,9 +224,15 @@ describe *this* entity type?" Its content is a **selection**: for each
 entity type, an ordered sequence of equation IRIs drawn from the
 var/expr graph, plus structural marks:
 
-- `base_equation` — *the* balance. Its LHS becomes the entity's
-  `state_variable` at closure — which is why a stateless entity
-  (transport) must declare none (§4.3).
+- `base_equation` — designates the entity's primary state and closes
+  the computation sequence.  In corrected wiring it is the state's
+  time-integral slot relation; the accumulation balance is separate
+  ordinary content feeding that slot.  A stateless entity (transport)
+  declares none (§4.3).
+- `state_variables` — the integrator-carried states: the base lhs is
+  primary, extras are declared explicitly.  The state is the integral's
+  result; rates such as `dmdt`/`dHdt` are accumulation terms, never
+  states (amended 2026-12-15, BL §63).
 - `instantiated` — variables the entity supplies as bound values rather
   than computing (boundary conditions).
 - `ports` — variables resolved against a peer across an arc (§4.2).
@@ -242,6 +248,17 @@ bipartite graph picked under user control and validated for consistency —
 the same equations can be selected by several entity types, and swapping
 one constitutive relation for an alternative definition is an
 assignment edit, not an equation edit.
+
+Closure resolution is direction-neutral apart from the integrator slot
+(amended 2026-12-15, BL §63).  A slot is the bare running time integral
+`Integral(dx :: t in [to, t])` and claims its state unconditionally;
+horizon forms are quadrature, not slots.  No algebraic equation may claim
+that state causally.  Any other selected equation whose lhs is already
+determined may inversion-resolve exactly one otherwise-open incidence —
+the degenerate closure-level inverse box.  The assignment therefore
+stays flat: no box nodes, no authored solving direction, only a
+resolution report (`inverted`) that downstream scheduling/codegen must
+consume.
 
 ### 3.5 Structure handles — variables that stand for derived structure
 
@@ -363,7 +380,11 @@ Species ───┤                                              ├─► Mode
    warm-started Newton problems, network-coupled boxes as one sparse
    solve per step. The integrator's state vector carries primary states
    only; reduced Jacobians are exact via the implicit function theorem.
-   Box boundaries are SCC fallout, never authored.)
+   Box boundaries are SCC fallout, never authored.  Amended further
+   2026-12-15, BL §63: the degenerate one-residual/one-open-incidence
+   case is already represented at behaviour closure as inversion
+   resolution in the flat assignment sequence; scheduler/codegen
+   consumption of that representation is pending.)
 7. **Meshing** *(planned)* — artefact-to-artefact transform: a distributed
    (PDE) model → a standard lumped model whose nodes are spatial cells.
    Sits after instantiation, before codegen; lumped/event-dynamic systems
@@ -474,10 +495,12 @@ environment ──arc──► convection transport ──arc──► lumped ca
   through the transport's already-bound ports back to the environment's
   pins. One propagation pass; the `unbound-port` problems are retracted
   on success.
-- **Schedule.** The lumped balance's LHS `m` is a *state* → source, not
-  a product of the balance. What remains is acyclic in this example:
-  constants/ports at level 0, the transport's `J` next, the lumped
-  balance (yielding `dm/dt`) last. No `algebraic-loop` problems.
+- **Schedule.** The lumped state `m` is integrator output, never the
+  product of its accumulation balance: the balance computes `dm/dt`,
+  and the time-integral slot carries `m`. What remains is acyclic in
+  this example: constants/ports at level 0, the transport's `J` next,
+  the lumped balance (yielding `dm/dt`) last. No `algebraic-loop`
+  problems.
 - **Report.** Zero problems: all ports bound, all assignments closed.
   The assembled equation set — `F` numeric, `p`/`T` pinned, `m` marked
   integrator output — is what codegen consumes.
@@ -485,10 +508,10 @@ environment ──arc──► convection transport ──arc──► lumped ca
 Two observations the example demonstrates, both worth stating explicitly:
 
 - **A stateless entity declares no base equation.** The transport has no
-  balance of its own; giving it one would stamp its LHS as a state
-  variable and the scheduler would wrongly treat it as integrator
-  output. The balance lives on the capacities; transport contributes
-  flows.
+  inventory slot of its own; giving it one would nominate its LHS as a
+  state variable and the scheduler would wrongly treat it as integrator
+  output. The accumulation balances live on the capacities; transport
+  contributes flows.
 - **"Environment" is a role, not a special type.** Nothing in the engine
   knows about environments. An entity that defines bound, comparable
   values is a boundary; the same `lumped_capacity` type would work if it

@@ -1,7 +1,8 @@
 # Equation Editor — Implementation Status
 
-**Last updated:** 2026-11-30 — **realigned to rulings through
-2026-11-30** (edit rules: `docs/README.md` tier map).
+**Last updated:** 2026-12-15 — **realigned to rulings through
+2026-11-30, with selective amendments through 2026-12-15** (edit
+rules: `docs/README.md` tier map).
 
 ## Current state
 
@@ -239,13 +240,18 @@ Implemented as a React + TypeScript + Vite app in
   state, requested by the instantiator; (2) *computed IC* → an
   `eqclass_initialise` equation (holds only at t=0; may pin a state
   directly or secondary vars); (3) *implicit IC* (specifying secondaries
-  that must be back-solved for the fundamental state) → the instantiator
+  that must be back-solved for the primary state) → the instantiator
   assembles the t=0 system — model equations at t0 + bound cells +
   initialise equations — and solves it numerically as a root problem;
   guesses are auto-requested (seeds derived, not declared). Steady-state
   start = zero all `TotalDiff` terms, no equations needed. IC *need* is
-  derivable from canonical ops (`TotalDerivative`/`DefiniteIntegral`
-  states, `SolveRoot` LHS vars); coverage = need vs supplied
+  derivable structurally from canonical ops — `TotalDerivative` and
+  the bare running `DefiniteIntegral` `Integral(dx :: t in [to, t])`
+  induce state needs; horizon forms are quadrature, and integrals over
+  any other coordinate are direction-neutral content.
+  `SolveRoot` is retired authored-direction content (R-EQ-20), so its
+  residual guess hooks are vestigial machinery rather than a content
+  contract (amended 2026-12-15, R-EQ-21).  Coverage = need vs supplied
   (cells + initialise equations). **Landed 2026-09-28:**
   `canonical.ic_targets` walks each bound equation's canonical RHS and
   `/api/instantiate/model` emits `ic_needs` — per `(var, kind,
@@ -254,7 +260,8 @@ Implemented as a React + TypeScript + Vite app in
   bound value `cells`). An `initialise` equation may share a variable's
   LHS with `generic` ones — `hasEquation` is plural, the assignment
   sequence picks which run (`test_initialise_equation_may_share_lhs`).
-  Same story for root-solver initial guesses. A *computed* IC is an
+  Runtime initial guesses likewise remain derived solver data, never
+  authored content. A *computed* IC is an
   `initialise` equation (value cells carry values only) —
   expression-valued cells were **rejected 2026-10-28**
   (`docs/value-expression.md`: equations carry all relations,

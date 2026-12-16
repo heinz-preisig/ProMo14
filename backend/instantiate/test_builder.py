@@ -2494,7 +2494,7 @@ def client(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(graph_store, "_STORE", None)
 
 
-def _seed_endpoint_model(store):
+def _seed_endpoint_model(store, canonical_slot=True):
     """Seed nodes/arcs, variables, equations into the ontology graph."""
     g = store.ontology_graph
     base = str(store.ONTOLOGY_GRAPH_IRI)
@@ -2575,6 +2575,24 @@ def _seed_endpoint_model(store):
     e_bal = eq("bal", m, [f, j], "E_1", rhs="reduceSum(V_4 * V_3, A_diff)")
     e_prop = eq("prop", p, [m], "E_2", rhs="V_1")
     e_flow = eq("flow", j, [k, pin], "E_3", rhs="V_5 * V_6")
+
+    # Corrected state semantics: the state m is the time-integral
+    # result, so the base equation is the integrator slot — a definite
+    # integral over the floor time coordinate.  (Fixture scaffolding:
+    # the plumbing under test keys off the structure, not the model
+    # physics.  ``canonical_slot`` is off only where a test's premise
+    # is literal-only legacy equations.)
+    if canonical_slot:
+        time_t = f"{BASE}#V_11"
+        time_to = f"{BASE}#V_21"
+        attach_rhs_expression(
+            g, URIRef(e_bal),
+            Expression(DEFINITE_INTEGRAL, (
+                VariableReference(j),
+                VariableReference(time_t),
+                VariableReference(time_to),
+                VariableReference(time_t),
+            )))
     return {
         "nodes": (n1, n2, n3), "m": m, "p": p, "j": j, "f": f,
         "k": k, "pin": pin,
@@ -3642,9 +3660,33 @@ def test_ic_targets_totaldiff_expression_falls_back_to_lhs():
 
 def test_ic_targets_integral_binds_lhs():
     rhs = Expression(DEFINITE_INTEGRAL, (
-        VariableReference(_var("j")), VariableReference(_var("t")),
-        VariableReference(_var("t0")), VariableReference(_var("tf"))))
+        VariableReference(_var("j")), VariableReference(f"{BASE}#V_11"),
+        VariableReference(f"{BASE}#V_21"), VariableReference(f"{BASE}#V_11")))
     assert ic_targets(rhs, _var("m")) == [(_var("m"), "ic")]
+
+
+def test_ic_targets_caloric_integral_binds_nothing():
+    """A definite integral over a thermodynamic coordinate — the
+    caloric ``∫Cp dT`` — is direction-neutral content, not the
+    integrator slot: it accumulates over T, not time, so it induces
+    no initial condition.  Regression for the noted defect: any
+    definite integral used to bind an IC regardless of coordinate."""
+    temp = f"{BASE}#V_9"
+    rhs = Expression(DEFINITE_INTEGRAL, (
+        VariableReference(_var("cp")), VariableReference(temp),
+        VariableReference(_var("tref")), VariableReference(temp)))
+    assert ic_targets(rhs, _var("h")) == []
+
+
+def test_ic_targets_horizon_integral_binds_nothing():
+    """A horizon-form time integral (``[to, te]``, the archival
+    quadrature shape) is not the running integrator slot either — only
+    the bare running form ``[to, t]`` accumulates on an integrator
+    state and binds an IC."""
+    rhs = Expression(DEFINITE_INTEGRAL, (
+        VariableReference(_var("j")), VariableReference(f"{BASE}#V_11"),
+        VariableReference(f"{BASE}#V_21"), VariableReference(f"{BASE}#V_22")))
+    assert ic_targets(rhs, _var("m")) == []
 
 
 def test_ic_targets_root_is_a_guess():
@@ -3700,21 +3742,17 @@ def test_ic_needs_unbound_state_still_listed():
 
 
 def test_model_endpoint_ic_needs(client):
-    """A canonical TotalDiff RHS surfaces as an ic need in /model."""
+    """The integrator slot's DefiniteIntegral surfaces the state's ic
+    need in /model (corrected state semantics: the slot accumulates on
+    the lhs state, so the IC binds there).  The literal-only-no-needs
+    premise is unit-covered in the ``_ic_needs`` tests above."""
     store = graph_store.get_store()
     ids = _seed_endpoint_model(store)
     graph = str(store.ONTOLOGY_GRAPH_IRI)
     _seed_assignments(client, ids)
-
-    # Legacy literal-only equations induce no needs.
-    r = client.get("/api/instantiate/model",
-                   params={"graph": graph, "vars": graph})
-    assert r.status_code == 200, r.text
-    assert r.json()["ic_needs"] == []
-
-    # Attach a canonical RHS differentiating m; the IC need appears.
     g = store.ontology_graph
-    attach_rhs_expression(g, URIRef(ids["e_bal"]), _tdiff(ids["m"]))
+
+    # The slot in the seed induces the state's ic need immediately.
     r = client.get("/api/instantiate/model",
                    params={"graph": graph, "vars": graph})
     assert r.status_code == 200, r.text

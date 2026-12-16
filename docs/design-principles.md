@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-12-10.
+Living — realigned to rulings through 2026-12-15.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -1628,12 +1628,70 @@ enthalpy.
   tolerated until the value-cell pin channel covers secondary
   variables.
 
-Machinery consequences, all pending implementation: the time-zero
-pin channel extended to secondary-state variables; runtime hosting
-of non-causal residual carriers in the scheduler/matching layer
-(the degenerate-loop case — one residual resolving its one open
-incidence variable); the structural sufficiency analysis at plan
-time; editor support for the two specification modes per variable.
+- **State, accumulation term, and the balance structure** (refined
+  in dialogue 2026-12-15, BL §63, closing the rate-as-state inversion
+  the early wiring carried).  The **state is the result of the time
+  integral** — never the differentiated quantity.  The time
+  derivative itself is the **accumulation term** (`dmdt`, `dHdt`,
+  `dPdt`), distinct from flow and conversion.  Per token and
+  mechanism, `accumulation(token, mechanism)` *is* the sum of the
+  flows across the system boundary for that mechanism — the
+  reduceSum structure over the mechanism's surface family.  The
+  differential balance for a given token reads: total accumulation
+  in differential time equals the sum of the mechanism-resolved
+  accumulations plus conversion — and the mechanism decomposition
+  is authored content, never flattened into a direct sum of
+  boundary flows.  The accumulation term is the hinge of the whole
+  architecture: it occurs both as the balance's lhs and as the
+  integrand of the state's time integral, which is why the slot
+  relation (`x := Integral(dx :: t in [to, t])`, R-EQ-3) and the
+  balance are separate equations on separate variables.  Declaring
+  the *rate* as the state — the old `etype_lumped` wiring — inverts
+  the physics and is forbidden content.
+
+- **The closure-level inverse box is degenerate resolution in a
+  flat sequence** (ruled in dialogue 2026-12-15, BL §63; the
+  representation question this section left open).  There is no box node, no
+  nested structure in the assignment: the sequence stays flat and
+  authored-order-free, and resolution is a structural analysis over
+  it.  Slot relations are recognised structurally — the bare
+  running time integral `Integral(dx :: t in [to, t])` — and are
+  forward-only: the integrator owns the state, so the slot claims
+  its lhs unconditionally and can never inversion-resolve anything.
+  Horizon forms (`[to, te]`) are quadrature, and an integral over
+  any other coordinate (the caloric T-integral) is ordinary
+  direction-neutral content.  States are strictly
+  integrator-owned: no algebraic equation ever claims a state lhs
+  causally, whatever the authoring order.  Every other equation is
+  direction-neutral at closure (R-EQ-20): when its lhs is already
+  determined — by the slot, by another claim, or by integrator
+  ownership — and exactly one incidence remains open after states,
+  endpoints and definitions all pin, the equation inversion-
+  resolves that variable; the resolution is a fixpoint because each
+  inversion pins one more variable.  What can neither claim nor
+  invert is reported with the distinction that matters: every
+  incidence pinned is an overconstraint; two or more open is an
+  implicit block beyond the degenerate machinery.  Two propagation
+  consequences: the inversion *reads* its pinned lhs, so
+  reachability traverses that edge (else the chain producing the
+  state prunes as unreachable); and a declared state roots its
+  slot's chain even when no algebra reads the state back — the
+  declaration is itself the demand, since the integrator can carry
+  the state only when the slot executes.  Implementation and probe
+  validation land in `closure.py` (the `Resolution` analysis shared
+  by re-close, ordering and evaluation) with regression coverage in
+  `test_closure.py`; the degenerate case is exactly the caloric
+  constraint resolving `T` off the integrator-pinned `H` in the
+  corrected `etype_lumped` wiring.
+
+Machinery consequences, still pending implementation: the time-zero
+pin channel extended to secondary-state variables; the runtime
+emission side of non-causal residual carriers in the
+scheduler/codegen layer (the closure analysis now *represents* the
+degenerate box and reports it in `ClosureReport.inverted`; emission
+must consume the same analysis); the structural sufficiency
+analysis at plan time; editor support for the two specification
+modes per variable.
 The runtime architecture hosting these boxes is ruled in §28.
 
 ## 28. The solver architecture is nested — inversion in the integration loop
@@ -1827,18 +1885,27 @@ orientation, not action.*
 
 ### Implementation gaps
 
-- **IC/constraint machinery (§27)** — ruled 2026-12-13,
-  implementation pending: the time-zero pin channel extended to
+- **IC/constraint machinery (§27)** — ruled 2026-12-13, partially
+  landed 2026-12-15: the **closure-level representation is
+  implemented** — degenerate inversion resolution in the flat
+  sequence, slots structurally forward-only, states strictly
+  integrator-owned (R-INS-12/13, R-EQ-21) — and probe-validated
+  against the real `etype_lumped` content (the caloric constraint
+  inversion-resolves `T` off the integrator-pinned `H` with a
+  fully closed report).  The `ic_targets` defect is fixed: only
+  the bare running time integral binds an IC; horizon forms and
+  thermodynamic-coordinate integrals do not.  Still pending: the
+  time-zero pin channel extended to
   secondary-state variables (value-cell fed, replacing the
-  wrong-home `par["ic0_*"]` legacy), runtime hosting of non-causal
-  residual carriers in the scheduler/matching layer (the
-  degenerate-loop case — one residual resolving its one open
-  incidence variable, distinct from the prescribed-state embryo),
-  the structural time-zero sufficiency analysis (bipartite
-  matching + DM decomposition over the t=0 incidence), editor
-  support for the two per-variable IC specification modes, and
-  retirement of the vestigial `SolveRoot`/`Root(...)` construct
-  (never exercised by content; runtime emission path incomplete).
+  wrong-home `par["ic0_*"]` legacy), the **emission** side of
+  non-causal residual carriers — codegen/scheduling must consume
+  the same resolution analysis the closure now reports in
+  `ClosureReport.inverted` — the structural time-zero sufficiency
+  analysis (bipartite matching + DM decomposition over the t=0
+  incidence), editor support for the two per-variable IC
+  specification modes, and retirement of the vestigial
+  `SolveRoot`/`Root(...)` construct (never exercised by content;
+  runtime emission path incomplete).
   Plus
   the §28 solver side (ruled 2026-12-14): emission of the nested
   inverse-box solves — warm-started Newton for cell-local boxes,
@@ -1847,20 +1914,13 @@ orientation, not action.*
   thermodynamic-space integral machinery (`H = ∫cp dT`, dummy a
   thermodynamic coordinate rather than time), whose first consumer
   is the canonical caloric constraint.  Consumer status
-  2026-12-14 (evening test-drive): the constraint is authored in
-  the library (`E_86` on `H`, plus the `E_107` accumulator form
-  and the reference pair `H_ref`/`T_ref` as instantiate records),
-  quadrature codegen exists for all three targets — but nothing
-  is exercised: no behaviour assignment wires enthalpy content
-  yet (the lumped assignment is purely mechanical), so the
-  constraint never enters a plan.  Known defect candidate,
-  unexercised: `ic_targets` binds an IC target for *any*
-  definite integral without checking the integration variable
-  is time.  Open design question: whether the caloric constraint
-  wires manually into the assignment's equation sequence or is
-  pulled automatically by the state-box machinery — the
-  determination chain is supplied by the var/expr graph, which
-  reads as auto-inclusion once `H` is a declared state.
+  2026-12-15: the corrected `etype_lumped` wiring is probe-verified
+  and presented; persistence awaits the user's review.  Open
+  design question: whether the caloric constraint wires manually
+  into the assignment's equation sequence or is pulled
+  automatically by the state-box machinery — the determination
+  chain is supplied by the var/expr graph, which reads as
+  auto-inclusion once `H` is a declared state.
 
 - Transport **interface arity** — opened 2026-11-10; ruled: derive,
   don't declare.  Topology is per-instance by construction: *N*

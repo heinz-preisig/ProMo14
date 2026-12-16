@@ -1,13 +1,15 @@
 # Behaviour Linker — Implementation Status
 
-**Last updated:** 2026-10-28 — **realigned to rulings through
-2026-11-15** (edit rules: `docs/README.md` tier map).
+**Last updated:** 2026-12-15 — **realigned to rulings through
+2026-12-15** (edit rules: `docs/README.md` tier map).
 
 ## Current state
 
-§21 move-based engine implemented end to end (backend + SPA, 40
-closure tests, full suite 524 green — amended 2026-11-10, was 421).  Design is resolved — see
-`behaviour-linker-design-discussion.md` §1–21.
+§21 move-based engine implemented end to end (backend + SPA, 55
+closure tests, full suite 809 green — amended 2026-12-15).  Design is
+resolved — see `behaviour-linker-design-discussion.md` §1–21; the
+closure-level inverse-box representation is ruled and implemented in
+§63.
 
 ## Backend
 
@@ -17,8 +19,11 @@ closure tests, full suite 524 green — amended 2026-11-10, was 421).  Design is
   Implements §8/§12/§13 plus the **§21 move semantics**
   (2026-10-28):
   - selection state = ordered equation `sequence` + `base_equation`
-    (state-defining, pinned last; `None` for stateless entities like
-    transport systems) + `instantiated` + `ports` + `outputs`;
+    (primary-state designator, pinned last; `None` for stateless
+    entities like transport systems) + `state_variables` +
+    `instantiated` + `ports` + `outputs`.  The state itself is
+    integrator-owned; its forward causal relation is the time-integral
+    slot, not the accumulation balance (BL §63);
   - **`apply_move(equations, selection, kind, …)`** — the only
     mutation channel.  Kinds: `pick_base` (select/unselect; unpick
     keeps the equation so the integrator loop surfaces as a reported
@@ -29,15 +34,24 @@ closure tests, full suite 524 green — amended 2026-11-10, was 421).  Design is
     instantiated/port drops the variable's definer), `reorder`
     (desired sequence as position hints only);
   - `_reclose` restores the closed-subgraph invariant after every
-    move: drop unknown/dangling equations, prune everything outside
-    the **root cone** — the base equation plus definers of declared
-    outputs (stateless selections add their tips), pull in
+    move: drop unknown/dangling equations, resolve definitions,
+    prune inversion losers and everything outside the **root cone** —
+    the base equation, definers of declared outputs, and declared
+    states' slot chains (stateless selections add their tips), pull in
     uniquely-definable definers (`pick`/`mark` only), then emit the
-    stable topological order (base last, state edges exempt);
+    stable topological order (base last, state edges exempt, inversion
+    lhs reads ordered);
   - four endpoint kinds (§21): **state**, **instantiated**,
     **port**, **output** — an output is an external sink: its
     variable must be *defined*, its definer is a reachability root,
     and an unmatched output joins `unresolved` with `as_output`;
+  - degenerate inversion resolution (BL §63, 2026-12-15): running
+    time-slot integrals claim their states first and are forward-only;
+    other equations claim positionally but never claim an integrator-owned
+    state; remaining direction-neutral equations inversion-resolve
+    exactly one open incidence at a fixpoint.  Losers are reported as
+    overconstraints (no open incidence) or implicit blocks (two or
+    more), and the report carries `inverted: variable -> equation`;
   - per-variable resolution, frontier suggestions, cycle check
     (integrator loop only), conflicts (incl. output+instantiated /
     output+port), order check — unchanged in kind, all recomputed on
@@ -72,11 +86,15 @@ closure tests, full suite 524 green — amended 2026-11-10, was 421).  Design is
   `usesOntology` pins plus `usesLibrary` back to the source graph,
   2026-09-29); unscoped mode uses
   `https://w3id.org/promo/assignments`.  Created lazily on first PUT.
-- `test_closure.py` — 40 tests: engine semantics + §21 moves
+- `test_closure.py` — 55 tests: engine semantics + §21 moves
   (pick/exchange/delete cascade/mark-drop-definer/unpick-cycle/
-  reorder/output demand/rooting/unmark prune/exclusivity) + endpoint
-  roundtrips incl. `/move` reclosure and `hasOutputVariable`
-  persistence.
+  reorder/output demand/rooting/unmark prune/exclusivity) + §63
+  inversion resolution (single-open inversion, order independence,
+  strict state ownership, forward-only duplicate slots,
+  overconstraint/implicit-block reporting,
+  re-close survival/pruning, inversion-lhs reachability, declared-state
+  rooting) + endpoint roundtrips incl. `/move` reclosure and
+  `hasOutputVariable` persistence.
 
 `backend/instantiate/` (new, 2026-09-22) — §16 membership resolution:
 
@@ -133,18 +151,22 @@ closure tests, full suite 524 green — amended 2026-11-10, was 421).  Design is
   edge — one port's contacts may bind different peers, and
   collapsing to a single entry drops the edge to the real producer
   whenever the survivor is a data pin);
-  state vars are sources (integrator output, not the balance's
-  product).  Output: `levels` (condensation-DAG depth — same level =
-  parallelisable) + `loops` (SCCs = algebraic loops, reported as
-  `algebraic-loop` problems).  Served on `/model` as `schedule`.
-  Corollary: `base_equation` is the balance — stateless types
-  declare none.
-- `test_builder.py` — 23 tests: element sets, all five binding kinds,
-  per-contact/scalar port resolution, R3 flag semantics (unflagged
-  secondary state binds, flagged state exports, flag disambiguates),
-  signal-token comparability, scheduling (linear chain, algebraic
-  loop, unbound-port edge-freedom), problem kinds, endpoint
-  roundtrip.
+  state vars are sources (integrator output, not products of their
+  slot relations).  Output: `levels` (condensation-DAG depth — same
+  level = parallelisable) + `loops` (SCCs = algebraic loops, reported
+  as `algebraic-loop` problems).  Served on `/model` as `schedule`.
+  Corollary: `base_equation` nominates the primary state — in
+  corrected wiring its time-integral slot — while the accumulation
+  balance is ordinary content feeding that slot; stateless types
+  declare none.  **Pending seam (2026-12-15):** closure now represents
+  degenerate inverse boxes in `ClosureReport.inverted`, but scheduler
+  and codegen do not yet consume that analysis.
+- `test_builder.py` — 121 tests covering, among other seams, element
+  sets, all five binding kinds, per-contact/scalar port resolution,
+  R3 flag semantics (unflagged secondary state binds, flagged state
+  exports, flag disambiguates), signal-token comparability, scheduling
+  (linear chain, algebraic loop, unbound-port edge-freedom), problem
+  kinds, IC-target derivation, and endpoint roundtrips.
 - **Index discipline (2026-09-22):** a variable's index structure is
   a fixed sequence of *unique* indices — the checker now rejects
   duplicates and preserves declaration order through the checked
@@ -239,6 +261,16 @@ deleted equation's exclusive provider cone prunes.  Migration note:
 pre-§21 artefacts may hold dead-code equations or lack output marks —
 the first `reorder` (load or PUT) re-closes them; a stateless
 assignment without output marks no longer reports `closed`.
+
+**§63 state and inversion semantics — ruled and implemented
+2026-12-15:** the state is the time-integral result; the rate is the
+accumulation term computed by the balance.  Slot relations are
+definite integrals over time, forward-only and integrator-owned;
+algebraic equations never claim a state causally.  Direction-neutral
+equations inversion-resolve exactly one otherwise-open incidence in
+the flat sequence — the closure-level inverse box — with resolution
+reported in `ClosureReport.inverted`.  Runtime scheduler/codegen
+consumption of that map remains pending.
 
 ## Pending items
 

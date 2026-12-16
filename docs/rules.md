@@ -200,6 +200,23 @@ numberings collide.
   over the one authored form.  `SolveRoot`/`Root(...)` is retired:
   implicitness is a matching outcome, never an authored directive.
   (§27)
+- **R-EQ-21** The state is the result of the time integral — never
+  the differentiated quantity.  The time derivative is the
+  accumulation term, distinct from flow and conversion; per token
+  and mechanism, `accumulation(token, mechanism)` is the sum of
+  the flows across the system boundary for that mechanism, and the
+  per-token differential balance reads total accumulation equals
+  the sum of the mechanism-resolved accumulations plus conversion —
+  the mechanism decomposition is authored content, never flattened.
+  Declaring a rate as the state inverts the physics and is
+  forbidden content.  Only the bare running time integral
+  `Integral(dx :: t in [to, t])` binds an initial condition —
+  horizon forms (`[to, te]`) are quadrature and integrals over any
+  other coordinate, including the caloric T-integral, are
+  direction-neutral content.  (§27 — `test_closure` inversion
+  fixtures; `test_builder`: `test_ic_targets_integral_binds_lhs`,
+  `test_ic_targets_caloric_integral_binds_nothing`,
+  `test_ic_targets_horizon_integral_binds_nothing`)
 
 ## TOK — token model
 
@@ -399,6 +416,37 @@ independently citable.)*
   matching/SCC fallout over the var/expr incidence, never authored
   content.  Monolithic DAE integration is a permanent backend
   option, invisible to content.  (§28 — machinery pending)
+- **R-INS-12** The closure-level inverse box is degenerate
+  resolution in the flat assignment sequence — no box nodes, no
+  authored direction.  Slot relations are bare running time
+  integrals, `Integral(dx :: t in [to, t])` — recognised
+  structurally, forward-only, claiming the state unconditionally;
+  horizon forms and integrals over any other coordinate are
+  direction-neutral or quadrature content.  States are strictly
+  integrator-owned: no algebraic equation ever claims a state lhs
+  causally.  A direction-neutral equation whose lhs is otherwise
+  determined inversion-resolves exactly one open incidence — the
+  fixpoint resolution is shared by re-close, ordering and
+  evaluation.  Equations that can neither claim nor invert are
+  reported as overconstraints (every incidence pinned) or implicit
+  blocks (two or more open).  (§27 — `test_closure`:
+  `test_inversion_resolves_single_open_incidence`,
+  `test_inversion_resolution_is_order_independent`,
+  `test_overconstraint_zero_open_incidence_is_a_conflict`,
+  `test_implicit_block_two_open_incidences_is_beyond_degenerate`,
+  `test_algebraic_equation_cannot_claim_a_state`,
+  `test_output_demand_does_not_auto_pin_inversion`,
+  `test_duplicate_slot_never_inversion_resolves`,
+  `test_reclose_keeps_inversion_resolving_duplicate`,
+  `test_reclose_prunes_true_duplicate_loser`)
+- **R-INS-13** A declared state roots its slot's chain even when no
+  algebra reads the state back — the declaration is itself the
+  demand, since the integrator carries the state only when the slot
+  executes.  The inversion reads its pinned lhs, so reachability
+  traverses that edge into the chain producing the state.
+  (§27 — `test_closure`:
+  `test_declared_state_roots_its_slot_without_consumers`,
+  `test_inversion_lhs_read_roots_state_chain_in_cone`)
 
 ## DATA — external data import
 

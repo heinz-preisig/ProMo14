@@ -19,7 +19,7 @@ from rdflib import Graph, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from backend.core.graph_store import PROMO, RdfStore
-from backend.equation.canonical import to_source
+from backend.equation.canonical import is_time_integral, to_source
 from backend.equation.canonical_rdf import read_rhs_expression
 from backend.equation.compile_space import (
     CompileSpace, Index, Variable, kind_tag,
@@ -361,6 +361,13 @@ class RdfContext(EquationContext):
                 "iri": eq_iri,
                 "internal_id": eq_internal_id or None,
                 "lhs": var_iri,
+                # Slot relations are running time integrals —
+                # forward-only at closure (the integrator owns the
+                # state); every other relation is direction-neutral
+                # or quadrature content.
+                "time_integral": bool(
+                    canonical_rhs is not None
+                    and is_time_integral(canonical_rhs)),
                 "rhs": _one_literal(graph, eq_s, PROMO["rhs"]),
                 "_canonical_rhs": canonical_rhs,
                 "rhs_latex": _one_literal(graph, eq_s, PROMO["rhsLatex"])

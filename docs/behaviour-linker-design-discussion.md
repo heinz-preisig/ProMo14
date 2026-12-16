@@ -6035,3 +6035,88 @@ checker branch-conformance, one differentiation case, one emission
 case per dialect, the editor surface.  Regression tests per R-PROC-1
 land with it.  First consumers: the Podlaha Table IV electrolyte
 correlations.
+
+## 63. States are time-integral results; closure inverse boxes are degenerate resolution — RULED & implemented (2026-12-15)
+
+Opened by the heated-lump wiring probes of the same day.  The probes
+completed the mechanism-decomposed enthalpy wiring far enough to hit
+exactly one structural wall: the caloric constraint `H = H_ref +
+Integral(Cp :: T in [T_ref, T])` determines `T` by inversion while its
+lhs `H` is already the integrator-carried state.  The old causal
+closure could only read that as a duplicate definition of `H`.  The
+design discussion closed both that representation question and the
+deeper state-semantics inversion the early wiring had carried.
+
+**The state is the result of the time integral — never the
+differentiated quantity (user-ruled).**  `m`, `P`, `H` are states;
+`dmdt`, `dPdt`, `dHdt` are **accumulation terms**, distinct from flow
+and conversion.  Per token and mechanism, the accumulation is the sum
+of the flows across the system boundary for that mechanism — the
+reduceSum over the mechanism's surface family.  The per-token
+differential balance reads total accumulation equals the sum of the
+mechanism-resolved accumulations plus conversion.  The mechanism
+decomposition is authored content, never flattened into one direct sum
+of boundary flows.  Declaring the rate itself as the state — the old
+`etype_lumped` wiring — inverts the physics and is forbidden content
+(R-EQ-21).
+
+The accumulation term is the architectural hinge: it occurs both as
+the balance's lhs and as the integrand of the state's time integral.
+Hence the balance and the slot relation are separate equations on
+separate variables: the balance computes `dx`, while the slot has the
+shape `x := Integral(dx :: t in [to, t])`.  Only that bare running
+time integral is a slot.  Horizon forms (`[to, te]`) are quadrature,
+and an integral over a thermodynamic coordinate — the caloric
+`T`-integral — is ordinary direction-neutral content; neither induces
+an initial condition.
+
+**The closure-level inverse box is degenerate resolution in the flat
+sequence (user-ruled).**  There is no box node and no nested assignment
+structure.  The sequence stays flat and authored-order-free; resolution
+is structural analysis over it.  Slot relations are forward-only: the
+integrator owns the state, so a slot claims its lhs unconditionally and
+never inversion-resolves anything.  States are strictly
+integrator-owned — no algebraic equation may claim a state lhs
+causally, whatever the authoring order.  Every other equation remains
+direction-neutral under R-EQ-20: when its lhs is already determined
+and exactly one incidence variable remains open after states,
+endpoints and definitions have all pinned, the equation
+inversion-resolves that variable.  Resolution is a fixpoint because
+each inversion pins one more variable.  Zero open incidences is an
+overconstraint; two or more open incidences is an implicit block
+beyond the degenerate machinery.
+
+Two propagation consequences are part of the semantics, not optional
+repair heuristics:
+
+- an inversion-resolving equation **reads its pinned lhs** as well as
+  its incidence variables, so closure reachability traverses that edge;
+  otherwise the chain producing the state prunes as unreachable;
+- a declared state **roots its slot's chain** even when no algebra
+  reads the state back.  The declaration itself is the demand — the
+  integrator can carry the state only when the slot executes.  This is
+  the momentum-state case: the exported quantity can be `dPdt` while
+  `P` still must integrate.
+
+**Implementation landed the same day.**  `closure.py` now performs the
+three-pass resolution (slots first, positional forward claims skipping
+integrator-owned states, then the inversion fixpoint), shares the
+result across re-close, ordering and evaluation, reports the resolution
+as `ClosureReport.inverted`, and distinguishes overconstraints from
+implicit blocks in loser conflicts.  `canonical.py` recognises the
+slot structurally by the running `[to, t]` time-integral shape, and
+`ic_targets` binds an initial condition only for those slots — neither
+the caloric `T`-integral nor horizon quadrature induces one.  Output
+demands do not auto-pin inversion incidences.  Regressions cover order
+independence, strict state ownership, forward-only duplicate slots,
+re-close survival/pruning, the inversion-lhs reachability edge,
+declared-state rooting, output-demand resolution, and both IC
+exclusions (`test_closure.py`,
+`test_builder.py`).
+
+The non-destructive corrected `etype_lumped` probe closes cleanly with
+states `m`/`P`/`H`, the caloric constraint inversion-resolving `T`, and
+no conflicts, unresolved variables, order violations or warnings.  Both
+base choices (`E_m_def` and `E_H`) close.  Runtime emission is the
+deliberately remaining half: scheduler/codegen must consume the same
+resolution analysis before the first end-to-end inverse-box run.

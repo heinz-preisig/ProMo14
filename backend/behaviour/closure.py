@@ -47,6 +47,10 @@ class EquationInfo:
     lhs: str                              # variable IRI it defines
     lhs_class: str = ""                   # derived kind tag of LHS (§24)
     incidence: List[str] = field(default_factory=list)  # RHS var IRIs
+    #: rhs is the bare running time integral ``[to, t]`` — the
+    #: integrator-slot relation.  Slots are forward-only: they
+    #: accumulate the state and can never inversion-resolve anything.
+    time_integral: bool = False
 
 
 @dataclass
@@ -119,11 +123,130 @@ class ClosureReport:
     # Defined, non-state variables nothing consumes and no output
     # claims — candidate dead code / pending output marks (§21).
     unconsumed: List[str] = field(default_factory=list)
+    # Inversion resolutions: variable -> the direction-neutral equation
+    # that determines it non-causally (degenerate inverse box — all
+    # other variables of the relation pinned, exactly one open).
+    inverted: Dict[str, str] = field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------
 # Shared mechanics
 # ---------------------------------------------------------------------------
+
+@dataclass
+class Resolution:
+    """How the sequence's equations divide into definition roles."""
+
+    causal: Dict[str, str] = field(default_factory=dict)    # var -> eq
+    inverted: Dict[str, str] = field(default_factory=dict)  # resolved var -> eq
+    inv_target: Dict[str, str] = field(default_factory=dict)  # eq -> resolved var
+    losers: List[str] = field(default_factory=list)         # define nothing
+
+    @property
+    def defined_by(self) -> Dict[str, str]:
+        out = dict(self.causal)
+        out.update(self.inverted)
+        return out
+
+
+def _state_vars(equations: Dict[str, EquationInfo],
+                selection: Selection) -> Set[str]:
+    """Integrator-owned variables: the base lhs plus declared extras.
+
+    The state is the result of the time integral — integrator-carried,
+    so reads of it create no dependencies and no algebraic equation
+    can define it causally.
+    """
+    state_var = (equations[selection.base_equation].lhs
+                 if selection.base_equation in equations
+                 and not _prescribed_base(equations, selection) else None)
+    return ({state_var} | selection.state_variables) - {None}
+
+
+def _resolution_endpoints(selection: Selection,
+                          auto_instantiated: Optional[Set[str]] = None
+                          ) -> Set[str]:
+    """Value endpoints available to resolution.
+
+    A declared output is a demand, not a bound value: it overrides a
+    class-based auto-instantiation hint just as it does in reporting
+    (``_effective_auto``), so it must not pin an inversion incidence.
+    """
+    return (selection.instantiated | selection.ports
+            | (set(auto_instantiated or ()) - selection.outputs))
+
+
+def _resolve_definitions(equations: Dict[str, EquationInfo],
+                         selection: Selection,
+                         auto_instantiated: Optional[Set[str]] = None
+                         ) -> Resolution:
+    """Partition the sequence into forward claims, inversions, losers.
+
+    Degenerate inversion resolution (the closure-level inverse box):
+
+    - pass 1 — slot relations (running time integrals) claim their
+      lhs unconditionally: the slot is forward-only.
+    - pass 2 — remaining equations claim their lhs in sequence order
+      unless it is already claimed or integrator-owned.  A declared
+      state is owned by the integrator: no algebraic equation defines
+      it causally, whatever the authoring order.
+    - pass 3 — fixpoint: an equation that cannot claim its lhs
+      inversion-resolves when exactly one incidence variable is
+      otherwise undetermined (states, endpoints and definitions all
+      pin) — it becomes the definer of *that* variable.  Equations
+      that can neither claim nor invert are the losers: genuine
+      duplicates, overconstraints, or implicit blocks beyond the
+      degenerate machinery.
+    """
+    endpoints = _resolution_endpoints(selection, auto_instantiated)
+    state_vars = _state_vars(equations, selection)
+    res = Resolution()
+    dispositioned: Set[str] = set()
+
+    for eq_iri in selection.sequence:
+        eq = equations.get(eq_iri)
+        if eq is not None and eq.time_integral and eq.lhs not in res.causal:
+            res.causal[eq.lhs] = eq_iri
+            dispositioned.add(eq_iri)
+
+    for eq_iri in selection.sequence:
+        if eq_iri in dispositioned:
+            continue
+        eq = equations.get(eq_iri)
+        if eq is None:
+            continue
+        if eq.lhs in res.causal or eq.lhs in state_vars:
+            continue                                   # inversion candidate
+        res.causal[eq.lhs] = eq_iri
+        dispositioned.add(eq_iri)
+
+    candidates = [e for e in selection.sequence
+                  if e in equations and e not in dispositioned]
+    for _ in range(len(candidates) + 1):
+        determined = (set(res.causal) | set(res.inverted)
+                      | state_vars | endpoints)
+        progress = False
+        for eq_iri in list(candidates):
+            eq = equations[eq_iri]
+            if eq.time_integral:
+                # Slots are forward-only.  A slot left among the
+                # candidates lost its lhs to another slot and must stay
+                # a loser even when exactly one incidence is open.
+                continue
+            open_inc = sorted({v for v in eq.incidence
+                               if v not in determined and v != eq.lhs})
+            if len(open_inc) == 1:
+                target = open_inc[0]
+                res.inverted[target] = eq_iri
+                res.inv_target[eq_iri] = target
+                dispositioned.add(eq_iri)
+                candidates.remove(eq_iri)
+                progress = True
+        if not progress:
+            break
+    res.losers = list(candidates)
+    return res
+
 
 def _effective_auto(auto_instantiated: Optional[Set[str]],
                     selection: Selection,
@@ -136,20 +259,38 @@ def _effective_auto(auto_instantiated: Optional[Set[str]],
             - selection.ports - selection.outputs)
 
 
+def _reads(equations: Dict[str, EquationInfo],
+           eq_iri: str,
+           resolution: Optional[Resolution] = None) -> List[str]:
+    """Variables an equation causally reads under ``resolution``.
+
+    A forward equation reads its incidences.  An inversion-resolving
+    equation reads its pinned lhs and every incidence *except* the
+    variable it resolves — the target is produced, not consumed.
+    """
+    eq = equations[eq_iri]
+    target = (resolution.inv_target.get(eq_iri)
+              if resolution is not None else None)
+    if target is None:
+        return list(eq.incidence)
+    return [eq.lhs] + [v for v in eq.incidence if v != target]
+
+
 def _consumed(equations: Dict[str, EquationInfo],
-              sequence: List[str]) -> Set[str]:
-    """Variables referenced by any selected equation's incidence."""
+              sequence: List[str],
+              resolution: Optional[Resolution] = None) -> Set[str]:
+    """Variables causally consumed by any selected equation."""
     out: Set[str] = set()
     for eq_iri in sequence:
-        eq = equations.get(eq_iri)
-        if eq is not None:
-            out.update(eq.incidence)
+        if eq_iri in equations:
+            out.update(_reads(equations, eq_iri, resolution))
     return out
 
 
 def _reachability_roots(equations: Dict[str, EquationInfo],
                         selection: Selection,
-                        defined_by: Dict[str, str]) -> Set[str]:
+                        defined_by: Dict[str, str],
+                        resolution: Optional[Resolution] = None) -> Set[str]:
     """Equations whose cone is legitimately in the subgraph (§21):
     the base equation, definers of declared outputs, and — for
     stateless selections — the tips (equations whose LHS nothing
@@ -162,19 +303,36 @@ def _reachability_roots(equations: Dict[str, EquationInfo],
         dep = defined_by.get(var)
         if dep is not None:
             roots.add(dep)
+    # Declared states root their slots: the declaration itself is the
+    # demand — the integrator carries the state only when the slot
+    # executes, even when no algebra reads the state back (a momentum
+    # state whose export is the rate, not the accumulated momentum).
+    for sv in _state_vars(equations, selection):
+        dep = defined_by.get(sv)
+        if dep is not None:
+            roots.add(dep)
     if selection.base_equation is None:
-        consumed = _consumed(equations, selection.sequence)
+        consumed = _consumed(equations, selection.sequence, resolution)
+        produced = {eq: var for var, eq in defined_by.items()}
         for eq_iri in selection.sequence:
-            eq = equations.get(eq_iri)
-            if eq is not None and eq.lhs not in consumed:
+            if eq_iri not in equations:
+                continue
+            prod = produced.get(eq_iri)
+            if prod is not None and prod not in consumed:
                 roots.add(eq_iri)                      # stateless tip
     return roots
 
 
 def _cone(equations: Dict[str, EquationInfo],
           defined_by: Dict[str, str],
-          roots: Set[str]) -> Set[str]:
-    """All equations reachable from the roots via defined inputs."""
+          roots: Set[str],
+          resolution: Optional[Resolution] = None) -> Set[str]:
+    """All equations reachable from the roots via defined inputs.
+
+    An inversion-resolving equation reads its pinned lhs as well as
+    its incidences — the lhs's definition chain (the slot, the
+    balance feeding it) is part of the needed cone.
+    """
     reachable: Set[str] = set()
     stack = list(roots)
     while stack:
@@ -182,16 +340,17 @@ def _cone(equations: Dict[str, EquationInfo],
         if cur in reachable or cur not in equations:
             continue
         reachable.add(cur)
-        for var in equations[cur].incidence:
+        for var in _reads(equations, cur, resolution):
             dep = defined_by.get(var)
-            if dep is not None and dep not in reachable:
+            if dep is not None and dep not in reachable and dep != cur:
                 stack.append(dep)
     return reachable
 
 
 def _order(equations: Dict[str, EquationInfo],
            selection: Selection,
-           hints: Dict[str, float]) -> List[str]:
+           hints: Dict[str, float],
+           resolution: Optional[Resolution] = None) -> List[str]:
     """Stable lower-triangular sort of the kept equations.
 
     Edges run definer -> consumer; edges into the state variable are
@@ -201,15 +360,10 @@ def _order(equations: Dict[str, EquationInfo],
     Equations trapped in a non-state cycle are appended in hint order;
     ``evaluate`` reports the cycle.
     """
-    defined_by: Dict[str, str] = {}
-    for eq_iri in selection.sequence:
-        eq = equations.get(eq_iri)
-        if eq is not None:
-            defined_by[eq.lhs] = eq_iri
-    state_var = (equations[selection.base_equation].lhs
-                 if selection.base_equation in equations
-                 and not _prescribed_base(equations, selection) else None)
-    state_vars = ({state_var} | selection.state_variables) - {None}
+    if resolution is None:
+        resolution = _resolve_definitions(equations, selection)
+    defined_by = resolution.defined_by
+    state_vars = _state_vars(equations, selection)
 
     keep = [e for e in selection.sequence if e in equations]
     deps: Dict[str, Set[str]] = {e: set() for e in keep}
@@ -217,7 +371,7 @@ def _order(equations: Dict[str, EquationInfo],
     for eq_iri in keep:
         if eq_iri == selection.base_equation:
             continue                              # pinned last
-        for var in equations[eq_iri].incidence:
+        for var in _reads(equations, eq_iri, resolution):
             if var in state_vars:
                 continue                          # integrator loop
             dep = defined_by.get(var)
@@ -258,17 +412,15 @@ def _auto_pull(equations: Dict[str, EquationInfo],
     """
     pulled: List[str] = []
     for _ in range(len(equations) + 1):
-        defined_by = {equations[e].lhs: e for e in selection.sequence
-                      if e in equations}
+        resolution = _resolve_definitions(
+            equations, selection, auto_instantiated)
+        defined_by = resolution.defined_by
         auto = _effective_auto(auto_instantiated, selection, defined_by)
         endpoints = (set(defined_by) | selection.instantiated
                      | selection.ports | auto)
-        state_var = (equations[selection.base_equation].lhs
-                     if selection.base_equation in equations
-                 and not _prescribed_base(equations, selection) else None)
-        endpoints |= ({state_var} | selection.state_variables) - {None}
+        endpoints |= _state_vars(equations, selection)
         open_vars: Set[str] = (
-            _consumed(equations, selection.sequence)
+            _consumed(equations, selection.sequence, resolution)
             | selection.outputs) - endpoints
         singles: List[str] = []
         for var in sorted(open_vars):
@@ -316,19 +468,20 @@ def _reclose(equations: Dict[str, EquationInfo],
             pruned.append(eq_iri)
     selection.sequence = kept
 
-    # Duplicate definitions: first occurrence wins.
-    seen_lhs: Set[str] = set()
-    deduped: List[str] = []
+    # Duplicates and state-owned lhs: the resolution decides —
+    # equations that inversion-resolve survive as the definer of their
+    # resolved variable; losers (true duplicates, overconstraints,
+    # implicit blocks beyond the degenerate machinery) prune exactly
+    # as plain duplicates always did.
+    resolution = _resolve_definitions(equations, selection, auto_instantiated)
+    loser_set = set(resolution.losers)
     for eq_iri in selection.sequence:
-        lhs = equations[eq_iri].lhs
-        if lhs in seen_lhs:
+        if eq_iri in loser_set:
             pruned.append(eq_iri)
-            continue
-        seen_lhs.add(lhs)
-        deduped.append(eq_iri)
-    selection.sequence = deduped
-
-    defined_by = {equations[e].lhs: e for e in selection.sequence}
+    selection.sequence = [e for e in selection.sequence
+                          if e not in loser_set]
+    resolution = _resolve_definitions(equations, selection, auto_instantiated)
+    defined_by = resolution.defined_by
 
     # A selected definer beats an instantiated/port mark on the same
     # variable (mark moves drop the definer before reclosing, so this
@@ -338,9 +491,10 @@ def _reclose(equations: Dict[str, EquationInfo],
 
     # Prune everything outside the root cone — unreachable is a
     # transient the move completes or prunes (§21).
-    roots = _reachability_roots(equations, selection, defined_by)
+    roots = _reachability_roots(equations, selection, defined_by,
+                                resolution=resolution)
     if roots:
-        keep = _cone(equations, defined_by, roots)
+        keep = _cone(equations, defined_by, roots, resolution=resolution)
         for eq_iri in list(selection.sequence):
             if eq_iri not in keep:
                 pruned.append(eq_iri)
@@ -354,10 +508,14 @@ def _reclose(equations: Dict[str, EquationInfo],
         pulled.extend(_auto_pull(equations, selection, auto_instantiated))
 
     # Position hints: preserve current order where none were given.
+    # The resolution must be fresh — auto-pull has just changed the
+    # sequence, and the ordering edges follow the final definition map.
     pos = dict(hints) if hints else {}
     for i, e in enumerate(selection.sequence):
         pos.setdefault(e, float(i))
-    selection.sequence = _order(equations, selection, pos)
+    resolution = _resolve_definitions(equations, selection, auto_instantiated)
+    selection.sequence = _order(equations, selection, pos,
+                                resolution=resolution)
     return {"pulled": pulled, "pruned": pruned}
 
 
@@ -518,8 +676,9 @@ def evaluate(equations: Dict[str, EquationInfo],
     warnings: List[str] = []
     order_violations: List[OrderViolation] = []
 
-    # -- definition map: variable -> its selected defining equation ------
-    defined_by: Dict[str, str] = {}
+    # -- definition map: forward claims plus inversion resolutions ------
+    resolution = _resolve_definitions(equations, selection, auto_instantiated)
+    defined_by = resolution.defined_by
     position: Dict[str, int] = {}
     for i, eq_iri in enumerate(selection.sequence):
         eq = equations.get(eq_iri)
@@ -529,13 +688,30 @@ def evaluate(equations: Dict[str, EquationInfo],
                 detail="selected equation is not in scope"))
             continue
         position[eq_iri] = i
-        if eq.lhs in defined_by:
-            conflicts.append(Conflict(
-                "duplicate_definition", variable=eq.lhs, equation=eq_iri,
-                detail="variable already defined by %s"
-                       % defined_by[eq.lhs]))
+
+    eval_state_vars = _state_vars(equations, selection)
+    endpoints = _resolution_endpoints(selection, auto_instantiated)
+    for eq_iri in resolution.losers:
+        eq = equations.get(eq_iri)
+        if eq is None:
+            continue
+        determined = set(defined_by) | eval_state_vars | endpoints
+        opens = sorted({v for v in eq.incidence
+                        if v not in determined and v != eq.lhs})
+        if eq.time_integral:
+            detail = ("slot relation is forward-only and its lhs is "
+                      "already claimed — a duplicate slot defines nothing")
+        elif opens:
+            detail = ("lhs already determined and %d incidences open "
+                      "(%s) — an implicit block beyond degenerate "
+                      "inversion"
+                      % (len(opens), ", ".join(opens)))
         else:
-            defined_by[eq.lhs] = eq_iri
+            detail = ("lhs already determined and every incidence "
+                      "pinned — an overconstraint, defines nothing")
+        conflicts.append(Conflict(
+            "duplicate_definition", variable=eq.lhs, equation=eq_iri,
+            detail=detail))
 
     # -- state variable ---------------------------------------------------
     state_var: Optional[str] = None
@@ -638,6 +814,15 @@ def evaluate(equations: Dict[str, EquationInfo],
     #    not just the base lhs (primary state) ------------------------
     state_vars = ({state_var} | selection.state_variables) - {None}
 
+    # -- slot completeness: a declared state without its running
+    #    time-integral relation is integrator-owned with nothing
+    #    defining the slot ---------------------------------------------
+    for sv in sorted(state_vars):
+        if sv not in resolution.causal:
+            warnings.append(
+                "declared state %s has no integrator-slot relation "
+                "(running time-integral equation) in the sequence" % sv)
+
     # -- cycle check (§8): only the loop through the state variable is
     #    allowed; every other back-edge is an unwanted cycle --------------
     _WHITE, _GRAY, _BLACK = 0, 1, 2
@@ -646,12 +831,14 @@ def evaluate(equations: Dict[str, EquationInfo],
 
     def visit(eq_iri: str, path: List[str]) -> None:
         color[eq_iri] = _GRAY
-        for var in equations[eq_iri].incidence:
+        for var in _reads(equations, eq_iri, resolution):
             if var in state_vars:
                 continue                  # the integrator loop — allowed
             dep = defined_by.get(var)
-            if dep is None:
-                continue                  # endpoint: param/port/unresolved
+            if dep is None or dep == eq_iri:
+                # endpoint: param/port/unresolved — or the inversion's
+                # own resolved target sitting in its incidence
+                continue
             if color[dep] == _GRAY:
                 cycles.append(path + [eq_iri, dep])
             elif color[dep] == _WHITE:
@@ -669,9 +856,11 @@ def evaluate(equations: Dict[str, EquationInfo],
     # -- reachability: everything selected must hang off a root cone —
     #    the base equation or a declared output (§21).  Stateless
     #    selections add their tips as roots. ------------------------------
-    roots = _reachability_roots(equations, selection, defined_by)
+    roots = _reachability_roots(equations, selection, defined_by,
+                                resolution=resolution)
     if roots:
-        reachable = _cone(equations, defined_by, roots)
+        reachable = _cone(equations, defined_by, roots,
+                          resolution=resolution)
         for eq_iri in selection.sequence:
             if eq_iri in equations and eq_iri not in reachable:
                 warnings.append(
@@ -679,7 +868,7 @@ def evaluate(equations: Dict[str, EquationInfo],
                     "(base equation or declared output)" % eq_iri)
 
     # -- unconsumed defined variables: dead-code / output-mark hints ------
-    consumed = _consumed(equations, selection.sequence)
+    consumed = _consumed(equations, selection.sequence, resolution)
     unconsumed = sorted(
         v for v, e in defined_by.items()
         if v not in state_vars and v not in consumed
@@ -695,7 +884,7 @@ def evaluate(equations: Dict[str, EquationInfo],
         if eq is None:
             continue
         i = position[eq_iri]
-        for var in eq.incidence:
+        for var in _reads(equations, eq_iri, resolution):
             if var in state_vars:
                 continue                  # state comes from the integrator
             dep = defined_by.get(var)
@@ -721,7 +910,7 @@ def evaluate(equations: Dict[str, EquationInfo],
         if cur in full_reachable or cur not in equations:
             continue
         full_reachable.add(cur)
-        for var in equations[cur].incidence:
+        for var in _reads(equations, cur, resolution):
             if (var in selection.instantiated or var in selection.ports
                     or var in auto):
                 continue
@@ -759,4 +948,5 @@ def evaluate(equations: Dict[str, EquationInfo],
         closed=closed,
         outputs=sorted(selection.outputs),
         unconsumed=unconsumed,
+        inverted=dict(resolution.inverted),
     )

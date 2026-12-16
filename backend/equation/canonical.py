@@ -71,6 +71,40 @@ SOLVE_ROOT = _operation("SolveRoot")
 INSTANTIATE = _operation("Instantiate")
 PIECEWISE = _operation("Piecewise")
 
+#: The time coordinate and initial-time parameter — floor content with
+#: fixed IRIs.  A *running* definite integral over time is the
+#: integrator-slot relation (forward-only: it accumulates the state);
+#: an integral over any other coordinate (the caloric T-integral) or
+#: over a horizon interval is ordinary direction-neutral/quadrature
+#: content.
+TIME_COORDINATE = "https://w3id.org/promo/ontology#V_11"
+INITIAL_TIME = "https://w3id.org/promo/ontology#V_21"
+
+
+def is_time_integral(argument: Argument) -> bool:
+    """True when ``argument`` is the running time-integral slot.
+
+    The integrator slot has the R-EQ-3 shape ``state := Integral(rate
+    :: t in [to, t])``: integration variable and upper bound are the
+    time coordinate, with the initial-time parameter as lower bound.
+    Horizon forms (``[to, te]``, e.g. archival quadrature) are not
+    slots, and neither is an integral over a thermodynamic coordinate
+    such as the caloric T-integral.
+    """
+    if not (isinstance(argument, Expression)
+            and argument.operation_iri == DEFINITE_INTEGRAL
+            and len(argument.arguments) == 4):
+        return False
+    _body, variable, lower, upper = argument.arguments
+    return (
+        isinstance(variable, VariableReference)
+        and variable.iri == TIME_COORDINATE
+        and isinstance(lower, VariableReference)
+        and lower.iri == INITIAL_TIME
+        and isinstance(upper, VariableReference)
+        and upper.iri == TIME_COORDINATE
+    )
+
 ArgumentKind = Literal["expression", "variable", "index"]
 
 _OPERATION_ARGUMENTS: dict[str, Tuple[ArgumentKind, ...]] = {
@@ -351,8 +385,11 @@ def ic_targets(argument: Argument, lhs: str) -> List[Tuple[str, str]]:
     A ``TotalDerivative`` needs an initial condition for the
     differentiated quantity — the referenced variable when its argument
     is a bare ``VariableReference``, otherwise the equation's LHS state
-    variable.  A ``DefiniteIntegral`` accumulates on the LHS state, so
-    the IC binds there.  A ``SolveRoot`` LHS variable needs an initial
+    variable.  A ``DefiniteIntegral`` *over time* accumulates on the
+    LHS state, so the IC binds there; an integral over any other
+    coordinate (the caloric T-integral) is ordinary direction-neutral
+    content — the integrator never carries it, so it induces no IC.
+    A ``SolveRoot`` LHS variable needs an initial
     guess.  ``kind`` is ``"ic"`` or ``"guess"``; ``lhs`` is the IRI of
     the equation's left-hand variable.
     """
@@ -366,7 +403,8 @@ def ic_targets(argument: Argument, lhs: str) -> List[Tuple[str, str]]:
             target.iri if isinstance(target, VariableReference) else lhs,
             "ic"))
     elif operation == DEFINITE_INTEGRAL:
-        out.append((lhs, "ic"))
+        if is_time_integral(argument):
+            out.append((lhs, "ic"))
     elif operation == SOLVE_ROOT:
         out.append((lhs, "guess"))
     for child in argument.arguments:

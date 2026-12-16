@@ -163,6 +163,7 @@ def _collect(ctx):
                 lhs=eq["lhs"],
                 lhs_class=getattr(var, "type", ""),
                 incidence=list(eq.get("incidence_list") or []),
+                time_integral=bool(eq.get("time_integral")),
             )
     return variables, equations, auto
 

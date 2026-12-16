@@ -1,7 +1,8 @@
 # ProMo Suite — Implementation Status
 
-**Last updated:** 2026-12-07 — **realigned to rulings through
-2026-12-06** (edit rules: `docs/README.md` tier map).
+**Last updated:** 2026-12-15 — **realigned to rulings through
+2026-12-06, with selective amendments through 2026-12-15** (edit
+rules: `docs/README.md` tier map).
 
 ## Summary
 
@@ -9,8 +10,8 @@
 |--------|---------|----------|-------|--------|
 | Hub + Catalogue | `GET /api/catalogue`, `POST /new`, `POST /fork`, `PUT /pins`, `DELETE /artefact` | `backend/static/hub.html` at `/` (served no-cache) | covered by service tests | **Working** — artefact lines, pin kinds with editor (four editable + `usesModel` derived from `refersTo`, amended 2026-11-10), fork, open-in-app, delete with reference check |
 | Ontology Editor | `RdfStore` + `RdfContext` + full CRUD + seed data + rule resolution + versioning (`freeze_version`, publish/export) | React UI with all v1 tabs + Publish button | TypeScript + Vite build pass | **v1 verified end-to-end**; `?graph=` session param wired |
-| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 663 backend tests total (2026-12-07) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
-| Behaviour Linker | Assignment CRUD, `POST /evaluate`, `POST /move` (BL §21 move-based closure engine) | Working SPA (:3003), serialized move requests + output roles | closure and service tests | Canonical move-based selections, provider-cone pruning, explicit outputs and unconsumed-tip validation; multi-state assignments — each declared state owns an integrator loop (2026-11-24/29) |
+| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 809 backend tests total (2026-12-15) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
+| Behaviour Linker | Assignment CRUD, `POST /evaluate`, `POST /move` (BL §21 move-based closure engine) | Working SPA (:3003), serialized move requests + output roles | closure and service tests | Canonical move-based selections, provider-cone pruning, explicit outputs and unconsumed-tip validation; multi-state integrator slots plus §63 degenerate inversion resolution (2026-12-15) |
 | Modeller | `GET`/`PUT /api/modeller/model` (ADR-007), `GET /behaviour-entity-types` | Phases 1–4 partial | 35 unit tests | Core editing + persistence working; ontology-backed catalogue + rule resolver live; BL §20 species gestures, capability-gated server-side; palette filtered to entity types with closed assignments, tree-organised with search filter (2026-12-03) |
 | Species | `GET`/`PUT /api/species/species` | `/species` SPA (:3005) | covered by service tests | Named reaction schemes: components, allocations, reactions.  **No live species artefact since the 2026-12-05 purge** — the distribution engine survives intact but implements the explicit-host forward-only subset; BL §61 target semantics ruled, migration queued |
 | Provenance & data import | `backend/core/provenance.py` authoring API; `usesDataSource` pin machinery; `scripts/import_coolprop.py` adapter | — | regression + verification scripts | DataSource/SourceLocation/`provenance` links live (R-DATA-5..8, 2026-12-03); CoolProp methane EOS imported + verified; the data layer proper (R-DATA-9..14) ruled 2026-12-05, **not implemented** |
@@ -242,18 +243,19 @@ Implemented per `docs/versioning-and-session-design.md` (commits
 
 ### Behaviour Linker
 
-- **Design:** In progress.  Design discussion started 2026-09-13 — see
-  `docs/behaviour-linker-design-discussion.md`.  Core mechanic defined:
-  BL reads ontology + var/expr bipartite graph, user selects
-  state-defining equation, RHS variables resolved recursively.  Key
-  principles: ontology tags are hints, BL selections are bindings; state
-  is emergent (structural property of equation subgraph); transport
-  system has no state.  Open questions remain on unit of selection,
-  assignment artefact, interface definitions, and graphics.
+- **Design:** Resolved through the move-based §21 mechanics and the
+  2026-12-15 §63 state/inversion ruling — see
+  `docs/behaviour-linker-design-discussion.md` and
+  `docs/behaviour-linker-status.md`.  BL reads ontology + var/expr
+  bipartite graph; the user selects a flat equation subgraph and role
+  marks.  States are time-integral results, rates are accumulation
+  terms, transport systems declare no state, and degenerate inverse
+  boxes are discovered by closure resolution rather than authored.
 - **Backend:** `backend/behaviour/` — `PUT`/`GET
   `/api/behaviour/assignment` writes/reads `promo:BehaviourAssignment`
   resources in the artefact's `<iri>/assignments` graph; the closure
-  evaluator stamps `closed`/`state_variable`.  `test_closure.py`.
+  evaluator stamps `closed`/`state_variable` and reports inversion
+  resolutions in `inverted`.  `test_closure.py`.
 - **Frontend:** `apps/behaviour-linker/` — working guided-resolution
   SPA (:3003): state/stateless base-equation picker, computation
   sequence with reorder, frontier suggestions, unresolved-inputs
@@ -262,8 +264,9 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   components + `useBehaviourLinker` hook; role-only (equation-less)
   assignments may close (2026-09-29).  See
   `docs/behaviour-linker-status.md`.
-- **Next:** graphical assignment interaction; equation-eligibility
-  hints from regime/scale.
+- **Next:** persist the reviewed heated-lump wiring; consume
+  `ClosureReport.inverted` in scheduler/codegen; graphical assignment
+  interaction; equation-eligibility hints from regime/scale.
 
 ### Instantiation & code generation
 
@@ -273,7 +276,8 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   and `K` element sets — reaction index renamed `q`→`K` 2026-11-12,
   corrected here 2026-12-07), `builder.py` (per-entity-type variable
   bindings: local/parameter/constant/port/incidence), `scheduler.py`
-  (levels + algebraic loops), `plan.py` + `emit_common.py` (the
+  (levels + algebraic loops; closure inversion consumption pending),
+  `plan.py` + `emit_common.py` (the
   shared `Dialect` walker) + `emit_python|julia|matlab` (thin
   per-language dialects, 2026-09-25).
 - **Endpoints:** `GET /api/instantiate/model` (the §19 report),
@@ -420,14 +424,17 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   hosting is presence-derived — either complete side activates,
   interface visibility read-only, writes side-aware; presence is
   structural possibility, never an amount.
-- **Implementation status: none of the machinery exists yet.**  The
-  queue per the 12-05/12-06 handoffs: piecewise-expression construct
+- **Implementation status: the electrochemistry machinery does not
+  exist yet.**  The queue per the 12-05/12-06 handoffs:
+  piecewise-expression construct
   ruling (**critical path** — blocks the Podlaha Table IV electrolyte
   curation) → constants migration (`promo:value` eviction) →
   data-layer machinery → mixture-key derivability → states inversion
   (integrator slots keyed on inventories `n`/`Z`/`U` rather than
-  rates) → conversion-distribution migration (`distribute.py`
-  rewrite per BL §61) → closure artefact lines → curation surfaces →
+  rates — the closure machinery landed 2026-12-15, but the
+  electrochemistry content migration has not) →
+  conversion-distribution migration (`distribute.py` rewrite per
+  BL §61) → closure artefact lines → curation surfaces →
   the flashlight build (`docs/cell-01-design-draft.md`).
 
 ### Modeller
