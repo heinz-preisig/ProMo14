@@ -175,6 +175,65 @@ def test_stated_selection_closes_without_base():
 
 
 # ---------------------------------------------------------------------------
+# Moves: the state-declaration entry gesture (R-INS-14)
+# ---------------------------------------------------------------------------
+
+def test_mark_states_auto_pulls_slot_then_cascades():
+    """The ruling-A entry gesture: declare the state on an empty
+    selection — the slot pulls because the declaration is itself the
+    demand, then the cascade pulls the rate's balance.  ``h`` has
+    two definers (SLOT, CAL) but exactly one time-integral — the
+    structural slot preference picks SLOT; the constraint CAL must
+    NOT follow: once the slot holds the state the demand ends."""
+    result = apply_move(THERMAL, Selection(), kind="mark",
+                        variable="h", role="states")
+    sel = result["selection"]
+    assert sel.state_variables == {"h"}
+    assert "SLOT" in result["pulled"]
+    assert "BAL" in result["pulled"]         # dh's unique definer
+    assert "CAL" not in result["pulled"]
+    assert "CAL" not in sel.sequence
+    # flow has no candidate — it stays open for the user
+    report = evaluate(THERMAL, sel)
+    assert [u.variable for u in report.unresolved] == ["flow"]
+
+
+def test_mark_states_does_not_drop_definer():
+    """Endpoint marks drop the definer (the mark ends computation) —
+    states are the exception: the slot must execute for the
+    integrator to carry the state."""
+    result = apply_move(THERMAL, Selection(sequence=["BAL", "SLOT"]),
+                        kind="mark", variable="h", role="states")
+    assert "SLOT" in result["selection"].sequence
+
+
+def test_mark_states_is_endpoint_exclusive():
+    result = apply_move(THERMAL, Selection(), kind="mark",
+                        variable="h", role="outputs")
+    assert result["selection"].outputs == {"h"}
+    result = apply_move(THERMAL, result["selection"], kind="mark",
+                        variable="h", role="states")
+    sel = result["selection"]
+    assert sel.state_variables == {"h"}
+    assert sel.outputs == set()
+    # and the reverse direction: marking a state as port unstates it
+    result = apply_move(THERMAL, sel, kind="mark",
+                        variable="h", role="ports")
+    sel = result["selection"]
+    assert sel.state_variables == set()
+    assert sel.ports == {"h"}
+
+
+def test_unmark_clears_state_declaration():
+    result = apply_move(THERMAL, Selection(), kind="mark",
+                        variable="h", role="states")
+    assert result["selection"].state_variables == {"h"}
+    result = apply_move(THERMAL, result["selection"], kind="unmark",
+                        variable="h")
+    assert result["selection"].state_variables == set()
+
+
+# ---------------------------------------------------------------------------
 # Engine: degenerate inversion resolution (the closure-level inverse box)
 # ---------------------------------------------------------------------------
 

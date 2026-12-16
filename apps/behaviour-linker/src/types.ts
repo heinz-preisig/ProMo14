@@ -56,7 +56,7 @@ export interface Move extends Selection {
   kind: 'pick_base' | 'pick' | 'delete' | 'mark' | 'unmark' | 'reorder'
   variable?: string | null
   equation?: string | null
-  role?: 'instantiated' | 'ports' | 'outputs' | null
+  role?: 'instantiated' | 'ports' | 'outputs' | 'states' | null
 }
 
 export interface UnresolvedVar {

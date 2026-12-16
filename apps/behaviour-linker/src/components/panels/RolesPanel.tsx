@@ -16,7 +16,7 @@ interface RolesPanelProps {
   onUnmark: (varIri: string) => void
   onMark: (
     varIri: string,
-    role: 'instantiated' | 'ports' | 'outputs',
+    role: 'instantiated' | 'ports' | 'outputs' | 'states',
   ) => void
   onResolve: (varIri: string, eqIri: string) => void
 }
@@ -40,6 +40,12 @@ export function RolesPanel({
     : derived
       ? [derived]
       : []
+  const stateTyped = variables.filter((v) =>
+    v.type?.toLowerCase().includes('state'),
+  )
+  const otherVars = variables.filter(
+    (v) => !v.type?.toLowerCase().includes('state'),
+  )
   return (
     <div style={card}>
       <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
@@ -49,7 +55,20 @@ export function RolesPanel({
         <div>
           <b>states:</b>{' '}
           {shown.length
-            ? shown.map(lab).join(', ')
+            ? shown.map((v) => (
+                <span key={v} style={{ marginRight: 8 }}>
+                  <code>{lab(v)}</code>{' '}
+                  {stateVariables.includes(v) && (
+                    <a
+                      style={{ cursor: 'pointer', color: '#c00' }}
+                      title="undeclare state"
+                      onClick={() => onUnmark(v)}
+                    >
+                      ✕
+                    </a>
+                  )}
+                </span>
+              ))
             : lab(derived)}
         </div>
         <div>
@@ -109,6 +128,13 @@ export function RolesPanel({
                   onClick={() => onMark(v, 'outputs')}
                 >
                   output
+                </button>
+                <button
+                  style={{ ...btn, marginLeft: 4 }}
+                  title="declare state — the variable a time integral accumulates into"
+                  onClick={() => onMark(v, 'states')}
+                >
+                  state
                 </button>
               </span>
             ))}
@@ -185,6 +211,32 @@ export function RolesPanel({
                 {v.label}
               </option>
             ))}
+          </select>{' '}
+          <select
+            style={{ fontSize: 13 }}
+            value=""
+            title="declare a state — its time-integral slot and balance chain pull in automatically"
+            onChange={(e) => {
+              if (e.target.value) onMark(e.target.value, 'states')
+            }}
+          >
+            <option value="">state…</option>
+            {stateTyped.length > 0 && (
+              <optgroup label="state-classified">
+                {stateTyped.map((v) => (
+                  <option key={v.iri} value={v.iri}>
+                    {v.label}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label={stateTyped.length > 0 ? 'other variables' : 'variables'}>
+              {otherVars.map((v) => (
+                <option key={v.iri} value={v.iri}>
+                  {v.label}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </div>
       </div>

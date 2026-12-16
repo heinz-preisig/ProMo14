@@ -6176,3 +6176,20 @@ reads the wrong cone in a multi-balance entity and is rethought per
 token family.  The `etype_lumped_qss` sibling carries the same
 rates-as-states defect as the pre-correction lumped wiring; its
 repair is deferred until it has a consumer.
+
+**The entry gesture landed the same afternoon** (2026-12-16, user
+test-driving).  `mark`/`unmark` moves accept the `states` role:
+endpoint-exclusive like the others, but the definer is NOT dropped —
+the declaration is the demand.  Auto-pull treats a declared state as
+a demand for its definer: exactly one time-integral candidate (the
+slot) pulls structurally, further definers (constraints/inversions)
+never follow since the demand ends once any definer holds the state;
+the cascade then pulls the rate's balance chain.  Inversion-resolved
+outputs (the caloric `T`) cannot candidate-pull — no equation has
+them as lhs — so constraints are picked manually from the equation
+list.  The BL SPA gained the `state…` select (state-classified
+variables grouped first), per-state unmarking, and a state button on
+unconsumed variables; the `/move` response now echoes the post-move
+engine state declarations.  Regression tests cover the cascade, the
+slot preference, definer retention, exclusivity and unmarking
+(`test_closure.py`).

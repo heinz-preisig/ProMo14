@@ -388,7 +388,7 @@ def move_endpoint(
     return {
         "selection": _from_engine(
             sel, body.entity_type,
-            state_variables=(body.state_variables
+            state_variables=(sorted(sel.state_variables)
                              or ([report.state_variable]
                                  if report.state_variable else [])),
             closed=report.closed).model_dump(),

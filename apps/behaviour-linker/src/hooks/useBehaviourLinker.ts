@@ -23,7 +23,7 @@ import { buildPrintableLatex, escapeHtml } from '../utils/latex'
 import { frag } from '../utils/iri'
 import { useStoreDirty } from '@promo/ui'
 
-type EndpointRole = 'instantiated' | 'ports' | 'outputs'
+type EndpointRole = 'instantiated' | 'ports' | 'outputs' | 'states'
 
 export interface BehaviourLinkerState {
   ctx: BehaviourContext | null

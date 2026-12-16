@@ -422,12 +422,30 @@ def _auto_pull(equations: Dict[str, EquationInfo],
         open_vars: Set[str] = (
             _consumed(equations, selection.sequence, resolution)
             | selection.outputs) - endpoints
+        # A declared state is itself a demand: its definer must enter
+        # the sequence even when no algebra reads the state back —
+        # the integrator carries the state only when the slot
+        # executes (R-INS-13/14).  The demand ends when any definer
+        # is in — otherwise the constraint would pull as the
+        # "unique remaining candidate" once the slot holds the state.
+        # Supplied endpoints (instantiated/port/auto) demand nothing.
+        supplied = (selection.instantiated | selection.ports | auto)
+        open_vars |= (selection.state_variables - set(defined_by)
+                      - supplied)
         singles: List[str] = []
         for var in sorted(open_vars):
             cands = [e.iri for e in equations.values()
                      if e.lhs == var and e.iri not in selection.sequence]
             if len(cands) == 1:
                 singles.append(cands[0])
+            elif var in selection.state_variables and len(cands) > 1:
+                # The state's definer is its running time-integral
+                # slot — when exactly one candidate integrates, the
+                # choice is structural, not authored (R-INS-14);
+                # further definers are constraints/inversions.
+                slots = [c for c in cands if equations[c].time_integral]
+                if len(slots) == 1:
+                    singles.append(slots[0])
         if not singles:
             break
         # Insert after the currently-last non-base equation; the
@@ -552,11 +570,14 @@ def apply_move(equations: Dict[str, EquationInfo],
     - ``delete`` — drop ``equation`` (and its exclusive cone);
       consumers reopen as unresolved.
     - ``mark`` — declare ``variable`` an endpoint of ``role``
-      (``instantiated`` | ``ports`` | ``outputs``).  Endpoint marks
-      are exclusive; marking instantiated/port drops the variable's
-      defining equation.
-    - ``unmark`` — remove ``variable`` from all endpoint sets; a
-      dropped output re-runs pruning over its cone.
+      (``instantiated`` | ``ports`` | ``outputs`` | ``states``).
+      Endpoint marks are exclusive; marking instantiated/port drops
+      the variable's defining equation.  Marking states does NOT
+      drop the definer — the declaration is the demand that roots
+      the slot's chain (R-INS-13/14).
+    - ``unmark`` — remove ``variable`` from all endpoint sets
+      (including the declared states); a dropped output re-runs
+      pruning over its cone.
     - ``reorder`` — ``sequence`` is a desired permutation used purely
       as position hints; the result is the closest legal order.
 
@@ -606,13 +627,23 @@ def apply_move(equations: Dict[str, EquationInfo],
             sel.sequence.remove(equation)
     elif kind == "mark":
         if variable is None or role not in (
-                "instantiated", "ports", "outputs"):
+                "instantiated", "ports", "outputs", "states"):
             raise ValueError(
                 "mark needs variable and role "
-                "(instantiated|ports|outputs)")
-        if role == "outputs":
+                "(instantiated|ports|outputs|states)")
+        if role == "states":
+            # Endpoint-exclusive like the other roles — but the
+            # definer is NOT dropped: the declaration is itself the
+            # demand and the slot must execute for the integrator to
+            # carry the state (R-INS-13/14).
             sel.instantiated.discard(variable)
             sel.ports.discard(variable)
+            sel.outputs.discard(variable)
+            sel.state_variables.add(variable)
+        elif role == "outputs":
+            sel.instantiated.discard(variable)
+            sel.ports.discard(variable)
+            sel.state_variables.discard(variable)
             sel.outputs.add(variable)
         else:
             target = (sel.instantiated if role == "instantiated"
@@ -621,6 +652,7 @@ def apply_move(equations: Dict[str, EquationInfo],
                      else sel.instantiated)
             other.discard(variable)
             sel.outputs.discard(variable)
+            sel.state_variables.discard(variable)
             target.add(variable)
             # The mark ends computation: drop the definer so its cone
             # can prune.
@@ -637,6 +669,7 @@ def apply_move(equations: Dict[str, EquationInfo],
         sel.instantiated.discard(variable)
         sel.ports.discard(variable)
         sel.outputs.discard(variable)
+        sel.state_variables.discard(variable)
     elif kind == "reorder":
         desired = [e for e in (sequence or []) if e in sel.sequence]
         hints = {e: float(i) for i, e in enumerate(desired)}
