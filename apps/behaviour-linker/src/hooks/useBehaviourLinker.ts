@@ -330,6 +330,10 @@ export function useBehaviourLinker(): BehaviourLinkerState {
     setOutputs([])
     setStateVariables([])
     setLastSaved(null)
+    // The report drives the frontier/unresolved/parameters panels —
+    // without this reset the deleted assignment's evaluation ghosts
+    // on screen.
+    setReport(null)
     listAssignments().then(setAssignments).catch(() => {})
     refresh()
   }
