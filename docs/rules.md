@@ -447,6 +447,16 @@ independently citable.)*
   (§27 — `test_closure`:
   `test_declared_state_roots_its_slot_without_consumers`,
   `test_inversion_lhs_read_roots_state_chain_in_cone`)
+- **R-INS-14** A stated behaviour assignment carries no base
+  equation: declared states root their slots and declared outputs
+  root their definers — the cone is demand-driven recursion to the
+  endpoints.  The integrator input is structurally derived, never
+  authored: per state, the unique definer of the rate its running
+  time-integral slot integrates.  Picking a differential balance as
+  base injects the rate as integrator-owned state — the
+  rates-as-states defect (R-EQ-21) entering through the wiring
+  gesture.  (§30 — `test_closure`:
+  `test_stated_selection_closes_without_base`)
 
 ## DATA — external data import
 

@@ -6120,3 +6120,59 @@ no conflicts, unresolved variables, order violations or warnings.  Both
 base choices (`E_m_def` and `E_H`) close.  Runtime emission is the
 deliberately remaining half: scheduler/codegen must consume the same
 resolution analysis before the first end-to-end inverse-box run.
+
+## 64. The base equation is retired — states and outputs root the cone — RULED (2026-12-16)
+
+Opened by the wiring decision for the corrected `etype_lumped`
+assignment, one day after the state-semantics landing of §63.  The
+question: what should anchor the assignment now that states are
+time-integral results?  The tradition — base equals the differential
+balance, because the balance is the input to the integrator — was
+shaped by single-state entities, where the state was the rate and one
+balance was everything.
+
+**The tradition's content survives as structure, not as authoring
+(user-ruled).**  The integrator input is the set of accumulation
+rates, one per declared state, and it is structurally derivable from
+the wiring itself: state `x` is defined by its slot
+`x := Integral(dx :: t in [to, t])`, and the rate `dx` the slot
+integrates is defined by exactly one equation in the slot's cone —
+the differential balance.  `m`/`E_29`, `P`/`E_dPdt`, `H`/`E_dHdt`:
+every balance is the integrator input automatically.  A multi-content
+entity has no singular "the" balance to pick, and nothing is left for
+a base pick to mark.
+
+**The base equation is retired for stated dynamic entities
+(user-ruled).**  A stated assignment carries no base: the declared
+states root their slots (R-INS-13) and the declared outputs root
+their definers.  The cone is demand-driven recursion from those roots
+to the unchanged endpoints — instantiated parameters, ports, states
+closing the integrator loops (§12).  The authoring entry gesture
+becomes the state/output declaration, around which auto-pull grows
+the sequence; the user adjudicates only genuine choices — port versus
+instantiated boundary variables, alternative forms where several
+equations define one variable.  Stateless entities — the
+event-dynamic transports — were always base-less; stated capacities
+now follow the same demand-rooted shape, the slots supplying the
+roots that exports alone supply for transports.  The assignment
+artefact itself is unchanged: an ordered sequence plus role markings.
+
+Probe evidence on the real corrected `etype_lumped` wiring: a base
+picked on a differential balance (`E_29`, `E_dHdt`) does not merely
+sit oddly under the new semantics — it fails closure.  The legacy
+base-lhs state injection makes the rate integrator-owned, so the
+balance can neither claim nor inversion-resolve its own lhs and the
+rate is left unresolved: the rates-as-states defect re-entering
+through the wiring gesture.  The same wiring with no base closes
+perfectly — all twenty equations in natural dependency order, no
+warnings, the caloric constraint inversion-resolving `T`.
+
+Mechanical consequences, queued as machinery follow-ups: the base-lhs
+state injection in `_state_vars` is legacy coupling to remove; the
+ordering pin-last retires with it; the constraint designation (the
+base as residual equation for a prescribed state) is an instantiation
+concern and needs its home there; the continuity coverage advisory
+reads the wrong cone in a multi-balance entity and is rethought per
+token family.  The `etype_lumped_qss` sibling carries the same
+rates-as-states defect as the pre-correction lumped wiring; its
+repair is deferred until it has a consumer.

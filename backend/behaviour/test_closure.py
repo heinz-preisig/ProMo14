@@ -151,6 +151,29 @@ def test_stateless_selection_has_no_state_variable():
     assert report.closed
 
 
+def test_stated_selection_closes_without_base():
+    """R-INS-14 — a stated dynamic entity carries no base equation:
+    the declared states root their slots and the declared outputs
+    root their definers, so the cone closes on demand structure
+    alone.  The integrator input is structurally derived — the
+    balance defining the rate the state's slot integrates — and the
+    caloric inversion survives the base-less shape."""
+    report = evaluate(THERMAL, Selection(
+        sequence=["BAL", "SLOT", "CAL"],
+        base_equation=None,
+        instantiated={"href", "cp", "tref"},
+        ports={"flow"},
+        outputs={"temp"},
+        state_variables={"h"}))
+    assert report.state_variable is None       # nothing base-injected
+    assert report.inverted == {"temp": "CAL"}
+    assert report.unresolved == []
+    assert report.conflicts == []
+    assert report.cycles == []
+    assert report.order_violations == []
+    assert report.closed
+
+
 # ---------------------------------------------------------------------------
 # Engine: degenerate inversion resolution (the closure-level inverse box)
 # ---------------------------------------------------------------------------

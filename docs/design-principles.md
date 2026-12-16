@@ -1876,6 +1876,51 @@ numerical reliability itself.
   variables those equations define; no new physics content and no
   equation-class distinction is authored.
 
+## 30. Behaviour assignments have no base equation — the integrator input is structural
+
+Ruled in dialogue 2026-12-16, one day after the state-semantics
+implementation landed (§27/§28 closure half).  The behaviour linker
+historically anchored every stated assignment on a picked **base
+equation** — by tradition the differential balance, because the
+balance is what the integrator consumes.  The tradition was shaped by
+single-state entities, where the state was the rate and one balance
+was everything.  Its content is true, but under the state/slot
+semantics it is *derivable structure rather than authored marking*:
+
+- **The integrator input falls out of the wiring.**  Each declared
+  state is defined by its slot — the bare running time integral of
+  its accumulation rate (R-EQ-21) — and the rate is defined by
+  exactly one equation in the slot's cone: the differential balance.
+  Per state, the integrator input is the rate-defining balance,
+  automatically, for mass, momentum and energy alike.  A
+  multi-content entity has no singular "the balance" to pick.
+- **The roots are the demands, not an anchor.**  Declared states root
+  their slots; declared outputs root their definers.  The cone is
+  demand-driven recursion toward the unchanged endpoints —
+  instantiated parameters, ports, states closing the integrator
+  loops.  The event-dynamic transports always worked this way
+  (stateless, base-less); stated capacities now share the shape, the
+  slots providing the roots that exports provide for transports.
+- **The base pick was the defect vector.**  The legacy coupling
+  "the base equation's lhs becomes the state" is exactly the
+  rates-as-states inversion of the physics when the base is a
+  balance: picking `E_29` as base makes `dmdt` integrator-owned, and
+  the balance can neither claim nor inversion-resolve its own lhs —
+  closure fails.  Probe-verified on the real corrected `etype_lumped`
+  wiring: base on a differential balance fails closure; no base
+  closes perfectly, all twenty equations in natural dependency order,
+  the caloric constraint inversion-resolving `T`.
+
+The assignment artefact is unchanged — an ordered sequence plus role
+markings.  What retires is the entry gesture: authoring begins from
+the state/output declaration and auto-pull grows the sequence around
+it, the user adjudicating genuine choices only.  Machinery follow-ups
+queued: remove the base-lhs state injection, home the
+prescribed-state constraint designation in instantiation, rethink
+continuity coverage per token family.  (BL §64; R-INS-14)
+
+---
+
 ## Open deviations / known gaps
 
 *Grouped 2026-12-07 (design review): implementation gaps are ruled
