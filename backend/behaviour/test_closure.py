@@ -234,6 +234,53 @@ def test_unmark_clears_state_declaration():
 
 
 # ---------------------------------------------------------------------------
+# Moves: boundary variables default to input-ness (R-INS-15)
+# ---------------------------------------------------------------------------
+
+# A chain whose open end has exactly one candidate — the auto-pull
+# would normally cascade straight through it:
+#   B2: y := g(w)    consumed by the algebra
+#   B3: w := fV      w uniquely definable; fV is a flow-typed boundary
+FLOWS = dict(THERMAL)
+FLOWS.update({
+    "B2": _eq("B2", "y", ["h", "w"]),
+    "B3": _eq("B3", "w", ["fV"]),
+    "CONV": _eq("CONV", "fV", ["fmc"]),
+})
+
+
+def test_boundary_var_definer_not_pulled():
+    """fV is uniquely definable (CONV) — but it is flow-typed: merely
+    consuming it does not pull the conversion.  The user marks it a
+    port (or explicitly picks the definer if the conversion genuinely
+    belongs inside)."""
+    result = apply_move(FLOWS, Selection(sequence=["BAL", "SLOT", "B2"]),
+                        kind="mark", variable="h", role="states",
+                        boundary_vars={"fV"})
+    sel = result["selection"]
+    assert "B3" not in result["pulled"] or "CONV" not in result["pulled"]
+    assert "CONV" not in sel.sequence
+
+
+def test_boundary_var_pulled_when_output_demanded():
+    """The transport-entity direction: the user declares the flow an
+    output — explicit demand overrides the input default and the
+    unique definer pulls."""
+    result = apply_move(FLOWS, Selection(), kind="mark",
+                        variable="fV", role="outputs",
+                        boundary_vars={"fV"})
+    assert "CONV" in result["pulled"]
+
+
+def test_no_boundary_set_keeps_greedy_pull():
+    """Without boundary information the legacy greedy behaviour is
+    unchanged — the service layer, not the engine, knows the types."""
+    result = apply_move(FLOWS, Selection(sequence=["BAL", "SLOT", "B2"]),
+                        kind="mark", variable="h", role="states")
+    assert "CONV" in result["selection"].sequence
+
+
+# ---------------------------------------------------------------------------
 # Engine: degenerate inversion resolution (the closure-level inverse box)
 # ---------------------------------------------------------------------------
 

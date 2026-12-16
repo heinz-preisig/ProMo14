@@ -457,6 +457,15 @@ independently citable.)*
   rates-as-states defect (R-EQ-21) entering through the wiring
   gesture.  (§30 — `test_closure`:
   `test_stated_selection_closes_without_base`)
+- **R-INS-15** A ``flow``-typed variable is an input by default:
+  transport tokens are determined by the neighbouring event-dynamic
+  transport systems, so merely consuming one never auto-pulls its
+  definer — the modeller marks it a port, or explicitly picks the
+  definer when a conversion genuinely lives inside the entity.  An
+  explicit demand (output/state mark) overrides the default, so a
+  transport entity still auto-closes its output flow.  (ruled in
+  dialogue 2026-12-16 — `test_closure`:
+  `test_boundary_var_definer_not_pulled`)
 
 ## DATA — external data import
 

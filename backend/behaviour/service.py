@@ -371,6 +371,12 @@ def move_endpoint(
     store = get_store()
     ctx = scoped_context(store, graph_iri)
     variables, equations, auto = _collect(ctx)
+    # Flow-typed variables are inputs by architecture — determined by
+    # the neighbouring transport systems, not computed inside the
+    # entity — so auto-pull leaves their definers alone unless the
+    # user explicitly demands the variable (R-INS-15).
+    boundary = {iri for iri, v in variables.items()
+                if getattr(v, "type", None) == "flow"}
     try:
         result = apply_move(equations, _to_engine(body),
                             kind=body.kind,
@@ -378,7 +384,8 @@ def move_endpoint(
                             equation=body.equation,
                             sequence=list(body.sequence),
                             role=body.role,
-                            auto_instantiated=auto)
+                            auto_instantiated=auto,
+                            boundary_vars=boundary)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     sel = result["selection"]

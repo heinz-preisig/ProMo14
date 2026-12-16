@@ -402,14 +402,26 @@ def _order(equations: Dict[str, EquationInfo],
 
 def _auto_pull(equations: Dict[str, EquationInfo],
                selection: Selection,
-               auto_instantiated: Optional[Set[str]]) -> List[str]:
+               auto_instantiated: Optional[Set[str]],
+               boundary_vars: Optional[Set[str]] = None) -> List[str]:
     """Resolve every uniquely-definable open variable.
 
     A variable with exactly one candidate equation offers no choice —
     the move pulls the definer in.  Repeats to a fixpoint (a pull may
     itself open new variables); bounded by the equation count.
     Variables with zero or several candidates stay open.
+
+    ``boundary_vars`` — variables that are inputs by architecture
+    (the ``flow`` token type: transport quantities determined by the
+    neighbouring event-dynamic transport systems).  Merely consuming
+    one does not pull its definer: input-ness is the default, and a
+    genuine in-entity computation (a conversion, say) is the user's
+    explicit pick.  An explicit demand — output or state mark —
+    overrides the default, so transport entities still auto-close
+    their output flow.
     """
+    boundary = boundary_vars or set()
+    demanded = selection.outputs | selection.state_variables
     pulled: List[str] = []
     for _ in range(len(equations) + 1):
         resolution = _resolve_definitions(
@@ -434,6 +446,8 @@ def _auto_pull(equations: Dict[str, EquationInfo],
                       - supplied)
         singles: List[str] = []
         for var in sorted(open_vars):
+            if var in boundary and var not in demanded:
+                continue
             cands = [e.iri for e in equations.values()
                      if e.lhs == var and e.iri not in selection.sequence]
             if len(cands) == 1:
@@ -465,7 +479,8 @@ def _reclose(equations: Dict[str, EquationInfo],
              selection: Selection,
              hints: Optional[Dict[str, float]] = None,
              auto_instantiated: Optional[Set[str]] = None,
-             auto_pull: bool = False) -> dict:
+             auto_pull: bool = False,
+             boundary_vars: Optional[Set[str]] = None) -> dict:
     """Restore the §21 invariant after a move; mutates ``selection``.
 
     Steps: drop unknown/dangling equations; a defining equation wins
@@ -523,7 +538,8 @@ def _reclose(equations: Dict[str, EquationInfo],
     # outputs / cycles) instead of silently wiping the work.
 
     if auto_pull:
-        pulled.extend(_auto_pull(equations, selection, auto_instantiated))
+        pulled.extend(_auto_pull(equations, selection, auto_instantiated,
+                                 boundary_vars))
 
     # Position hints: preserve current order where none were given.
     # The resolution must be fresh — auto-pull has just changed the
@@ -552,7 +568,8 @@ def apply_move(equations: Dict[str, EquationInfo],
                equation: Optional[str] = None,
                sequence: Optional[List[str]] = None,
                role: Optional[str] = None,
-               auto_instantiated: Optional[Set[str]] = None
+               auto_instantiated: Optional[Set[str]] = None,
+               boundary_vars: Optional[Set[str]] = None
                ) -> dict:
     """Apply one §21 move and re-close the selection.
 
@@ -678,7 +695,8 @@ def apply_move(equations: Dict[str, EquationInfo],
 
     result = _reclose(equations, sel, hints=hints,
                       auto_instantiated=auto_instantiated,
-                      auto_pull=kind in _PULL_KINDS)
+                      auto_pull=kind in _PULL_KINDS,
+                      boundary_vars=boundary_vars)
     return {"selection": sel, **result}
 
 
