@@ -1,5 +1,11 @@
 # Session handoff — 2026-12-15 (evening)
 
+> **Superseded in part:** the inverse-box representation question was
+> ruled later the same day and implemented in the closure engine; see
+> `session-handoff-2026-12-15-late-evening.md`, BL §63, and
+> `design-principles.md` §27.  The probe record below remains the
+> evidence trail.
+
 **The thermal wiring was test-driven through the behaviour-linker
 machinery exactly as planned — and did its job: it surfaced one data
 defect (now fixed), one API ordering defect (now fixed), one content
