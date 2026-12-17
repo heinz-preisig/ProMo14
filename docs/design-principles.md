@@ -1919,6 +1919,29 @@ queued: remove the base-lhs state injection, home the
 prescribed-state constraint designation in instantiation, rethink
 continuity coverage per token family.  (BL §64; R-INS-14)
 
+**Amended 2026-12-16/17 — the boundary directions (BL §65).**  Two
+rulings shape how the demand-driven cone treats boundary variables:
+
+- **Flows are inputs by default (R-INS-15).**  A ``flow``-typed
+  variable is determined by the neighbouring event-dynamic transport
+  systems, so merely consuming one never auto-pulls its definer —
+  input-ness needs no gesture.  The modeller marks it a port, or
+  explicitly picks the definer when a conversion genuinely lives
+  inside the entity.  An explicit demand (output/state mark)
+  overrides the default, so a transport entity still auto-closes its
+  output flow.  A dangling consumed flow auto-ports on move — the
+  boundary is the only consistent reading.
+- **The coupling is symmetric (R-INS-16).**  Flows are inputs,
+  efforts are outputs: for every port-declared flow the tool derives
+  the effort demand structurally — walking the flow's definers
+  transitively (through other flows), collecting every non-flow,
+  non-parameter incidence — and presents it as a
+  *neighbours-require* advisory, never as sequence content.  Marking
+  an advised effort as output is itself a demand whose cone
+  auto-pulls the computing chain.  States and outputs are compatible
+  marks: a state IS an effort the neighbours may demand.  Parameters
+  never enter the advisory — they are auto-supplied endpoints.
+
 ---
 
 ## Open deviations / known gaps

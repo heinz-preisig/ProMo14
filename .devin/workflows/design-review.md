@@ -53,9 +53,10 @@ item: **conforms / drift / gap-status-changed**, with evidence.
   `rhsExpression` argument lists contain no numeric literals.
   Digits are legal only in `promo:value`, value-cell literals, and
   `const_*` records.
-- **§3 token model** — token tests green; every `carriesToken` IRI
-  appears in its var's `tokenVector`; `promo:token` only on
-  grouping entity types; no token predicates on arcs.
+- **§3 token model** — token tests green; `promo:token` only on
+  grouping entity types; no token predicates on arcs.  `tokenVector`
+  is inert legacy metadata (R-TOK-3) — presence/absence is noise,
+  never drift; do not audit membership.
 - **§4 neutrality** — `F_*` incidence matrices, coefficients
   (`kConv*`/`kDiff*`/`kQ*`), geometry (`Axy`/`Axz`/`Ayz`),
   `const_*`, and direction flags carry no `carriesToken`/
@@ -63,13 +64,17 @@ item: **conforms / drift / gap-status-changed**, with evidence.
 - **§6 named graphs** — all artefact graph IRIs slash-free; the pin
   predicates (`usesOntology`, `usesLibrary`, `usesSpecies`,
   `usesAssignment`, `usesModel`) form a DAG — no cycles.
-- **§7 .trig hygiene** — load the real store, save to a scratch
-  dir, compare per named graph.  Method (proven): `rdflib.Dataset`
-  with `default_union=True` for the files; the store applies floor
-  migrations at `RdfStore.load()`, so "isomorphic" means the files
-  already carry them (good) — drift means un-serialized edits or
-  stale files.  `compare.isomorphic` handles bnodes; do NOT use
-  `graph_diff` (misreports).  Never hand-edit `*.trig`.
+- **§7 .trig hygiene** — copy `data/` to a scratch dir, point an
+  `RdfStore(data_dir=scratch)` at it, `load()` + `save()`, compare
+  per named graph.  Method (proven 2026-12-17): parse both files as
+  plain `rdflib.Dataset`, match graphs by identifier, and compare
+  each pair with `compare.isomorphic` — do NOT canonicalize a
+  `default_union` dataset (quad unpacking crashes) and do NOT diff
+  raw triple sets (bnode ids differ across parses).  The store
+  applies floor migrations at load, so "isomorphic" means the files
+  already carry them (good) — drift means a write path produces
+  records the migration re-heals (the `inDomain` incident) or
+  un-serialized edits.  Never hand-edit `*.trig`.
 - **§8 algebraic indices** — checker/plan tests green; confirm the
   `E_29` sibling sub-index gap status (still avoided in data, or
   now implemented — then move it out of the gap list).
