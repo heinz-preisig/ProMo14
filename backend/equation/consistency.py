@@ -31,7 +31,8 @@ def _var_symbols(node, out=None) -> list:
 
 
 def build_report(ctx, graph_iri: str | None, owners: Callable,
-                 elsewhere: Optional[Callable] = None) -> dict:
+                 elsewhere: Optional[Callable] = None,
+                 anchored: Optional[Callable] = None) -> dict:
     variables = ctx.variables()
     # §41: indices whose element space only exists in binding scope —
     # the reference coordinate X binds the entity's contact arcs at
@@ -173,9 +174,14 @@ def build_report(ctx, graph_iri: str | None, owners: Callable,
     # themselves, since a shadowed variable record corrupts every
     # resolution that merges the two copies.  Passive like collisions:
     # detection, not enforcement — cleanup is a curation gesture.
+    # R-DATA-24 sparse anchors (type + hasEquation only) are the ruled
+    # foreign-alternative mechanism, not shadows — the ``anchored``
+    # exemption removes them before the multi-ownership test.
     shadows = []
     for iri, var in sorted(variables.items()):
-        gs = owners(iri, True)
+        gs = set(owners(iri, True))
+        if anchored:
+            gs -= set(anchored(iri))
         if len(gs) > 1:
             shadows.append({"subject": iri, "kind": "variable",
                             "label": var.label, "graphs": sorted(gs)})

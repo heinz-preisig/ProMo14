@@ -234,6 +234,30 @@ def test_shadow_copies_reported(client):
     assert out['shadows'] == []
 
 
+def test_sparse_anchors_are_not_shadows(client):
+    """R-DATA-24: a foreign alternative anchors sparse to the canonical
+    variable — type + hasEquation only, metadata lives exclusively in
+    the home graph.  Such anchors are the ruled attachment mechanism,
+    not shadow copies; only copies carrying metadata (or nothing at
+    all — dead weight) are reportable."""
+    add(client, 'anc', 'anc')
+    store = graph_store.get_store()
+    other = store.dataset.graph(URIRef('https://w3id.org/promo/library'))
+    subj = URIRef(f'{BASE}#anc')
+    eq = URIRef(f'{BASE}#E_anc')
+    other.add((subj, RDF.type, PROMO['Variable']))
+    other.add((subj, PROMO['hasEquation'], eq))
+    r = client.get('/api/equation/consistency')
+    out = r.json()
+    assert (f'{BASE}#anc', 'variable') not in {
+        (s['subject'], s['kind']) for s in out['shadows']}
+    # a bare type-only copy anchors nothing — still reportable cruft
+    other.remove((subj, PROMO['hasEquation'], eq))
+    out = client.get('/api/equation/consistency').json()
+    assert (f'{BASE}#anc', 'variable') in {
+        (s['subject'], s['kind']) for s in out['shadows']}
+
+
 def test_frozen_version_copies_are_not_shadows(client):
     """A published version graph replicates every record of its line
     by design — frozen copies must not trip shadow detection (the

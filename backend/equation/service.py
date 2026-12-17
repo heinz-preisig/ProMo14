@@ -351,6 +351,25 @@ def _consistency_report(store, graph_iri):
                 result.append(str(iri))
         return result
 
+    def anchored(subject):
+        """Graphs where the copy is a legal R-DATA-24 sparse anchor —
+        type + hasEquation only, no metadata.  Foreign alternatives
+        anchor to canonical variables exactly so; the anchoring graph
+        is ownership of the *link*, not a shadow copy of the record.
+        A copy without a single hasEquation link anchors nothing and
+        stays shadow-reportable."""
+        result = set()
+        node = URIRef(subject)
+        for iri in scope:
+            graph = store.graph(iri)
+            if store.is_frozen(graph):
+                continue
+            preds = {p for _, p, _ in graph.triples((node, None, None))}
+            if (PROMO['hasEquation'] in preds
+                    and preds <= {RDF.type, PROMO['hasEquation']}):
+                result.add(str(iri))
+        return result
+
     def elsewhere(label):
         """Find variables carrying ``label`` anywhere in the dataset —
         used to diagnose operands that are unresolvable in this artefact's
@@ -362,7 +381,8 @@ def _consistency_report(store, graph_iri):
                     hits.setdefault(str(g.identifier), []).append(str(s))
         return hits
 
-    return build_report(ctx, graph_iri, owners, elsewhere)
+    return build_report(ctx, graph_iri, owners, elsewhere,
+                        anchored=anchored)
 
 
 @router.get('/consistency')
