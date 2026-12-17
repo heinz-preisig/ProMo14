@@ -141,6 +141,22 @@ def test_canonical_tree_attached(client):
     assert (eq, RHS_EXPRESSION, None) in clo
 
 
+def test_alternative_stamps_in_domain(client):
+    """The write path must produce the fully-formed record directly —
+    ``inDomain`` is the canonical domain predicate (416 uses
+    dataset-wide); the wrong ``promo:domain`` spelling left the load
+    migration re-healing every boot, dirtying the §7 round-trip."""
+    _author_cp(client)
+    _author_c0(client)
+    r = _post_alternative(client)
+    assert r.status_code == 200, r.text
+    store = get_store()
+    clo = store.dataset.graph(URIRef(CLO))
+    eq = URIRef(r.json()["iri"])
+    assert (eq, PROMO["inDomain"], None) in clo
+    assert (eq, PROMO["domain"], None) not in clo
+
+
 def test_home_graph_write_refused(client):
     _author_cp(client)
     r = _post_alternative(client, graph=LIB)

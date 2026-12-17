@@ -933,6 +933,18 @@ def create_alternative(
                 {"equation": eq_iri,
                  "error": f"{type(exc).__name__}: {exc}"}]})
 
+    # The equation's domain follows the equation's network — resolved
+    # in the target graph's scope like the normal write path, before
+    # any mutation (R-EQ-4 write-path discipline).
+    domains = scoped_context(store, graph_iri).domains()
+    by_name = {d["name"]: d["iri"] for d in domains}
+    domain_iri = by_name.get(
+        "universe" if equation_network == "root" else equation_network)
+    if domain_iri is None:
+        raise HTTPException(
+            status_code=422,
+            detail={"field": "domain_iri", "message": "Unknown domain"})
+
     eq = eq_subject
     graph.add((subject, RDF.type, PROMO["Variable"]))
     graph.add((subject, PROMO["hasEquation"], eq))
@@ -945,8 +957,7 @@ def create_alternative(
                Literal(json.dumps(sorted(checked.incidence)))))
     if equation_network:
         graph.add((eq, PROMO["network"], Literal(equation_network)))
-    if var.domain_iri:
-        graph.add((eq, PROMO["domain"], URIRef(var.domain_iri)))
+    graph.add((eq, PROMO["inDomain"], URIRef(domain_iri)))
     if body.equation_class:
         graph.add((eq, PROMO["equationClass"], Literal(body.equation_class)))
     if body.doc:
