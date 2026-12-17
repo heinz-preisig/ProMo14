@@ -448,6 +448,18 @@ def move_endpoint(
         raise HTTPException(status_code=422, detail=str(e))
     sel = result["selection"]
     report = evaluate(equations, sel, auto_instantiated=auto)
+    # Flow-typed dangling variables are ports by default (R-INS-15):
+    # input-ness needs no gesture — the user only clicks when the
+    # flow is genuinely computed inside (picking the definer removes
+    # it from the dangling set).  Adding endpoints cannot invalidate
+    # anything, so a single re-evaluation suffices.  An explicit
+    # unmark of that very variable is respected for this move.
+    unmarked = body.variable if body.kind == "unmark" else None
+    auto_ported = {u.variable for u in report.unresolved
+                   if u.variable in boundary and u.variable != unmarked}
+    if auto_ported:
+        sel.ports |= auto_ported
+        report = evaluate(equations, sel, auto_instantiated=auto)
     out = asdict(report)
     out["labels"] = _labels(variables, equations)
     out["coupling_requirements"] = _coupling_requirements(

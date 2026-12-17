@@ -319,6 +319,99 @@ def test_coupling_requirements_walk():
     assert out == []
 
 
+def _seed_flow_chain():
+    """A state chain whose balance consumes a dangling flow.
+
+    var_m (state) ← slot eq_mS; the rate var_dm is defined by eq_bal
+    reading the flow-typed var_fmc, whose own definer eq_conv consumes
+    the effort var_p and the parameter var_k.  Mirrors the library's
+    lumped-capacity shape: declaring the state cascades down to the
+    flow, which must auto-port rather than pull the conversion in.
+    """
+    ont = "https://w3id.org/promo/ontology"
+    axis = f"{ont}#axis_function_physical"
+
+    def cls(term):
+        return {axis: f"{ont}#term_function_{term}"}
+
+    store = graph_store.get_store()
+    g = store.ontology_graph
+    store.add_variable_dict(g, {
+        "iri": f"{ont}#var_m", "label": "m", "network": "physical",
+        "classifications": cls("state"),
+        "equations": {"E_mS": {
+            "iri": f"{ont}#eq_mS", "internal_id": "E_mS",
+            "rhs": "Integral( dm :: t in [ to, t ] )",
+            "incidence_list": [f"{ont}#var_dm"],
+        }},
+    })
+    store.add_variable_dict(g, {
+        "iri": f"{ont}#var_dm", "label": "dm", "network": "physical",
+        "equations": {"E_bal": {
+            "iri": f"{ont}#eq_bal", "internal_id": "E_bal",
+            "rhs": "fmc",
+            "incidence_list": [f"{ont}#var_fmc"],
+        }},
+    })
+    store.add_variable_dict(g, {
+        "iri": f"{ont}#var_fmc", "label": "fmc", "network": "physical",
+        "classifications": cls("flow"),
+        "equations": {"E_conv": {
+            "iri": f"{ont}#eq_conv", "internal_id": "E_conv",
+            "rhs": "k * p",
+            "incidence_list": [f"{ont}#var_k", f"{ont}#var_p"],
+        }},
+    })
+    store.add_variable_dict(g, {
+        "iri": f"{ont}#var_p", "label": "p", "network": "physical",
+        "classifications": cls("effort"),
+    })
+    store.add_variable_dict(g, {
+        "iri": f"{ont}#var_k", "label": "k", "network": "physical",
+        "classifications": cls("parameter"),
+    })
+    # The slot's canonical tree — the structural time-integral
+    # discriminator (same pattern as _seed_vars).
+    attach_rhs_expression(
+        g, URIRef(f"{ont}#eq_mS"),
+        Expression(DEFINITE_INTEGRAL, (
+            VariableReference(f"{ont}#var_dm"),
+            VariableReference(f"{ont}#V_11"),
+            VariableReference(f"{ont}#V_21"),
+            VariableReference(f"{ont}#V_11"),
+        )))
+    return store
+
+
+def test_dangling_flow_auto_ports_on_move(client):
+    """Input-ness needs no gesture: a consumed flow with no definer
+    in the selection auto-ports on the move endpoint — the coupling
+    advisory then fires without a single click."""
+    _seed_flow_chain()
+    ont = "https://w3id.org/promo/ontology"
+    et = f"{ont}#Lumped"
+    # state m declared → cascade consumes the dangling flow fmc
+    r = client.post("/api/behaviour/move", json={
+        "entity_type": et, "kind": "mark",
+        "variable": f"{ont}#var_m", "role": "states"})
+    assert r.status_code == 200
+    out = r.json()
+    assert f"{ont}#var_fmc" in out["selection"]["ports"]
+    assert not any(u["variable"] == f"{ont}#var_fmc"
+                   for u in out["report"]["unresolved"])
+    # the conversion's definer stays outside — input-ness by default
+    assert f"{ont}#eq_conv" not in out["selection"]["sequence"]
+    # the effort demand surfaces unprompted; the parameter stays silent
+    req = out["report"]["coupling_requirements"]
+    assert any(c["variable"] == f"{ont}#var_p" for c in req)
+    assert not any(c["variable"] == f"{ont}#var_k" for c in req)
+    # explicit unmark is respected for that move — no re-porting loop
+    r = client.post("/api/behaviour/move", json={
+        **out["selection"], "kind": "unmark",
+        "variable": f"{ont}#var_fmc"})
+    assert f"{ont}#var_fmc" not in r.json()["selection"]["ports"]
+
+
 # ---------------------------------------------------------------------------
 # Engine: degenerate inversion resolution (the closure-level inverse box)
 # ---------------------------------------------------------------------------
