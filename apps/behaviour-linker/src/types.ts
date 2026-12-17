@@ -103,7 +103,18 @@ export interface EvaluateReport {
   /** Defined, non-state variables nothing consumes and no output
    *  claims — dead code / pending output marks (§21). */
   unconsumed: string[]
+  /** Effort-side coupling advisory: variables the neighbouring
+   *  transport systems need FROM this entity to compute the
+   *  port-declared flows — candidates for output marks. */
+  coupling_requirements?: CouplingRequirement[]
   labels: Record<string, string>
+}
+
+export interface CouplingRequirement {
+  variable: string
+  /** The port-declared flows whose transport chain consumes this
+   *  variable. */
+  required_by: string[]
 }
 
 /** POST /move response — the re-closed selection + fresh report. */

@@ -116,6 +116,39 @@ export function RolesPanel({
           ))}
           {outputs.length === 0 && '—'}
         </div>
+        {(report?.coupling_requirements?.length ?? 0) > 0 && (
+          <div
+            style={{
+              marginTop: 6,
+              padding: '4px 6px',
+              background: '#eef4ff',
+              borderRadius: 4,
+            }}
+          >
+            <b>neighbours require</b>
+            <span style={{ color: '#557', fontSize: 12 }}>
+              {' '}
+              — the transport systems computing your port flows need
+              these efforts FROM this entity:
+            </span>
+            {report!.coupling_requirements!.map((c) => (
+              <div key={c.variable} style={{ marginTop: 3 }}>
+                <code>{lab(c.variable)}</code>
+                <span style={{ color: '#778', fontSize: 12 }}>
+                  {' '}
+                  (for {c.required_by.map((f) => lab(f)).join(', ')})
+                </span>
+                <button
+                  style={{ ...btn, marginLeft: 6 }}
+                  title="declare output — pulls the chain computing this effort from your states"
+                  onClick={() => onMark(c.variable, 'outputs')}
+                >
+                  output
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
         {(report?.unconsumed.length ?? 0) > 0 && (
           <div style={{ color: '#c80' }}>
             <b>unconsumed:</b>{' '}

@@ -215,8 +215,11 @@ def test_mark_states_is_endpoint_exclusive():
                         variable="h", role="states")
     sel = result["selection"]
     assert sel.state_variables == {"h"}
-    assert sel.outputs == set()
-    # and the reverse direction: marking a state as port unstates it
+    # outputs survive: the coupling is symmetric — a state IS an
+    # effort the neighbouring transport systems demand
+    assert sel.outputs == {"h"}
+    # but the computation endpoints stay exclusive: marking a state
+    # as port unstates it
     result = apply_move(THERMAL, sel, kind="mark",
                         variable="h", role="ports")
     sel = result["selection"]
@@ -278,6 +281,42 @@ def test_no_boundary_set_keeps_greedy_pull():
     result = apply_move(FLOWS, Selection(sequence=["BAL", "SLOT", "B2"]),
                         kind="mark", variable="h", role="states")
     assert "CONV" in result["selection"].sequence
+
+
+# ---------------------------------------------------------------------------
+# Service: coupling requirements — the effort side of the network coupling
+# ---------------------------------------------------------------------------
+
+def test_coupling_requirements_walk():
+    """Port-declared flows surface the efforts the transport chain
+    consumes: parameters stay silent (auto-supplied), flows recurse
+    transitively, already-demanded outputs drop off the advisory."""
+    from types import SimpleNamespace as NS
+    from backend.behaviour.service import _coupling_requirements
+    variables = {
+        "fV": NS(type="flow", label="fV"),
+        "fmc": NS(type="flow", label="fmc"),
+        "kConv": NS(type="parameter", label="kConv"),
+        "p_mech": NS(type="secondary-state", label="p_mech"),
+    }
+    equations = {
+        "CONV": _eq("CONV", "fV", ["fmc"]),
+        "T1": _eq("T1", "fmc", ["kConv", "p_mech"]),
+    }
+    # parameters are auto-supplied → silent in the advisory
+    out = _coupling_requirements(variables, equations,
+                                 Selection(ports={"fV"}), {"kConv"})
+    assert [c["variable"] for c in out] == ["p_mech"]
+    assert out[0]["required_by"] == ["fmc"]
+    # demanded as output → no longer advisory
+    out = _coupling_requirements(
+        variables, equations,
+        Selection(ports={"fV"}, outputs={"p_mech"}), {"kConv"})
+    assert out == []
+    # no port flow → no advisory at all
+    out = _coupling_requirements(variables, equations,
+                                 Selection(), set())
+    assert out == []
 
 
 # ---------------------------------------------------------------------------

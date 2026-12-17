@@ -466,6 +466,16 @@ independently citable.)*
   transport entity still auto-closes its output flow.  (ruled in
   dialogue 2026-12-16 — `test_closure`:
   `test_boundary_var_definer_not_pulled`)
+- **R-INS-16** The network coupling is symmetric: flows are inputs,
+  efforts are outputs.  For every port-declared flow the tool derives
+  the effort demand structurally — walking the flow's definers
+  transitively (through other flows) and collecting every non-flow,
+  non-parameter incidence — and presents it as a *coupling
+  requirements* advisory, never as sequence content.  Marking an
+  advised effort as output makes the demand pull its computing chain.
+  States and outputs are compatible marks: a state IS an effort the
+  neighbours may demand.  (ruled in dialogue 2026-12-17 —
+  `test_closure`: `test_coupling_requirements_walk`)
 
 ## DATA — external data import
 

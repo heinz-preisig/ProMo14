@@ -168,6 +168,62 @@ def _collect(ctx):
     return variables, equations, auto
 
 
+def _coupling_requirements(variables, equations, selection,
+                           auto) -> List[dict]:
+    """The effort side of the network coupling (symmetric to R-INS-15).
+
+    For every flow-typed variable declared a port, walk the definers
+    of that flow — the transport chain living in the neighbouring
+    event-dynamic systems — and collect what they consume: those are
+    the effort variables THIS entity must supply for the neighbours'
+    flow calculations.  Pure advisory: nothing enters the sequence;
+    the user marks the relevant ones as outputs, and the output
+    demand then pulls the computing chain.
+
+    Walk is transitive through flow definers (a flow may depend on
+    another flow), stops at other flows (their own requirements
+    surface via their own port mark), and skips variables already
+    supplied inside (defined in the sequence, instantiated, auto)
+    or already demanded as output.
+    """
+    boundary = {iri for iri, v in variables.items()
+                if getattr(v, "type", None) == "flow"}
+    defined = {eq.lhs for eq in equations.values()
+               if eq.iri in selection.sequence}
+    supplied = set(selection.instantiated) | set(auto) | defined
+    demanded = set(selection.outputs) | set(selection.state_variables)
+
+    def walk(flow_var, acc, visited):
+        for eq in equations.values():
+            if eq.lhs != flow_var:
+                continue
+            for inc in eq.incidence:
+                if inc not in variables or inc in visited:
+                    continue
+                visited.add(inc)
+                if inc in boundary:
+                    walk(inc, acc, visited)     # recurse the chain
+                else:
+                    acc.setdefault(inc, set()).add(flow_var)
+
+    out: List[dict] = []
+    for port in sorted(set(selection.ports) & boundary):
+        acc: Dict[str, set] = {}
+        walk(port, acc, {port})
+        for var in sorted(acc):
+            if var in supplied or var in demanded:
+                continue
+            out.append({"variable": var,
+                        "required_by": sorted(acc[var])})
+    # merge duplicate variables arising from distinct port flows
+    merged: Dict[str, set] = {}
+    for item in out:
+        merged.setdefault(item["variable"], set()).update(
+            item["required_by"])
+    return [{"variable": var, "required_by": sorted(reqs)}
+            for var, reqs in sorted(merged.items())]
+
+
 def _labels(variables, equations) -> Dict[str, str]:
     """Display labels for every IRI the report can mention."""
     labels: Dict[str, str] = {}
@@ -347,10 +403,12 @@ def evaluate_endpoint(
     store = get_store()
     ctx = scoped_context(store, graph_iri)
     variables, equations, auto = _collect(ctx)
-    report = evaluate(equations, _to_engine(selection),
-                      auto_instantiated=auto)
+    eng = _to_engine(selection)
+    report = evaluate(equations, eng, auto_instantiated=auto)
     out = asdict(report)
     out["labels"] = _labels(variables, equations)
+    out["coupling_requirements"] = _coupling_requirements(
+        variables, equations, eng, auto)
     return out
 
 
@@ -392,6 +450,8 @@ def move_endpoint(
     report = evaluate(equations, sel, auto_instantiated=auto)
     out = asdict(report)
     out["labels"] = _labels(variables, equations)
+    out["coupling_requirements"] = _coupling_requirements(
+        variables, equations, sel, auto)
     return {
         "selection": _from_engine(
             sel, body.entity_type,

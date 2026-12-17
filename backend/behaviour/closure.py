@@ -649,18 +649,19 @@ def apply_move(equations: Dict[str, EquationInfo],
                 "mark needs variable and role "
                 "(instantiated|ports|outputs|states)")
         if role == "states":
-            # Endpoint-exclusive like the other roles — but the
-            # definer is NOT dropped: the declaration is itself the
-            # demand and the slot must execute for the integrator to
-            # carry the state (R-INS-13/14).
+            # The definer is NOT dropped: the declaration is itself
+            # the demand and the slot must execute for the integrator
+            # to carry the state (R-INS-13/14).  Outputs survive —
+            # the coupling is symmetric: a state IS an effort the
+            # neighbouring transport systems demand (coupling
+            # advisory).  Only the computation endpoints are
+            # exclusive.
             sel.instantiated.discard(variable)
             sel.ports.discard(variable)
-            sel.outputs.discard(variable)
             sel.state_variables.add(variable)
         elif role == "outputs":
             sel.instantiated.discard(variable)
             sel.ports.discard(variable)
-            sel.state_variables.discard(variable)
             sel.outputs.add(variable)
         else:
             target = (sel.instantiated if role == "instantiated"

@@ -6193,3 +6193,38 @@ unconsumed variables; the `/move` response now echoes the post-move
 engine state declarations.  Regression tests cover the cascade, the
 slot preference, definer retention, exclusivity and unmarking
 (`test_closure.py`).
+
+## §65 Symmetric coupling: the effort-direction advisory (ruled 2026-12-17)
+
+R-INS-15 cleaned the flow direction but hid information: the pulled
+flow definers had been (pollutingly) acting as messengers for what
+the neighbouring transport systems need FROM the entity — the effort
+variables (p_mech, T, chemPot, …).  The user spotted the catch-22 in
+dialogue and ruled: maximal assistance, minimal modelling-error
+surface.
+
+The coupling is symmetric — flows are inputs, efforts are outputs —
+so the tool derives the effort demand structurally: for each
+port-declared flow, walk its definers transitively (through other
+flows), collect every non-flow, non-parameter incidence, and present
+it as a **neighbours-require** advisory with one-click output marks.
+Nothing enters the sequence; the advisory is interface intelligence,
+not computation.  Marking an advised effort as output is itself a
+demand: the output-rooted cone auto-pulls the chain computing it
+from the states.
+
+Consequences:
+
+- States and outputs are now **compatible marks** (were exclusive):
+  a state IS an effort the neighbours may demand — the exclusivity
+  only ever made sense for the computation endpoints
+  (instantiated/ports).
+- Parameters never pollute the advisory — they are auto-supplied
+  endpoints.
+- The walk is candidate-set-wide: every definer of the flow in scope
+  contributes its requirements, since the advisory precedes the
+  transport-side authoring choices.
+
+Regression: `test_coupling_requirements_walk`; live probe: porting
+`fmc` in the library graph surfaces `p_mech`.  UI: blue
+neighbours-require block in the Roles panel.
