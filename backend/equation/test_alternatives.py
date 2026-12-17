@@ -205,3 +205,76 @@ def test_replace_semantics_per_internal_id(client):
     assert len(eqs) == 1
     rhs = str(clo.value(eqs[0], PROMO["rhs"]))
     assert "c0 + physical!c0" in rhs or "+" in rhs
+
+
+def _put_home_record(client, equations):
+    """Round-trip the canonical variable through the normal write
+    path — the shape an editor produces after the scoped merge echoes
+    foreign alternatives into the equation list."""
+    payload = {
+        "iri": CP,
+        "label": "Cp",
+        "internal_id": "V_cp",
+        "aliases": {"global_ID": CP},
+        "network": "physical",
+        "units": [-2, 2, 0, 1, -1, 0, 0, 0],
+        "tokens": [],
+        "index_structures": [],
+        "classifications": {},
+        "equations": equations,
+    }
+    from urllib.parse import quote
+    return client.put(
+        f"/api/equation/variables/{quote(CP, safe='')}?graph={LIB}",
+        json=payload)
+
+
+def test_home_write_never_rehomes_foreign_echo(client):
+    """R-DATA-24 ownership partitioning: the merged editor round-trip
+    carries foreign alternatives in the payload; an unchanged echo is
+    dropped silently — its triples must never land in the home graph,
+    and the foreign anchor alone owns the hasEquation link."""
+    _author_cp(client)
+    _author_c0(client)
+    r = _post_alternative(client)
+    assert r.status_code == 200, r.text
+    eq_iri = r.json()["iri"]
+
+    echo = {"E_cp_const": {"iri": eq_iri, "rhs": "physical!c0"}}
+    r = _put_home_record(client, echo)
+    assert r.status_code == 200, r.text
+
+    store = get_store()
+    lib = store.dataset.graph(URIRef(LIB))
+    eq = URIRef(eq_iri)
+    # nothing of the foreign equation lands home — no triples, no link
+    assert (eq, None, None) not in lib
+    assert (URIRef(CP), PROMO["hasEquation"], eq) not in lib
+    # the owning graph is untouched and complete
+    clo = store.dataset.graph(URIRef(CLO))
+    assert (eq, RDF.type, PROMO["Equation"]) in clo
+    assert (URIRef(CP), PROMO["hasEquation"], eq) in clo
+
+
+def test_home_write_rejects_edited_foreign_equation(client):
+    """Editing foreign content through the home record is a 422 —
+    alternatives are authored through their owning graph's endpoint."""
+    _author_cp(client)
+    _author_c0(client)
+    r = _post_alternative(client)
+    assert r.status_code == 200, r.text
+    eq_iri = r.json()["iri"]
+
+    edited = {"E_cp_const": {"iri": eq_iri,
+                             "rhs": "( physical!c0 + physical!c0 )"}}
+    r = _put_home_record(client, edited)
+    assert r.status_code == 422
+    assert eq_iri in r.text
+
+    store = get_store()
+    clo = store.dataset.graph(URIRef(CLO))
+    eq = URIRef(eq_iri)
+    # no mutation anywhere — the owning graph keeps the original rhs
+    assert str(clo.value(eq, PROMO["rhs"])) == "physical!c0"
+    lib = store.dataset.graph(URIRef(LIB))
+    assert (eq, None, None) not in lib

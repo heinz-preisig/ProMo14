@@ -785,6 +785,43 @@ def create_variable(
     return record
 
 
+def _partition_foreign_equations(store, graph, record: VariableRecord) -> None:
+    """R-DATA-24 ownership partitioning — foreign equations are never
+    written home.
+
+    The scoped merge echoes foreign-owned alternatives (closure forms,
+    library kernel equations) into the variable's equation list, so an
+    editor round-trip carries them in the payload.  Writing them here
+    would duplicate their triples into the home graph — the ownership
+    split that corrupted E_51.  An unchanged echo is dropped silently:
+    the foreign anchor owns the ``hasEquation`` link, and the merge
+    keeps surfacing the equation without any home copy.  Edited
+    foreign content is a 422 — alternatives are authored through
+    ``POST /api/equation/alternatives`` in their owning graph.
+    """
+    own_graph = str(graph.identifier)
+    foreign_edits: List[str] = []
+    for key in list(record.equations.keys()):
+        equation = record.equations[key]
+        if not equation.iri:
+            continue  # new equation — minted in the write graph
+        prefix = equation.iri.rsplit("#", 1)[0]
+        if prefix == own_graph:
+            continue
+        owner = store.dataset.graph(URIRef(prefix))
+        stored = owner.value(URIRef(equation.iri), PROMO["rhs"])
+        if stored is not None and str(stored) == (equation.rhs or ""):
+            del record.equations[key]
+        else:
+            foreign_edits.append(equation.iri)
+    if foreign_edits:
+        raise HTTPException(status_code=422, detail={
+            "field": "equations",
+            "message": "Foreign-owned equations are authored in their "
+                       "owning graph via POST /api/equation/alternatives",
+            "foreign_equations": foreign_edits})
+
+
 @router.put("/variables/{iri:path}", response_model=VariableRecord)
 def update_variable(
     iri: str,
@@ -815,6 +852,7 @@ def update_variable(
     if overlaps:
         response.headers["X-Label-Overlap"] = json.dumps(overlaps)
 
+    _partition_foreign_equations(store, graph, record)
     move_plan = _plan_domain_move(store, graph, iri, record, graph_iri)
     _guard_structural_edit(store, graph, iri, record, graph_iri,
                            domain_move_planned=bool(move_plan))

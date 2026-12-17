@@ -666,6 +666,15 @@ independently citable.)*
   visibility and rhs checkability in the closure's own scope and
   refuses home-graph targets — the normal variable write path
   routes home by IRI and can never author foreign content.
+  Amended 2026-12-17 with ownership partitioning: the scoped
+  merge echoes foreign alternatives into the variable's equation
+  list, so the normal write path must partition by ownership —
+  an unchanged foreign echo is dropped silently (the foreign
+  anchor alone owns the `hasEquation` link), and edited foreign
+  content rejects the whole save 422 pointing at the
+  alternatives endpoint.  Enforcement:
+  `test_home_write_never_rehomes_foreign_echo`,
+  `test_home_write_rejects_edited_foreign_equation`.
   Inputs a form equation references are the canonical variables
   directly — closure-local input copies are redundant for
   unit-coherent closures and forbidden for the quantities they

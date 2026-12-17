@@ -1454,7 +1454,16 @@ belong in the expression language at all.
   copies.  The first full consumer — a thermal lump closing
   through `closure-cp-constant` — still needs the canonical
   integrated caloric constraint authored in the library; that
-  is curation content, not machinery.
+  is curation content, not machinery.  Amended 2026-12-17 with
+  write-path ownership partitioning: the merge echoes foreign
+  alternatives into the editor's equation list, so a round-trip
+  through the normal write path would re-home them — the split
+  that corrupted E_51.  The write path now partitions by
+  ownership: an unchanged foreign echo is dropped silently (the
+  anchor owns the link), edited foreign content rejects 422 with
+  a pointer to the alternatives endpoint.  Routing edits to the
+  owning graph automatically stays undesignated — cross-graph
+  mutation semantics need their own ruling if ever wanted.
 - **Deployed closures are curated smooth** (amended same day,
   R-DATA-18).  Derivatives of closure content are unavoidable —
   numerically (implicit integration needs `∂κ/∂c`-type Jacobian
