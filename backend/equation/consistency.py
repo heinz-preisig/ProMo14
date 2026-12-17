@@ -163,9 +163,37 @@ def build_report(ctx, graph_iri: str | None, owners: Callable,
         for label, nets in sorted(by_label.items())
         if len(nets) > 1
     ]
+    # Shadow copies — the one-graph-one-record invariant.  Writes are
+    # routed to the owning graph, but nothing cleans copies stranded
+    # by migrations or pre-guard data, so a subject can carry triples
+    # in several graphs at once (the E_51 split-record incident: the
+    # ontology copy carried the new rhs while the library shadow kept
+    # the old one — silent split-brain).  Equation rows already expose
+    # per-row ``graphs``; here the same check runs for the variables
+    # themselves, since a shadowed variable record corrupts every
+    # resolution that merges the two copies.  Passive like collisions:
+    # detection, not enforcement — cleanup is a curation gesture.
+    shadows = []
+    for iri, var in sorted(variables.items()):
+        gs = owners(iri, True)
+        if len(gs) > 1:
+            shadows.append({"subject": iri, "kind": "variable",
+                            "label": var.label, "graphs": sorted(gs)})
+    seen_eq = set()
+    for var in variables.values():
+        for eq in (getattr(var, "equations", {}) or {}).values():
+            if eq["iri"] in seen_eq:
+                continue
+            seen_eq.add(eq["iri"])
+            gs = owners(eq["iri"], False)
+            if len(gs) > 1:
+                shadows.append({"subject": eq["iri"], "kind": "equation",
+                                "label": eq.get("internal_id") or "",
+                                "graphs": sorted(gs)})
     report = {"graph": graph_iri, "equations": rows,
               "collisions": collisions,
               "label_overlaps": label_overlaps,
+              "shadows": shadows,
               "summary": {s: sum(r["status"] == s for r in rows)
                           for s in ("error", "bound-scope", "consistent")}}
     report["revision"] = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()

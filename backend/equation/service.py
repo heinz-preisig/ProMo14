@@ -342,6 +342,11 @@ def _consistency_report(store, graph_iri):
             node = URIRef(subject)
             present = ((node, RDF.type, PROMO['Variable']) in graph
                        if variable else (node, None, None) in graph)
+            # Frozen version graphs are by-design replication — a
+            # frozen snapshot copies every record of its line, so
+            # ownership confusion is about editable graphs only.
+            if store.is_frozen(graph):
+                continue
             if present and (not frozen or store.is_frozen(graph) or _is_frozen(graph, node)):
                 result.append(str(iri))
         return result

@@ -208,3 +208,42 @@ def test_cross_network_label_overlaps_reported(client):
     assert 'unshared' not in overlaps
     # advisory only — nothing enters collisions and nothing fails
     assert out['collisions'] == []
+
+
+def test_shadow_copies_reported(client):
+    """A record lives in exactly one artefact graph — but migrations
+    and pre-guard data can strand copies in several (the E_51 split
+    record: ontology carried the new rhs, the library shadow the old).
+    The report flags multi-owned variables and equations passively."""
+    add(client, 'sh', 'sh')
+    store = graph_store.get_store()
+    other = store.dataset.graph(URIRef('https://w3id.org/promo/library'))
+    other.add((URIRef(f'{BASE}#sh'), RDF.type, PROMO['Variable']))
+    other.add((URIRef(f'{BASE}#E_sh'), RDF.type, PROMO['Equation']))
+    # unscoped query → scope covers every graph in the dataset
+    r = client.get('/api/equation/consistency')
+    assert r.status_code == 200, r.text
+    out = r.json()
+    shadows = {(s['subject'], s['kind']): s for s in out['shadows']}
+    assert (f'{BASE}#sh', 'variable') in shadows
+    assert (f'{BASE}#E_sh', 'equation') in shadows
+    assert shadows[(f'{BASE}#sh', 'variable')]['graphs'] == sorted(
+        [BASE, 'https://w3id.org/promo/library'])
+    # and a scoped query confined to one graph stays silent
+    out = report(client)
+    assert out['shadows'] == []
+
+
+def test_frozen_version_copies_are_not_shadows(client):
+    """A published version graph replicates every record of its line
+    by design — frozen copies must not trip shadow detection (the
+    const_zero/one/half false positive: seeded in the draft ontology
+    and frozen into version 1.0)."""
+    add(client, 'fz')
+    store = graph_store.get_store()
+    ver = store.dataset.graph(URIRef(f'{BASE}/1.0'))
+    ver.add((ver.identifier, RDF.type, PROMO['Version']))
+    ver.add((URIRef(f'{BASE}#fz'), RDF.type, PROMO['Variable']))
+    r = client.get('/api/equation/consistency')
+    out = r.json()
+    assert out['shadows'] == []
