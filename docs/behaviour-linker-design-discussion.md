@@ -1549,14 +1549,14 @@ Seeds come in two tiers:
   writes into an empty graph (domains, tokens, base entity types,
   base indices, rules, scale dimensions, axes, equation classes).
   One-time initial state: modify or delete freely, never resurrected.
-- **Floor seeds** — what the idempotent migrations ensure on every
+- **Foundation seeds** — what the idempotent migrations ensure on every
   load (constants, transport mechanism types, arc sub-indices, scale
   regime structure).  Deleting one resurrects it on next backend
   start; modifications persist.  Each migration is guarded by its
   anchor — deleting `idx_arc` or `scale_length` retires that whole
-  floor section.
+  foundation section.
 
-**Scope**: the floor applies only to the core ontology graph
+**Scope**: the foundation applies only to the core ontology graph
 (`ONTOLOGY_GRAPH_IRI`).  Other artefact graphs load untouched — no
 seeding, no migrations.  So the suite stays open: the newcomer's
 core is self-repairing, while the advanced user's own line (hub →
@@ -1566,11 +1566,11 @@ seed contains.
 
 ### Deferred
 
-- **Tombstones** — record deleted floor IRIs so migrations skip
+- **Tombstones** — record deleted foundation IRIs so migrations skip
   them.  Only when in-place deletion from core becomes a real need;
   fork covers the realistic case.
-- **Floor marker** — a `promo:seeded`-style flag so the ontology
-  editor can badge floor items instead of letting users discover
+- **Foundation marker** — a `promo:seeded`-style flag so the ontology
+  editor can badge foundation items instead of letting users discover
   resurrection by surprise.
 - **`seedFrom`** on `New` — copy a chosen graph as starting point
   (fork without lineage) if non-empty non-fork starts are wanted.
@@ -2534,7 +2534,7 @@ variable lives*.
   token follows the mechanism tree: sub-index `selector` → entity
   type → `promo:parent` walk to the `mass_transport` /
   `energy_transport` group → `token_mass` / `token_energy`. Zero user
-  content → a floor migration `_seed_incidence_factors`, run from
+  content → a foundation migration `_seed_incidence_factors`, run from
   `load()` like `_seed_arc_sub_indices` (§17 seed contract). A new
   mechanism sub-index materialises its factor at next load; deletion
   resurrects, so the reserved records cannot drift or be forked.
@@ -2660,7 +2660,7 @@ Helpers: `local_name` (last fragment after `#` or `/`), `is_absolute`
 **Who mints**: the server owns every IRI it writes — variables are
 POSTed with `iri: ''` and come back `{graph}#{internal_id}`
 (store-minted `V_n`; labels are data, never keys — a rename touches
-no reference).  Seed-floor records follow the same rule with
+no reference).  Seed-foundation records follow the same rule with
 deterministic IDs: `const_zero` / `F_{mech}` are the internal IDs,
 so `{graph}#{iid}` reproduces their readable IRIs.  Clients mint
 only whole-document topology IDs (model Node/Arc, species members)
@@ -2711,8 +2711,8 @@ ontologies" therefore splits into three distinct modes:
   the reproducible-dependency form; a draft pin tracks the moving
   line.
 - **Extension never copies**: a user ontology pins the core, it does
-  not inherit the seed floor.  The floor self-repairs only in
-  `ONTOLOGY_GRAPH_IRI` (§floor scope) — composition over inheritance.
+  not inherit the seed foundation.  The foundation self-repairs only in
+  `ONTOLOGY_GRAPH_IRI` (§foundation scope) — composition over inheritance.
 - **Alignment is a mapping artefact** (deferred): a graph of
   `promo:equivalentTo` claims between `ontA#x` and `ontB#y`, consumed
   by the rule resolver's `promo:parent` walk and the checker's type
@@ -3263,7 +3263,7 @@ silent wrong answer in the meantime).
   `token_momentum`, diffusion → `token_component_mass`,
   heat/radiation → `token_energy`, work → `token_momentum` —
   user-confirmed 2026-11-11).  Set-valued for coupled
-  transports; floor-seeded and migrates on `load()` (additive —
+  transports; foundation-seeded and migrates on `load()` (additive —
   user-declared extra drives preserved, seeded value resurrects).
   Match rule: a peer var couples as the effort iff it is
   `function:effort`-classified and carries the drive token.
@@ -3966,12 +3966,12 @@ bidirectional match checks the rule's original target. Rule CRUD validates
 and round-trips the constraint, and the ontology editor exposes the target
 picker. No rule-name special case is introduced in the resolver.
 
-Seed floor `2026-11-12` adds a transport-system target constraint to the
+Seed foundation `2026-11-12` adds a transport-system target constraint to the
 existing core actuation rule when absent, preserves an explicitly declared
-custom target and remains idempotent. Fork floors remain opt-in; frozen
+custom target and remains idempotent. Fork foundations remain opt-in; frozen
 versions are untouched. Tests cover transport descendants, capacity and
 environment rejection, generic/swapped constraints, CRUD validation,
-removal and idempotent floor application. This does not reclassify existing
+removal and idempotent foundation application. This does not reclassify existing
 controller variables or introduce a persisted sticker.
 
 ## 39. Effort coupling — the continuity arc knows its conjugate variable (2026-11-13)
@@ -4228,7 +4228,7 @@ deferrable).
 - Component fold: `vx,vy,vz`→`v[C]`, `r_x,r_y,r_z`→`r[C]` and the
   elementwise collapse of their equations — independent of the `X`
   work, same migration mechanics.
-  **Machinery landed (2026-11-20):** `idx_component` floor-seeded as
+  **Machinery landed (2026-11-20):** `idx_component` foundation-seeded as
   `C` with literal elements `{x,y,z}` via new predicate
   `promo:elements` (fixed indices declare their element set on the
   record; instantiation binds it directly — `index_source`
@@ -4241,12 +4241,12 @@ deferrable).
   selection construct vs re-authoring those equations in the
   `[C]`/`[C,C']` view.
   **Selection ruled (2026-11-23) — seeded basis vectors.**  `e_x`/
-  `e_y`/`e_z` are floor-seeded `[C]`-indexed constant+parameter
+  `e_y`/`e_z` are foundation-seeded `[C]`-indexed constant+parameter
   variables (dimensionless, token-neutral) carrying the first
   seeded value-cell tables (`{x:1, y:0, z:0}` &c., keyed on the
   index's literal element names — no `atIndexElement` links).
   Value cells now resolve through the artefact's pin scope
-  (`_binding_cells` scope walk, least→most specific), so the floor
+  (`_binding_cells` scope walk, least→most specific), so the foundation
   tables reach every pinning artefact.  `v_i ≡ reduceSum(e_i * v,
   C)` extracts, `e_x*vx + e_y*vy + e_z*vz` injects,
   `reduceSum(e_x*r,C)·reduceSum(e_z*r,C)` covers `E_26`/`E_27` —
@@ -5275,7 +5275,7 @@ its consumer (`port-domain-ambiguous` stops terminating).
 
 ### Landed (2026-11-25)
 
-Seed floor (`backend/core/seed.py` — migration, applies on load):
+Seed foundation (`backend/core/seed.py` — migration, applies on load):
 `etype_charge_transport` grouping (`promo:token charge`) +
 `etype_conduction_transport` leaf (`drives token_charge`) under
 `etype_transport_system`; `idx_arc_charge` (`A_el`, `I_14`,

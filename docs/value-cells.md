@@ -59,9 +59,9 @@ the artefact's **resolution scope** — its own graph plus the
 transitive `promo:usesOntology`/`promo:usesLibrary` closure —
 least specific first, so more-local cells overwrite on the same
 coordinate: pin tables < occurrence's own value source < host
-artefact.  Seed-floor tables (the §41 `e_i` basis vectors, ruled
+artefact.  Seed-foundation tables (the §41 `e_i` basis vectors, ruled
 2026-11-23) live on the ontology and reach every pinning artefact
-this way; an artefact may still pin a local cell over the floor
+this way; an artefact may still pin a local cell over the foundation
 value.
 
 ## The resolve channel — reference + snapshot (R-DATA-11)

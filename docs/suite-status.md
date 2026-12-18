@@ -90,9 +90,9 @@ Implemented per `docs/versioning-and-session-design.md` (commits
     {heat, radiation, work}); arc sub-indices via
     `promo:subIndexOf`/`promo:selector`; `particulate`|`continuum`
     regime grouping atop both scale trees; two-tier seed contract
-    (initial-state vs floor migrations, core graph only).  Design:
+    (initial-state vs foundation migrations, core graph only).  Design:
     BL doc §16–17.
-  - Seed-floor growth (2026-11-15 → 12-03): `idx_x`/`sigma` reference
+  - Seed-foundation growth (2026-11-15 → 12-03): `idx_x`/`sigma` reference
     coordinate + direction literal (BL §41); `idx_component` `C={x,y,z}`
     with seeded basis vectors `e_x`/`e_y`/`e_z` — the first seeded
     value-cell tables — and the `promo:alignedComponent`/`e_align[X,C]`
@@ -362,7 +362,7 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   variables, equations, networks and value cells — network-level
   default, per-record override.  Query axes
   (`sourceType`/`extractionFidelity`/`fitQuality`) are ontology-seeded
-  instances, extensible only through ontology edits (seed floor
+  instances, extensible only through ontology edits (seed foundation
   2026-12-03) — cross-artefact query identity is shared by
   construction.
 - **Pin discipline:** `promo:usesDataSource` joins the pin kinds

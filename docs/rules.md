@@ -1,6 +1,6 @@
 # Rules — ProMo suite
 
-Living — realigned to rulings through 2026-12-15.
+Living — realigned to rulings through 2026-12-18.
 
 **The normative extract.** Every rule below is imperative, citable by
 ID, and — where machinery exists — enforced by a guard or test named
@@ -31,28 +31,39 @@ numberings collide.
 - **R-ONT-3** RDFS only — no OWL.  `promo:parent` ancestry supplies
   hierarchy; richer inference is resolved in code over declared
   predicates.  (§10 — audit: `grep 'owl:' data/*.trig` empty)
-- **R-ONT-4** The seed floor carries machinery, not physics: seeded
-  constants are the algebraic numerals (`zero`/`one`/`half`) only;
-  physical constants are authored library content.  Seed migrations
+- **R-ONT-4** The seed foundation carries machinery, not physics: seeded
+  constants are the algebraic numerals (`zero`/`one`/`half`) plus the
+  mathematical-universal and defining-exact constants (the SI-2019
+  defining set); measured or fitted physical constants are authored
+  library/data-layer content, derived-exact constants
+  (`F = e·N_A`) are equations, never numbers.  Seed migrations
   must never resurrect superseded semantics.  (§17)  Amended
-  2026-12-15 with the universal-theory-kernel exception: the floor
+  2026-12-15 with the universal-theory-kernel exception: the foundation
   additionally homes the configuration-space kernel — the quantities
   of the fundamental relation and their Legendre-lattice definitions
   (§29) — as curated records migrated from the library, plus the
   seeded relational facts over them (R-ONT-8).  The exception covers
   universal structure only: material-specific content (material
   properties such as `Cp`, fitted constants, empirical closures,
-  rate-determination forms) is never floor content, regardless of
-  which variable it computes.  (§29)
+  rate-determination forms) is never foundation content, regardless of
+  which variable it computes.  (§29)  Amended 2026-12-18: the
+  foundation, once established, is **never mutated — it grows by
+  extension and addition only**; and admittance obeys a two-leg
+  test — (a) *architecture-pinned*: the machinery cannot operate
+  without it (vocabulary, indices, the configuration-space kernel),
+  or (b) *modeller-choice-free*: no modeller of the domain could
+  coherently choose otherwise (settled physics, definitional
+  structure).  Anything failing both legs is application content.
+  (§17, §19)
 - **R-ONT-5** Roles are declared in the ontology (grouping supertypes,
   `requiresMechanism`, `targetEntityType`), never derived from scale
   signatures or hardcoded per-gesture exceptions.  (§14, §16)
 - **R-ONT-6** Equations stored in the ontology graph reference only
-  floor-resolvable operands — the floor pins nothing and everything
+  foundation-resolvable operands — the foundation pins nothing and everything
   pins it, so an upward reference dangles in every artefact that
   pins only the ontology.  Empirical forms (fitted or idealized
   inverses like the constant-Cp caloric `T = H/Cp`) are closure
-  content (R-DATA-12), never floor content — no matter which
+  content (R-DATA-12), never foundation content — no matter which
   variable they compute.  Equation alternatives nest inside the
   variable record in the variable's home graph, so the invariant
   is graph-level and the equation's own IRI namespace is
@@ -77,7 +88,7 @@ numberings collide.
   reading of fundamental; regressions
   `test_seed_state_classification_merge`,
   `test_migrate_state_classification_picks`)
-- **R-ONT-8** The configuration-space structure is seeded floor
+- **R-ONT-8** The configuration-space structure is seeded foundation
   content: the conjugate pairs (`T↔S`, `p↔V`, per-species `μ↔n` —
   `promo:conjugateTo` asserted both directions, RDFS having no
   inverse) and each potential's natural coordinates
@@ -92,7 +103,7 @@ numberings collide.
   determined in a given process model — are never authored anywhere.
   Application content computing kernel variables (material-property
   closures, integrator forms over rates) stays in the library
-  anchored to the kernel IRIs (R-DATA-24), never in the floor.
+  anchored to the kernel IRIs (R-DATA-24), never in the foundation.
   (§29 — ruled 2026-12-15; regressions
   `test_migrate_config_space_kernel`,
   `test_seed_configuration_space`,

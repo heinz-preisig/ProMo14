@@ -170,7 +170,7 @@ channel.
   `promo:coefficientsFor` self-declaring through
   `declare_vocabulary`.
 - **π joins the seeded universal constants** (2026-12-11):
-  `const_pi` floor-seeded beside zero/one/half — exact mathematics,
+  `const_pi` foundation-seeded beside zero/one/half — exact mathematics,
   not measurement, so it stays in the ontology under the ADR-008
   constant pattern rather than entering the data layer.  Empirical
   blending windows and geometric factors need it as a referenceable

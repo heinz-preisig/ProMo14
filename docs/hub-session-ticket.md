@@ -129,9 +129,9 @@ in both modes.  `?graph=` is required in both modes (the apps'
 
 ---
 
-## 7. Seed-floor migrations for user artefact graphs — DONE (2026-09-23)
+## 7. Seed-foundation migrations for user artefact graphs — DONE (2026-09-23)
 
-**Problem:** `RdfStore.load()` applies idempotent floor migrations
+**Problem:** `RdfStore.load()` applies idempotent foundation migrations
 (`_seed_constants`, `_seed_scale_regimes`, `_seed_transport_mechanisms`,
 `_seed_arc_sub_indices`) to the **core ontology graph only**.  Forked
 ontologies never receive new seed content — silent semantic drift:
@@ -154,10 +154,10 @@ only `promo:Ontology` drafts are candidates.
 `promo:seedFloor "2026-09"` (`SEED_FLOOR` in `graph_store.py` — bump
 when any `_seed_*` step's content changes).  `GET /api/catalogue`
 reports `seedFloor`/`staleFloor` per draft ontology line plus the
-current floor at top level; the hub shows an **update floor** badge
+current foundation at top level; the hub shows an **update foundation** badge
 that POSTs the endpoint — user-consented, never auto-applied to user
 graphs.  `fork_graph` carries the stamp across (the copy has the
-source's floor content, so it inherits the source's staleness state).
+source's foundation content, so it inherits the source's staleness state).
 
 ## Out of scope (already ruled)
 

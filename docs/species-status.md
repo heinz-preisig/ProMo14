@@ -74,7 +74,7 @@ join species schemes without new identity machinery:
   design — the registry space is exactly two in practice; a third
   arrives as an ordinary ontology vocabulary extension).
 - `promo:aggregationState` on `promo:Allocation` — the declared
-  ontology-seeded state instance.  The seed floor
+  ontology-seeded state instance.  The seed foundation
   (`seed._seed_aggregation_states`) carries a `promo:parent`
   hierarchy: `gas` / `liquid` / `solid` roots, `aqueous` under
   `liquid` (instances of `aggclass_aggregation_state`).  Declared,
@@ -117,7 +117,7 @@ model-specific stays out: placements, permeability, and the alias map.
 
 `promo:capability` → `promo:Capability` resources on entity types,
 inherited through `promo:parent` ancestry (a subtype grants what its
-parents do).  Seeded by `_seed_capabilities` (floor migration):
+parents do).  Seeded by `_seed_capabilities` (foundation migration):
 
 | Entity type | Capability |
 |-------------|-----------|

@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-12-15.
+Living — realigned to rulings through 2026-12-18.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -128,7 +128,7 @@ tokens; frames, coefficients, constants, and geometry stay neutral.**
   signature is redundant.
 
 *Encoded:* `seed.py _seed_incidence_factors` materialises `F_*`
-records token-free and strips legacy declarations at load (floor
+records token-free and strips legacy declarations at load (foundation
 migration — file-level strips alone get resurrected);
 `test_graph_store` asserts neutrality.
 
@@ -579,14 +579,14 @@ processing beyond control remains an open design question.
 target's ancestry, including for swapped bidirectional rules; missing
 endpoint type information does not license a constrained rule. This is a
 generic ontology constraint, not a hardcoded actuation exception. The seed
-floor adds the constraint to the core rule when absent; explicit custom
+foundation adds the constraint to the core rule when absent; explicit custom
 targets are preserved. Frozen ontology versions are not migrated.
 
 *Implementation boundary:* role display remains derived from connection
 rules; no separate persisted sticker is introduced. Existing controller
 memberships are not automatically migrated; user equations remain untouched.
 
-## 17. Surfaces are volumes; environment is the generic reservoir; the seed floor is machinery only
+## 17. Surfaces are volumes; environment is the generic reservoir; the seed foundation is machinery only
 
 Ruled 2026-11-25, after a full audit of what `seed.py` mints silently
 (BL §52):
@@ -609,7 +609,7 @@ Ruled 2026-11-25, after a full audit of what `seed.py` mints silently
   (effort-pinned ports, injected fluxes), not as N new capabilities.
   Environment never hosts reactions — a reacting wall is a volume
   *between* environment and bulk.
-- **The seed floor carries machinery, not physics.**  Seeded
+- **The seed foundation carries machinery, not physics.**  Seeded
   constants are the algebraic numerals (`zero`, `one`, `half`).
   Physical constants are authored content: `g` moved from the seed
   to the library (`V_126`, constant-class, value 9.81) on
@@ -618,6 +618,41 @@ Ruled 2026-11-25, after a full audit of what `seed.py` mints silently
   gesture — keep it minimal and auditable; token vocabulary itself
   stays (`token_mass` is the family anchor + bulk grain,
   `token_charge` is parked for electrochemistry).
+- **Terminology (ruled 2026-12-18): the foundation.**  What these
+  documents and the seeds called the *floor* is the **foundation** —
+  *fundamental* was rejected (collides with the fundamental/derived
+  quantity distinction, §24) and *kernel* is already taken by the
+  configuration-space kernel (§29), which is one *part* of the
+  foundation.  Code identifiers (`SEED_FLOOR`, `promo:seedFloor`)
+  follow the rename mechanically as debt; the prose vocabulary is
+  authoritative now.
+- **The foundation never mutates — it grows by extension only**
+  (ruled 2026-12-18).  Once established, foundation content is
+  permanent: corrections arrive as additions (a superseding fact,
+  a refined relation), never as edits to what a published artefact
+  may already pin.  This is what makes the everything-pins-it
+  direction of R-ONT-6 safe: a dependency you cannot retract.
+- **Admittance is a two-leg test** (ruled 2026-12-18):
+  (a) *architecture-pinned* — the machinery cannot operate without
+  it (vocabulary, indices, connection rules, the configuration-space
+  kernel); or (b) *modeller-choice-free* — no modeller of the
+  domain could coherently choose otherwise (settled physics,
+  definitional structure).  Anything failing both legs is
+  application content and lives in library/closure/data artefacts.
+  The test is deliberately strict: the foundation is the
+  highest-cost place to be wrong, since every artefact inherits it.
+- **Constants taxonomy** (directionally ruled 2026-12-18):
+  *mathematical-universal* (the algebraic numerals, `π` and kin) and
+  *defining-exact* (the SI-2019 defining set — `e`, `h`, `k`,
+  `N_A`, `c`, `K_cd`, `Δν_Cs`) are foundation seed content;
+  *derived-exact* constants (`F = e·N_A`, `R = k·N_A`) are
+  **equations, never numbers** — exactness is a relation, and a
+  pre-bound copy can only drift from it; *measured or fitted*
+  constants (`g`, material properties) are authored content in the
+  library or the data layer, never seeded.  Consequences queued:
+  the elementary charge `V_141` stranded in the library moves to
+  the foundation seed; the Faraday constant ceases to exist as a
+  number.
 
 ## 18. Name component extractions, not basis-vector projections
 
@@ -997,7 +1032,7 @@ Entity-foundation discussion 2026-12-05, user-ruled; full narrative
   never being authored.
   The honest long-run form is the species fundamental relation
   H(T,p,n) — the §23 meta-model path.  History: the
-  bootstrap-era `E_T_cap` (`T := H·inv(Cp)`) sat on the floor
+  bootstrap-era `E_T_cap` (`T := H·inv(Cp)`) sat on the foundation
   variable `ontology#T` — empirical content polluting the
   definitional frame, structurally illegitimate since its
   operands lived in the library (R-ONT-6), and conceptually the
@@ -1817,10 +1852,10 @@ numerical reliability itself.
 - **Implementation (2026-12-15).**  The kernel migrated: the seven
   quantities (`n`, `V`, `p_term`, `chemPot`, `H`, `A`, `G`) and
   their five lattice equations (`E_2`, `E_5`, `E_18`, `E_19`,
-  `E_20`) moved from the library into the ontology floor, joining
+  `E_20`) moved from the library into the ontology foundation, joining
   `U`/`S`/`T` — the migration's operand-closure scan confirmed the
   lattice exactly closed, which is the physical content of the
-  move: the floor now carries the configuration space as authored
+  move: the foundation now carries the configuration space as authored
   equations.  What stayed behind is the boundary itself:
   material-parameterized closures (the caloric `E_86`, the
   ideal-mixture `E_mu_ideal`) and the dynamic determination forms
@@ -1830,7 +1865,7 @@ numerical reliability itself.
   expressions *of* the thermodynamic energy surface(s) —
   material-specific theory content, not universal structure (§19).
   `R-ONT-4` gained the universal-theory-kernel exception;
-  `R-ONT-8` rules the relational facts; floor self-containment
+  `R-ONT-8` rules the relational facts; foundation self-containment
   (`test_ontology_floor_equations_are_self_contained`) is the
   standing enforcement.  Known gap: a fresh empty store never
   grows the kernel — the migration moves existing library content
@@ -1870,7 +1905,7 @@ numerical reliability itself.
 - **Vocabulary consequences (ruled 2026-12-15).**  The relational
   core — the pairs themselves, with their per-species multiplicity,
   and the natural-coordinate sets on potentials — cannot be axis
-  picks and is seeded as relational floor content: settled physics,
+  picks and is seeded as relational foundation content: settled physics,
   machine-seeded, never hand-authored per model.  No checking
   machinery is built with it — formation-consistency checking
   arrives with its first consumer.  The thin intrinsic shadow —
@@ -2034,7 +2069,7 @@ orientation, not action.*
   Component selection **ruled 2026-11-23 — seeded basis vectors**:
   `e_x`/`e_y`/`e_z` are `[C]`-indexed constant+parameter scheme
   objects (the σ/`F_k` pattern — dimensionless, token-neutral)
-  carrying the first floor-seeded value-cell tables, keyed on the
+  carrying the first foundation-seeded value-cell tables, keyed on the
   index's literal element names.  `v_i ≡ reduceSum(e_i * v, C)`
   extracts, `e_x*vx + e_y*vy + e_z*vz` injects, cross-component
   products contract each factor against its own `e_i` — so
@@ -2194,7 +2229,7 @@ orientation, not action.*
   acyclic (aggregated port edges are conservative).
 
 - `promo:Mechanism` vocabulary (BL §32 stage 2) — **partially landed
-  2026-11-11**: `promo:drives` floor-seeded on mechanism leaves
+  2026-11-11**: `promo:drives` foundation-seeded on mechanism leaves
   (effort-token coupling signature; `carries` = the inherited
   `promo:token` family — free) plus the `mechanism_drives`
   ancestry-union walk.  Still unbuilt: the pairing resolver in
@@ -2358,6 +2393,62 @@ orientation, not action.*
   wanted.  First consumer: the surface-kinetics thread, when a
   model integrates coverage dynamics.
 
+- **Cross-domain foundation linking — optics, molecular modelling** —
+  opened 2026-12-18 (§17): moving into other physics domains poses a
+  link-*and*-separate problem — how new-domain concepts and their
+  mathematics link to the existing foundation (shared quantities,
+  shared structure) while staying separated as their own domain
+  articulation.  The two-leg admittance test (§17) governs what of
+  the new domain may join the foundation at all; the open question
+  is the representation of the boundary itself — domain artefact
+  lines pinning a shared foundation vs foundation extension per
+  domain.  Unruled; first consumer is the first non-thermal/
+  non-electrochemical domain seriously attempted.
+
+- **GUI per artefact class** — opened 2026-12-18: the artefact
+  classes want different authoring postures, not one stretched
+  surface.  Foundation: inspect-almost-never-edit — everything
+  readable, mutation a deliberate, bannered act.  Empirical
+  (closures): the equation editor's existing home ground, but the
+  fit quadruple (form + subject + coefficients + provenance) is
+  currently invisible as a unit — the editor should show a closure
+  as form equations *plus* their coefficient-bank reference.
+  Data: no authoring surface exists at all — every data artefact
+  so far was script-transcribed, and data editing is grid-shaped
+  (rows of quantity/value/unit/subject-key/provenance, plus table
+  surfaces), not expression-tree-shaped.  Ruled direction: **two
+  surfaces, not one stretched one** — the equation editor grows
+  class-awareness; the data surface is new machinery, and it is
+  linked to the instantiation and identification parts of the
+  suite (value grids are what both consume and produce).
+
+- **Functional templates deferred to identification** — ruled
+  2026-12-18: generic functional templates (polynomial skeletons
+  and other basis-function forms) are **not built now** — the
+  duplication cost of spelling forms directly is minimal.  Their
+  proper home is the identification domain, where building the
+  approximation function *is* the problem (optimisation over sums
+  of basis functions, many methods).  Revisit when identification
+  work starts.
+
+- **Property data at scale — build or use a database?** — opened
+  2026-12-18, directionally answered *neither, not now*: external
+  databases (NIST REFPROP, CoolProp, ThermoData Engine) are
+  **sources, never stores** — transcription into subject-keyed data
+  artefacts is one-way and provenance-carrying, and the artefact
+  model itself is already the graph-shaped store the semantics
+  need.  The open residue is scale, not semantics: (a) lookup-time
+  indexing once the population reaches hundreds of species ×
+  property families — an implementation detail of the data service,
+  with Oxigraph/oxrdflib noted as the realistic evolution path if
+  store pain ever appears; (b) write-heavy use once identification
+  work *produces* fitted coefficients rather than only consuming
+  them — the fit-quadruple identity (form + subject + coefficients
+  + provenance) must carry that.  Revisit when either pressure is
+  real.  First consumer driving the shape: the methane EOS
+  coefficient migration (81 CoolProp values currently stranded as
+  pre-bound library values).
+
 ### Deviation records and standing lessons
 
 - **Charge-series frame PURGED 2026-12-05** — the BL §56/§57
@@ -2368,7 +2459,7 @@ orientation, not action.*
   `archive/pre-foundation-purge`).  The replacement frame is
   §21/§22 of this document.
 
-- Seed-derived vs ruled drift — floor migrations can silently
+- Seed-derived vs ruled drift — foundation migrations can silently
   re-implement superseded semantics (found 2026-11-06: F_* token
   decls resurrected post-strip).  Review audits the seed layer
   against the rulings, not just data files.

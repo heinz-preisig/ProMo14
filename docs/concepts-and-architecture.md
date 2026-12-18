@@ -604,7 +604,7 @@ designed:
   copy, Ctrl+click = referenced read-only occurrence (amended
   2026-11-10).
 - Incidence-factor seeding — designed + implemented 2026-11-01 (BL
-  doc §25): `F_*` records are floor seeds derived from the arc
+  doc §25): `F_*` records are foundation seeds derived from the arc
   sub-indices (`_seed_incidence_factors`), hand-authored copies are
   stripped by `_migrate_incidence_factors`, and the legacy
   `sign(F_conv * p_mech)` equation was rewritten to the `[A_k, N]`

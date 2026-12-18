@@ -304,7 +304,7 @@ Implemented as a React + TypeScript + Vite app in
   initial conditions (and root-solver guesses) are *not* model algebra:
   see "Initial conditions" below. `no` + `E_13` deleted; `Instantiate`
   remains a pure typed bound slot; `eqclass_initialise` added to the
-  seed floor (floor-migrated on reload, deterministic IRI;
+  seed foundation (foundation-migrated on reload, deterministic IRI;
   `SEED_FLOOR` → `2026-09-2`).
 - ~~**Equation-class picker**~~ **Done (2026-09-28):**
   `/api/equation/context` now returns `equation_classes` (the seeded

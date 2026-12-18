@@ -785,7 +785,7 @@ applicable to a domain pair:
   `load()` (`_seed_constants`, `_seed_scale_regimes`,
   `_seed_transport_mechanisms`, `_seed_arc_sub_indices`, and —
   per BL design doc §25 — `_seed_incidence_factors`) guarantee a
-  floor on the core graph — deletions of floor items resurrect on
+  foundation on the core graph — deletions of foundation items resurrect on
   restart, modifications persist.  Incidence factors are derived
   seeds: one `ontology#F_<mech>` variable per arc sub-index, fixed
   `[A_k, N]` shape / constant+parameter / mechanism token resolved
