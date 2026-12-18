@@ -2,8 +2,8 @@
 
 Implementation status of the §23 data layer (design-principles.md):
 where numbers live before they reach a model.  Living document —
-realigned to rulings through 2026-12-11 (species-independence
-amendment + the coefficientsFor backlink).
+realigned to rulings through 2026-12-18 (first species-keyed artefact
++ the production/housing split for identification).
 
 ## Concept
 
@@ -183,6 +183,21 @@ channel.
 - Interpolation-method taxonomy holds only `interp_multilinear`
   (C0) — new methods enter through ontology edits as consumers
   arrive (R-DATA-16).
+- **First species-keyed data artefact landed** (2026-12-18):
+  `data-coolprop-methane` — subjectKey `aggstate_fluid|74-82-8`
+  (methane CAS; `aggstate_fluid` seeded as root state the same day
+  with this consumer, gas/liquid re-parented under it), 81 quantity
+  records carrying the CoolProp methane EOS coefficients verbatim
+  with `feedsVariable` pins and provenance, `coefficientsFor` →
+  `closure-coolprop-methane` — the new closure line housing the EOS
+  chain (89 variables, 8 form equations) moved out of the library,
+  symbolic-only (`scripts/migrate_methane_eos.py`).  `R_me` migrates
+  as fluid data — the gas constant the correlation was fitted with,
+  deliberately not the universal R.  The same day the library's
+  shadow constant layer (Boltz/Avo/R/const_F/const_e duplicates of
+  the foundation SI-2019 seed) was dissolved
+  (`scripts/dissolve_library_constants.py`): library pre-bound values
+  reduce to `g` alone, the taxonomy's measured authored content.
 - **Closure consumption machinery landed** (R-DATA-24, ruled
   2026-12-11): symbolic closures contribute form equations as
   *foreign alternatives on canonical variables* — sparse anchors
@@ -222,9 +237,11 @@ channel.
   over with closure-local quantity copies.  The Podlaha line
   keeps its pre-ruling closure-local interface variables until
   this is ruled.
-- **Empirical-form templates and fit ingestion** — *deferred
-  2026-12-12 (user), to be treated with the identification
-  problem when that thread opens.*  The preserved design space
+- **Empirical-form templates and fit ingestion** — *ruled deferred
+  to the identification domain 2026-12-18 (user): identification
+  produces coefficient sets, the data layer houses them — one
+  artefact shape regardless of who ran the fit; provenance carries
+  the production story.*  The preserved design space
   from the 2026-12-12 discussion: algebraic form templates are
   quantity-agnostic (`polynomial-in-T` instantiates for cp,
   viscosity, density alike — the closure line is the

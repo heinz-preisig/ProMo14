@@ -1,8 +1,7 @@
 # ProMo Suite — Implementation Status
 
-**Last updated:** 2026-12-15 — **realigned to rulings through
-2026-12-06, with selective amendments through 2026-12-15** (edit
-rules: `docs/README.md` tier map).
+**Last updated:** 2026-12-18 — **realigned to rulings through
+2026-12-18** (edit rules: `docs/README.md` tier map).
 
 ## Summary
 
@@ -10,11 +9,11 @@ rules: `docs/README.md` tier map).
 |--------|---------|----------|-------|--------|
 | Hub + Catalogue | `GET /api/catalogue`, `POST /new`, `POST /fork`, `PUT /pins`, `DELETE /artefact` | `backend/static/hub.html` at `/` (served no-cache) | covered by service tests | **Working** — artefact lines, pin kinds with editor (four editable + `usesModel` derived from `refersTo`, amended 2026-11-10), fork, open-in-app, delete with reference check |
 | Ontology Editor | `RdfStore` + `RdfContext` + full CRUD + seed data + rule resolution + versioning (`freeze_version`, publish/export) | React UI with all v1 tabs + Publish button | TypeScript + Vite build pass | **v1 verified end-to-end**; `?graph=` session param wired |
-| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 809 backend tests total (2026-12-15) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
+| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 828 backend tests total (2026-12-18) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
 | Behaviour Linker | Assignment CRUD, `POST /evaluate`, `POST /move` (BL §21 move-based closure engine) | Working SPA (:3003), serialized move requests + output roles | closure and service tests | Canonical move-based selections, provider-cone pruning, explicit outputs and unconsumed-tip validation; multi-state integrator slots plus §63 degenerate inversion resolution (2026-12-15) |
 | Modeller | `GET`/`PUT /api/modeller/model` (ADR-007), `GET /behaviour-entity-types` | Phases 1–4 partial | 35 unit tests | Core editing + persistence working; ontology-backed catalogue + rule resolver live; BL §20 species gestures, capability-gated server-side; palette filtered to entity types with closed assignments, tree-organised with search filter (2026-12-03) |
 | Species | `GET`/`PUT /api/species/species` | `/species` SPA (:3005) | covered by service tests | Named reaction schemes: components, allocations, reactions.  **No live species artefact since the 2026-12-05 purge** — the distribution engine survives intact but implements the explicit-host forward-only subset; BL §61 target semantics ruled, migration queued |
-| Provenance & data import | `backend/core/provenance.py` authoring API; `usesDataSource` pin machinery; `scripts/import_coolprop.py` adapter | — | regression + verification scripts | DataSource/SourceLocation/`provenance` links live (R-DATA-5..8, 2026-12-03); CoolProp methane EOS imported + verified; the data layer proper (R-DATA-9..14) ruled 2026-12-05, **not implemented** |
+| Provenance & data import | `backend/core/provenance.py` authoring API; `usesDataSource` pin machinery; `scripts/import_coolprop.py` adapter | — | regression + verification scripts | DataSource/SourceLocation/`provenance` links live (R-DATA-5..8, 2026-12-03); data layer implemented and first species-keyed artefact landed 2026-12-18 (`data-coolprop-methane` + `closure-coolprop-methane` — the methane EOS fully migrated out of the library; library shadow constants dissolved into the foundation same day) |
 | Shared (`packages/semantic`) | — | Contracts + placeholder | builds + tests | Placeholder implementations in place |
 | Shared (`packages/ui`) | — | `GRAPH_IRI`/`sessionParam`, `withParams`/`apiFetch`, `useStoreDirty`, store status/save fetchers | `tsc` clean | Single source for session plumbing — apps re-export from `./api` (2026-09-25) |
 | Shared (`backend/core`) | `RdfStore` (versioning, frozen guard, resolution_scope, value cells), catalogue, full ontology CRUD, `deps.py` graph-selection helpers | — | — | `graph_store` split into `vocab`/`persistence`/`seed` mixins (2026-09-25); legacy loader archived to `archive/loader.py` |
