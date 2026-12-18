@@ -1,0 +1,1078 @@
+@prefix promo: <https://w3id.org/promo#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/promo/data-coolprop-methane> {
+    promo:Assignment a rdfs:Class .
+
+    promo:Closure a rdfs:Class ;
+        promo:doc "Artefact type: a var/expr artefact line carrying empirical closure content — fitted correlations, regime-indexed forms, opaque tabled surfaces (R-DATA-12/15).  Contradicting closures never share one flat namespace: alternative fits live in separate lines, pinned selectively via promo:usesClosure." .
+
+    promo:Data a rdfs:Class ;
+        promo:doc "Artefact type: a subject-scoped data artefact — where values live before they reach a model (R-DATA-2/11, §23).  Ordinary named graph, frozen, versioned, pinned like everything else; values carry provenance links per R-DATA-3/5/7/8.  Carries no var/expr content — hence usesData is NOT a resolution pin." .
+
+    promo:DataQuantity a rdfs:Class ;
+        promo:doc "A curated quantity record inside a data artefact (ruled 2026-12-10): the local node values hang off — promo:valueCell scalars/tables or a promo:tableSurface — carrying rdfs:label browsing metadata.  Self-contained: data artefacts never reference var/expr variables; the match to model variables is the curator's selection act at resolve time, not an identity claim." .
+
+    promo:DataSource a rdfs:Class ;
+        promo:doc "Artefact type: a named graph representing one external data source — publication, database snapshot, or experimental record (R-DATA-8).  Carries promo:sourceCitation, promo:sourceDOI, promo:sourceType, promo:sourceLicense, promo:retrievalDate.  Sources freeze/version/pin like any artefact.  See docs/provenance-proposal.md." .
+
+    promo:Glass a rdfs:Class .
+
+    promo:Instantiation a rdfs:Class .
+
+    promo:Library a rdfs:Class .
+
+    promo:Model a rdfs:Class .
+
+    promo:Ontology a rdfs:Class .
+
+    promo:SourceLocation a rdfs:Class ;
+        promo:doc "A location inside a promo:DataSource — table, figure, page, equation.  Carries promo:inSource, promo:locator (string, R-DATA-7: no subclasses) and promo:extractionFidelity." .
+
+    promo:Species a rdfs:Class .
+
+    promo:TableSurface a rdfs:Class ;
+        promo:doc "A numeric table binding one opaque-surface variable (R-DATA-15): the grid axes (ordered, JSON) and values (flat row-major JSON) plus the ontology-seeded interpolation method.  Interpolation is binding/codegen machinery — the parser is never extended for data interpolation; equations reference the surface variable like any other quantity." .
+
+    promo:ValueCell a rdfs:Class ;
+        promo:doc "One entry of a variable's value table (§20 ν channel).  The variable links it via promo:valueCell; the cell carries promo:value (literal scalar), promo:coordinate (JSON list of index-element IRIs ordered by the variable's indexStructure) and promo:atIndexElement links.  See docs/value-cells.md." .
+
+    promo:ValueFill a rdfs:Class ;
+        promo:doc "A fill rule covering many cells of a variable's value table at once — the '*' selector mechanism for mostly-uniform tables.  The variable links it via promo:valueFill; the fill carries promo:fillPattern (JSON list of element IRIs and '*' segments in indexStructure order) and promo:value.  Resolved to concrete cells at plan() time.  See docs/value-fill.md." .
+
+    promo:Version a rdfs:Class .
+
+    promo:aggregationState a rdf:Property ;
+        promo:doc "On a promo:Allocation: the declared ontology-seeded aggregation-state instance (aggstate_*).  Declared, never derived — aqueous is a data-organisation fact (standard-state convention), not a consequence of water presence.  Mixture keys carry the declared node exactly (R-DATA-9): no subsumption in joins even though the instances form a promo:parent tree." .
+
+    promo:atIndexElement a rdf:Property ;
+        promo:doc "promo:ValueCell → index element IRI, for graph navigation.  Unordered — the authoritative element order is the cell's promo:coordinate literal." .
+
+    promo:casNumber a rdf:Property ;
+        promo:doc "On a promo:Component: the species' CAS registry number (literal) — primary external registry key per R-DATA-9.  Data artefacts join species schemes on this key." .
+
+    promo:coefficientsFor a rdf:Property ;
+        promo:doc "On a promo:Data artefact's graph IRI: the closure artefact this artefact's records are the fitted coefficient set of (ruled 2026-12-11).  The semantic backlink of the empirical-model binding — fitted coefficients belong to exactly one empirical model form, never to the physical property and never shared across closure families.  Distinct from the usesClosure pin: the pin is scope plumbing (feedsVariable validation), this declaration is meaning — what the data artefact IS.  Absent on subject-free artefacts that are not coefficient sets (environment constants, measured species data)." .
+
+    promo:coordinate a rdf:Property ;
+        promo:doc "On a promo:ValueCell: JSON list of index-element IRIs ordered by the variable's indexStructure — the authoritative cell coordinate.  Flat enumerations of a table walk the coordinate product last-index-fastest (C order).  See docs/value-cells.md." .
+
+    promo:derivativeSemantics a rdf:Property ;
+        promo:doc "On an interpolation-method instance: ontology-seeded instance — interpolant-exact (the interpolant's own derivative, exact-within-the-fit) vs estimator-noise-model (identification-flavoured, provenance-bearing) (R-DATA-16)." .
+
+    promo:differentiabilityOrder a rdf:Property ;
+        promo:doc "On an interpolation-method instance: integer — the continuity class the interpolant guarantees (0 = C0, 2 = C2, …).  Declared from birth (R-DATA-16)." .
+
+    promo:doc a rdf:Property .
+
+    promo:extractionFidelity a rdf:Property ;
+        promo:doc "On a promo:SourceLocation: ontology-seeded instance (Verified, OcrUnverified, ManualTranscription) — the honest uncertainty channel, queryable (R-DATA-6)." .
+
+    promo:feedsVariable a rdf:Property ;
+        promo:doc "On a promo:DataQuantity: an optional, multi-valued matching hint naming the library/ontology variable(s) this record's quantity can feed (ruled 2026-12-10).  A reference, never an identity claim — values stay local; the library is the suite's quantity vocabulary and variable IRIs are rename-stable keys.  Pin-required per the R-DATA-5 precedent: the referenced variable must be a promo:Variable visible in the artefact's resolution scope — pin the owning line (usesLibrary/usesOntology) before referencing it." .
+
+    promo:fillPattern a rdf:Property ;
+        promo:doc "On a promo:ValueFill: JSON list like promo:coordinate but with '*' allowed per segment — '*' matches every element on that axis.  The most specific matching selector wins; equal-specificity overlaps are fill-conflict problems.  See docs/value-fill.md." .
+
+    promo:fitQuality a rdf:Property ;
+        promo:doc "On a record or location: ontology-seeded instance (Measured, Fitted, FittedHighUncertainty, Reviewed, Derived) qualifying parameter epistemics (R-DATA-6)." .
+
+    promo:generatedFrom a rdf:Property .
+
+    promo:hasSubPlan a rdf:Property .
+
+    promo:inChI a rdf:Property ;
+        promo:doc "On a promo:Component: the species' InChI string (literal) — secondary external registry key per R-DATA-9, used when no CAS number is curated." .
+
+    promo:inSource a rdf:Property ;
+        promo:doc "promo:SourceLocation → promo:DataSource: the source this location points into." .
+
+    promo:instantiates a rdf:Property .
+
+    promo:interpolationMethod a rdf:Property ;
+        promo:doc "On a promo:TableSurface: the ontology-seeded interpolation method instance (R-DATA-16) — per-table curation metadata, case-dependent by design." .
+
+    promo:locator a rdf:Property ;
+        promo:doc "On a promo:SourceLocation: human-readable locator string (e.g. 'Table II, p. 19').  Granularity by minting more locations, not type structure (R-DATA-7)." .
+
+    promo:occurrencePath a rdf:Property .
+
+    promo:overrides a rdf:Property .
+
+    promo:provenance a rdf:Property ;
+        promo:doc "Record → promo:SourceLocation: where this content was extracted from.  Attaches to variables, equations, networks AND value cells uniformly (R-DATA-8); network-level is the default, per-record links override.  Multiple links allowed." .
+
+    promo:publishedOn a rdf:Property .
+
+    promo:resolvedVersion a rdf:Property ;
+        promo:doc "On a promo:ValueCell carrying a promo:valueReference: the version stamp of the source data artefact at resolution time (R-DATA-11).  The staleness diagnostic compares it against the data artefact's current version — flagged, never silently updated; corrections propagate only through an explicit re-resolve." .
+
+    promo:retrievalDate a rdf:Property ;
+        promo:doc "On a promo:DataSource: ISO date the source was retrieved." .
+
+    promo:seedFloor a rdf:Property .
+
+    promo:sourceCitation a rdf:Property ;
+        promo:doc "On a promo:DataSource: full citation string." .
+
+    promo:sourceDOI a rdf:Property ;
+        promo:doc "On a promo:DataSource: DOI / PI / URL string — never resolved at runtime (R-DATA-1)." .
+
+    promo:sourceLicense a rdf:Property ;
+        promo:doc "On a promo:DataSource: license/permissions note — citations and extracted facts only, never reproduced text." .
+
+    promo:sourceType a rdf:Property ;
+        promo:doc "On a promo:DataSource: one of the ontology-seeded type instances (JournalArticle, DatabaseSnapshot, Thesis, ExperimentalRecord, …) — extensible only via ontology edits (R-DATA-6)." .
+
+    promo:subjectKey a rdf:Property ;
+        promo:doc "On a promo:Data artefact's graph IRI: the exact species or mixture key literal (R-DATA-9 derivation) this artefact curates data about.  Strict single-subject scoping (ruled 2026-12-10): one artefact, one subject — compendium sources split per subject at import.  Joins are exact-match, never subsumption.  Amended 2026-12-11: species-independent artefacts (closure coefficient sets, environment constants) carry no subjectKey — absence IS the species-independence declaration, not missing curation." .
+
+    promo:tableAxes a rdf:Property ;
+        promo:doc "On a promo:TableSurface: JSON ordered list of axis objects {variable, units, grid} — the argument variables in signature order, their units vectors, and the sorted grid coordinates.  Axis order defines the row-major layout of promo:tableValues." .
+
+    promo:tableSurface a rdf:Property ;
+        promo:doc "Variable → promo:TableSurface: marks the variable as an opaque tabled surface (R-DATA-15) — it has no defining equation and none can exist; its value is the interpolant of its table at the axis arguments." .
+
+    promo:tableValues a rdf:Property ;
+        promo:doc "On a promo:TableSurface: JSON flat row-major array of grid values, len = product of axis lengths." .
+
+    promo:unitVector a rdf:Property ;
+        promo:doc "On a variable or a promo:DataQuantity: JSON list of 8 SI dimension exponents (time, length, amount, mass, temperature, current, light, nil — the Units-class field order).  Storage is coherent-standard-units-only (R-DATA-4), so the vector is verification and display metadata: on data records it is the import transformation's machine-checkable target, and the resolve gesture refuses positive dimension mismatches (ruled 2026-12-10)." .
+
+    promo:usesAssignment a rdf:Property .
+
+    promo:usesClosure a rdf:Property ;
+        promo:doc "Artefact pin: the closure lines this artefact draws its empirical closure content from (R-DATA-17).  Unlike usesDataSource this IS a resolution pin — closure variables and equations resolve through it — because closure lines carry var/expr content.  The behaviour linker draws closure candidates only from pinned closure lines." .
+
+    promo:usesData a rdf:Property ;
+        promo:doc "Artefact pin: the data artefacts this artefact's value references resolve into (R-DATA-11 reference+snapshot).  Like usesDataSource this is NOT a resolution pin — data artefacts carry values, never var/expr content — but joins the pin discipline for dependency-closure validation: an artefact pins every data artefact its references point into." .
+
+    promo:usesDataSource a rdf:Property ;
+        promo:doc "Artefact pin: the data sources this artefact's provenance links reference (R-DATA-5) — joins the pin discipline like usesOntology/usesSpecies for dependency-closure validation." .
+
+    promo:usesLibrary a rdf:Property .
+
+    promo:usesOntology a rdf:Property .
+
+    promo:usesSpecies a rdf:Property .
+
+    promo:usesValues a rdf:Property .
+
+    promo:value a rdf:Property ;
+        promo:doc "Literal scalar payload — a constant's pre-bound value (ADR-008) or a promo:ValueCell's value.  Never an expression: computed values are promo:Expression trees behind promo:rhsExpression or 'initialise'-class equations." .
+
+    promo:valueCell a rdf:Property ;
+        promo:doc "Variable → promo:ValueCell: the variable's value table — ν parameter tables and initial-condition pins.  See docs/value-cells.md." .
+
+    promo:valueFill a rdf:Property ;
+        promo:doc "Variable → promo:ValueFill: a fill rule covering a region of the variable's value table.  See docs/value-fill.md." .
+
+    promo:valueReference a rdf:Property ;
+        promo:doc "promo:ValueCell → promo:ValueCell: the curated data-layer cell this instantiation cell was resolved from (R-DATA-11 reference+snapshot).  The reference gives selection, provenance and upgrade paths; the copied promo:value is the reproducibility snapshot — the model artefact stays immutable and value-free." .
+
+    promo:versionInfo a rdf:Property .
+
+    promo:versionOf a rdf:Property .
+
+    <https://w3id.org/promo/data-coolprop-methane> a promo:Data ;
+        rdfs:label "CoolProp methane EOS fitted coefficients (Setzmann & Wagner 1991, transcribed from CoolProp 8.1.0)" ;
+        promo:coefficientsFor <https://w3id.org/promo/closure-coolprop-methane> ;
+        promo:subjectKey "https://w3id.org/promo/ontology#aggstate_fluid|74-82-8" ;
+        promo:usesClosure <https://w3id.org/promo/closure-coolprop-methane> ;
+        promo:usesDataSource <https://w3id.org/promo/source-coolprop> ;
+        promo:usesOntology <https://w3id.org/promo/ontology> .
+
+    <https://w3id.org/promo/data-coolprop-methane#R_me> a promo:DataQuantity ;
+        rdfs:label "R_me" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_338> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[-2, 2, -1, 1, -1, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_9a66448be1ef> .
+
+    <https://w3id.org/promo/data-coolprop-methane#Tc_me> a promo:DataQuantity ;
+        rdfs:label "Tc_me" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_249> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 1, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_e3e0b920d2b9> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c1> a promo:DataQuantity ;
+        rdfs:label "cpme_c1" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_171> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_d84251dcd10d> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c10> a promo:DataQuantity ;
+        rdfs:label "cpme_c10" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_180> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_c9aeddeb0975> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c11> a promo:DataQuantity ;
+        rdfs:label "cpme_c11" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_181> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_4299d2f76250> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c12> a promo:DataQuantity ;
+        rdfs:label "cpme_c12" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_182> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_f1b7a6da0705> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c13> a promo:DataQuantity ;
+        rdfs:label "cpme_c13" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_183> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_2d9427b39c97> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c14> a promo:DataQuantity ;
+        rdfs:label "cpme_c14" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_184> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_1aec2a3da5d0> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c15> a promo:DataQuantity ;
+        rdfs:label "cpme_c15" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_185> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_2ee8ae4f0db1> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c16> a promo:DataQuantity ;
+        rdfs:label "cpme_c16" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_186> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_4eee84a45d8c> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c17> a promo:DataQuantity ;
+        rdfs:label "cpme_c17" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_187> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_1f4c4ca2107c> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c18> a promo:DataQuantity ;
+        rdfs:label "cpme_c18" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_188> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_5d6853ca99f7> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c19> a promo:DataQuantity ;
+        rdfs:label "cpme_c19" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_189> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_f7efb47b1327> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c2> a promo:DataQuantity ;
+        rdfs:label "cpme_c2" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_172> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_a8cb3686585f> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c20> a promo:DataQuantity ;
+        rdfs:label "cpme_c20" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_190> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_7d52c58678d3> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c21> a promo:DataQuantity ;
+        rdfs:label "cpme_c21" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_191> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_f886989e3319> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c22> a promo:DataQuantity ;
+        rdfs:label "cpme_c22" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_192> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_f8f2a43ae5e2> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c23> a promo:DataQuantity ;
+        rdfs:label "cpme_c23" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_193> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_5eedf1f5fa8c> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c24> a promo:DataQuantity ;
+        rdfs:label "cpme_c24" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_194> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_ddcd8b3dab12> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c25> a promo:DataQuantity ;
+        rdfs:label "cpme_c25" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_195> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_874095d94523> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c26> a promo:DataQuantity ;
+        rdfs:label "cpme_c26" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_196> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_dacc7f6f0891> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c27> a promo:DataQuantity ;
+        rdfs:label "cpme_c27" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_197> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_9139847f7838> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c28> a promo:DataQuantity ;
+        rdfs:label "cpme_c28" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_198> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_8c7f41b323cc> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c29> a promo:DataQuantity ;
+        rdfs:label "cpme_c29" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_199> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_b39d1709e5a6> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c3> a promo:DataQuantity ;
+        rdfs:label "cpme_c3" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_173> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_f3ba025fec22> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c30> a promo:DataQuantity ;
+        rdfs:label "cpme_c30" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_200> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_c16d28854d3f> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c31> a promo:DataQuantity ;
+        rdfs:label "cpme_c31" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_201> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_80fa946695df> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c32> a promo:DataQuantity ;
+        rdfs:label "cpme_c32" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_202> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_1c77b6961d52> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c33> a promo:DataQuantity ;
+        rdfs:label "cpme_c33" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_203> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_10d3f730e16a> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c34> a promo:DataQuantity ;
+        rdfs:label "cpme_c34" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_204> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_119c924f5f60> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c35> a promo:DataQuantity ;
+        rdfs:label "cpme_c35" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_205> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_cf8bafc9167a> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c36> a promo:DataQuantity ;
+        rdfs:label "cpme_c36" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_206> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_35dbe5043599> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c37> a promo:DataQuantity ;
+        rdfs:label "cpme_c37" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_207> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_ced8e414c1c2> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c38> a promo:DataQuantity ;
+        rdfs:label "cpme_c38" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_208> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_8151a67f77d6> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c39> a promo:DataQuantity ;
+        rdfs:label "cpme_c39" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_209> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_695566778072> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c4> a promo:DataQuantity ;
+        rdfs:label "cpme_c4" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_174> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_3a7277f41bae> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c40> a promo:DataQuantity ;
+        rdfs:label "cpme_c40" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_210> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_c54995effda2> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c41> a promo:DataQuantity ;
+        rdfs:label "cpme_c41" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_211> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_d72167b0adad> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c42> a promo:DataQuantity ;
+        rdfs:label "cpme_c42" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_212> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_b6767823168a> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c43> a promo:DataQuantity ;
+        rdfs:label "cpme_c43" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_213> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_db05f473b248> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c44> a promo:DataQuantity ;
+        rdfs:label "cpme_c44" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_214> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_553535119773> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c45> a promo:DataQuantity ;
+        rdfs:label "cpme_c45" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_215> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_694fd7f716f7> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c46> a promo:DataQuantity ;
+        rdfs:label "cpme_c46" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_216> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_a87e54a6dcf1> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c47> a promo:DataQuantity ;
+        rdfs:label "cpme_c47" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_217> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_9817528c7e52> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c48> a promo:DataQuantity ;
+        rdfs:label "cpme_c48" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_218> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_a70764884a89> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c49> a promo:DataQuantity ;
+        rdfs:label "cpme_c49" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_219> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_be3b4d9f04f9> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c5> a promo:DataQuantity ;
+        rdfs:label "cpme_c5" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_175> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_078f2d0c84ba> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c50> a promo:DataQuantity ;
+        rdfs:label "cpme_c50" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_220> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_55cddc318b9e> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c51> a promo:DataQuantity ;
+        rdfs:label "cpme_c51" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_221> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_e6bd04c8c72b> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c52> a promo:DataQuantity ;
+        rdfs:label "cpme_c52" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_222> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_d126dc59e2ee> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c53> a promo:DataQuantity ;
+        rdfs:label "cpme_c53" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_223> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_8e762b5cb053> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c54> a promo:DataQuantity ;
+        rdfs:label "cpme_c54" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_224> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_a69e7adfd412> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c55> a promo:DataQuantity ;
+        rdfs:label "cpme_c55" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_225> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_d67cc43a815c> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c56> a promo:DataQuantity ;
+        rdfs:label "cpme_c56" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_226> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_606b92c5107c> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c57> a promo:DataQuantity ;
+        rdfs:label "cpme_c57" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_227> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_ce9c40c3f543> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c58> a promo:DataQuantity ;
+        rdfs:label "cpme_c58" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_228> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_c136eb990f43> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c59> a promo:DataQuantity ;
+        rdfs:label "cpme_c59" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_229> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_1ec4c60859f0> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c6> a promo:DataQuantity ;
+        rdfs:label "cpme_c6" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_176> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_2bbe7264d1d9> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c60> a promo:DataQuantity ;
+        rdfs:label "cpme_c60" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_230> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_361638ebf289> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c61> a promo:DataQuantity ;
+        rdfs:label "cpme_c61" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_231> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_032aed9a9b6a> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c62> a promo:DataQuantity ;
+        rdfs:label "cpme_c62" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_232> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_af818f12cbc7> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c63> a promo:DataQuantity ;
+        rdfs:label "cpme_c63" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_233> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_e98ce22858d9> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c64> a promo:DataQuantity ;
+        rdfs:label "cpme_c64" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_234> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_53fbddfaa482> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c65> a promo:DataQuantity ;
+        rdfs:label "cpme_c65" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_235> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_d4070a2f9a0e> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c66> a promo:DataQuantity ;
+        rdfs:label "cpme_c66" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_236> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_74967375c241> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c67> a promo:DataQuantity ;
+        rdfs:label "cpme_c67" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_237> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_5fb7f8ffd1d3> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c68> a promo:DataQuantity ;
+        rdfs:label "cpme_c68" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_238> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_b7cd36cffb25> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c69> a promo:DataQuantity ;
+        rdfs:label "cpme_c69" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_239> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_de031e5bc1bb> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c7> a promo:DataQuantity ;
+        rdfs:label "cpme_c7" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_177> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_1ca5c93baeb0> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c70> a promo:DataQuantity ;
+        rdfs:label "cpme_c70" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_240> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_3c93351b733f> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c71> a promo:DataQuantity ;
+        rdfs:label "cpme_c71" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_241> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_cc7af8623681> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c72> a promo:DataQuantity ;
+        rdfs:label "cpme_c72" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_242> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_565a1366a67e> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c73> a promo:DataQuantity ;
+        rdfs:label "cpme_c73" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_243> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_7edefaef206a> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c74> a promo:DataQuantity ;
+        rdfs:label "cpme_c74" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_244> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_4f2709248d27> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c75> a promo:DataQuantity ;
+        rdfs:label "cpme_c75" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_245> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_fe524647391d> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c76> a promo:DataQuantity ;
+        rdfs:label "cpme_c76" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_246> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_fdd625322fb5> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c77> a promo:DataQuantity ;
+        rdfs:label "cpme_c77" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_247> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_88eec4068ef5> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c78> a promo:DataQuantity ;
+        rdfs:label "cpme_c78" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_248> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_8b7bbde646a3> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c8> a promo:DataQuantity ;
+        rdfs:label "cpme_c8" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_178> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_09b7a1f4f87d> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cpme_c9> a promo:DataQuantity ;
+        rdfs:label "cpme_c9" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_179> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_39cd5a57a795> .
+
+    <https://w3id.org/promo/data-coolprop-methane#rhoc_me> a promo:DataQuantity ;
+        rdfs:label "rhoc_me" ;
+        promo:feedsVariable <https://w3id.org/promo/closure-coolprop-methane#V_250> ;
+        promo:provenance <https://w3id.org/promo/source-coolprop#methane_json> ;
+        promo:unitVector "[0, -3, 1, 0, 0, 0, 0, 0]" ;
+        promo:valueCell <https://w3id.org/promo/data-coolprop-methane#cell_c3beddf3b224> .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_032aed9a9b6a> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.4e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_078f2d0c84ba> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 3.400432e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_09b7a1f4f87d> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 3.4865e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_10d3f730e16a> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.754749e-03 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_119c924f5f60> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -3.171922e-06 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_1aec2a3da5d0> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.288299e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_1c77b6961d52> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 4e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_1ca5c93baeb0> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.026952e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_1ec4c60859f0> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.159095e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_1f4c4ca2107c> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -5e-01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_2bbe7264d1d9> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 4.6942e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_2d9427b39c97> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 7.913352e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_2ee8ae4f0db1> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 9.223446e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_35dbe5043599> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -2.240347e-06 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_361638ebf289> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 6.641694e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_39cd5a57a795> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 2.043933e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_3a7277f41bae> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 8.449e-03 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_3c93351b733f> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 2e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_4299d2f76250> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 2.993745e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_4eee84a45d8c> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 4.367901e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_4f2709248d27> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 4e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_53fbddfaa482> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.8e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_553535119773> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.408314e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_55cddc318b9e> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.10574e-01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_565a1366a67e> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.07e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_5d6853ca99f7> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 6.709236e-01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_5eedf1f5fa8c> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 2e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_5fb7f8ffd1d3> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 3.38949e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_606b92c5107c> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.813207e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_694fd7f716f7> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -3.063055e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_695566778072> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_74967375c241> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 2.2e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_7d52c58678d3> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.765578e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_7edefaef206a> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -6.287172e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_80fa946695df> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 3.10027e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_8151a67f77d6> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 2.947056e-07 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_874095d94523> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 5.120467e-01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_88eec4068ef5> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.271069e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_8b7bbde646a3> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -6.423953e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_8c7f41b323cc> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 4.5e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_8e762b5cb053> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -6.150556e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_9139847f7838> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -4.000011e-04 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_9817528c7e52> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -2.969907e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_9a66448be1ef> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 8.31451e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_a69e7adfd412> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -4.291792e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_a70764884a89> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 6e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_a87e54a6dcf1> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 5e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_a8cb3686585f> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -6.332701e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_af818f12cbc7> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -2.37155e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_b39d1709e5a6> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.247842e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_b6767823168a> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -4.289364e-01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_b7cd36cffb25> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -2.927379e-03 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_be3b4d9f04f9> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.932041e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_c136eb990f43> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -2.385919e-03 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_c16d28854d3f> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 3e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_c3beddf3b224> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.013913e+04 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_c54995effda2> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.830488e-01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_c9aeddeb0975> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.6572e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_cc7af8623681> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 2e+02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_ce9c40c3f543> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 3.445905e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_ced8e414c1c2> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 9e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_cf8bafc9167a> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 8e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_d126dc59e2ee> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 8.548438e-03 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_d4070a2f9a0e> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.387292e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_d67cc43a815c> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.2e+01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_d72167b0adad> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.511884e-01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_d84251dcd10d> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 9.91244e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_dacc7f6f0891> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.5e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_db05f473b248> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 6.894002e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_ddcd8b3dab12> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -1.206513e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_de031e5bc1bb> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 9.3248e-05 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_e3e0b920d2b9> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.90564e+02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_e6bd04c8c72b> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 9.952549e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_e98ce22858d9> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value -3.961625e-02 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_f1b7a6da0705> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.4115e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_f3ba025fec22> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 3.0016e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_f7efb47b1327> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 5e-01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_f886989e3319> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_f8f2a43ae5e2> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 8.58233e-01 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_fdd625322fb5> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 1.11e+00 .
+
+    <https://w3id.org/promo/data-coolprop-methane#cell_fe524647391d> a promo:ValueCell ;
+        promo:coordinate "[]" ;
+        promo:value 2.5e+02 .
+}
+

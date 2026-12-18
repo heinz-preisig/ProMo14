@@ -2429,7 +2429,16 @@ orientation, not action.*
   proper home is the identification domain, where building the
   approximation function *is* the problem (optimisation over sums
   of basis functions, many methods).  Revisit when identification
-  work starts.
+  work starts.  Amended same day with the production/housing split
+  (user-ruled): identification produces coefficient sets; the
+  data layer houses them.  Fitted coefficients are data-artefact
+  content in the empirical-model domain regardless of who ran the
+  fit — transcribed foreign fits (CoolProp/NIST), in-suite
+  identification output, and unfitted measured values all share
+  one artefact shape; provenance carries the production story
+  (source reference vs in-suite method and residuals).  The
+  identification machinery plugs in as a provenance-generating
+  authoring client of the data layer, never as its owner.
 
 - **Property data at scale — build or use a database?** — opened
   2026-12-18, directionally answered *neither, not now*: external

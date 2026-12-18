@@ -1068,17 +1068,22 @@ def test_seed_aggregation_states(tmp_path):
 
     cls = store.mint_iri(base, "aggclass_aggregation_state")
     assert (cls, RDF.type, RDFS.Class) in g
-    for frag in ("aggstate_gas", "aggstate_liquid", "aggstate_aqueous",
-                 "aggstate_solid"):
+    for frag in ("aggstate_fluid", "aggstate_gas", "aggstate_liquid",
+                 "aggstate_aqueous", "aggstate_solid"):
         iri = store.mint_iri(base, frag)
         assert (iri, RDF.type, cls) in g, frag
         assert g.value(iri, RDFS.label) is not None
-    # The hierarchy: aqueous is-a liquid.  Key joins never use this —
+    # The hierarchy: gas/liquid is-a fluid (added 2026-12-18 — first
+    # consumer: the methane EOS data artefact, valid across the whole
+    # fluid region), aqueous is-a liquid.  Key joins never use this —
     # it exists for refinement and selection only.
+    for child in ("aggstate_gas", "aggstate_liquid"):
+        assert (store.mint_iri(base, child), PROMO["parent"],
+                store.mint_iri(base, "aggstate_fluid")) in g, child
     assert (store.mint_iri(base, "aggstate_aqueous"), PROMO["parent"],
             store.mint_iri(base, "aggstate_liquid")) in g
-    # gas/liquid/solid are roots (no parent link).
-    for frag in ("aggstate_gas", "aggstate_liquid", "aggstate_solid"):
+    # fluid/solid are roots (no parent link).
+    for frag in ("aggstate_fluid", "aggstate_solid"):
         assert g.value(store.mint_iri(base, frag),
                        PROMO["parent"]) is None, frag
 

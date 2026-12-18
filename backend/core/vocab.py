@@ -357,8 +357,9 @@ SEED_PROVENANCE_AXES = (
 # (crystalline/amorphous, polymorph qualification) arrive with their
 # first consumer.  (instance frag, label, parent frag or None)
 SEED_AGGREGATION_STATES = (
-    ("aggstate_gas", "gas", None),
-    ("aggstate_liquid", "liquid", None),
+    ("aggstate_fluid", "fluid", None),
+    ("aggstate_gas", "gas", "aggstate_fluid"),
+    ("aggstate_liquid", "liquid", "aggstate_fluid"),
     ("aggstate_aqueous", "aqueous", "aggstate_liquid"),
     ("aggstate_solid", "solid", None),
 )
