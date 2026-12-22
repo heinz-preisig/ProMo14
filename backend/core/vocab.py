@@ -294,6 +294,12 @@ SEED_CONSTANTS = (
     ("const_zero", "zero", "0", "0", None),
     ("const_one", "one", "1", "1", None),
     ("const_half", "half", "0.5", r"\frac{1}{2}", None),
+    # 2 — ruled 2026-12-22 in dialogue: electron-count factors and
+    # stoichiometric small integers are exact mathematics, not data;
+    # the numeral network carries them so equations stay literal-free
+    # without inventing pseudo-coefficients (first consumer: the 2RT/F
+    # Nernst factor of the Zhang OCP closure).
+    ("const_two", "two", "2", "2", None),
     # π — exact mathematics, not measurement.  Needed wherever a
     # closed form uses trigonometric structure (empirical blending
     # windows, geometric factors); equations are symbolic-only, so
@@ -305,7 +311,7 @@ SEED_CONSTANTS = (
 # migratable seed sequence (``apply_seed_floor``) has run against.
 # Bump when any ``_seed_*`` step's content changes so the catalogue can
 # flag draft ontology forks that predate the current floor.
-SEED_FLOOR = "2026-12-14.2"
+SEED_FLOOR = "2026-12-22"
 
 
 # R-DATA-16 interpolation-method taxonomy: ontology-seeded instances

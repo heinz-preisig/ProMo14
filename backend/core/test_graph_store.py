@@ -412,6 +412,29 @@ def test_seed_pi_constant(tmp_path):
     assert str(ont.value(pi, PROMO["value"])) == "3.141592653589793"
 
 
+def test_seed_numeral_constants(tmp_path):
+    """2026-12-22 ruling in dialogue: stoichiometric small integers
+    (electron-count factors like the 2 in 2RT/F) are exact
+    mathematics, not data — the numeral network carries them as
+    floor-seeded constants so equations stay literal-free (R-EQ-1)
+    without inventing pseudo-coefficients.  Same ADR-008 pattern as
+    pi: deterministic internalID, pre-bound value, latex alias,
+    resurrection on re-seed."""
+    store = RdfStore(tmp_path)
+    store.load()
+    ont = store.ontology_graph
+    for frag, value in (("const_zero", "0"), ("const_one", "1"),
+                        ("const_half", "0.5"), ("const_two", "2")):
+        iri = URIRef(f"{PVAR}{frag}")
+        assert (iri, RDF.type, PROMO["Variable"]) in ont, frag
+        assert str(ont.value(iri, PROMO["internalID"])) == frag
+        assert str(ont.value(iri, PROMO["value"])) == value
+    two = URIRef(f"{PVAR}const_two")
+    ont.remove((two, None, None))
+    store._seed_constants(ont, ONTO)
+    assert (two, RDF.type, PROMO["Variable"]) in ont
+
+
 def test_ontology_floor_equations_are_self_contained(tmp_path):
     """2026-12-11 ruling (the E_T_cap migration): equations stored in
     the ontology graph never reference operands outside the floor.
