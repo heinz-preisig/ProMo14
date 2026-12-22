@@ -683,9 +683,22 @@ independently citable.)*
   an unchanged foreign echo is dropped silently (the foreign
   anchor alone owns the `hasEquation` link), and edited foreign
   content rejects the whole save 422 pointing at the
-  alternatives endpoint.  Enforcement:
+  alternatives endpoint.  Refined 2026-12-22: *unchanged* is
+  judged against the merged echo itself, never the raw triples —
+  the echo regenerates the rhs source from the canonical tree,
+  so either server-generated spelling (echo text or stored
+  authoring-time literal) round-tripped verbatim is unchanged,
+  and the comparison covers every authored field the payload
+  carries (rhs, doc, class, network/domain), not rhs alone.
+  Partitioning runs before domain resolution, which rewrites
+  network/domain in place and must never touch foreign content.
+  Enforcement:
   `test_home_write_never_rehomes_foreign_echo`,
-  `test_home_write_rejects_edited_foreign_equation`.
+  `test_home_write_rejects_edited_foreign_equation`,
+  `test_full_echo_roundtrip_unchanged_drops_silently`,
+  `test_home_write_rejects_edited_foreign_doc`,
+  `test_home_write_rejects_edited_foreign_network`,
+  `test_home_write_rejects_edited_foreign_class`.
   Inputs a form equation references are the canonical variables
   directly — closure-local input copies are redundant for
   unit-coherent closures and forbidden for the quantities they

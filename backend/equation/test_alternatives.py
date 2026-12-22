@@ -278,3 +278,90 @@ def test_home_write_rejects_edited_foreign_equation(client):
     assert str(clo.value(eq, PROMO["rhs"])) == "physical!c0"
     lib = store.dataset.graph(URIRef(LIB))
     assert (eq, None, None) not in lib
+
+
+def _echoed_equation(client, eq_iri):
+    """The foreign echo exactly as the scoped merge surfaces it —
+    the shape a real editor round-trip carries back."""
+    store = get_store()
+    ctx = scoped_context(store, CLO)
+    echo = next(e for e in getattr(
+        ctx.variables()[CP], "equations").values()
+        if e["iri"] == eq_iri)
+    # Response payloads spell the absent class as null; the write
+    # schema's default is the same content.
+    echo = {k: v for k, v in echo.items() if not k.startswith("_")}
+    if echo.get("equation_class") is None:
+        echo["equation_class"] = "generic"
+    echo.pop("time_integral", None)
+    return echo
+
+
+def test_full_echo_roundtrip_unchanged_drops_silently(client):
+    """A full-fidelity echo — every authored field explicitly sent,
+    all unchanged — is still dropped silently: nothing re-homes."""
+    _author_cp(client)
+    _author_c0(client)
+    r = _post_alternative(client)
+    assert r.status_code == 200, r.text
+    eq_iri = r.json()["iri"]
+
+    echo = _echoed_equation(client, eq_iri)
+    r = _put_home_record(client, {"E_cp_const": echo})
+    assert r.status_code == 200, r.text
+
+    store = get_store()
+    lib = store.dataset.graph(URIRef(LIB))
+    eq = URIRef(eq_iri)
+    assert (eq, None, None) not in lib
+    assert (URIRef(CP), PROMO["hasEquation"], eq) not in lib
+
+
+def test_home_write_rejects_edited_foreign_doc(client):
+    """Metadata-only edits of foreign content are edits — an unchanged
+    rhs no longer launders them through the silent-drop path."""
+    _author_cp(client)
+    _author_c0(client)
+    r = _post_alternative(client)
+    assert r.status_code == 200, r.text
+    eq_iri = r.json()["iri"]
+
+    echo = _echoed_equation(client, eq_iri)
+    echo["doc"] = "rewritten through the home record"
+    r = _put_home_record(client, {"E_cp_const": echo})
+    assert r.status_code == 422
+    assert eq_iri in r.text
+
+    store = get_store()
+    clo = store.dataset.graph(URIRef(CLO))
+    assert str(clo.value(URIRef(eq_iri), PROMO["doc"])) == \
+        "constant-cp form — closure consumption test"
+
+
+def test_home_write_rejects_edited_foreign_network(client):
+    _author_cp(client)
+    _author_c0(client)
+    r = _post_alternative(client)
+    assert r.status_code == 200, r.text
+    eq_iri = r.json()["iri"]
+
+    echo = _echoed_equation(client, eq_iri)
+    echo["network"] = "electrochemical"
+    echo["domain_iri"] = None
+    r = _put_home_record(client, {"E_cp_const": echo})
+    assert r.status_code == 422
+    assert eq_iri in r.text
+
+
+def test_home_write_rejects_edited_foreign_class(client):
+    _author_cp(client)
+    _author_c0(client)
+    r = _post_alternative(client)
+    assert r.status_code == 200, r.text
+    eq_iri = r.json()["iri"]
+
+    echo = _echoed_equation(client, eq_iri)
+    echo["equation_class"] = "balance"
+    r = _put_home_record(client, {"E_cp_const": echo})
+    assert r.status_code == 422
+    assert eq_iri in r.text

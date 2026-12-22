@@ -35,7 +35,12 @@ from backend.core.iri import (
 )
 from backend.ontology.models import VariableRecord
 from backend.core.deps import editable_param, graph_param, resolve_graph
-from backend.ontology.rdf_context import RdfContext, scoped_context
+from backend.ontology.rdf_context import (
+    RdfContext,
+    _domain_membership,
+    _network,
+    scoped_context,
+)
 
 from .canonical import Argument, from_checked
 from .canonical_rdf import (
@@ -785,6 +790,63 @@ def create_variable(
     return record
 
 
+def _foreign_echo_unchanged(store, owner: Graph, equation) -> bool:
+    """Whether a merged foreign echo round-trips unchanged.
+
+    The comparison mirrors the scoped merge exactly — not the raw
+    triples: the echo *regenerates* the rhs source from the canonical
+    tree (qualifiers dropped where the variable's own network makes
+    them redundant), so a literal comparison against ``promo:rhs``
+    false-positives on every real editor round-trip.  Only fields the
+    client actually sent evidence anything (pydantic field tracking —
+    partial payloads compare what they carry).  Derived caches
+    (``rhs_latex``, ``incidence_list``, timestamps) are server-owned
+    and never compared.  An equation absent from its owning graph —
+    or one the merge cannot surface — is unverifiable: treated as
+    edited, never silently dropped.
+    """
+    eq = URIRef(equation.iri)
+    if (eq, None, None) not in owner:
+        return False
+    context = scoped_context(store, str(owner.identifier))
+    echo = None
+    for var in context.variables().values():
+        for candidate in getattr(var, "equations", {}).values():
+            if candidate["iri"] == equation.iri:
+                echo = candidate
+                break
+        if echo is not None:
+            break
+    if echo is None:
+        return False
+    sent = equation.model_fields_set
+    if "rhs" in sent:
+        # Both spellings are server-generated representations of the
+        # same canonical tree: the regenerated echo text and the
+        # authoring-time stored literal.  Either one round-tripped
+        # verbatim is unchanged content; a third text is an edit.
+        stored = owner.value(eq, PROMO["rhs"])
+        verbatim = {echo.get("rhs") or ""}
+        if stored is not None:
+            verbatim.add(str(stored))
+        if (equation.rhs or "") not in verbatim:
+            return False
+    if "doc" in sent and (echo.get("doc") or "") != (equation.doc or ""):
+        return False
+    if "equation_class" in sent:
+        # ``generic`` is the schema-wide default class — an absent
+        # class and the default payload value are the same content.
+        echo_class = echo.get("equation_class") or "generic"
+        if echo_class != (equation.equation_class or "generic"):
+            return False
+    if "network" in sent and _network(echo.get("network") or "") != \
+            _network(equation.network or ""):
+        return False
+    if "domain_iri" in sent and echo.get("domain_iri") != equation.domain_iri:
+        return False
+    return True
+
+
 def _partition_foreign_equations(store, graph, record: VariableRecord) -> None:
     """R-DATA-24 ownership partitioning — foreign equations are never
     written home.
@@ -809,8 +871,7 @@ def _partition_foreign_equations(store, graph, record: VariableRecord) -> None:
         if prefix == own_graph:
             continue
         owner = store.dataset.graph(URIRef(prefix))
-        stored = owner.value(URIRef(equation.iri), PROMO["rhs"])
-        if stored is not None and str(stored) == (equation.rhs or ""):
+        if _foreign_echo_unchanged(store, owner, equation):
             del record.equations[key]
         else:
             foreign_edits.append(equation.iri)
@@ -846,13 +907,17 @@ def update_variable(
     if (subject, None, None) not in graph:
         raise HTTPException(status_code=404, detail="Variable not found")
     _assert_editable_graph(store, graph)
+    # Foreign echoes are dropped before any home-graph processing —
+    # domain resolution below rewrites network/domain_iri in place
+    # and must never touch foreign content (it would also corrupt the
+    # unchanged-echo comparison, which reads the payload verbatim).
+    _partition_foreign_equations(store, graph, record)
     _resolve_record_domains(store, graph_iri, record)
     _guard_token_consistency(record)
     overlaps = _guard_label_collision(store, graph_iri, record, iri)
     if overlaps:
         response.headers["X-Label-Overlap"] = json.dumps(overlaps)
 
-    _partition_foreign_equations(store, graph, record)
     move_plan = _plan_domain_move(store, graph, iri, record, graph_iri)
     _guard_structural_edit(store, graph, iri, record, graph_iri,
                            domain_move_planned=bool(move_plan))
