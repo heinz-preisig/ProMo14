@@ -26,6 +26,22 @@ instantiation-side cells as reference + snapshot (R-DATA-11, see
   — empirical-model coefficient sets, environment constants —
   carry no `subjectKey` at all; absence IS the species-independence
   declaration, never a missing-curation default.
+  Amended 2026-12-22 with subject classes — the class types the
+  *subject*, never the quantities, and the fork is exhaustive:
+  (a) **species/mixture subjects**, registry-keyed per R-DATA-9 —
+  intrinsic material data that transfers to any system built
+  with the same chemistry (molar volumes, equilibrium
+  polynomials, conductivity correlations); (b) **system/device
+  subjects**, keyed by a designator literal exact-match
+  (e.g. `duracell-aa-podlaha1994`, no derivation machinery) —
+  the artefact IS a system characterisation and legitimately
+  carries geometry, as-built state and the as-characterised
+  effective kinetic parameters together, because the published
+  set is one coherent measurement act on one manufactured
+  artefact; (c) **subject-free** as ruled 2026-12-11.  Placement
+  test: a number that transfers intrinsically goes species-keyed;
+  one that transfers only by re-characterisation belongs to the
+  system artefact.  See the figure in design-principles.md §23.
 - **`promo:DataQuantity` records** — local quantity nodes in the
   artefact's own IRI space (`{data}#molarMass`), carrying
   `rdfs:label` browsing metadata and `promo:unitVector`

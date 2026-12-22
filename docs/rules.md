@@ -619,6 +619,23 @@ independently citable.)*
   IS the species-independence declaration, never a missing-
   curation default, and joins treat absence as exactly-matchable
   by no species key.
+  Amended 2026-12-22 with subject classes: the class types the
+  *subject*, never the quantities.  Three exhaustive cases —
+  (a) species/mixture subjects, registry-keyed per R-DATA-9, for
+  intrinsic material data that transfers to any system built
+  with the same chemistry; (b) system/device subjects, keyed by
+  a designator literal (e.g. `duracell-aa-podlaha1994`,
+  exact-match, no derivation machinery) — the artefact IS a
+  system characterisation and legitimately carries geometry and
+  the as-characterised effective properties (i0ref, alpha, kx)
+  together, because those numbers belong to the manufactured
+  artefact as a coherent set; (c) subject-free artefacts as
+  ruled 2026-12-11.  Placement test: does the number transfer
+  to a different cell built with the same chemistry?  yes
+  intrinsically → species-keyed; only by re-characterisation →
+  system artefact.  Geometry-vs-property is record-level
+  browsing metadata if ever needed, never an artefact-scoping
+  axis.
 - **R-DATA-21** `promo:feedsVariable` on a quantity record is an
   optional, multi-valued matching hint naming the library/ontology
   variable(s) the record can feed — a reference, never an identity

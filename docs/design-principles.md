@@ -1152,6 +1152,56 @@ where to live before they reach a model.
   matching treats the hint as necessary or merely as evidence
   remains item-3 design space.  Still open: table-axis identity —
   axis IRIs pass through mechanically for now.
+- **Subject classes type the subject, never the quantities**
+  (ruled 2026-12-22, R-DATA-20).  The fork is exhaustive — every
+  data artefact is exactly one of:
+
+```
+                        data artefact subjects
+                                |
+        +-----------------------+-----------------------+
+ species/mixture subject   system/device subject    subject-free
+ (intrinsic material       (system                  (no subject at all)
+  data)                     characterisation)            |
+        |                       |                  coefficient sets for
+ key: derived, exact       key: designator          closure lines,
+ (R-DATA-9)                literal                  environment constants
+ <state-iri>|74-82-8       "duracell-aa-               |
+        |                  podlaha1994"          absence of subjectKey IS
+ molar volumes,                 |               the species-independence
+ equilibrium,              geometry + as-       declaration — not
+ conductivity              built state           missing curation
+ correlations,             (radii, eps0, W, Q0)
+ species-intrinsic         + effective parameters
+ kinetics                  as characterised
+                           (i0ref, alpha, kx)
+        |                       |
+        +------ placement test -+
+ does the number transfer to a different cell with the same chemistry?
+     yes, intrinsically --> species-keyed artefact
+     only by re-characterisation --> system artefact
+```
+
+  The system/device case is the ruling's core: a published system
+  characterisation (the Podlaha Table II parameter set) is *one
+  coherent measurement act on one manufactured artefact* — its
+  geometry, as-built state and effective kinetic parameters only
+  mean something together, because the numbers were fitted and
+  verified as a set.  Splitting them into a geometry artefact
+  plus property artefacts would fragment the entity the data
+  describes.  The placement test decides the borderline cases:
+  intrinsic material data (molar volumes, equilibrium
+  polynomials, conductivity correlations) transfers to any
+  system built with the same chemistry and belongs in
+  species-keyed artefacts; effective parameters (exchange
+  current densities, transfer coefficients as published) belong
+  to the manufactured electrode in the characterised cell and
+  transfer only by re-characterisation.  Geometry-vs-property
+  survives as record-level browsing metadata if curation
+  surfaces ever want the filter — it is never an artefact-
+  scoping axis.  Diagrams in this documentation are plain text
+  by convention (ruled 2026-12-22): they survive grep, git diff
+  and every viewer; no diagram toolchain is installed.
 - **Constants are not data** — the dividing rule is epistemic, not
   numerical.  Exact-by-definition constants (the SI-2019 exact
   set, exact-derived `F`/`R`) live in the ontology citing the
