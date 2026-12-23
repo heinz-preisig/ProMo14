@@ -231,6 +231,26 @@ channel.
   coefficient `c0` valueless and specimen-fed — coefficient
   feeding through fill assistance is machinery-complete but
   awaits a real consuming model for its end-to-end test.
+- **First piecewise closure landed** (2026-12-22):
+  `closure-ocp-zhang` — the Zhang & Cheh Part VIII modified OCP
+  correlation (Eq 8), the suite's first real consumer of the
+  piecewise construct (R-EQ-18/19).  Ruled in dialogue: both
+  branches share one functional form, so the regime indexing is
+  spelled *per coefficient* — `kX := piecewise(fp - f, kXhi,
+  kXlo)` chain equations feeding a single uniform form equation,
+  never piecewise around duplicated forms.  The sign-keyed zero
+  convention round-trips Zhang's "f ≤ 0.5 first set" boundary
+  exactly (cond = fp − f is zero at the branch point, selecting
+  the lo set in the above slot).  The electron-count 2 in 2RT/F
+  is `universe!two` — stoichiometric small integers are exact
+  mathematics, seeded as floor numerals the same day (regression
+  `test_seed_numeral_constants`).  17 variables + 5 equations,
+  symbolic-only; the 10 fitted coefficients live in
+  `data-ocp-zhang` (subject-free, `coefficientsFor` the closure)
+  with provenance to `source-zhang-1999-part8#eq8`.  Numeric
+  verification against the paper's sanity points at 298 K passes
+  at all four documented DODs (1.548/1.349/0.942/0.809 V).
+  Authored by `scripts/author_zhang_ocp.py`.
 
 ## Open
 
