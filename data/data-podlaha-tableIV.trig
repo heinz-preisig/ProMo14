@@ -179,6 +179,7 @@
     <https://w3id.org/promo/data-podlaha-tableIV> a promo:Data ;
         rdfs:label "Podlaha Table IV fitted coefficients" ;
         promo:coefficientsFor <https://w3id.org/promo/closure-podlaha-tableIV> ;
+        promo:subjectKey "https://w3id.org/promo/ontology#aggstate_aqueous|1310-58-3|7732-18-5|InChI=1S/2K.4H2O.Zn/h;;4*1H2;/q2*+1;;;;;+2/p-4" ;
         promo:usesClosure <https://w3id.org/promo/closure-podlaha-tableIV> ;
         promo:usesDataSource <https://w3id.org/promo/source-podlaha-1994> ;
         promo:usesOntology <https://w3id.org/promo/ontology> .

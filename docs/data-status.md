@@ -251,6 +251,25 @@ channel.
   verification against the paper's sanity points at 298 K passes
   at all four documented DODs (1.548/1.349/0.942/0.809 V).
   Authored by `scripts/author_zhang_ocp.py`.
+- **Species scheme seeded + first mixture-keyed artefact**
+  (2026-12-23): `species` artefact registers the AA-cell
+  electrolyte species — water, KOH, hydroxide ion, zincate ion
+  (ruled in dialogue: ions are species) and dipotassium zincate
+  in the salt convention the literature writes concentrations
+  in.  Registry keys verified against PubChem/EPA.  The aqueous
+  electrolyte allocation derives the mixture key through
+  `backend/species/keys.py`.  `closure-ceqzn-kriegsmann` carries
+  the revised zincate-equilibrium polynomial (Eq 4, Horner form)
+  — symbolic, input c2/output ceqzn; `data-ceqzn-kriegsmann` is
+  the first mixture-keyed coefficient artefact, and
+  `data-podlaha-tableIV` was re-keyed to the same mixture
+  subject in the same pass — unifying the pattern that
+  species-specific fitted coefficients carry the key and only
+  species-agnostic sets are keyless.  Numeric verification
+  passes (6.94e-4 mol/cm3 at c2 = 0.007, monotone across the
+  operating range).  Authored by
+  `scripts/author_electrolyte_species.py` +
+  `scripts/author_kriegsmann_ceqzn.py`.
 
 ## Open
 
