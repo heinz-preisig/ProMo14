@@ -193,10 +193,14 @@ def test_replace_semantics_per_internal_id(client):
     _author_c0(client)
     r1 = _post_alternative(client)
     assert r1.status_code == 200, r1.text
+    # Single mint authority (ruled 2026-12-24): replace keys on the
+    # server-minted id echoed back from the first post — a client-
+    # invented id never matches and would mint a fresh equation.
+    minted = r1.json()["internal_id"]
     r2 = client.post(
         f"/api/equation/alternatives?graph={CLO}",
         json={"variable": CP, "rhs": "( physical!c0 + physical!c0 )",
-              "internal_id": "E_cp_const"})
+              "internal_id": minted})
     assert r2.status_code == 200, r2.text
     assert r2.json()["iri"] == r1.json()["iri"]
     store = get_store()

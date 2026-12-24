@@ -336,8 +336,16 @@ def create_index(
     store = get_store()
     graph = resolve_graph(store, graph_iri)
     if not record.iri:
-        record.iri = _mint_fresh(
-            store, graph, record.internal_id or store.next_internal_id("I"))
+        record.internal_id = store.next_internal_id("I")
+        record.iri = _mint_fresh(store, graph, record.internal_id)
+    else:
+        # Single mint authority (ruled 2026-12-24): an existing record
+        # keeps its stored internalID, a new one mints from the store
+        # counter — the only generation site.  A client-supplied
+        # internal_id is never honoured.
+        stored_id = graph.value(URIRef(record.iri), PROMO["internalID"])
+        record.internal_id = (str(stored_id) if stored_id is not None
+                              else store.next_internal_id("I"))
     _require_typed(graph, record.token, PROMO["Token"],
                    "Token")
     if not record.aliases.get("global_ID"):

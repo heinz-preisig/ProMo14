@@ -3,10 +3,14 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 <https://w3id.org/promo/species> {
+    promo:Allocation a rdfs:Class .
+
     promo:Assignment a rdfs:Class .
 
     promo:Closure a rdfs:Class ;
         promo:doc "Artefact type: a var/expr artefact line carrying empirical closure content — fitted correlations, regime-indexed forms, opaque tabled surfaces (R-DATA-12/15).  Contradicting closures never share one flat namespace: alternative fits live in separate lines, pinned selectively via promo:usesClosure." .
+
+    promo:Component a rdfs:Class .
 
     promo:Data a rdfs:Class ;
         promo:doc "Artefact type: a subject-scoped data artefact — where values live before they reach a model (R-DATA-2/11, §23).  Ordinary named graph, frozen, versioned, pinned like everything else; values carry provenance links per R-DATA-3/5/7/8.  Carries no var/expr content — hence usesData is NOT a resolution pin." .
@@ -61,6 +65,8 @@
     promo:differentiabilityOrder a rdf:Property ;
         promo:doc "On an interpolation-method instance: integer — the continuity class the interpolant guarantees (0 = C0, 2 = C2, …).  Declared from birth (R-DATA-16)." .
 
+    promo:doc a rdf:Property .
+
     promo:extractionFidelity a rdf:Property ;
         promo:doc "On a promo:SourceLocation: ontology-seeded instance (Verified, OcrUnverified, ManualTranscription) — the honest uncertainty channel, queryable (R-DATA-6)." .
 
@@ -85,11 +91,15 @@
 
     promo:instantiates a rdf:Property .
 
+    promo:internalID a rdf:Property .
+
     promo:interpolationMethod a rdf:Property ;
         promo:doc "On a promo:TableSurface: the ontology-seeded interpolation method instance (R-DATA-16) — per-table curation metadata, case-dependent by design." .
 
     promo:locator a rdf:Property ;
         promo:doc "On a promo:SourceLocation: human-readable locator string (e.g. 'Table II, p. 19').  Granularity by minting more locations, not type structure (R-DATA-7)." .
+
+    promo:member a rdf:Property .
 
     promo:occurrencePath a rdf:Property .
 

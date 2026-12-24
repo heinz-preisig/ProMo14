@@ -156,8 +156,11 @@ numberings collide.
   stays inline.  (§18)
 - **R-EQ-11** Equation records key on durable IRI.  Scripts must never
   match records by `internal_id` — the server mints numeric ids that
-  diverge from display names.  (principles open gaps — charge-5
-  rulings, scripting-trap lesson)
+  diverge from display names.  For replace semantics, scripts echo the
+  server-minted id from a prior response; an echoed id that matches a
+  stored one keys the replace, anything else mints fresh.  (principles
+  open gaps — charge-5 rulings, scripting-trap lesson; amended
+  2026-12-24)
 - **R-EQ-12** `ParDiff` evaluation is a codegen-time act: the surface
   is inlined from the defining equations in scope, differentiated by
   the scalar-symbol chain rule with Kronecker collapse (δ collapses
@@ -228,6 +231,24 @@ numberings collide.
   fixtures; `test_builder`: `test_ic_targets_integral_binds_lhs`,
   `test_ic_targets_caloric_integral_binds_nothing`,
   `test_ic_targets_horizon_integral_binds_nothing`)
+
+- **R-EQ-22** InternalIDs are generated in exactly one place — the
+  store counter (`next_internal_id`).  Write paths never honour a
+  client-supplied `internal_id`: an existing record keeps its stored
+  id (preserve), a new one mints fresh or derives the id from its
+  durable IRI fragment where the keyed migration enforces
+  fragment == id (variables — derivation, not generation).  Equation
+  ids are numeric-only (`E_<digits>`) because the printed document
+  hyperlinks by number; variable/index ids may additionally be
+  deterministic seed frags minted by the floor machinery.  Ids are
+  unique dataset-wide — they double as IRI fragments, expression
+  surface symbols and codegen `par[...]` keys — so a create whose
+  fragment collides with another subject's id is a 409, and the
+  consistency report audits conformance passively.  Species/modeller
+  records are exempt: their internalID is the IRI fragment by design.
+  The load migration rewrites legacy non-conforming equation ids and
+  logs loudly — a firing rewrite is a defect signal, not routine
+  healing.  (ruled 2026-12-24 — `test_internal_ids`)
 
 ## TOK — token model
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import logging
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -245,6 +246,7 @@ class PersistenceMixin:
         """
         used: set = set()
         legacy: List[Any] = []
+        rewritten = []
         for g in self.dataset.contexts():
             for s in g.subjects(RDF.type, PROMO["Equation"]):
                 raw = g.value(s, PROMO["internalID"])
@@ -253,12 +255,28 @@ class PersistenceMixin:
                     used.add(int(m.group(1)))
                 else:
                     legacy.append((g, s))
+                    # Minting a *missing* id is the designed seed path
+                    # (the floor carries no equation ids; numeric E_N
+                    # documentation numbers are minted once here).
+                    # Rewriting a present-but-non-conforming id is the
+                    # defect signal — a write path accepted a client-
+                    # generated id (ruled 2026-12-24: never honoured).
+                    if raw is not None:
+                        rewritten.append(str(s))
         next_free = 1
         for g, s in sorted(legacy, key=lambda t: str(t[1])):
             while next_free in used:
                 next_free += 1
             g.set((s, PROMO["internalID"], Literal(f"E_{next_free}")))
             used.add(next_free)
+        if rewritten:
+            # Loud by design (ruled 2026-12-24): the write-path guard
+            # should make this a no-op, so a firing rewrite is a defect
+            # signal, not routine healing.
+            logging.getLogger(__name__).warning(
+                "equation internalID migration rewrote %d non-conforming "
+                "ids — a write path accepted client-generated ids: %s",
+                len(rewritten), rewritten[:5])
         if legacy:
             self.mark_dirty()
 

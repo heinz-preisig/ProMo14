@@ -2367,7 +2367,35 @@ orientation, not action.*
     contact-voltage-drop²).  Scripting trap: equation records key
     on durable IRI — the server mints numeric `internal_id`s
     (`E_Pel_tot`'s record is `E_108`), so `internal_id`-matched
-    rewrites silently never fire.
+    rewrites silently never fire.  *Settled 2026-12-24 — see the
+    single-mint-authority ruling below.*
+
+- **Single mint authority for internalIDs** — **ruled and implemented
+  2026-12-24** (R-EQ-22, amending R-EQ-11): ids are generated in
+  exactly one place — the store counter (`next_internal_id`), which
+  scans the whole dataset because ids double as IRI fragments,
+  expression surface symbols and codegen `par[...]` keys.  Write
+  paths never honour a client-supplied `internal_id`: an existing
+  record keeps its stored id, a new one mints fresh — or, for
+  variables, derives the id from the durable client-authored IRI
+  fragment (the keyed migration enforces `{graph}#{internalID}`, so
+  the fragment *is* the id — derivation, not generation; a fragment
+  colliding with another subject's id dataset-wide is a 409).
+  Equation ids are numeric-only (`E_<digits>`) because the printed
+  document hyperlinks by number; seeded floor records carry
+  deterministic frags by design (reproducible by construction), and
+  species/modeller internalIDs are their IRI fragments — derivation,
+  exempt from the counter classes.  Scripts replace alternatives by
+  echoing the server-minted id from a prior response; an unmatched
+  echo mints fresh rather than replacing.  Defence in depth: the
+  load migration rewrites legacy non-conforming equation ids and
+  logs loudly (a firing rewrite is a defect signal — minting a
+  *missing* id is the designed seed path), and the consistency
+  report audits format and dataset-wide uniqueness passively.  The
+  defect this closes: write paths once persisted client ids verbatim
+  while the load migration renumbered non-numeric ones — authored
+  semantic ids (`E_k1sel_zo`) were stomped on every load, so
+  committed files and the live store diverged perpetually.
 
 - **Piecewise-expression construct** — **ruled and implemented
   2026-12-07** (§25, BL §62): binary sign-keyed node

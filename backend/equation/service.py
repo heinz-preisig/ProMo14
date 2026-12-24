@@ -386,8 +386,26 @@ def _consistency_report(store, graph_iri):
                     hits.setdefault(str(g.identifier), []).append(str(s))
         return hits
 
+    def id_entries():
+        """Every counter-class internalID dataset-wide — the audit's
+        uniqueness scope is the whole dataset because ids double as
+        codegen names and IRI fragments."""
+        rows = []
+        for g in store.dataset.graphs():
+            for cls in ("Variable", "Equation", "Index"):
+                for s in g.subjects(RDF.type, PROMO[cls]):
+                    # R-DATA-24 sparse anchors carry type + hasEquation
+                    # only — no internalID by design, nothing to audit.
+                    preds = {p for _, p, _ in g.triples((s, None, None))}
+                    if cls == "Variable" and preds <= {RDF.type, PROMO["hasEquation"]}:
+                        continue
+                    iid = g.value(s, PROMO["internalID"])
+                    rows.append((cls, str(iid) if iid is not None else "",
+                                 str(s), str(g.identifier)))
+        return rows
+
     return build_report(ctx, graph_iri, owners, elsewhere,
-                        anchored=anchored)
+                        anchored=anchored, id_entries=id_entries)
 
 
 @router.get('/consistency')
@@ -683,8 +701,22 @@ def _canonicalise_equations(
     canonical: Dict[str, Argument] = {}
     failures: List[Dict[str, str]] = []
     for key, equation in record.equations.items():
-        if not equation.iri:
-            equation.iri = str(equation_iri(graph.identifier, key))
+        # Single mint authority (ruled 2026-12-24): an existing
+        # equation keeps its stored internalID, a new one mints from
+        # the store counter — the only generation site.  Client-
+        # supplied ids are never honoured.  Runs pre-mutation so the
+        # stored id is still visible; a client-supplied *IRI* is a
+        # durable identity key and stays, only the numeric id is
+        # server-owned.  Without a client IRI the fragment derives
+        # from the minted id, keeping fragment and id in step.
+        if equation.iri:
+            stored_id = graph.value(URIRef(equation.iri), PROMO["internalID"])
+            equation.internal_id = (str(stored_id) if stored_id is not None
+                                    else store.next_internal_id("E"))
+        else:
+            equation.internal_id = store.next_internal_id("E")
+            equation.iri = str(equation_iri(graph.identifier,
+                                            equation.internal_id))
         equation_network = equation.network or record.network
         space = CompileSpace(
             variables,
@@ -751,12 +783,11 @@ def create_variable(
     # are data, not keys).  The internal ID comes from the store's own
     # counter — a client-supplied one could collide with a live
     # ``#V_n`` subject and overwrite it under replace-semantics.
-    if not record.iri:
+    client_iri = bool(record.iri)
+    if not client_iri:
         record.internal_id = store.next_internal_id("V")
         record.iri = str(variable_iri(scope_graph.identifier,
                                       record.internal_id))
-    elif not record.internal_id:
-        record.internal_id = store.next_internal_id("V")
     _assert_absolute_iri(record.iri)
 
     # A record lives in exactly one artefact graph — the ``{graph}#``
@@ -766,6 +797,32 @@ def create_variable(
     # record (the V_10/V_23 duplicate incident).
     graph = _write_graph(store, URIRef(record.iri), scope_graph)
     _assert_editable_graph(store, graph)
+
+    if client_iri:
+        # Single mint authority (ruled 2026-12-24): an existing record
+        # keeps its stored internalID — a client-supplied one is never
+        # honoured.  A new record derives the id from its IRI fragment:
+        # the keyed migration enforces ``{graph}#{internalID}`` so the
+        # fragment IS the id — derivation, not generation.  Generation
+        # happens in exactly one place, the store counter, and only
+        # for client-supplied-IRI-less creates.  The fragment must not
+        # collide with another subject's id dataset-wide: ids double
+        # as codegen names, so a collision would merge two variables'
+        # emitted ``par[...]`` keys silently.
+        stored_id = graph.value(URIRef(record.iri), PROMO["internalID"])
+        if stored_id is not None:
+            record.internal_id = str(stored_id)
+        else:
+            frag = record.iri.rsplit("#", 1)[-1]
+            holder = _id_collision(store, frag, record.iri)
+            if holder is not None:
+                raise HTTPException(status_code=409, detail={
+                    "field": "iri",
+                    "message": f"IRI fragment {frag!r} collides with "
+                               f"the internalID of {holder} — ids are "
+                               "dataset-wide codegen names",
+                    "collision": holder})
+            record.internal_id = frag
 
     # POST doubles as the editor's update path (the frontend never PUTs):
     # enforce the mutability guard and replace — not merge — when the
@@ -922,6 +979,12 @@ def update_variable(
     _guard_structural_edit(store, graph, iri, record, graph_iri,
                            domain_move_planned=bool(move_plan))
     record.iri = iri
+    # Single mint authority (ruled 2026-12-24): the record exists (404
+    # above), so its stored internalID is preserved verbatim — a
+    # client-supplied one is never honoured.
+    stored_id = graph.value(subject, PROMO["internalID"])
+    record.internal_id = (str(stored_id) if stored_id is not None
+                          else store.next_internal_id("V"))
     protos = _instantiate_protos(record)
     canonical = _canonicalise_equations(
         store,
@@ -1005,8 +1068,25 @@ def create_alternative(
             f"{body.variable} does not resolve in the requested "
             "graph's scope — foreign attachment requires pin visibility"))
 
-    internal_id = body.internal_id or store.next_internal_id("E")
-    eq_iri = str(equation_iri(graph.identifier, internal_id))
+    # Single mint authority (ruled 2026-12-24): a client-supplied id
+    # is honoured only as an *echo* — it matches the stored internalID
+    # of an equation already anchored on this variable in this graph,
+    # which makes the post a replace.  Matching scans stored ids
+    # rather than deriving the IRI so equations with client-authored
+    # semantic IRI fragments stay replaceable.  Anything else mints
+    # fresh from the store counter, the only generation site.
+    internal_id = None
+    eq_iri = None
+    if body.internal_id:
+        for anchored_eq in graph.objects(subject, PROMO["hasEquation"]):
+            if str(graph.value(anchored_eq, PROMO["internalID"])
+                   ) == body.internal_id:
+                internal_id = body.internal_id
+                eq_iri = str(anchored_eq)
+                break
+    if internal_id is None:
+        internal_id = store.next_internal_id("E")
+        eq_iri = str(equation_iri(graph.identifier, internal_id))
 
     # Replace semantics: an equation with the same internal id already
     # anchored on this variable in this graph goes first.
@@ -1374,6 +1454,25 @@ def _assert_editable_graph(store, graph: Graph) -> None:
         store.assert_editable(graph)
     except ValueError as exc:
         raise HTTPException(status_code=403, detail=str(exc))
+
+
+def _id_collision(store, internal_id, own_iri):
+    """The first counter-class subject (Variable/Equation/Index)
+    dataset-wide carrying ``internal_id`` on a subject other than
+    ``own_iri`` — or None.  Ids double as codegen names and emitted
+    ``par[...]`` keys, so the uniqueness scope is the whole dataset,
+    mirroring the consistency audit.  Frozen version graphs replicate
+    their line's ids by design and are excluded."""
+    for g in store.dataset.graphs():
+        if store.is_frozen(g):
+            continue
+        for cls in ("Variable", "Equation", "Index"):
+            for s in g.subjects(RDF.type, PROMO[cls]):
+                if str(s) == own_iri:
+                    continue
+                if str(g.value(s, PROMO["internalID"])) == internal_id:
+                    return str(s)
+    return None
 
 
 def _guard_structural_edit(store, graph, iri: str,
