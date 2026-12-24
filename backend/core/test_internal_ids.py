@@ -244,3 +244,46 @@ def test_audit_detects_collision_and_format():
     # The seed frag on a variable is conforming — no finding for it.
     assert all("const_F" not in str(f.get("subjects", []))
                and f.get("subject") != "o#const_F" for f in findings)
+
+
+def test_high_water_persists_across_reload(client):
+    """A minted id raises the persisted high-water floor — after a
+    reload the counter never drops below it even when the top record
+    is gone."""
+    payload = _var("", "hw")
+    payload["iri"] = ""
+    r = client.post(f"/api/equation/variables?graph={LIB}", json=payload)
+    assert r.status_code == 200, r.text
+    minted = r.json()["internal_id"]
+    n = int(minted.split("_")[1])
+    store = get_store()
+    store.save()
+    store2 = graph_store.RdfStore()
+    store2.load()
+    marks = store2._high_water()
+    assert marks.get("V", 0) >= n
+
+
+def test_deleted_top_id_not_reminted_after_reload(client):
+    """Delete the highest-numbered variable, reload — its number must
+    stay out of the pool: a printed document reference must never
+    rebind to a different record."""
+    r1 = client.post(f"/api/equation/variables?graph={LIB}",
+                     json=_var(f"{LIB}#V_keep", "keep"))
+    assert r1.status_code == 200, r1.text
+    payload = _var("", "ephemeral")
+    payload["iri"] = ""
+    r2 = client.post(f"/api/equation/variables?graph={LIB}", json=payload)
+    assert r2.status_code == 200, r2.text
+    top_iri = r2.json()["iri"]
+    top_id = r2.json()["internal_id"]
+    n = int(top_id.split("_")[1])
+    # Remove the top record entirely, persist, reload.
+    store = get_store()
+    lib = store.dataset.graph(URIRef(LIB))
+    lib.remove((URIRef(top_iri), None, None))
+    store.save()
+    store2 = graph_store.RdfStore()
+    store2.load()
+    fresh = store2.next_internal_id("V")
+    assert int(fresh.split("_")[1]) > n

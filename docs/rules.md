@@ -248,7 +248,11 @@ numberings collide.
   records are exempt: their internalID is the IRI fragment by design.
   The load migration rewrites legacy non-conforming equation ids and
   logs loudly — a firing rewrite is a defect signal, not routine
-  healing.  (ruled 2026-12-24 — `test_internal_ids`)
+  healing.  Numbers are monotonic across deletion and restart: the
+  mint floors at a persisted high-water mark (`promo:idHighWater` on
+  the ontology graph), because an equation number once printed in a
+  document must never rebind to a different equation.  (ruled
+  2026-12-24 — `test_internal_ids`)
 
 ## TOK — token model
 

@@ -173,42 +173,65 @@ class RdfStore(PersistenceMixin, SeedMixin):
         # they never appear inside the ontology itself.  The artefact
         # type classes are declared likewise — they mark graph IRIs,
         # which live outside the ontology's own instance data.
-        for term in (PROMO["usesOntology"], PROMO["usesLibrary"],
-                     PROMO["usesAssignment"], PROMO["usesSpecies"],
-                     PROMO["usesDataSource"], PROMO["usesClosure"],
-                     PROMO["usesData"],
-                     PROMO["provenance"], PROMO["inSource"],
-                     PROMO["locator"], PROMO["sourceCitation"],
-                     PROMO["sourceDOI"], PROMO["sourceType"],
-                     PROMO["sourceLicense"], PROMO["retrievalDate"],
-                     PROMO["extractionFidelity"], PROMO["fitQuality"],
-                     PROMO["generatedFrom"],
-                     PROMO["versionOf"], PROMO["versionInfo"],
-                     PROMO["publishedOn"], PROMO["seedFloor"],
-                     PROMO["valueCell"], PROMO["atIndexElement"],
-                     PROMO["coordinate"], PROMO["valueFill"],
-                     PROMO["fillPattern"],
-                     PROMO["valueReference"], PROMO["resolvedVersion"],
-                     PROMO["hasSubPlan"], PROMO["occurrencePath"],
-                     PROMO["instantiates"], PROMO["overrides"],
-                     PROMO["usesValues"],
-                     PROMO["tableSurface"], PROMO["tableAxes"],
-                     PROMO["tableValues"], PROMO["interpolationMethod"],
-                     PROMO["differentiabilityOrder"],
-                     PROMO["derivativeSemantics"],
-                     PROMO["casNumber"], PROMO["inChI"],
-                     PROMO["aggregationState"], PROMO["subjectKey"],
-                     PROMO["unitVector"], PROMO["feedsVariable"]):
+        unconditional_props = (
+            PROMO["usesOntology"], PROMO["usesLibrary"],
+            PROMO["usesAssignment"], PROMO["usesSpecies"],
+            PROMO["usesDataSource"], PROMO["usesClosure"],
+            PROMO["usesData"],
+            PROMO["provenance"], PROMO["inSource"],
+            PROMO["locator"], PROMO["sourceCitation"],
+            PROMO["sourceDOI"], PROMO["sourceType"],
+            PROMO["sourceLicense"], PROMO["retrievalDate"],
+            PROMO["extractionFidelity"], PROMO["fitQuality"],
+            PROMO["generatedFrom"],
+            PROMO["versionOf"], PROMO["versionInfo"],
+            PROMO["publishedOn"], PROMO["seedFloor"],
+            PROMO["valueCell"], PROMO["atIndexElement"],
+            PROMO["coordinate"], PROMO["valueFill"],
+            PROMO["fillPattern"],
+            PROMO["valueReference"], PROMO["resolvedVersion"],
+            PROMO["hasSubPlan"], PROMO["occurrencePath"],
+            PROMO["instantiates"], PROMO["overrides"],
+            PROMO["usesValues"],
+            PROMO["tableSurface"], PROMO["tableAxes"],
+            PROMO["tableValues"], PROMO["interpolationMethod"],
+            PROMO["differentiabilityOrder"],
+            PROMO["derivativeSemantics"],
+            PROMO["casNumber"], PROMO["inChI"],
+            PROMO["aggregationState"], PROMO["subjectKey"],
+            PROMO["unitVector"], PROMO["feedsVariable"])
+        for term in unconditional_props:
             if (term, RDF.type, RDF.Property) not in graph:
                 graph.add((term, RDF.type, RDF.Property))
                 added += 1
-        for term in ([PROMO["Version"], PROMO["ValueCell"],
-                      PROMO["ValueFill"], PROMO["SourceLocation"],
-                      PROMO["TableSurface"], PROMO["DataQuantity"]]
-                     + [PROMO[t] for t in ARTEFACT_TYPES]):
+        unconditional_classes = (
+            [PROMO["Version"], PROMO["ValueCell"],
+             PROMO["ValueFill"], PROMO["SourceLocation"],
+             PROMO["TableSurface"], PROMO["DataQuantity"]]
+            + [PROMO[t] for t in ARTEFACT_TYPES])
+        for term in unconditional_classes:
             if (term, RDF.type, RDFS.Class) not in graph:
                 graph.add((term, RDF.type, RDFS.Class))
                 added += 1
+        # Self-maintaining both ways — the vocabulary is whatever the
+        # data uses: a declaration for a term never used in this graph
+        # (and not in the unconditional cross-graph set) is stale
+        # noise that would otherwise self-perpetuate through every
+        # load/save round trip.  Its convention doc goes with it.
+        for term in list(graph.subjects(RDF.type, RDF.Property)):
+            if (isinstance(term, URIRef)
+                    and str(term).startswith(str(PROMO))
+                    and term not in unconditional_props
+                    and (None, term, None) not in graph):
+                graph.remove((term, RDF.type, RDF.Property))
+                graph.remove((term, PROMO["doc"], None))
+        for term in list(graph.subjects(RDF.type, RDFS.Class)):
+            if (isinstance(term, URIRef)
+                    and str(term).startswith(str(PROMO))
+                    and term not in unconditional_classes
+                    and (None, RDF.type, term) not in graph):
+                graph.remove((term, RDF.type, RDFS.Class))
+                graph.remove((term, PROMO["doc"], None))
         # Convention docs on declared terms (docs/value-cells.md) —
         # ``set`` keeps re-declaration idempotent.
         for name, doc in VOCAB_DOCS.items():
@@ -462,13 +485,48 @@ class RdfStore(PersistenceMixin, SeedMixin):
         single definition site for all §26 instance-IRI shapes."""
         return vocab_iri(base, fragment)
 
+    def _high_water(self) -> dict:
+        """The persisted id high-water marks — ``{"V": 139, ...}``.
+
+        Lives on the ontology graph identifier subject as one JSON
+        literal.  Monotonicity must survive deletion + restart: the
+        dataset scan alone re-opens a deleted top id's number, and an
+        equation number once printed in a document must never land on
+        a different equation (ruled 2026-12-24).
+        """
+        raw = self.ontology_graph.value(
+            self.ONTOLOGY_GRAPH_IRI, PROMO["idHighWater"])
+        if raw is None:
+            return {}
+        try:
+            return {k: int(v) for k, v in json.loads(str(raw)).items()}
+        except (ValueError, TypeError, AttributeError):
+            return {}
+
+    def _raise_high_water(self, prefix: str, n: int) -> None:
+        """Persist ``n`` as the high-water floor for ``prefix`` — a
+        no-op when the stored floor already covers it.  Internal
+        bookkeeping: writes through even a frozen ontology graph."""
+        marks = self._high_water()
+        if marks.get(prefix, 0) >= n:
+            return
+        marks[prefix] = n
+        self.ontology_graph.set((
+            self.ONTOLOGY_GRAPH_IRI, PROMO["idHighWater"],
+            Literal(json.dumps(marks, sort_keys=True))))
+
     def next_internal_id(self, prefix: str) -> str:
         """Return the next internal ID for a prefix, e.g. ``V_1``.
 
-        Counters start at the highest existing ID + 1 for the prefix.
+        Counters start at the highest existing ID + 1 for the prefix,
+        floored at the persisted high-water mark so a deleted top id's
+        number is never re-minted after a restart (ruled 2026-12-24).
         """
         if prefix not in self._id_counters:
             self._id_counters[prefix] = 0
+        floor = self._high_water().get(prefix, 0)
+        if self._id_counters[prefix] < floor:
+            self._id_counters[prefix] = floor
 
         # Look for existing IDs across the WHOLE dataset, not just the
         # ontology graph: internal IDs double as IRI fragments
@@ -491,6 +549,7 @@ class RdfStore(PersistenceMixin, SeedMixin):
                             pass
 
         self._id_counters[prefix] += 1
+        self._raise_high_water(prefix, self._id_counters[prefix])
         # Old IDs were like "V_1", "I_3".  Keep that shape.
         return f"{prefix}_{self._id_counters[prefix]}"
 

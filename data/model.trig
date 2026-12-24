@@ -109,8 +109,6 @@
     promo:interpolationMethod a rdf:Property ;
         promo:doc "On a promo:TableSurface: the ontology-seeded interpolation method instance (R-DATA-16) — per-table curation metadata, case-dependent by design." .
 
-    promo:knots a rdf:Property .
-
     promo:layout a rdf:Property .
 
     promo:locator a rdf:Property ;

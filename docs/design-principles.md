@@ -2395,7 +2395,13 @@ orientation, not action.*
   defect this closes: write paths once persisted client ids verbatim
   while the load migration renumbered non-numeric ones — authored
   semantic ids (`E_k1sel_zo`) were stomped on every load, so
-  committed files and the live store diverged perpetually.
+  committed files and the live store diverged perpetually.  Numbers
+  are additionally monotonic across deletion and restart: the mint
+  floors at a persisted high-water mark (`promo:idHighWater`, one
+  JSON literal on the ontology graph identifier) — the dataset scan
+  alone would re-open a deleted top id's number, and an equation
+  number once printed in a document must never rebind to a different
+  equation.  (The old ProMo carried the same persisted counter.)
 
 - **Piecewise-expression construct** — **ruled and implemented
   2026-12-07** (§25, BL §62): binary sign-keyed node
