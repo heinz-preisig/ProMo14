@@ -1202,6 +1202,38 @@ where to live before they reach a model.
   scoping axis.  Diagrams in this documentation are plain text
   by convention (ruled 2026-12-22): they survive grep, git diff
   and every viewer; no diagram toolchain is installed.
+- **Ions are species** (ruled 2026-12-23): the species scheme
+  registers ions as first-class components — hydroxide and the
+  zincate ion carry their own registry keys (CAS-primary,
+  InChI fallback) beside the salts the literature writes
+  concentrations in.  Both conventions are registered; curation
+  picks the one the source data is written in, because the
+  mixture key derives from the component set and a key derived
+  from the wrong convention would never join.
+- **Keying follows species-specificity, not artefact type**
+  (ruled 2026-12-23): fitted coefficients that are specific to a
+  species or mixture — a ZnO-in-KOH solubility polynomial, a
+  methane EOS — carry the species/mixture key even though they
+  are closure coefficient sets; only species-agnostic sets
+  (regime coefficients of a piecewise form, environment
+  constants) are keyless.  Absence of the key remains the exact
+  species-independence declaration — an artefact whose numbers
+  only make sense for one chemistry is anything but independent.
+  First application: `data-ceqzn-kriegsmann` mixture-keyed,
+  `data-podlaha-tableIV` re-keyed to match in the same pass.
+- **Transcription converts to coherent SI; baked scalings stay
+  as printed** (ruled 2026-12-23, refining R-DATA-4): standalone
+  parameters — geometry, initial state, effective kinetic and
+  transport coefficients — convert cgs to coherent SI at
+  transcription, with the conversion arithmetic recorded next to
+  the printed values for audit.  Correlation coefficients are
+  the exception: a fitted polynomial's coefficients bake the
+  printed unit scaling into the numbers themselves, so
+  conversion would be a semantics-changing re-fit, not a unit
+  transformation — they transcribe verbatim with the scaling
+  declared in the closure's documentation.  First application:
+  `data-aa-podlaha1994` (37 records converted) vs the
+  mol/cm3-scaled closure coefficient sets.
 - **Constants are not data** — the dividing rule is epistemic, not
   numerical.  Exact-by-definition constants (the SI-2019 exact
   set, exact-derived `F`/`R`) live in the ontology citing the

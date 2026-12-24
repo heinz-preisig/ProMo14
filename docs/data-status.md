@@ -2,8 +2,8 @@
 
 Implementation status of the §23 data layer (design-principles.md):
 where numbers live before they reach a model.  Living document —
-realigned to rulings through 2026-12-18 (first species-keyed artefact
-+ the production/housing split for identification).
+realigned to rulings through 2026-12-23 (subject classes,
+mixture keying, first system-subject artefact).
 
 ## Concept
 
