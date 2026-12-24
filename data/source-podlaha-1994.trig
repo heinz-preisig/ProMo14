@@ -169,10 +169,15 @@
 
     promo:versionOf a rdf:Property .
 
+    <https://w3id.org/promo/source-podlaha-1994#tableI> a promo:SourceLocation ;
+        promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;
+        promo:inSource <https://w3id.org/promo/source-podlaha-1994> ;
+        promo:locator "Table I, p. 19 — geometric parameters" .
+
     <https://w3id.org/promo/source-podlaha-1994#tableII> a promo:SourceLocation ;
         promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;
         promo:inSource <https://w3id.org/promo/source-podlaha-1994> ;
-        promo:locator "Table II, pp. 19–20" .
+        promo:locator "Table II, p. 19 — physical parameters" .
 
     <https://w3id.org/promo/source-podlaha-1994#tableIII> a promo:SourceLocation ;
         promo:extractionFidelity <https://w3id.org/promo/ontology#provfid_verified> ;

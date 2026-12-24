@@ -179,17 +179,42 @@
             <https://w3id.org/promo/species/Component_koh>,
             <https://w3id.org/promo/species/Component_water> .
 
+    <https://w3id.org/promo/species/Component_mercury> a promo:Component ;
+        rdfs:label "mercury" ;
+        promo:casNumber "7439-97-6" ;
+        promo:internalID "Component_mercury" .
+
+    <https://w3id.org/promo/species/Component_mno2> a promo:Component ;
+        rdfs:label "manganese dioxide" ;
+        promo:casNumber "1313-13-9" ;
+        promo:internalID "Component_mno2" .
+
+    <https://w3id.org/promo/species/Component_mnooh> a promo:Component ;
+        rdfs:label "manganese oxyhydroxide MnOOH" ;
+        promo:casNumber "1310-98-1" ;
+        promo:internalID "Component_mnooh" .
+
     <https://w3id.org/promo/species/Component_ohminus> a promo:Component ;
         rdfs:label "hydroxide ion" ;
         promo:casNumber "14280-30-9" ;
         promo:inChI "InChI=1S/H2O/h1H2/p-1" ;
         promo:internalID "Component_ohminus" .
 
+    <https://w3id.org/promo/species/Component_zinc> a promo:Component ;
+        rdfs:label "zinc" ;
+        promo:casNumber "7440-66-6" ;
+        promo:internalID "Component_zinc" .
+
     <https://w3id.org/promo/species/Component_zincate> a promo:Component ;
         rdfs:label "zincate ion Zn(OH)4--" ;
         promo:casNumber "16408-25-6" ;
         promo:inChI "InChI=1S/4H2O.Zn/h4*1H2;/q;;;;+2/p-4" ;
         promo:internalID "Component_zincate" .
+
+    <https://w3id.org/promo/species/Component_zincoxide> a promo:Component ;
+        rdfs:label "zinc oxide" ;
+        promo:casNumber "1314-13-2" ;
+        promo:internalID "Component_zincoxide" .
 
     <https://w3id.org/promo/species/Component_k2zincate> a promo:Component ;
         rdfs:label "dipotassium zincate K2Zn(OH)4" ;

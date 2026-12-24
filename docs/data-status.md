@@ -270,6 +270,24 @@ channel.
   operating range).  Authored by
   `scripts/author_electrolyte_species.py` +
   `scripts/author_kriegsmann_ceqzn.py`.
+- **First system/device-subject artefact** (2026-12-23):
+  `data-aa-podlaha1994` (subject key `duracell-aa-podlaha1994`)
+  curates the Podlaha 1994 Table I+II characterisation — geometry,
+  as-built state, and as-characterised effective kinetic/transport
+  parameters in one artefact, 37 records, cgs converted to coherent
+  SI at transcription (R-DATA-4, ruled 2026-12-23).  The placement
+  test split the intrinsics off: pure-species molar volumes and
+  rho_MnO2 went species-keyed (Zn, ZnO, MnO2, MnOOH, water — species
+  registered CAS-primary in the same pass) and the partial molar
+  volumes of KOH/K2Zn(OH)4 mixture-keyed into
+  `data-koh-zincate-electrolyte`.  Excluded: K_eq (retired with the
+  old zincate Eq (3) — the Kriegsmann revision supersedes it),
+  n = 236 (sensitivity bookkeeping, not data), E0 (already the
+  Zhang OCP closure coefficient).  tableI/tableII SourceLocations
+  minted for provenance granularity.  Authored by
+  `scripts/author_podlaha_system.py`; conversion arithmetic is
+  tabulated in the script next to the printed values, spot-checked
+  against the live store.
 
 ## Open
 
