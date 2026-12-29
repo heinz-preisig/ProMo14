@@ -1,6 +1,6 @@
 # Rules — ProMo suite
 
-Living — realigned to rulings through 2026-12-18.
+Living — realigned to rulings through 2026-12-29.
 
 **The normative extract.** Every rule below is imperative, citable by
 ID, and — where machinery exists — enforced by a guard or test named
@@ -745,10 +745,10 @@ independently citable.)*
   directly — closure-local input copies are redundant for
   unit-coherent closures and forbidden for the quantities they
   duplicate.  Closures whose fitted forms bake non-coherent units
-  into coefficients (the Podlaha mol/cm³ family) cannot attach
-  canonically without conversion semantics — that binding problem
-  is separate, undesignated, and not a license for closure-local
-  quantity copies in coherent lines.  (§26 — ruled 2026-12-11;
+  into coefficients (the Podlaha mol/cm³ family) attach through
+  the explicit conversion spelling of R-DATA-26 (amended
+  2026-12-29); the ban on closure-local copies of canonical
+  quantities stands throughout.  (§26 — ruled 2026-12-11;
   anchor typing enforced: `test_heal_anchor_typing`,
   `test_migrate_config_space_kernel`)
 - **R-DATA-25** Initial-condition values — direct primary-state
@@ -759,6 +759,24 @@ independently citable.)*
   the value-cell pin channel.  Provenance-rich measurement records
   (instrument, uncertainty, noise model) are identification-thread
   business.  (§27 — ruled 2026-12-13)
+- **R-DATA-26** A closure whose fitted form bakes a non-coherent
+  input scaling spells the conversion in ordinary algebra: one
+  scaled-input variable per converted argument, defined by an
+  exact conversion equation referencing the canonical variable,
+  feeding the literature-verbatim form.  The scaled input is
+  derived closure content, never a copy of the canonical
+  quantity — R-DATA-24's copy ban is untouched.  Conversion
+  factors are exact mathematics — dimensionless ratios, affine
+  where the scale demands — seeded once as foundation constants
+  under the two-leg admittance test (R-ONT-4), never re-authored
+  per closure.  No binding-time or codegen-time unit conversion
+  anywhere: machinery never performs conversion.  Each such
+  closure artefact declares its input-unit convention as
+  artefact metadata (joining the fit-quadruple identity), and
+  curation machinery validates the spelled conversions against
+  the declaration — verification, never performance.  (§26 —
+  ruled 2026-12-29; convention metadata + validation machinery
+  pending)
 
 ## PROC — process & documentation
 

@@ -1,7 +1,7 @@
 # ProMo Suite — Implementation Status
 
 **Last updated:** 2026-12-29 — **realigned to rulings through
-2026-12-24** (edit rules: `docs/README.md` tier map).
+2026-12-29** (edit rules: `docs/README.md` tier map).
 
 ## Summary
 
@@ -431,10 +431,12 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   resolve/staleness/fill channels, `usesClosure` pins); mixture keys
   derive and key real artefacts (2026-12-23); closure artefact lines
   carry symbolic form equations as foreign alternatives (R-DATA-24).
-  The queue as of 2026-12-29: **unit-baked closure inputs ruling**
-  (conversion semantics at binding time — the Podlaha mol/cm³ family
-  cannot attach canonically until ruled; see `docs/data-status.md`
-  Open) → conserved-quantity zero-jump curation diagnostic +
+  The queue as of 2026-12-29: **unit-baked closure conversion
+  implementation** (ruled 2026-12-29, R-DATA-26 — seed the exact
+  conversion constants, input-unit convention metadata +
+  validation machinery, migrate the Podlaha mol/cm³ line to the
+  explicit spelling; see `docs/data-status.md`) →
+  conserved-quantity zero-jump curation diagnostic +
   interpolated-closure binding class → value-layer eviction migration
   (model-local `promo:ValueCell` → reference+snapshot) → states
   inversion (integrator slots keyed on inventories `n`/`Z`/`U` — the
@@ -568,13 +570,14 @@ npm run dev:equation  # Vite dev server on http://localhost:3002
   `promo:idHighWater`; `declare_vocabulary` self-maintaining both
   ways.  Design review 2026-12-24 closed with 833 passed baseline
   and its two rulings implemented same day.
-- **Critical path:** the **unit-baked closure inputs** ruling —
-  fits whose coefficients silently assume non-coherent input units
-  (the Podlaha mol/cm³ family) cannot attach canonically under
-  R-DATA-24; conversion semantics at binding time is undesignated
-  design space.  This blocks the Podlaha Table IV electrolyte
-  closures from canonical attachment and is the next user-level
-  decision.  After it: zero-jump curation diagnostic,
+- **Critical path:** the **unit-baked closure conversion
+  implementation** — ruled 2026-12-29 (R-DATA-26: explicit
+  conversion algebra, exact seeded conversion constants,
+  declared input-unit convention verified never performed).  The
+  implementation queue: seed the conversion constants →
+  convention metadata + validation machinery → migrate the
+  Podlaha mol/cm³ line (its pre-ruling closure-local interface
+  variables retire).  After it: zero-jump curation diagnostic,
   interpolated-closure binding, value-layer eviction migration.
 - **Open design questions (unruled, first-consumer-driven):**
   runtime mechanism switching; initial-loading presence seeding;

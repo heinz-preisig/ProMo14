@@ -2,8 +2,8 @@
 
 Implementation status of the §23 data layer (design-principles.md):
 where numbers live before they reach a model.  Living document —
-realigned to rulings through 2026-12-23 (subject classes,
-mixture keying, first system-subject artefact).
+realigned to rulings through 2026-12-29 (unit-baked closure
+conversion spelling, R-DATA-26).
 
 ## Concept
 
@@ -302,14 +302,21 @@ channel.
   construction (mixture keys carry the aggregation-state IRI).
   Matching currently treats them as distinct subjects; any
   conversion is modelling, not key manipulation.
-- **Unit-baked closure inputs** — fits whose coefficients silently
-  assume non-coherent input units (the Podlaha mol/cm³ family)
-  cannot attach canonically under R-DATA-24: their inputs are not
-  the canonical SI quantities.  Conversion semantics at binding
-  time is undesignated design space — deliberately not papered
-  over with closure-local quantity copies.  The Podlaha line
-  keeps its pre-ruling closure-local interface variables until
-  this is ruled.
+- **Unit-baked closure inputs** — **ruled 2026-12-29
+  (R-DATA-26)**: the conversion is spelled in ordinary algebra —
+  one scaled-input variable per converted argument, defined by an
+  exact conversion equation referencing the canonical variable,
+  feeding the literature-verbatim form; conversion factors are
+  exact mathematics seeded once as foundation constants; no
+  binding-time or codegen-time conversion anywhere.  The closure
+  artefact declares its input-unit convention as metadata and
+  curation machinery *validates* the spelled conversions against
+  it — verification, never performance.  Implementation queue:
+  seed the conversion constants → convention metadata predicate
+  + validation machinery (pending) → migrate the Podlaha line —
+  its pre-ruling closure-local interface variables retire with
+  the migration, since the scaled inputs are derived content
+  referencing the canonical quantities, not copies.
 - **Empirical-form templates and fit ingestion** — *ruled deferred
   to the identification domain 2026-12-18 (user): identification
   produces coefficient sets, the data layer houses them — one

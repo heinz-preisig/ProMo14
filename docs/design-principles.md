@@ -1,6 +1,6 @@
 # Design principles — ProMo14
 
-Living — realigned to rulings through 2026-12-18.
+Living — realigned to rulings through 2026-12-29.
 
 Curated record of the global ideas and the deliberate deviations from
 mainstream modelling of controlled physical systems.  Each entry states
@@ -1563,12 +1563,12 @@ belong in the expression language at all.
   bank: fitted constants with no pre-bound values, fed at
   instantiation through the data layer (`coefficientsFor`
   backlinks, `feedsVariable` hints, R-DATA-22 fill assistance).
-  The one structural exception is unit-baked fits — forms whose
+  Unit-baked fits — forms whose
   coefficients silently assume non-coherent input units (the
-  Podlaha mol/cm³ family).  Their inputs cannot be canonical
-  references without conversion semantics; that binding problem
-  is deliberately undesignated rather than papered over with
-  copies.  The first full consumer — a thermal lump closing
+  Podlaha mol/cm³ family) — spell the conversion explicitly per
+  the next bullet (ruled 2026-12-29, R-DATA-26); the ban on
+  closure-local copies of canonical quantities stands throughout.
+  The first full consumer — a thermal lump closing
   through `closure-cp-constant` — still needs the canonical
   integrated caloric constraint authored in the library; that
   is curation content, not machinery.  Amended 2026-12-17 with
@@ -1581,6 +1581,46 @@ belong in the expression language at all.
   a pointer to the alternatives endpoint.  Routing edits to the
   owning graph automatically stays undesignated — cross-graph
   mutation semantics need their own ruling if ever wanted.
+- **Unit-baked fits spell conversion in ordinary algebra —
+  declared, verified, never performed** (ruled 2026-12-29,
+  R-DATA-26).  The Podlaha mol/cm³ family's resolution: the
+  scaling is part of the fitted form, so the form's input is a
+  *scaled quantity* — a true relation, spelled explicitly.  One
+  scaled-input variable per converted argument, defined by an
+  exact conversion equation referencing the canonical variable
+  (`c_cm3 := c * conv_cm3`-shape), feeding the literature-verbatim
+  form.  The scaled input is derived closure content — it
+  references the canonical quantity rather than duplicating it,
+  so R-DATA-24's copy ban is untouched.  The conversion factors
+  are exact mathematics — dimensionless ratios (1 mol/cm³
+  = 10⁶ mol/m³ carries no unit-vector change), affine where the
+  scale demands (°C) — seeded once as foundation constants under
+  the two-leg admittance test (the `universe!two`/`const_pi`
+  pattern), never re-authored per closure.  R-DATA-4 is intact:
+  values transcribe to coherent SI exactly as before; the
+  conversion equations are algebraic relations between
+  quantities, not import-time unit transformation of data.  The
+  enforcement blind spot is real and shaped the ruling:
+  dimensionless conversion means a *missing* conversion
+  type-checks — dimensional analysis cannot police the
+  discipline.  So the closure artefact declares its input-unit
+  convention as metadata — joining the fit-quadruple identity
+  (form + subject + coefficients + provenance + declared input
+  units) — and curation machinery *validates the spelled
+  conversions against the declaration*: verification, never
+  performance.  The hard line: **no binding-time or codegen-time
+  unit conversion anywhere** — a conversion machinery performs is
+  semantics outside the equations, contradicting the invariant
+  that equations carry all relations; a conversion machinery
+  verifies is quality control over visible algebra.  Long-run the
+  surface shrinks: identification-era fits are SI-native by
+  construction, and the declared convention demotes to
+  transcription provenance.  Rejected: silent binding-time
+  conversion (invisible semantics); re-fitting in SI as the
+  transcription default (destroys literature-faithfulness —
+  legitimate per artefact as identification-layer re-curation
+  under the R-DATA-18 sharp/deployed precedent, never the
+  default); closure-local input copies (R-DATA-24).
 - **Deployed closures are curated smooth** (amended same day,
   R-DATA-18).  Derivatives of closure content are unavoidable —
   numerically (implicit integration needs `∂κ/∂c`-type Jacobian
