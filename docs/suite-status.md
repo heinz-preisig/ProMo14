@@ -1,7 +1,7 @@
 # ProMo Suite — Implementation Status
 
-**Last updated:** 2026-12-18 — **realigned to rulings through
-2026-12-18** (edit rules: `docs/README.md` tier map).
+**Last updated:** 2026-12-29 — **realigned to rulings through
+2026-12-24** (edit rules: `docs/README.md` tier map).
 
 ## Summary
 
@@ -9,11 +9,11 @@
 |--------|---------|----------|-------|--------|
 | Hub + Catalogue | `GET /api/catalogue`, `POST /new`, `POST /fork`, `PUT /pins`, `DELETE /artefact` | `backend/static/hub.html` at `/` (served no-cache) | covered by service tests | **Working** — artefact lines, pin kinds with editor (four editable + `usesModel` derived from `refersTo`, amended 2026-11-10), fork, open-in-app, delete with reference check |
 | Ontology Editor | `RdfStore` + `RdfContext` + full CRUD + seed data + rule resolution + versioning (`freeze_version`, publish/export) | React UI with all v1 tabs + Publish button | TypeScript + Vite build pass | **v1 verified end-to-end**; `?graph=` session param wired |
-| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 828 backend tests total (2026-12-18) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
+| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 846 backend tests total (2026-12-24) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
 | Behaviour Linker | Assignment CRUD, `POST /evaluate`, `POST /move` (BL §21 move-based closure engine) | Working SPA (:3003), serialized move requests + output roles | closure and service tests | Canonical move-based selections, provider-cone pruning, explicit outputs and unconsumed-tip validation; multi-state integrator slots plus §63 degenerate inversion resolution (2026-12-15) |
 | Modeller | `GET`/`PUT /api/modeller/model` (ADR-007), `GET /behaviour-entity-types` | Phases 1–4 partial | 35 unit tests | Core editing + persistence working; ontology-backed catalogue + rule resolver live; BL §20 species gestures, capability-gated server-side; palette filtered to entity types with closed assignments, tree-organised with search filter (2026-12-03) |
-| Species | `GET`/`PUT /api/species/species` | `/species` SPA (:3005) | covered by service tests | Named reaction schemes: components, allocations, reactions.  **No live species artefact since the 2026-12-05 purge** — the distribution engine survives intact but implements the explicit-host forward-only subset; BL §61 target semantics ruled, migration queued |
-| Provenance & data import | `backend/core/provenance.py` authoring API; `usesDataSource` pin machinery; `scripts/import_coolprop.py` adapter | — | regression + verification scripts | DataSource/SourceLocation/`provenance` links live (R-DATA-5..8, 2026-12-03); data layer implemented and first species-keyed artefact landed 2026-12-18 (`data-coolprop-methane` + `closure-coolprop-methane` — the methane EOS fully migrated out of the library; library shadow constants dissolved into the foundation same day) |
+| Species | `GET`/`PUT /api/species/species` | `/species` SPA (:3005) | covered by service tests | Named reaction schemes: components, allocations, reactions.  **Species artefact live again since 2026-12-23** — AA-cell electrolyte species (water, KOH, hydroxide, zincate, K2Zn(OH)4) plus Zn/ZnO/MnO2/MnOOH solid species registered CAS-primary; mixture keys derive through `backend/species/keys.py` and key the first mixture-scoped data artefacts.  The distribution engine still implements the explicit-host forward-only subset; BL §61 presence-derived conversion-distribution migration remains queued |
+| Provenance & data import | `backend/core/provenance.py` authoring API; `usesDataSource` pin machinery; `scripts/import_coolprop.py` adapter | — | regression + verification scripts | DataSource/SourceLocation/`provenance` links live (R-DATA-5..8, 2026-12-03); data layer implemented; species-keyed, mixture-keyed, subject-free and system-subject artefacts all instantiated by 2026-12-23 (`data-coolprop-methane` 12-18 — the methane EOS fully migrated out of the library, library shadow constants dissolved same day; `data-ocp-zhang` + first piecewise closure 12-22; electrolyte mixture-keyed coefficients + `data-aa-podlaha1994` system characterisation 12-23) |
 | Shared (`packages/semantic`) | — | Contracts + placeholder | builds + tests | Placeholder implementations in place |
 | Shared (`packages/ui`) | — | `GRAPH_IRI`/`sessionParam`, `withParams`/`apiFetch`, `useStoreDirty`, store status/save fetchers | `tsc` clean | Single source for session plumbing — apps re-export from `./api` (2026-09-25) |
 | Shared (`backend/core`) | `RdfStore` (versioning, frozen guard, resolution_scope, value cells), catalogue, full ontology CRUD, `deps.py` graph-selection helpers | — | — | `graph_store` split into `vocab`/`persistence`/`seed` mixins (2026-09-25); legacy loader archived to `archive/loader.py` |
@@ -424,17 +424,25 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   interface visibility read-only, writes side-aware; presence is
   structural possibility, never an amount.
 - **Implementation status: the electrochemistry machinery does not
-  exist yet.**  The queue per the 12-05/12-06 handoffs:
-  piecewise-expression construct
-  ruling (**critical path** — blocks the Podlaha Table IV electrolyte
-  curation) → constants migration (`promo:value` eviction) →
-  data-layer machinery → mixture-key derivability → states inversion
-  (integrator slots keyed on inventories `n`/`Z`/`U` rather than
-  rates — the closure machinery landed 2026-12-15, but the
-  electrochemistry content migration has not) →
-  conversion-distribution migration (`distribute.py` rewrite per
-  BL §61) → closure artefact lines → curation surfaces →
-  the flashlight build (`docs/cell-01-design-draft.md`).
+  exist yet.**  Progress since the 12-05/12-06 handoffs: the
+  piecewise construct is ruled *and implemented* (2026-12-07, §25)
+  with its first real consumer landed (`closure-ocp-zhang`,
+  2026-12-22); the data-layer machinery is live (artefact schema,
+  resolve/staleness/fill channels, `usesClosure` pins); mixture keys
+  derive and key real artefacts (2026-12-23); closure artefact lines
+  carry symbolic form equations as foreign alternatives (R-DATA-24).
+  The queue as of 2026-12-29: **unit-baked closure inputs ruling**
+  (conversion semantics at binding time — the Podlaha mol/cm³ family
+  cannot attach canonically until ruled; see `docs/data-status.md`
+  Open) → conserved-quantity zero-jump curation diagnostic +
+  interpolated-closure binding class → value-layer eviction migration
+  (model-local `promo:ValueCell` → reference+snapshot) → states
+  inversion (integrator slots keyed on inventories `n`/`Z`/`U` — the
+  closure machinery landed 2026-12-15, but the electrochemistry
+  content migration has not) → conversion-distribution migration
+  (`distribute.py` rewrite per BL §61) → curation surfaces (GUI per
+  artefact class, opened 2026-12-18) → the flashlight build
+  (`docs/cell-01-design-draft.md`).
 
 ### Modeller
 
@@ -542,46 +550,44 @@ npm install
 npm run dev:equation  # Vite dev server on http://localhost:3002
 ```
 
-## Status checkpoint — 2026-12-07
+## Status checkpoint — 2026-12-29
 
-- **Validation:** `uv run pytest backend/ -x -q` — **663 passed**.
-  Dependency deprecation warnings remain.
-- **Working end-to-end:** symbolic differentiation incl. SRK/CoolProp
-  verification; provenance vocabulary + first import adapter;
-  reference-coordinate machinery (BL §41); runnable bundles verified
-  executing on all three codegen targets; write-path checkability +
-  name-uniqueness enforcement.
-- **Design phase closed (2026-12-05/06):** entity foundation,
-  parameter/property data architecture and species semantics are ruled
-  and promoted into the normative layer (`rules.md` through R-MOD-15
-  and R-DATA-14, `design-principles.md` through §24; §25 piecewise
-  added 2026-12-07) — implementation
-  is the queue in the entity-foundation section above.  The
-  pre-foundation battery frame is purged; the store carries no live
-  species artefact and no electrochemistry model today.
-- **Critical path:** the closure architecture is ruled (§26,
-  R-DATA-15..19) and implemented — closure lines, Table IV
-  transcription, interpolated-surface binding (2026-12-09) — and the
-  **constants migration is done** (2026-12-09, R-DATA-10): the
-  SI-2019 exact foundation seeds ontology-side, `const_F`/`R` are
-  value-free initialise-class derivations.  The **data layer's first
-  machinery landed the same day**: `Data` artefact type + `usesData`
-  pin, reference+snapshot value channel, mandatory staleness
-  diagnostic in `/model` (R-DATA-2/11).  The queue moves to
-  mixture-key derivability — verification done, answer negative:
-  species schemes carry neither external registry keys nor
-  state-of-aggregation, so vocabulary extension comes first (seed
-  set + key-predicate design have ruling flavour).  The `Rp<0`
-  precipitation clip left the piecewise construct's scope by the
-  dividing rule — runtime mechanism switching is physics and now its
-  own open design question.
+- **Validation:** `uv run pytest backend/ -x -q` — **846 passed**
+  (per the 2026-12-24 internal-ID commits, round-trip verified clean).
+- **Data-layer migration front (2026-12-18 → 12-23):** methane EOS
+  fully migrated to closure + species-keyed data artefact; library
+  shadow constants dissolved into the foundation; first piecewise
+  consumer (`closure-ocp-zhang`); species scheme seeded with mixture
+  keys live; first system-subject artefact (`data-aa-podlaha1994`,
+  cgs→SI conversion at transcription ruled 2026-12-23).  The
+  subject-class ruling (species/mixture vs system/device vs
+  subject-free) is settled; see `docs/data-status.md`.
+- **Internal-ID correctness pass (2026-12-24):** single mint
+  authority (R-EQ-22, amending R-EQ-11) — write paths never honour
+  client-supplied ids; monotonic numbering via persisted
+  `promo:idHighWater`; `declare_vocabulary` self-maintaining both
+  ways.  Design review 2026-12-24 closed with 833 passed baseline
+  and its two rulings implemented same day.
+- **Critical path:** the **unit-baked closure inputs** ruling —
+  fits whose coefficients silently assume non-coherent input units
+  (the Podlaha mol/cm³ family) cannot attach canonically under
+  R-DATA-24; conversion semantics at binding time is undesignated
+  design space.  This blocks the Podlaha Table IV electrolyte
+  closures from canonical attachment and is the next user-level
+  decision.  After it: zero-jump curation diagnostic,
+  interpolated-closure binding, value-layer eviction migration.
+- **Open design questions (unruled, first-consumer-driven):**
+  runtime mechanism switching; initial-loading presence seeding;
+  surface coverage `theta` classification; cross-domain foundation
+  linking; derivative estimation from noisy data.  GUI per artefact
+  class is a ruled direction (two surfaces) with the data surface
+  unbuilt.
 - **Deferred:** cross-artefact consistency review once all apps are
   operational; reaction-domain equations; multi-pin `usesSpecies`;
   R-EQ-15/16/17 copies until the first consumer; Legendre-layer gaps
   (`docs/legendre-machinery.md`); SHACL shapes at the publish boundary
   (ADR-006); behaviour-linker graphical assignment UI.
-- **Handoffs:** `docs/session-handoff-2026-12-09.md` records the
-  constants migration + first data-layer machinery day and the
-  mixture-key verification result; `-2026-12-08.md` the closure
-  architecture ruling; `-2026-12-07.md` the piecewise ruling +
-  implementation day.
+- **Records:** `docs/design-review-2026-12-24.md` is the latest
+  audit; the 2026-12-18 end-of-day realignment handoff
+  (`docs/session-handoff-2026-12-18.md` era) predates the data-layer
+  migration front — `docs/data-status.md` carries that truth.
