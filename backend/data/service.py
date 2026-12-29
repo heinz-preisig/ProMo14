@@ -58,6 +58,14 @@ class CoefficientsForIn(BaseModel):
     coefficientsFor: str
 
 
+class UnitConventionsOut(BaseModel):
+    unitConventions: List[str] = Field(default_factory=list)
+
+
+class UnitConventionsIn(BaseModel):
+    unitConventions: List[str]
+
+
 class QuantityIn(BaseModel):
     """Upsert of one quantity record's metadata.  Values and tables
     land through their own endpoints; this record is the carrier."""
@@ -261,6 +269,66 @@ def put_coefficients_for(body: CoefficientsForIn,
     store.declare_vocabulary(graph)
     store.dirty = True
     return CoefficientsForOut(coefficientsFor=body.coefficientsFor)
+
+
+# ---------------------------------------------------------------------------
+# Input-unit-convention declaration (R-DATA-26)
+# ---------------------------------------------------------------------------
+
+
+@router.get("/unit-conventions", response_model=UnitConventionsOut)
+def get_unit_conventions(graph_iri: Optional[str] = Depends(graph_param)
+                         ) -> UnitConventionsOut:
+    """Read the artefact's declared input-unit conventions — the
+    unit-composition instance IRIs its fitted forms read inputs in."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    return UnitConventionsOut(
+        unitConventions=sorted(
+            str(o) for o in graph.objects(graph.identifier,
+                                          PROMO["inputUnitConvention"])))
+
+
+@router.put("/unit-conventions", response_model=UnitConventionsOut)
+def put_unit_conventions(body: UnitConventionsIn,
+                         graph_iri: Optional[str] = Depends(editable_param)
+                         ) -> UnitConventionsOut:
+    """Declare the artefact's input-unit conventions (R-DATA-26,
+    ruled 2026-12-29) — replace semantics, multi-valued; the empty
+    list clears the declaration (artefacts without unit-baked forms
+    declare nothing).  Every entry must be an existing unit-
+    composition instance — compositions are ontology-seeded shared
+    instances, so new units enter through ontology edits, never ad
+    hoc in closure graphs.  Declaration for verification, never
+    performance: nothing anywhere performs unit conversion."""
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    entries = []
+    scope_graphs = [store.dataset.graph(scope_iri)
+                    for scope_iri in store.resolution_scope(graph.identifier)]
+    ontology_graphs = [
+        scope for scope in scope_graphs
+        if (scope.identifier, RDF.type, PROMO["Ontology"]) in scope]
+    for raw in body.unitConventions:
+        iri = URIRef(raw)
+        seeded = False
+        for scope in ontology_graphs:
+            for cls in scope.objects(iri, RDF.type):
+                if str(cls).endswith("#unitcomp_unit_composition"):
+                    seeded = True
+        if not seeded:
+            raise HTTPException(
+                status_code=422,
+                detail="not a unit-composition instance in an ontology "
+                       "visible here: " + raw)
+        entries.append(iri)
+    graph.remove((graph.identifier, PROMO["inputUnitConvention"], None))
+    for iri in entries:
+        graph.add((graph.identifier, PROMO["inputUnitConvention"], iri))
+    store.declare_vocabulary(graph)
+    store.dirty = True
+    return UnitConventionsOut(
+        unitConventions=sorted(str(i) for i in entries))
 
 
 # ---------------------------------------------------------------------------

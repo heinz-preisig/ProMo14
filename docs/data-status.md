@@ -85,6 +85,7 @@ instantiation-side cells as reference + snapshot (R-DATA-11, see
 |----------|---------|
 | `GET/PUT /subject` | read/stamp the artefact's `promo:subjectKey` |
 | `GET/PUT /coefficients-for` | read/stamp the artefact's `promo:coefficientsFor` backlink (R-DATA-23) |
+| `GET/PUT /unit-conventions` | read/replace the artefact's `promo:inputUnitConvention` declarations (R-DATA-26); entries must be unit-composition instances in ontology artefacts visible through the artefact's resolution scope, including ontology forks |
 | `GET /quantities` | list quantity records with values/tables — the selection surface |
 | `PUT /quantity` | upsert a record (type + label); IRI must be in-artefact |
 | `DELETE /quantity` | remove a record — cells, table, provenance links cascade |
@@ -185,6 +186,31 @@ channel.
 - Vocabulary `promo:subjectKey` / `promo:DataQuantity` /
   `promo:coefficientsFor` self-declaring through
   `declare_vocabulary`.
+- **Unit-convention verification machinery landed** (R-DATA-26,
+  2026-12-29): the ontology floor seeds the `mol/cm3`, `g/cm3`
+  and `S/cm` unit compositions as QUDT factor-unit references and
+  joins the exact conversion constants to them through
+  `promo:scaledUnit`; `GET/PUT /api/data/unit-conventions`
+  replaces artefact declarations after validating that entries are
+  unit-composition instances in ontology artefacts visible through
+  the artefact's resolution scope (fork-aware, not core-ontology-
+  only); and `GET /api/equation/consistency` passively reports
+  undeclared conversion use, malformed conversion shape, and
+  declared-but-unused compositions.  The check is structural and
+  passive: a well-formed conversion equation is exactly one
+  conversion constant — optionally inside `inv(...)` — multiplied
+  by one other variable with `*`; forward and reverse spellings
+  both pass because direction is curation intent.  It deliberately
+  does not prove conversion direction or arithmetic correctness,
+  and no binding-time or codegen-time conversion exists.
+  Regression: `test_seed_unit_compositions`,
+  `test_unit_conventions_roundtrip_replace_and_clear`,
+  `test_unit_conventions_reject_non_composition`,
+  `test_unit_conventions_require_visible_ontology`,
+  `test_unit_conventions_undeclared_conversion_is_error`,
+  `test_unit_conventions_conversion_shape_is_error`,
+  `test_unit_conventions_declared_unused_is_advisory`,
+  `test_unit_conventions_clean_silence`.
 - **π joins the seeded universal constants** (2026-12-11):
   `const_pi` foundation-seeded beside zero/one/half — exact mathematics,
   not measurement, so it stays in the ontology under the ADR-008
@@ -311,13 +337,12 @@ channel.
   binding-time or codegen-time conversion anywhere.  The closure
   artefact declares its input-unit convention as metadata and
   curation machinery *validates* the spelled conversions against
-  it — verification, never performance.  Implementation queue:
-  seed the conversion constants → convention metadata predicate
-  (units named by QUDT IRIs — reference only, never import)
-  + validation machinery (pending) → migrate the Podlaha line —
-  its pre-ruling closure-local interface variables retire with
-  the migration, since the scaled inputs are derived content
-  referencing the canonical quantities, not copies.
+  it — verification, never performance.  The seed, metadata
+  endpoint and validation machinery are implemented; the remaining
+  migration is the Podlaha line itself — its pre-ruling closure-local
+  interface variables retire with the migration, since the scaled
+  inputs are derived content referencing the canonical quantities,
+  not copies.
 - **Empirical-form templates and fit ingestion** — *ruled deferred
   to the identification domain 2026-12-18 (user): identification
   produces coefficient sets, the data layer houses them — one

@@ -271,3 +271,111 @@ def test_frozen_version_copies_are_not_shadows(client):
     r = client.get('/api/equation/consistency')
     out = r.json()
     assert out['shadows'] == []
+
+
+CLO = 'https://example.org/closure-unitconvs'
+CONV_MOL_CM3 = f'{BASE}#conv_mol_cm3'
+UNIT_MOL_CM3 = f'{BASE}#unitcomp_mol_cm3'
+
+
+def closure(client):
+    store = graph_store.get_store()
+    store.create_artefact_graph(CLO, 'Closure', uses=[BASE])
+    return CLO
+
+
+def add_closure_var(client, tag, rhs=None):
+    v = dict(iri=f'{CLO}#{tag}', label=tag, internal_id=tag,
+             network='physical', units=[0] * 8,
+             tokens=[f'{BASE}#token_mass'],
+             token_vector={'mass': 1})
+    if rhs is not None:
+        eid = 'E_' + tag
+        v['equations'] = {eid: dict(iri=f'{CLO}#{eid}', internal_id=eid,
+                                    lhs=v['iri'], rhs=rhs,
+                                    network='physical')}
+    r = client.post(f'/api/equation/variables?graph={CLO}', json=v)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def declare_mol_cm3(client):
+    store = graph_store.get_store()
+    store.graph(CLO).add((URIRef(CLO), PROMO['inputUnitConvention'],
+                          URIRef(UNIT_MOL_CM3)))
+
+
+def unit_rows(out):
+    return out['unit_conventions']
+
+
+def test_unit_conventions_clean_silence(client):
+    """Artefacts with neither declarations nor conversion constants get
+    an empty section — the check never noise-fires on ordinary content."""
+    clo = closure(client)
+    add_closure_var(client, 'plain')
+    add_closure_var(client, 'ordinary', 'plain')
+    out = report(client, clo)
+    assert unit_rows(out) == []
+
+
+def test_unit_conventions_accepts_declared_forward_and_inverse(client):
+    """The two ruled shapes pass: forward ``scaled := canonical * conv``
+    and reverse ``canonical := scaled * inv(conv)``.  Direction is
+    curation intent, deliberately outside machinery validation."""
+    clo = closure(client)
+    declare_mol_cm3(client)
+    add_closure_var(client, 'c')
+    add_closure_var(client, 'c_cm3', 'c * conv_mol_cm3')
+    add_closure_var(client, 'c_back', '( c_cm3 * inv(conv_mol_cm3) )')
+    out = report(client, clo)
+    assert unit_rows(out) == []
+
+
+def test_unit_conventions_undeclared_conversion_is_error(client):
+    """R-DATA-26's core check: the conversion factor is dimensionless,
+    so dimensional analysis cannot police a missing conversion — the
+    artefact's inputUnitConvention declaration is the verification
+    metadata it is checked against."""
+    clo = closure(client)
+    add_closure_var(client, 'c')
+    add_closure_var(client, 'c_cm3', 'c * conv_mol_cm3')
+    rows = unit_rows(report(client, clo))
+    assert len(rows) == 1
+    assert rows[0]['severity'] == 'error'
+    assert rows[0]['code'] == 'undeclared-conversion'
+    assert rows[0]['conversion'] == CONV_MOL_CM3
+    assert rows[0]['unit'] == UNIT_MOL_CM3
+
+
+def test_unit_conventions_conversion_shape_is_error(client):
+    """A fitted form must consume the scaled variable, never the
+    conversion constant directly; anything larger than the binary
+    conversion product is malformed conversion algebra."""
+    clo = closure(client)
+    declare_mol_cm3(client)
+    add_closure_var(client, 'c')
+    add_closure_var(client, 'contaminated', 'c + conv_mol_cm3')
+    rows = unit_rows(report(client, clo))
+    shape = [r for r in rows if r['code'] == 'conversion-shape']
+    assert [(r['severity'], r['code']) for r in shape] == [
+        ('error', 'conversion-shape')]
+    assert shape[0]['conversions'] == [CONV_MOL_CM3]
+    # Malformed algebra is not a conversion equation, so the declared
+    # composition remains unused — the advisory exposes the missing
+    # conversion spelling alongside the shape error.
+    assert ('advisory', 'declared-unused') in [
+        (r['severity'], r['code']) for r in rows]
+
+
+def test_unit_conventions_declared_unused_is_advisory(client):
+    """A declaration no well-formed conversion equation uses is worth
+    surfacing — stale declaration or missing conversion algebra — but
+    it is advisory, never an error."""
+    clo = closure(client)
+    declare_mol_cm3(client)
+    add_closure_var(client, 'plain')
+    rows = unit_rows(report(client, clo))
+    assert [(r['severity'], r['code']) for r in rows] == [
+        ('advisory', 'declared-unused')]
+    assert rows[0]['unit'] == UNIT_MOL_CM3

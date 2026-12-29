@@ -18,9 +18,11 @@ from rdflib.namespace import RDF, RDFS
 
 from .iri import f_factor_iri
 from .vocab import (
-    PROMO, SEED_AGGREGATION_STATES, SEED_CONSTANTS,
+    CONV_CONSTANT_UNITS, PROMO, QUDT_UNIT_NS,
+    SEED_AGGREGATION_STATES, SEED_CONSTANTS,
     SEED_DERIVATIVE_SEMANTICS, SEED_EQUATION_CLASSES, SEED_FLOOR,
     SEED_INTERPOLATION_METHODS, SEED_PROVENANCE_AXES,
+    SEED_UNIT_COMPOSITIONS,
 )
 
 
@@ -379,6 +381,7 @@ class SeedMixin:
         deterministic IRI, so re-applying the floor is a no-op plus a
         stamp refresh.
         """
+        self._seed_unit_compositions(g, base)
         self._seed_constants(g, base)
         self._seed_exact_constants(g, base)
         self._seed_scale_regimes(g, base)
@@ -483,6 +486,35 @@ class SeedMixin:
             g.add((iri, PROMO["derivativeSemantics"],
                    self.mint_iri(base, sem_frag)))
 
+    def _seed_unit_compositions(self, g: Graph, base: str) -> None:
+        """R-DATA-26: seed the unit-composition instances — the join
+        point between conversion constants (``promo:scaledUnit``) and
+        closure artefact input-unit-convention declarations.
+
+        Compound units compose QUDT's own way: factor units with
+        exponents, referencing only resolvable QUDT IRIs (no
+        ``MOL-PER-CentiM3`` exists — composition is the honest shape,
+        ruled 2026-12-29).  Reference and annotation only — nothing
+        here performs conversion.  Idempotent by deterministic IRI;
+        factor links are re-asserted exactly on re-seed (floor
+        semantics — curation never edits these)."""
+        cls_iri = self.mint_iri(base, "unitcomp_unit_composition")
+        if (cls_iri, RDF.type, RDFS.Class) not in g:
+            g.add((cls_iri, RDF.type, RDFS.Class))
+            g.add((cls_iri, RDFS.label, Literal("UnitComposition")))
+        for frag, label, factors in SEED_UNIT_COMPOSITIONS:
+            iri = self.mint_iri(base, frag)
+            if (iri, RDF.type, cls_iri) not in g:
+                g.add((iri, RDF.type, cls_iri))
+            g.set((iri, RDFS.label, Literal(label)))
+            g.remove((iri, PROMO["hasFactorUnit"], None))
+            for n, (qudt_frag, exponent) in enumerate(factors, 1):
+                firi = self.mint_iri(base, f"{frag}_f{n}")
+                g.add((iri, PROMO["hasFactorUnit"], firi))
+                g.set((firi, PROMO["factorUnit"],
+                       URIRef(QUDT_UNIT_NS + qudt_frag)))
+                g.set((firi, PROMO["factorExponent"], Literal(exponent)))
+
     def _seed_constants(self, g: Graph, base: str) -> None:
         """Add the universal constants (``zero``, ``one``, ``half``).
 
@@ -513,6 +545,14 @@ class SeedMixin:
             if units is not None:
                 rec["units"] = units
             self.add_variable_dict(g, rec)
+        # R-DATA-26: conversion constants carry the scaled-unit
+        # composition they convert into — the validation join against
+        # closure inputUnitConvention declarations.  Floor re-assert.
+        for frag, comp_frag in CONV_CONSTANT_UNITS.items():
+            iri = self.mint_iri(base, frag)
+            if (iri, None, None) in g:
+                g.set((iri, PROMO["scaledUnit"],
+                       self.mint_iri(base, comp_frag)))
 
     def _seed_exact_constants(self, g: Graph, base: str) -> None:
         """R-DATA-10: the SI-2019 exact foundation + exact-derived

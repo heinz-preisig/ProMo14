@@ -230,7 +230,7 @@
         promo:rhsLatex "\\left( a0_{kz} + \\left( c2_{kz} \\circ \\left( a1_{kz} + \\left( c2_{kz} \\circ \\left( a2_{kz} + \\left( c2_{kz} \\circ \\left( a3_{kz} + \\left( c2_{kz} \\circ a4_{kz} \\right) \\right) \\right) \\right) \\right) \\right) \\right) \\right)" .
 
     <https://w3id.org/promo/closure-ceqzn-kriegsmann#E_ceqzn_kz/expression> a promo:Expression ;
-        promo:hasArguments _:n782b6e80c58d4dab9257e2b677540d8db1 ;
+        promo:hasArguments _:n226f4028904141efa53d27d0fa00417eb1 ;
         promo:hasOperation promolg:Add .
 
     <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_117> a promo:Variable ;
@@ -344,80 +344,80 @@
         promo:provenance <https://w3id.org/promo/source-kriegsmann-1999-zincate#eq4> ;
         promo:unitVector "[0, -3, 1, 0, 0, 0, 0, 0]" .
 
-    _:n782b6e80c58d4dab9257e2b677540d8db1 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_117> ;
-        rdf:rest _:n782b6e80c58d4dab9257e2b677540d8db2 .
+    _:n226f4028904141efa53d27d0fa00417eb1 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_117> ;
+        rdf:rest _:n226f4028904141efa53d27d0fa00417eb2 .
 
-    _:n782b6e80c58d4dab9257e2b677540d8db10 rdf:first _:n782b6e80c58d4dab9257e2b677540d8db11 ;
-        rdf:rest () .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db11 a promo:Expression ;
-        promo:hasArguments _:n782b6e80c58d4dab9257e2b677540d8db14 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db12 a promo:Expression ;
-        promo:hasArguments _:n782b6e80c58d4dab9257e2b677540d8db13 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db13 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_116> ;
-        rdf:rest _:n782b6e80c58d4dab9257e2b677540d8db20 .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db14 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_116> ;
-        rdf:rest _:n782b6e80c58d4dab9257e2b677540d8db3 .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db15 a promo:Expression ;
-        promo:hasArguments _:n782b6e80c58d4dab9257e2b677540d8db7 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db16 rdf:first _:n782b6e80c58d4dab9257e2b677540d8db17 ;
-        rdf:rest () .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db17 a promo:Expression ;
-        promo:hasArguments _:n782b6e80c58d4dab9257e2b677540d8db18 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db18 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_116> ;
-        rdf:rest _:n782b6e80c58d4dab9257e2b677540d8db19 .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db19 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_121> ;
-        rdf:rest () .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db2 rdf:first _:n782b6e80c58d4dab9257e2b677540d8db12 ;
-        rdf:rest () .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db20 rdf:first _:n782b6e80c58d4dab9257e2b677540d8db21 ;
-        rdf:rest () .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db21 a promo:Expression ;
-        promo:hasArguments _:n782b6e80c58d4dab9257e2b677540d8db22 ;
+    _:n226f4028904141efa53d27d0fa00417eb10 a promo:Expression ;
+        promo:hasArguments _:n226f4028904141efa53d27d0fa00417eb11 ;
         promo:hasOperation promolg:Add .
 
-    _:n782b6e80c58d4dab9257e2b677540d8db22 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_118> ;
-        rdf:rest _:n782b6e80c58d4dab9257e2b677540d8db10 .
+    _:n226f4028904141efa53d27d0fa00417eb11 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_118> ;
+        rdf:rest _:n226f4028904141efa53d27d0fa00417eb12 .
 
-    _:n782b6e80c58d4dab9257e2b677540d8db23 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_120> ;
-        rdf:rest _:n782b6e80c58d4dab9257e2b677540d8db16 .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db3 rdf:first _:n782b6e80c58d4dab9257e2b677540d8db4 ;
+    _:n226f4028904141efa53d27d0fa00417eb12 rdf:first _:n226f4028904141efa53d27d0fa00417eb19 ;
         rdf:rest () .
 
-    _:n782b6e80c58d4dab9257e2b677540d8db4 a promo:Expression ;
-        promo:hasArguments _:n782b6e80c58d4dab9257e2b677540d8db5 ;
+    _:n226f4028904141efa53d27d0fa00417eb13 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_120> ;
+        rdf:rest _:n226f4028904141efa53d27d0fa00417eb6 .
+
+    _:n226f4028904141efa53d27d0fa00417eb14 a promo:Expression ;
+        promo:hasArguments _:n226f4028904141efa53d27d0fa00417eb15 ;
         promo:hasOperation promolg:Add .
 
-    _:n782b6e80c58d4dab9257e2b677540d8db5 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_119> ;
-        rdf:rest _:n782b6e80c58d4dab9257e2b677540d8db6 .
+    _:n226f4028904141efa53d27d0fa00417eb15 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_119> ;
+        rdf:rest _:n226f4028904141efa53d27d0fa00417eb17 .
 
-    _:n782b6e80c58d4dab9257e2b677540d8db6 rdf:first _:n782b6e80c58d4dab9257e2b677540d8db15 ;
+    _:n226f4028904141efa53d27d0fa00417eb16 a promo:Expression ;
+        promo:hasArguments _:n226f4028904141efa53d27d0fa00417eb22 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n226f4028904141efa53d27d0fa00417eb17 rdf:first _:n226f4028904141efa53d27d0fa00417eb3 ;
         rdf:rest () .
 
-    _:n782b6e80c58d4dab9257e2b677540d8db7 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_116> ;
-        rdf:rest _:n782b6e80c58d4dab9257e2b677540d8db8 .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db8 rdf:first _:n782b6e80c58d4dab9257e2b677540d8db9 ;
-        rdf:rest () .
-
-    _:n782b6e80c58d4dab9257e2b677540d8db9 a promo:Expression ;
-        promo:hasArguments _:n782b6e80c58d4dab9257e2b677540d8db23 ;
+    _:n226f4028904141efa53d27d0fa00417eb18 a promo:Expression ;
+        promo:hasArguments _:n226f4028904141efa53d27d0fa00417eb13 ;
         promo:hasOperation promolg:Add .
+
+    _:n226f4028904141efa53d27d0fa00417eb19 a promo:Expression ;
+        promo:hasArguments _:n226f4028904141efa53d27d0fa00417eb20 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n226f4028904141efa53d27d0fa00417eb2 rdf:first _:n226f4028904141efa53d27d0fa00417eb16 ;
+        rdf:rest () .
+
+    _:n226f4028904141efa53d27d0fa00417eb20 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_116> ;
+        rdf:rest _:n226f4028904141efa53d27d0fa00417eb21 .
+
+    _:n226f4028904141efa53d27d0fa00417eb21 rdf:first _:n226f4028904141efa53d27d0fa00417eb14 ;
+        rdf:rest () .
+
+    _:n226f4028904141efa53d27d0fa00417eb22 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_116> ;
+        rdf:rest _:n226f4028904141efa53d27d0fa00417eb23 .
+
+    _:n226f4028904141efa53d27d0fa00417eb23 rdf:first _:n226f4028904141efa53d27d0fa00417eb10 ;
+        rdf:rest () .
+
+    _:n226f4028904141efa53d27d0fa00417eb3 a promo:Expression ;
+        promo:hasArguments _:n226f4028904141efa53d27d0fa00417eb4 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n226f4028904141efa53d27d0fa00417eb4 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_116> ;
+        rdf:rest _:n226f4028904141efa53d27d0fa00417eb5 .
+
+    _:n226f4028904141efa53d27d0fa00417eb5 rdf:first _:n226f4028904141efa53d27d0fa00417eb18 ;
+        rdf:rest () .
+
+    _:n226f4028904141efa53d27d0fa00417eb6 rdf:first _:n226f4028904141efa53d27d0fa00417eb7 ;
+        rdf:rest () .
+
+    _:n226f4028904141efa53d27d0fa00417eb7 a promo:Expression ;
+        promo:hasArguments _:n226f4028904141efa53d27d0fa00417eb8 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n226f4028904141efa53d27d0fa00417eb8 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_116> ;
+        rdf:rest _:n226f4028904141efa53d27d0fa00417eb9 .
+
+    _:n226f4028904141efa53d27d0fa00417eb9 rdf:first <https://w3id.org/promo/closure-ceqzn-kriegsmann#V_121> ;
+        rdf:rest () .
 }
 

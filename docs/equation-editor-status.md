@@ -1,7 +1,7 @@
 # Equation Editor — Implementation Status
 
-**Last updated:** 2026-12-15 — **realigned to rulings through
-2026-11-30, with selective amendments through 2026-12-15** (edit
+**Last updated:** 2026-12-29 — **realigned to rulings through
+2026-11-30, with selective amendments through 2026-12-29** (edit
 rules: `docs/README.md` tier map).
 
 ## Current state
@@ -29,6 +29,23 @@ references and label-keyed tooling — and variable writes return an
 (both advisory, non-blocking).  Context
 edits invalidate the displayed snapshot. The signature-fix endpoint is
 removed.
+
+Since 2026-12-29 the backend report also carries a top-level
+`unit_conventions` section (R-DATA-26).  It is passive curation
+verification over the artefact's declared
+`promo:inputUnitConvention` metadata and the conversion constants
+harvested from ontology artefacts visible in the artefact's
+resolution scope, including ontology forks.  Rows are
+`undeclared-conversion` errors when conversion algebra uses a
+scaled unit the artefact does not declare, `conversion-shape`
+errors when a conversion constant appears outside the ruled
+binary product shape, and `declared-unused` advisories when no
+well-formed conversion equation uses a declared composition.
+The valid shape is exactly one conversion constant — optionally
+inside `inv(...)` — multiplied by one other variable with `*`;
+forward and reverse spellings both pass because direction is
+curation intent.  The check deliberately does not prove direction
+or arithmetic correctness, and it never performs conversion.
 
 Token exponent controls, propagation, forced membership, defaults and
 advisories have been removed (§38). Connection membership remains explicit;
@@ -78,11 +95,11 @@ applies to reads; writes require an explicit editable `?graph=` (amended
 | `test_units.py` | SI unit vector arithmetic | ✅ Passing |
 | `test_codegen.py` | Codegen: python/matlab/latex targets | ✅ Passing |
 | `test_document.py` | LaTeX document rendering | ✅ Passing |
-| `test_consistency.py` | Structural diagnostics, scoped/read-only checks, out_of_scope findings, collisions | ✅ 7 passing |
+| `test_consistency.py` | Structural diagnostics, scoped/read-only checks, out_of_scope findings, collisions, shadows, id audit, unit-convention validation | ✅ Passing |
 | `test_service.py` | Write-path guards: checkability 422, carried rhs, (domain,label) uniqueness 409 | ✅ Passing |
 | `test_mutability.py` | Structural locks, domain moves, references, deletion | ✅ Passing |
 
-The full backend suite passes **603 tests** (2026-11-30).  Equation
+The full backend suite passes **856 tests** (2026-12-29).  Equation
 editor frontend tests (**12**) and the TypeScript/Vite production build also pass.
 
 The ProMo13 corpus replay (73 expressions, 70/73 passing) has been

@@ -778,8 +778,15 @@ independently citable.)*
   the declaration are named by QUDT unit IRIs — reference and
   annotation only, never an import, never conversion machinery
   (amended 2026-12-29, same day).  (§26 —
-  ruled 2026-12-29; convention metadata + validation machinery
-  pending)
+  ruled and implemented 2026-12-29; enforcement:
+  `test_seed_unit_compositions`,
+  `test_unit_conventions_roundtrip_replace_and_clear`,
+  `test_unit_conventions_reject_non_composition`,
+  `test_unit_conventions_require_visible_ontology`,
+  `test_unit_conventions_undeclared_conversion_is_error`,
+  `test_unit_conventions_conversion_shape_is_error`,
+  `test_unit_conventions_declared_unused_is_advisory`,
+  `test_unit_conventions_clean_silence`)
 
 ## PROC — process & documentation
 

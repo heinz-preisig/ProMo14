@@ -370,3 +370,66 @@ def test_coefficients_for_target_must_exist(client):
         "coefficientsFor": "https://example.org/no-such-closure"})
     assert r.status_code == 422
     assert "no such artefact" in r.json()["detail"]
+
+
+# ---------------------------------------------------------------------------
+# inputUnitConvention — R-DATA-26 verification metadata
+# ---------------------------------------------------------------------------
+
+
+def _unitcomp(store, frag):
+    return str(store.mint_iri(store.ONTOLOGY_GRAPH_IRI, frag))
+
+
+def test_unit_conventions_roundtrip_replace_and_clear(client):
+    """Declarations are resource references on the artefact graph IRI,
+    multi-valued with replace semantics; the empty list is the honest
+    no-convention state, not a missing-curation default."""
+    store = graph_store.get_store()
+    mol = _unitcomp(store, "unitcomp_mol_cm3")
+    density = _unitcomp(store, "unitcomp_g_cm3")
+    r = client.get("/api/data/unit-conventions", params={"graph": DATA})
+    assert r.status_code == 200
+    assert r.json()["unitConventions"] == []
+
+    r = client.put("/api/data/unit-conventions",
+                   json={"unitConventions": [mol, density]})
+    assert r.status_code == 200, r.text
+    assert r.json()["unitConventions"] == sorted([mol, density])
+    g = store.dataset.get_context(URIRef(DATA))
+    assert (URIRef(DATA), PROMO["inputUnitConvention"], URIRef(mol)) in g
+    assert (URIRef(DATA), PROMO["inputUnitConvention"], URIRef(density)) in g
+
+    # Replace, never accumulate.
+    client.put("/api/data/unit-conventions",
+               json={"unitConventions": [mol]})
+    assert [str(o) for o in g.objects(
+        URIRef(DATA), PROMO["inputUnitConvention"])] == [mol]
+
+    # Clearing is explicit and legal.
+    r = client.put("/api/data/unit-conventions",
+                   json={"unitConventions": []})
+    assert r.status_code == 200
+    assert r.json()["unitConventions"] == []
+    assert (URIRef(DATA), PROMO["inputUnitConvention"], None) not in g
+
+
+def test_unit_conventions_reject_non_composition(client):
+    store = graph_store.get_store()
+    r = client.put("/api/data/unit-conventions", json={
+        "unitConventions": [MOLARMASS]})
+    assert r.status_code == 422
+    assert "unit-composition" in r.json()["detail"]
+    g = store.dataset.get_context(URIRef(DATA))
+    assert (URIRef(DATA), PROMO["inputUnitConvention"], None) not in g
+
+
+def test_unit_conventions_require_visible_ontology(client):
+    store = graph_store.get_store()
+    lonely = "https://example.org/data-lonely"
+    store.create_artefact_graph(lonely, "Data")
+    mol = _unitcomp(store, "unitcomp_mol_cm3")
+    r = client.put(f"/api/data/unit-conventions?graph={lonely}",
+                   json={"unitConventions": [mol]})
+    assert r.status_code == 422
+    assert "visible" in r.json()["detail"]

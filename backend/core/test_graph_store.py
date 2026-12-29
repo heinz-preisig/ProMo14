@@ -472,6 +472,63 @@ def test_seed_conversion_constants(tmp_path):
     assert str(ont.value(cm3, PROMO["value"])) == "1e-6"
 
 
+def test_seed_unit_compositions(tmp_path):
+    """R-DATA-26: unit compositions are the audited join point between
+    conversion constants and closure input-unit declarations.  Their
+    factor content is exact seed content — QUDT IRIs are references
+    only, never conversion machinery — and floor reseeding resurrects
+    deleted composition structure."""
+    store = RdfStore(tmp_path)
+    store.load()
+    ont = store.ontology_graph
+    cls = URIRef(f"{PVAR}unitcomp_unit_composition")
+    assert (cls, RDF.type, RDFS.Class) in ont
+    assert str(ont.value(cls, RDFS.label)) == "UnitComposition"
+
+    expected = {
+        "unitcomp_mol_cm3": (
+            "mol/cm3",
+            (("http://qudt.org/vocab/unit/MOL", 1),
+             ("http://qudt.org/vocab/unit/CentiM", -3))),
+        "unitcomp_g_cm3": (
+            "g/cm3",
+            (("http://qudt.org/vocab/unit/GM", 1),
+             ("http://qudt.org/vocab/unit/CentiM", -3))),
+        "unitcomp_S_cm": (
+            "S/cm",
+            (("http://qudt.org/vocab/unit/S", 1),
+             ("http://qudt.org/vocab/unit/CentiM", -1))),
+    }
+    for frag, (label, factors) in expected.items():
+        iri = URIRef(f"{PVAR}{frag}")
+        assert (iri, RDF.type, cls) in ont, frag
+        assert str(ont.value(iri, RDFS.label)) == label
+        entries = sorted(ont.objects(iri, PROMO["hasFactorUnit"]),
+                         key=str)
+        assert entries == [
+            URIRef(f"{PVAR}{frag}_f{n}")
+            for n in range(1, len(factors) + 1)]
+        for n, (qudt_iri, exponent) in enumerate(factors, 1):
+            entry = URIRef(f"{PVAR}{frag}_f{n}")
+            assert ont.value(entry, PROMO["factorUnit"]) == URIRef(qudt_iri)
+            assert int(ont.value(entry, PROMO["factorExponent"])) == exponent
+
+    for conv_frag, comp_frag in (
+            ("conv_mol_cm3", "unitcomp_mol_cm3"),
+            ("conv_g_cm3", "unitcomp_g_cm3"),
+            ("conv_S_cm", "unitcomp_S_cm")):
+        assert ont.value(URIRef(f"{PVAR}{conv_frag}"),
+                         PROMO["scaledUnit"]) == URIRef(f"{PVAR}{comp_frag}")
+
+    # Factor links are floor-maintained: deletion resurrects exactly.
+    comp = URIRef(f"{PVAR}unitcomp_mol_cm3")
+    ont.remove((comp, PROMO["hasFactorUnit"], None))
+    store._seed_unit_compositions(ont, ONTO)
+    assert sorted(ont.objects(comp, PROMO["hasFactorUnit"]), key=str) == [
+        URIRef(f"{PVAR}unitcomp_mol_cm3_f1"),
+        URIRef(f"{PVAR}unitcomp_mol_cm3_f2")]
+
+
 def test_ontology_floor_equations_are_self_contained(tmp_path):
     """2026-12-11 ruling (the E_T_cap migration): equations stored in
     the ontology graph never reference operands outside the floor.

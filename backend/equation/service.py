@@ -404,8 +404,35 @@ def _consistency_report(store, graph_iri):
                                  str(s), str(g.identifier)))
         return rows
 
+    def conversion_units():
+        """Conversion-constant variable IRI → scaled-unit composition IRI.
+
+        Conversion constants are ontology-floor content.  Harvest every
+        ontology artefact visible in the report scope rather than only the
+        core line: draft ontology forks carry the same floor under their own
+        namespace, and those are the constants their consumers resolve.
+        """
+        result = {}
+        start = store.ONTOLOGY_GRAPH_IRI if graph_iri is None else graph_iri
+        for scope_iri in store.resolution_scope(start):
+            scope = store.dataset.graph(scope_iri)
+            if (scope.identifier, RDF.type, PROMO["Ontology"]) not in scope:
+                continue
+            for subject, unit in scope.subject_objects(PROMO["scaledUnit"]):
+                if (subject, RDF.type, PROMO["Variable"]) in scope:
+                    result[str(subject)] = str(unit)
+        return result
+
+    def declared_conventions():
+        """The artefact's declared input-unit-composition IRIs."""
+        graph = store.ontology_graph if graph_iri is None else store.graph(graph_iri)
+        return [str(o) for o in graph.objects(
+            graph.identifier, PROMO["inputUnitConvention"])]
+
     return build_report(ctx, graph_iri, owners, elsewhere,
-                        anchored=anchored, id_entries=id_entries)
+                        anchored=anchored, id_entries=id_entries,
+                        conversion_units=conversion_units,
+                        declared_conventions=declared_conventions)
 
 
 @router.get('/consistency')

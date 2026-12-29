@@ -9,7 +9,7 @@
 |--------|---------|----------|-------|--------|
 | Hub + Catalogue | `GET /api/catalogue`, `POST /new`, `POST /fork`, `PUT /pins`, `DELETE /artefact` | `backend/static/hub.html` at `/` (served no-cache) | covered by service tests | **Working** — artefact lines, pin kinds with editor (four editable + `usesModel` derived from `refersTo`, amended 2026-11-10), fork, open-in-app, delete with reference check |
 | Ontology Editor | `RdfStore` + `RdfContext` + full CRUD + seed data + rule resolution + versioning (`freeze_version`, publish/export) | React UI with all v1 tabs + Publish button | TypeScript + Vite build pass | **v1 verified end-to-end**; `?graph=` session param wired |
-| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 846 backend tests total (2026-12-24) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
+| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 856 backend tests total (2026-12-29) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
 | Behaviour Linker | Assignment CRUD, `POST /evaluate`, `POST /move` (BL §21 move-based closure engine) | Working SPA (:3003), serialized move requests + output roles | closure and service tests | Canonical move-based selections, provider-cone pruning, explicit outputs and unconsumed-tip validation; multi-state integrator slots plus §63 degenerate inversion resolution (2026-12-15) |
 | Modeller | `GET`/`PUT /api/modeller/model` (ADR-007), `GET /behaviour-entity-types` | Phases 1–4 partial | 35 unit tests | Core editing + persistence working; ontology-backed catalogue + rule resolver live; BL §20 species gestures, capability-gated server-side; palette filtered to entity types with closed assignments, tree-organised with search filter (2026-12-03) |
 | Species | `GET`/`PUT /api/species/species` | `/species` SPA (:3005) | covered by service tests | Named reaction schemes: components, allocations, reactions.  **Species artefact live again since 2026-12-23** — AA-cell electrolyte species (water, KOH, hydroxide, zincate, K2Zn(OH)4) plus Zn/ZnO/MnO2/MnOOH solid species registered CAS-primary; mixture keys derive through `backend/species/keys.py` and key the first mixture-scoped data artefacts.  The distribution engine still implements the explicit-host forward-only subset; BL §61 presence-derived conversion-distribution migration remains queued |
@@ -432,10 +432,11 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   derive and key real artefacts (2026-12-23); closure artefact lines
   carry symbolic form equations as foreign alternatives (R-DATA-24).
   The queue as of 2026-12-29: **unit-baked closure conversion
-  implementation** (ruled 2026-12-29, R-DATA-26 — seed the exact
-  conversion constants, input-unit convention metadata +
-  validation machinery, migrate the Podlaha mol/cm³ line to the
-  explicit spelling; see `docs/data-status.md`) →
+  migration** (ruled and machinery-implemented 2026-12-29,
+  R-DATA-26 — exact conversion constants and unit compositions
+  seeded, input-unit convention metadata + passive validation
+  live; remaining content work is migrating the Podlaha mol/cm³
+  line to the explicit spelling; see `docs/data-status.md`) →
   conserved-quantity zero-jump curation diagnostic +
   interpolated-closure binding class → value-layer eviction migration
   (model-local `promo:ValueCell` → reference+snapshot) → states
@@ -554,8 +555,9 @@ npm run dev:equation  # Vite dev server on http://localhost:3002
 
 ## Status checkpoint — 2026-12-29
 
-- **Validation:** `uv run pytest backend/ -x -q` — **846 passed**
-  (per the 2026-12-24 internal-ID commits, round-trip verified clean).
+- **Validation:** `uv run pytest backend/ -x -q` — **856 passed**
+  (including the 2026-12-29 R-DATA-26 conversion-validation
+  regressions).
 - **Data-layer migration front (2026-12-18 → 12-23):** methane EOS
   fully migrated to closure + species-keyed data artefact; library
   shadow constants dissolved into the foundation; first piecewise
@@ -571,13 +573,15 @@ npm run dev:equation  # Vite dev server on http://localhost:3002
   ways.  Design review 2026-12-24 closed with 833 passed baseline
   and its two rulings implemented same day.
 - **Critical path:** the **unit-baked closure conversion
-  implementation** — ruled 2026-12-29 (R-DATA-26: explicit
+  migration** — ruled 2026-12-29 (R-DATA-26: explicit
   conversion algebra, exact seeded conversion constants,
   declared input-unit convention verified never performed).  The
-  implementation queue: seed the conversion constants →
-  convention metadata + validation machinery → migrate the
-  Podlaha mol/cm³ line (its pre-ruling closure-local interface
-  variables retire).  After it: zero-jump curation diagnostic,
+  machinery is implemented: conversion constants and unit
+  compositions are seeded, `/api/data/unit-conventions` is live,
+  and the consistency report validates conversion spelling
+  passively.  Remaining content work: migrate the Podlaha
+  mol/cm³ line (its pre-ruling closure-local interface variables
+  retire).  After it: zero-jump curation diagnostic,
   interpolated-closure binding, value-layer eviction migration.
 - **Open design questions (unruled, first-consumer-driven):**
   runtime mechanism switching; initial-loading presence seeding;

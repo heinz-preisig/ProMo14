@@ -279,6 +279,32 @@ VOCAB_DOCS = {
         "artefact IS.  Absent on subject-free artefacts that are "
         "not coefficient sets (environment constants, measured "
         "species data).",
+    "inputUnitConvention":
+        "On a closure artefact's graph IRI, multi-valued: the unit-"
+        "composition instances naming the scaled units this "
+        "artefact's fitted forms read their inputs in (R-DATA-26, "
+        "ruled 2026-12-29).  Declaration for verification, never "
+        "performance: curation machinery validates the spelled "
+        "conversion algebra against it; no binding-time or "
+        "codegen-time unit conversion exists anywhere.",
+    "scaledUnit":
+        "On a conversion constant: the unit-composition instance "
+        "naming the scaled unit the constant converts into — "
+        "canonical SI numeric times the constant gives the scaled "
+        "numeric (R-DATA-26).  The validation join against closure "
+        "inputUnitConvention declarations.",
+    "hasFactorUnit":
+        "On a unit composition: the factor-unit entries the "
+        "composition is built from — QUDT's own representation "
+        "(composition shape ruled 2026-12-29: QUDT's compound "
+        "coverage is incomplete and every referenced IRI must "
+        "resolve).",
+    "factorUnit":
+        "On a factor-unit entry: the QUDT unit IRI — reference and "
+        "annotation only, never an import.",
+    "factorExponent":
+        "On a factor-unit entry: the integer exponent the factor "
+        "unit carries in the composition.",
 }
 
 # Universal constants seeded into every ontology (ADR-008): pre-bound
@@ -333,11 +359,41 @@ SEED_CONSTANTS = (
      "definition).  R-DATA-26 conversion algebra content."),
 )
 
+# R-DATA-26 unit compositions (composition shape ruled 2026-12-29):
+# scaled units are ontology-seeded shared instances — the R-DATA-6
+# pattern — because they are the join point between the conversion
+# constants (``promo:scaledUnit``) and closure artefact declarations
+# (``promo:inputUnitConvention``).  Compound units compose QUDT's own
+# way — factor units with exponents — because QUDT's compound coverage
+# is incomplete (no MOL-PER-CentiM3 exists) and every referenced IRI
+# must resolve.  Reference and annotation only: nothing here performs
+# conversion.  New compositions enter through ontology edits here as
+# consumers arrive.
+#   (frag, label, ((qudt unit frag, exponent), ...))
+QUDT_UNIT_NS = "http://qudt.org/vocab/unit/"
+SEED_UNIT_COMPOSITIONS = (
+    ("unitcomp_mol_cm3", "mol/cm3",
+     (("MOL", 1), ("CentiM", -3))),
+    ("unitcomp_g_cm3", "g/cm3",
+     (("GM", 1), ("CentiM", -3))),
+    ("unitcomp_S_cm", "S/cm",
+     (("S", 1), ("CentiM", -1))),
+)
+
+# Conversion-constant frag -> unit-composition frag: the scaled unit
+# the constant converts INTO (canonical SI numeric times the constant
+# gives the scaled-unit numeric).
+CONV_CONSTANT_UNITS = {
+    "conv_mol_cm3": "unitcomp_mol_cm3",
+    "conv_g_cm3": "unitcomp_g_cm3",
+    "conv_S_cm": "unitcomp_S_cm",
+}
+
 # Seed-floor revision stamped as ``promo:seedFloor`` on every graph the
 # migratable seed sequence (``apply_seed_floor``) has run against.
 # Bump when any ``_seed_*`` step's content changes so the catalogue can
 # flag draft ontology forks that predate the current floor.
-SEED_FLOOR = "2026-12-29"
+SEED_FLOOR = "2026-12-29.2"
 
 
 # R-DATA-16 interpolation-method taxonomy: ontology-seeded instances
