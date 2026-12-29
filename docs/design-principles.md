@@ -1615,7 +1615,20 @@ belong in the expression language at all.
   verifies is quality control over visible algebra.  Long-run the
   surface shrinks: identification-era fits are SI-native by
   construction, and the declared convention demotes to
-  transcription provenance.  Rejected: silent binding-time
+  transcription provenance.  Amended same day with the naming
+  source (user-ruled): the convention metadata names units by
+  **QUDT unit IRIs** — reference and annotation only, never an
+  import (QUDT is OWL-heavy, R-ONT-3 intact) and never machinery:
+  QUDT-style `conversionMultiplier`-driven transformation is
+  exactly the machinery-performed conversion the ruling rejects,
+  and a QUDT unit layer inside checking or binding would be a
+  second shadow algebra beside the dimension vector, the
+  token-signature mistake repeated.  The conversion factors stay
+  exact seeded constants — SI-definitional arithmetic needing no
+  external authority — carrying QUDT/SI provenance links for
+  traceability.  QUDT quantity-kind links on variables remain the
+  separate external-IRI backlog item, independent of this ruling.
+  Rejected: silent binding-time
   conversion (invisible semantics); re-fitting in SI as the
   transcription default (destroys literature-faithfulness —
   legitimate per artefact as identification-layer re-curation

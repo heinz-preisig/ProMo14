@@ -774,7 +774,10 @@ independently citable.)*
   closure artefact declares its input-unit convention as
   artefact metadata (joining the fit-quadruple identity), and
   curation machinery validates the spelled conversions against
-  the declaration — verification, never performance.  (§26 —
+  the declaration — verification, never performance.  Units in
+  the declaration are named by QUDT unit IRIs — reference and
+  annotation only, never an import, never conversion machinery
+  (amended 2026-12-29, same day).  (§26 —
   ruled 2026-12-29; convention metadata + validation machinery
   pending)
 

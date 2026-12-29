@@ -313,6 +313,7 @@ channel.
   curation machinery *validates* the spelled conversions against
   it — verification, never performance.  Implementation queue:
   seed the conversion constants → convention metadata predicate
+  (units named by QUDT IRIs — reference only, never import)
   + validation machinery (pending) → migrate the Podlaha line —
   its pre-ruling closure-local interface variables retire with
   the migration, since the scaled inputs are derived content
