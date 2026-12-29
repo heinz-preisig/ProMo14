@@ -435,6 +435,43 @@ def test_seed_numeral_constants(tmp_path):
     assert (two, RDF.type, PROMO["Variable"]) in ont
 
 
+def test_seed_conversion_constants(tmp_path):
+    """R-DATA-26 (ruled 2026-12-29): unit-baked closure conversion is
+    spelled in ordinary algebra, and the conversion factors are exact
+    mathematics — dimensionless SI-prefix ratios seeded once as floor
+    constants, never re-authored per closure.  Forward direction only
+    (canonical numeric times the factor gives the scaled numeric);
+    the inverse is spelled ``inv(conv_*)`` in algebra, so no reverse
+    constants exist.  Same ADR-008 floor pattern as the numerals:
+    deterministic internalID, pre-bound value, resurrection on
+    re-seed."""
+    store = RdfStore(tmp_path)
+    store.load()
+    ont = store.ontology_graph
+    for frag, value in (("conv_mol_cm3", "1e-6"),
+                        ("conv_g_cm3", "1e-3"),
+                        ("conv_S_cm", "1e-2")):
+        iri = URIRef(f"{PVAR}{frag}")
+        assert (iri, RDF.type, PROMO["Variable"]) in ont, frag
+        assert str(ont.value(iri, PROMO["internalID"])) == frag
+        assert str(ont.value(iri, PROMO["value"])) == value
+        # dimensionless — no unit vector
+        assert ont.value(iri, PROMO["unitVector"]) is None
+        # the doc carries the exact arithmetic for audit
+        doc = str(ont.value(iri, PROMO["doc"]))
+        assert "exact" in doc.lower() and "R-DATA-26" in doc
+    # No inverse-direction constants — inv() spells them in algebra.
+    labels = {str(ont.value(v, PROMO["internalID"]))
+              for v in ont.subjects(RDF.type, PROMO["Variable"])}
+    assert "conv_cm3_mol" not in labels
+    # Deletion resurrects — floor content, not user content.
+    cm3 = URIRef(f"{PVAR}conv_mol_cm3")
+    ont.remove((cm3, None, None))
+    store._seed_constants(ont, ONTO)
+    assert (cm3, RDF.type, PROMO["Variable"]) in ont
+    assert str(ont.value(cm3, PROMO["value"])) == "1e-6"
+
+
 def test_ontology_floor_equations_are_self_contained(tmp_path):
     """2026-12-11 ruling (the E_T_cap migration): equations stored in
     the ontology graph never reference operands outside the floor.

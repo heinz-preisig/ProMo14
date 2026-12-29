@@ -285,33 +285,59 @@ VOCAB_DOCS = {
 # value slots, class ``constant``, network ``root`` — visible from every
 # expression network via ancestor-chain resolution.  ``value`` is the
 # code-surface literal; ``latex`` is the document-surface alias.
-#   (fragment, label, value, latex alias, units — None = dimensionless)
 # Seed carries *machinery* constants only (the numerals the algebra
 # needs).  Physical constants (g, k_B …) are authored content — g was
 # moved out of the seed to the library as V_126 on 2026-11-25, matching
 # the Boltzmann precedent (authored in the equation editor).
+#   (fragment, label, value, latex alias, units, doc — None units =
+#   dimensionless; None doc falls back to "Universal constant")
 SEED_CONSTANTS = (
-    ("const_zero", "zero", "0", "0", None),
-    ("const_one", "one", "1", "1", None),
-    ("const_half", "half", "0.5", r"\frac{1}{2}", None),
+    ("const_zero", "zero", "0", "0", None, None),
+    ("const_one", "one", "1", "1", None, None),
+    ("const_half", "half", "0.5", r"\frac{1}{2}", None, None),
     # 2 — ruled 2026-12-22 in dialogue: electron-count factors and
     # stoichiometric small integers are exact mathematics, not data;
     # the numeral network carries them so equations stay literal-free
     # without inventing pseudo-coefficients (first consumer: the 2RT/F
     # Nernst factor of the Zhang OCP closure).
-    ("const_two", "two", "2", "2", None),
+    ("const_two", "two", "2", "2", None, None),
     # π — exact mathematics, not measurement.  Needed wherever a
     # closed form uses trigonometric structure (empirical blending
     # windows, geometric factors); equations are symbolic-only, so
     # the constant must exist as a referenceable variable.
-    ("const_pi", "pi", "3.141592653589793", r"\pi", None),
+    ("const_pi", "pi", "3.141592653589793", r"\pi", None, None),
+    # R-DATA-26 conversion constants (ruled 2026-12-29): exact
+    # dimensionless ratios converting the canonical SI numeric of a
+    # quantity into its scaled-unit numeric — ``v_scaled := v *
+    # conv_*`` in explicit conversion algebra, the inverse direction
+    # spelled ``v := v_scaled * inv(conv_*)``.  Exact by SI
+    # definition (decimal prefixes), modeller-choice-free under the
+    # two-leg test; seeded once, never re-authored per closure.
+    # First consumer: the Podlaha mol/cm3 closure family.  Units in
+    # curation metadata are named by QUDT IRIs (reference only).
+    ("conv_mol_cm3", "conv_mol_cm3", "1e-6", "10^{-6}", None,
+     "Exact conversion factor — concentration: canonical mol/m3 "
+     "numeric times conv_mol_cm3 gives the mol/cm3 numeric "
+     "(1 mol/cm3 = 10^6 mol/m3, SI decimal prefixes, exact by "
+     "definition; QUDT unit:CentiM3-PER-M3 family reference).  "
+     "R-DATA-26 conversion algebra content."),
+    ("conv_g_cm3", "conv_g_cm3", "1e-3", "10^{-3}", None,
+     "Exact conversion factor — density: canonical kg/m3 numeric "
+     "times conv_g_cm3 gives the g/cm3 numeric "
+     "(1 g/cm3 = 10^3 kg/m3, SI decimal prefixes, exact by "
+     "definition).  R-DATA-26 conversion algebra content."),
+    ("conv_S_cm", "conv_S_cm", "1e-2", "10^{-2}", None,
+     "Exact conversion factor — conductivity: canonical S/m "
+     "numeric times conv_S_cm gives the S/cm numeric "
+     "(1 S/cm = 100 S/m, SI decimal prefixes, exact by "
+     "definition).  R-DATA-26 conversion algebra content."),
 )
 
 # Seed-floor revision stamped as ``promo:seedFloor`` on every graph the
 # migratable seed sequence (``apply_seed_floor``) has run against.
 # Bump when any ``_seed_*`` step's content changes so the catalogue can
 # flag draft ontology forks that predate the current floor.
-SEED_FLOOR = "2026-12-22"
+SEED_FLOOR = "2026-12-29"
 
 
 # R-DATA-16 interpolation-method taxonomy: ontology-seeded instances

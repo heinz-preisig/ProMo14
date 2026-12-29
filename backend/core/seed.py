@@ -491,7 +491,7 @@ class SeedMixin:
         pre-bound ``promo:value`` (permanent: fixed by mathematics) and a
         latex alias so documents render numerals, not labels.
         """
-        for frag, label, value, latex, units in SEED_CONSTANTS:
+        for frag, label, value, latex, units, doc in SEED_CONSTANTS:
             iri = self.mint_iri(base, frag)
             if (iri, RDF.type, PROMO["Variable"]) in g:
                 # §26: converge a legacy V_n internalID onto the
@@ -508,7 +508,7 @@ class SeedMixin:
                 "internal_id": frag,
                 "aliases": {"global_ID": frag, "latex": latex},
                 "value": value,
-                "doc": "Universal constant",
+                "doc": doc or "Universal constant",
             }
             if units is not None:
                 rec["units"] = units
