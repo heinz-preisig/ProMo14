@@ -338,11 +338,16 @@ channel.
   artefact declares its input-unit convention as metadata and
   curation machinery *validates* the spelled conversions against
   it — verification, never performance.  The seed, metadata
-  endpoint and validation machinery are implemented; the remaining
-  migration is the Podlaha line itself — its pre-ruling closure-local
-  interface variables retire with the migration, since the scaled
-  inputs are derived content referencing the canonical quantities,
-  not copies.
+  endpoint and validation machinery are implemented; the Podlaha
+  line itself migrated the same evening — the four canonical
+  input/output quantities (`cOH`, `cZn`, `ceqZn`, `kappa`) live in
+  the library as per-node `[N]` variables (Option B: separate
+  species quantities, no species axis) and the seven closure-local
+  scaled quantities (`*_cm3`/`*_gcm3`/`*_Scm`) are likewise `[N]`,
+  defined by `* conv_mol_cm3`-shape conversion equations; the
+  verbatim outputs reach canonical SI through `inv(conv_*)`
+  (E_142/E_143/E_144).  Regression guard:
+  `backend/data/test_podlaha_rdata26.py`.
 - **Empirical-form templates and fit ingestion** — *ruled deferred
   to the identification domain 2026-12-18 (user): identification
   produces coefficient sets, the data layer houses them — one

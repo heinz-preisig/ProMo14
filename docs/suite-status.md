@@ -432,11 +432,11 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   derive and key real artefacts (2026-12-23); closure artefact lines
   carry symbolic form equations as foreign alternatives (R-DATA-24).
   The queue as of 2026-12-29: **unit-baked closure conversion
-  migration** (ruled and machinery-implemented 2026-12-29,
-  R-DATA-26 — exact conversion constants and unit compositions
-  seeded, input-unit convention metadata + passive validation
-  live; remaining content work is migrating the Podlaha mol/cm³
-  line to the explicit spelling; see `docs/data-status.md`) →
+  migration** (ruled, machinery-implemented and content-migrated
+  2026-12-29, R-DATA-26 — exact conversion constants and unit
+  compositions seeded, input-unit convention metadata + passive
+  validation live, and the Podlaha mol/cm³ line migrated to the
+  explicit spelling the same evening; see `docs/data-status.md`) →
   conserved-quantity zero-jump curation diagnostic +
   interpolated-closure binding class → value-layer eviction migration
   (model-local `promo:ValueCell` → reference+snapshot) → states
@@ -573,16 +573,17 @@ npm run dev:equation  # Vite dev server on http://localhost:3002
   ways.  Design review 2026-12-24 closed with 833 passed baseline
   and its two rulings implemented same day.
 - **Critical path:** the **unit-baked closure conversion
-  migration** — ruled 2026-12-29 (R-DATA-26: explicit
+  migration** — complete 2026-12-29 (R-DATA-26: explicit
   conversion algebra, exact seeded conversion constants,
-  declared input-unit convention verified never performed).  The
-  machinery is implemented: conversion constants and unit
-  compositions are seeded, `/api/data/unit-conventions` is live,
-  and the consistency report validates conversion spelling
-  passively.  Remaining content work: migrate the Podlaha
-  mol/cm³ line (its pre-ruling closure-local interface variables
-  retire).  After it: zero-jump curation diagnostic,
-  interpolated-closure binding, value-layer eviction migration.
+  declared input-unit convention verified never performed).
+  Machinery landed earlier the same day; the Podlaha mol/cm³
+  line migrated in the evening (4 canonical `[N]` library
+  quantities + 7 closure-scaled `[N]` quantities, Option B —
+  no species axis; `inv(conv_*)` spelled in the output
+  equations; regression guard
+  `backend/data/test_podlaha_rdata26.py`).  Next: zero-jump
+  curation diagnostic, interpolated-closure binding,
+  value-layer eviction migration.
 - **Open design questions (unruled, first-consumer-driven):**
   runtime mechanism switching; initial-loading presence seeding;
   surface coverage `theta` classification; cross-domain foundation

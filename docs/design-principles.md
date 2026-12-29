@@ -1634,6 +1634,12 @@ belong in the expression language at all.
   legitimate per artefact as identification-layer re-curation
   under the R-DATA-18 sharp/deployed precedent, never the
   default); closure-local input copies (R-DATA-24).
+  *Migrated 2026-12-29 evening:* the Podlaha Table IV line moved
+  to the explicit spelling — four canonical `[N]` library
+  quantities, seven `[N]` closure-scaled quantities, `inv(conv_*)`
+  in the output equations — with Option B retained (separate
+  species quantities; no species axis on concentration-style
+  variables).
 - **Deployed closures are curated smooth** (amended same day,
   R-DATA-18).  Derivatives of closure content are unavoidable —
   numerically (implicit integration needs `∂κ/∂c`-type Jacobian
