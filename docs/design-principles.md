@@ -2121,6 +2121,56 @@ rulings shape how the demand-driven cone treats boundary variables:
   marks: a state IS an effort the neighbours may demand.  Parameters
   never enter the advisory — they are auto-supplied endpoints.
 
+## 31. Composite terms are generated from primitive IRIs — the ontology never enumerates products
+
+Ruled in dialogue 2026-12-29.  The question surfaced from the
+unit-composition work (§26): QUDT-style vocabularies assign a
+distinct IRI to every composite term — `waterTemperature` beside
+`water` and `temperature` — which multiplies the ontology by the
+cross-product of its domains (materials × quantities × phases ×
+positions × reference conditions × …).  The ruling is compositional:
+
+- **Primitives live in their own domains; composites are generated.**
+  `water` belongs to the material domain, `temperature` to
+  thermodynamics; the composite *water temperature* is constructed
+  from the two primitives under explicit roles (bearer/property —
+  grammatically the property is the head, the material modifies it),
+  and its IRI is **deterministically derived from the canonical
+  role tuple**.  The ontology stores primitives plus the composites
+  actually used — never the enumerated product space.
+- **The semantics are composed, not the string.**  The IRI text is
+  never parsed for meaning: the composite resource carries
+  decomposition triples (roles → primitive IRIs), and those triples
+  are authoritative.  The deterministic IRI is a convenience of
+  identity, not a compression format.
+- **Preference order at the use site.**  A primitive term alone when
+  context supplies the rest (a variable's species/subject binding
+  already says *whose* temperature); facet annotation at the use
+  site for local composites; a deterministic composite resource only
+  when the composition needs durable cross-artefact identity —
+  referenceable as one object by data artefacts, closure
+  conventions, controlled vocabularies.
+- **Non-compositional terms are minted atomically.**  A genuinely
+  irreducible term (idiomatic meanings, reference conditions like
+  *standard temperature* that no role tuple expresses) gets an
+  atomic ProMo IRI when no public one exists; a later-discovered or
+  later-published external term is linked as annotation, never
+  merged destructively.  This is the exception path, not the rule.
+- **Composition must not collapse real distinctions.**  QUDT's many
+  "temperatures" are not all redundant: thermodynamic vs Celsius
+  temperature, temperature vs temperature difference, scale/frame
+  qualifications are genuine primitives or separately constrained
+  terms.  The compositional mechanism composes *across* domains
+  (property × bearer × qualifiers); it never flattens distinctions
+  *within* the quantity-kind domain itself.
+
+Open machinery (first-consumer-driven): the exact minting scheme
+for composite IRIs, the role vocabulary (`bearer`/property/
+qualifiers), the constructor validation grammar, where composite
+resources home (composition namespace vs owning artefact), and the
+fork/version interaction when the same composition is built over
+differing pins.  (R-ONT-9)
+
 ---
 
 ## Open deviations / known gaps

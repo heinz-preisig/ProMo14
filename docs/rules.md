@@ -108,6 +108,24 @@ numberings collide.
   `test_migrate_config_space_kernel`,
   `test_seed_configuration_space`,
   `test_ontology_floor_equations_are_self_contained`)
+- **R-ONT-9** Composite terms are generated, never enumerated:
+  primitive IRIs live in their own domains, and a composite term's
+  IRI is deterministically derived from its canonical role tuple —
+  the ontology stores primitives plus composites actually used,
+  never the product space (the QUDT pre-enumerated-composite
+  pattern is rejected).  Decomposition triples (roles → primitive
+  IRIs) are authoritative; IRI text is never parsed for meaning.
+  Preference order: primitive alone when context supplies the rest,
+  facet annotation at the use site for local composites, a
+  deterministic composite resource only for durable cross-artefact
+  identity.  Genuinely non-compositional terms are minted
+  atomically in ProMo when no public IRI exists, linked as
+  annotation when an external term is later discovered — never
+  destructively merged.  Composition must not collapse genuine
+  intra-domain distinctions (thermodynamic vs Celsius temperature,
+  temperature vs temperature difference).  (§31 — ruled
+  2026-12-29; machinery pending: minting scheme, role vocabulary,
+  constructor validation)
 
 ## EQ — equations
 
