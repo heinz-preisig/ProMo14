@@ -72,7 +72,13 @@ def schedule(report: Instantiation) -> Schedule:
         for q in e.equations:
             node = (e.occurrence, e.entity_type, q.equation)
             lhs_of[node] = q.lhs
-            if q.lhs not in e.state_variables and not q.constraint:
+            if q.inversion_target is not None:
+                # §63 inversion: the equation determines its target
+                # non-causally — the lhs is a pinned READ, never a
+                # definition.
+                defines[(e.occurrence, e.entity_type,
+                         q.inversion_target)] = q.equation
+            elif q.lhs not in e.state_variables and not q.constraint:
                 defines[(e.occurrence, e.entity_type, q.lhs)] = q.equation
 
     # Bound ports: (node, port var) → peer (node, var) pairs.  One
@@ -92,12 +98,21 @@ def schedule(report: Instantiation) -> Schedule:
     for e in report.entity_types:
         for q in e.equations:
             consumer = (e.occurrence, e.entity_type, q.equation)
-            for v in q.inputs:
+            # §63: an inversion-resolving equation reads its pinned
+            # lhs as well as its incidence — closure reachability
+            # traverses that edge, and so must the schedule.
+            reads = list(q.inputs)
+            if q.inversion_target is not None:
+                reads.append(q.lhs)
+            for v in reads:
                 dep_eq = defines.get((e.occurrence, e.entity_type, v))
                 if dep_eq is not None:
-                    if dep_eq != q.equation:
-                        succ[(e.occurrence, e.entity_type,
-                              dep_eq)].add(consumer)
+                    # Self-edges are kept: the inversion target is an
+                    # incidence of its own equation, and Tarjan must
+                    # see the self-dependency to surface the
+                    # degenerate inverse box as a singleton loop.
+                    succ[(e.occurrence, e.entity_type,
+                          dep_eq)].add(consumer)
                     continue
                 # Cross-occurrence only via bound ports — an
                 # occurrence's other inputs resolve occurrence-local.

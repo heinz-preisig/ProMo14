@@ -204,6 +204,14 @@ class PlanBlock:
     #: tree through the canonical path instead of re-parsing ``rhs``.
     evaluated: Any = None
     integrated_rate: Optional[str] = None
+    #: §63 inversion resolution: the variable this equation determines
+    #: non-causally (degenerate inverse box).  Emission treats the
+    #: block as an implicit residual ``rhs − lhs = 0`` whose iterated
+    #: unknown is the TARGET, while the pinned lhs reads its value.
+    inversion_target: Optional[str] = None
+    target_instance: Optional[str] = None
+    target_name: Optional[str] = None
+    target_indices: Optional[Dict[str, List[str]]] = None
 
 
 @dataclass
@@ -783,6 +791,10 @@ def plan(report: Instantiation, sched: Schedule,
     prescribed = {(e.occurrence, e.entity_type, q.equation)
                   for e in report.entity_types
                   for q in e.equations if q.constraint}
+    inversions = {(e.occurrence, e.entity_type, q.equation):
+                  q.inversion_target
+                  for e in report.entity_types
+                  for q in e.equations if q.inversion_target}
     state_vars = {(e.occurrence, e.entity_type): set(e.state_variables)
                   for e in report.entity_types}
     for lvl in sched.levels:
@@ -804,6 +816,10 @@ def plan(report: Instantiation, sched: Schedule,
                     raise VarError("integrator slot requires a named accumulation rate")
                 integrated_rate = rate.iri
                 alias_of = None
+            target = inversions.get(
+                (b.occurrence, b.entity_type, b.equation))
+            tb = (bindings.get((b.occurrence, b.entity_type, target))
+                  if target else None)
             out_lvl.append(PlanBlock(
                 entity_type=b.entity_type,
                 equation=b.equation,
@@ -824,6 +840,16 @@ def plan(report: Instantiation, sched: Schedule,
                 alias_of=alias_of,
                 evaluated=evaluated.get(b.equation),
                 integrated_rate=integrated_rate,
+                inversion_target=inversions.get(
+                    (b.occurrence, b.entity_type, b.equation)),
+                target_instance=(tb.instance if tb else None),
+                target_name=(names.get(b.occurrence, {}).get(
+                             b.entity_type, {}).get(
+                             inversions.get(
+                                 (b.occurrence, b.entity_type,
+                                  b.equation)) or "")
+                             or (tb.instance if tb else None)),
+                target_indices=tb.indices if tb else None,
                 # §22 Option A: ownership is the instantiation's, not
                 # element-inferred — a bound boundary arc (host-IRI)
                 # stays inside the occurrence's extent.

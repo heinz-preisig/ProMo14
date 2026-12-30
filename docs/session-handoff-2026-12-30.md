@@ -222,3 +222,48 @@ in `structure._size` (`len(None)`).
   uncovered species index, silent once covered),
   `test_structural_diagnostics_tolerate_unresolved_indices`.
   Suite: 885 passed.
+
+## Inverse-box runtime consumption (2026-12-30 late evening)
+
+BL §63's remaining half implemented: the instantiate pipeline now
+consumes the closure engine's non-causal inverse-box resolution end
+to end.
+
+- **One analysis, two consumers** — `closure.resolve_definitions` is
+  now public; the builder re-runs it per instantiated entity type
+  rather than re-implementing.  Endpoints are enriched by
+  instantiation knowledge: binding-derived data pins (incidence,
+  constant, parameter, fixed, surface, direction, alignment) and
+  class natures (constant/fixed/state can never be inversion
+  unknowns — a state-class variable is integrator-owned whether or
+  not the assignment lists it) enter through the resolution's
+  auto-instantiated channel.  `EqBinding.inversion_target` carries
+  the result.
+- **Scheduler** — the inversion target is what the equation defines;
+  the block reads its pinned lhs as an additional dependency; the
+  self-edge surfaces as a singleton algebraic loop.
+- **Plan** — `PlanBlock` carries `inversion_target` plus target
+  instance/name/indices; serialization round-trips.
+- **Emission** — inverse-box blocks are loop tears whose iterated
+  unknown is the TARGET; the residual subtracts the pinned lhs VALUE
+  (state unpack or computed local), never the unknown slice.  Shared
+  helpers `unknown_name/unknown_indices/unknown_size/
+  residual_subtrahend` in `emit_common`; all three dialects adapted.
+  The t0 initial solve registers the target as its algebraic unknown
+  and reads the pinned state value rather than `d<state>`.
+- **Reclassification** — inversion targets bind as `local`; without
+  the inversion-aware pass they looked like unbound inputs and would
+  have emitted as runtime parameter reads.
+- **Regressions** — `backend/instantiate/test_inverse_boxes.py` (7):
+  builder/scheduler/plan metadata, numeric end-to-end caloric
+  inversion (`H = Cp·(invTref·T² + T)`, `dH/dt = Qin − k·T` — nested
+  fsolve inside Radau matches the analytically inverted reference to
+  1e-7), initial-solve layout, emission shape.
+- **Gotchas recorded:** the equation DSL has no `/` division infix;
+  scipy fsolve zero-seeded quadratic boxes need a non-vanishing
+  Jacobian at the origin (the linear term provides it).
+- **Store churn reverted:** the `dev.sh save` serialization noise in
+  `data/*.trig` was verified RDF-isomorphic to HEAD for all seven
+  files and checked out before committing — semantic-only commit.
+
+Suite: **892 passed** (885 baseline + 7 new).

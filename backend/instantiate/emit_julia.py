@@ -53,6 +53,7 @@ from .emit_common import (
     f_order_positions,
     inst_name,
     loop_layout,
+    residual_subtrahend,
     split_gathers,
     t0_layout,
     tear_loop,
@@ -278,8 +279,11 @@ class _Julia(Dialect):
         for b, nm, sz in zip(tears, names, sizes):
             rhs = self.render_rhs(b, space,
                                   name_map(cp, b.occurrence, b.entity_type))
+            # §63 inverse box: subtract the pinned lhs value; the
+            # iterated unknown is the inversion target.
             out.append("        r[%d:%d] = (%s) .- %s"
-                       % (off + 1, off + sz, rhs, nm))
+                       % (off + 1, off + sz, rhs,
+                          residual_subtrahend(b)))
             off += sz
         out.append("        return nothing")
         out.append("    end")

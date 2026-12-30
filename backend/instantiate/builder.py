@@ -53,6 +53,11 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from backend.equation.compile_space import BOUND_KINDS
 
+from backend.behaviour.closure import (
+    EquationInfo as ClosureEqInfo,
+    Selection,
+    resolve_definitions)
+
 from .distribute import SpeciesDistribution
 from .resolver import (
     ArcInfo,
@@ -185,6 +190,12 @@ class EqBinding:
     lhs: str                            # variable IRI
     inputs: List[str] = field(default_factory=list)
     constraint: bool = False
+    #: §63 inversion resolution: when the equation cannot claim its
+    #: lhs (integrator-owned or already defined) and exactly one
+    #: incidence variable is otherwise undetermined, it determines
+    #: THAT variable non-causally — the degenerate inverse box.  The
+    #: residual reads the pinned lhs; the unknown is this target.
+    inversion_target: Optional[str] = None
 
 
 @dataclass
@@ -340,6 +351,7 @@ def build(nodes: Dict[str, NodeInfo],
           parents: Optional[Dict[str, str]] = None,
           occurrence_paths: Optional[List[str]] = None,
           drives: Optional[Dict[str, Set[str]]] = None,
+          time_integrals: Optional[Set[str]] = None,
           ) -> Instantiation:
     """Assemble the instantiated equation set for a model.
 
@@ -863,6 +875,58 @@ def build(nodes: Dict[str, NodeInfo],
                 occurrence=occ,
                 table=(var.table if binding == "surface" else None),
             ))
+
+        # -- inversion resolution (§63) -----------------------------------------
+        # The same analysis the closure engine runs at authoring
+        # time, recomputed over the instantiated sequence: equations
+        # that cannot claim their lhs inversion-resolve exactly one
+        # open incidence variable.  Scheduler/codegen consume this —
+        # one analysis, two consumers.
+        closure_eqs = {
+            q.equation: ClosureEqInfo(
+                iri=q.equation, lhs=q.lhs, incidence=list(q.inputs),
+                time_integral=q.equation in (time_integrals or set()))
+            for q in inst.equations}
+        selection = Selection(
+            sequence=[q.equation for q in inst.equations],
+            base_equation=asg.base_equation,
+            instantiated=set(asg.instantiated),
+            ports=set(asg.ports),
+            outputs=set(asg.outputs),
+            state_variables=set(asg.state_variables))
+        # Instantiation knows more than authoring-time closure:
+        # binding-derived data pins — incidence matrices, constants,
+        # parameters, fixed/surface/direction/alignment bindings —
+        # are values, never inversion unknowns.  They enter through
+        # the resolution's auto-instantiated endpoint channel so the
+        # fixpoint cannot, say, resolve an incidence matrix.
+        data_bound = {v.var for v in inst.variables
+                      if v.binding in ("fixed", "incidence", "direction",
+                                       "alignment", "constant", "surface",
+                                       "parameter")}
+        # Class natures pin too: a constant/fixed-class variable is
+        # data by declaration; a state-class variable is integrator-
+        # owned whether or not the assignment lists it.  Neither can
+        # ever be the inverse box's iterated unknown.
+        data_bound |= {v.var for v in inst.variables
+                       if (variables.get(v.var) is not None
+                           and variables[v.var].var_class
+                           in ("constant", "fixed", "state"))}
+        resolution = resolve_definitions(closure_eqs, selection,
+                                          auto_instantiated=data_bound)
+        inv_targets = set(resolution.inv_target.values())
+        for q in inst.equations:
+            q.inversion_target = resolution.inv_target.get(q.equation)
+        for v in inst.variables:
+            if v.var in inv_targets and v.binding == "input":
+                # An inversion-resolved variable is COMPUTED — the
+                # inverse box determines it.  Binding classification
+                # ran before this analysis saw the resolution, so a
+                # target with no causal producer looked like an
+                # unbound input; reclassify or it would emit as a
+                # runtime parameter read.
+                v.binding = "local"
+                v.role = "local"
 
         # -- t0 layer ----------------------------------------------------------
         # ``initialise``-class equations on the bound variables, in

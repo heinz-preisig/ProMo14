@@ -40,10 +40,43 @@ def block_size(b: PlanBlock) -> int:
     return n
 
 
+def unknown_name(b: PlanBlock) -> str:
+    """The emitted name of a loop block's iterated unknown — the
+    inversion target for §63 inverse-box blocks, the lhs otherwise."""
+    if b.inversion_target:
+        return b.target_name or inst_name(b.target_instance or "")
+    return b.lhs_name or inst_name(b.lhs_instance)
+
+
+def unknown_indices(b: PlanBlock):
+    """Index element sets of the iterated unknown (see unknown_name)."""
+    if b.inversion_target:
+        return b.target_indices or {}
+    return b.lhs_indices
+
+
+def residual_subtrahend(b: PlanBlock) -> str:
+    """What the residual ``(rhs) − X`` subtracts.  A causal loop
+    block's unknown IS its lhs, so X is the unpacked x slice.  An
+    inverse-box block's lhs is pinned — a state unpack or an already
+    computed local — so X is that value's emitted name, read inside
+    the residual while the target varies."""
+    return (b.lhs_name or inst_name(b.lhs_instance)) \
+        if b.inversion_target else unknown_name(b)
+
+
+def unknown_size(b: PlanBlock) -> int:
+    """Flat size of a loop block's iterated unknown."""
+    n = 1
+    for els in unknown_indices(b).values():
+        n *= max(1, len(els or []))
+    return n
+
+
 def loop_layout(blocks: List[PlanBlock]) -> Tuple[List[str], List[int]]:
     """Names + flat sizes of an algebraic loop's unknowns."""
-    names = [b.lhs_name or inst_name(b.lhs_instance) for b in blocks]
-    return names, [block_size(b) for b in blocks]
+    names = [unknown_name(b) for b in blocks]
+    return names, [unknown_size(b) for b in blocks]
 
 
 def tear_loop(blocks: List[PlanBlock]
@@ -64,7 +97,8 @@ def tear_loop(blocks: List[PlanBlock]
     any remaining interior cycle is broken by greedy feedback on the
     smallest remaining SCC.
     """
-    produced = {b.lhs: i for i, b in enumerate(blocks)}
+    produced = {(b.inversion_target or b.lhs): i
+                for i, b in enumerate(blocks)}
     deps = {i: [produced[v] for v in b.inputs if v in produced]
             for i, b in enumerate(blocks)}
 
@@ -291,6 +325,20 @@ def t0_layout(cp: CodePlan) -> T0Layout:
     for lvl in cp.levels:
         for b in lvl:
             if not b.rhs or (b.occurrence, b.entity_type, b.lhs) in state_lhs:
+                # §63 inverse box: the block determines its inversion
+                # TARGET, not its pinned lhs — even when the lhs is a
+                # state, the target enters the t0 system as the
+                # algebraic unknown the residual iterates.
+                if not (b.inversion_target and b.rhs):
+                    continue
+            if b.inversion_target:
+                nm = (b.target_name
+                      or inst_name(b.target_instance or ""))
+                if nm in pinned or nm in seen:
+                    continue
+                seen.add(nm)
+                spec.unknowns.append((nm, unknown_size(b),
+                                      unknown_indices(b)))
                 continue
             nm = b.lhs_name or inst_name(b.lhs_instance)
             if nm in pinned or nm in seen:
@@ -313,7 +361,14 @@ def t0_layout(cp: CodePlan) -> T0Layout:
                 continue
             nm = b.lhs_name or inst_name(b.lhs_instance)
             st = state_lhs.get((b.occurrence, b.entity_type, b.lhs))
-            if st is not None:
+            if b.inversion_target:
+                # §63 inverse box: the residual reads the pinned lhs
+                # VALUE — a state is itself a t0 unknown (IC-pinned),
+                # a causal lhs is bound by its producer's residual —
+                # never the derivative slot.  The iterated unknown is
+                # the inversion target registered above.
+                term = nm
+            elif st is not None:
                 term = "d%s" % (st.name or inst_name(st.instance))
             elif nm in pinned:
                 continue

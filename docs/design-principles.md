@@ -1903,14 +1903,22 @@ derives the named accumulation rate from a declared state's canonical
 running time integral, and shared emission renders that rate as the
 state derivative (and its t=0/steady-state residual counterpart) in
 all three target dialects, with regression coverage in
-`test_inventory_states`.  Still pending implementation: the time-zero
-pin channel extended to secondary-state variables; the runtime
-emission side of non-causal residual carriers in the
-scheduler/codegen layer (the closure analysis now *represents* the
-degenerate box and reports it in `ClosureReport.inverted`; emission
-must consume the same analysis); the structural sufficiency
-analysis at plan time; editor support for the two specification
-modes per variable.
+`test_inventory_states`.  The runtime consumption of non-causal
+residual carriers **landed 2026-12-30**: the instantiate pipeline
+re-runs the closure engine's resolution analysis per instantiated
+entity type (public `closure.resolve_definitions` — one analysis,
+two consumers) with endpoints enriched by instantiation knowledge
+(binding-derived data pins; constant/fixed/state class natures can
+never be inversion unknowns), annotates `EqBinding.inversion_target`,
+schedules the inverse box as a singleton algebraic loop that DEFINES
+its target, and emits it as an implicit solve iterating the target
+while the residual reads the pinned lhs value — derivative body and
+t0 initial solve, all three dialects; regressions incl. numeric
+end-to-end caloric inversion in `test_inverse_boxes`.  Still pending
+implementation: the time-zero pin channel extended to
+secondary-state variables; the structural sufficiency analysis at
+plan time; editor support for the two specification modes per
+variable.
 The runtime architecture hosting these boxes is ruled in §28.
 
 ## 28. The solver architecture is nested — inversion in the integration loop

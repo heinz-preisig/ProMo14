@@ -66,7 +66,8 @@ from backend.species.service import (
     SpeciesDocument,
 )
 
-from backend.equation.canonical import Argument, ic_targets
+from backend.equation.canonical import (Argument, ic_targets,
+                                        is_time_integral)
 from backend.equation.canonical_rdf import read_rhs_expression
 from backend.equation.compile_space import CompileSpace
 from backend.equation.errors import VarError
@@ -1936,7 +1937,9 @@ def _assemble_instantiation(graph_iri: str, vars: Optional[str],
         parents=parents,
         occurrence_paths=[o["path"] for o in occurrences],
         drives={et: mechanism_drives(store, model_graph.identifier, et)
-                for et in assignments})
+                for et in assignments},
+        time_integrals={eq_iri for eq_iri, tree in canonicals.items()
+                        if is_time_integral(tree)})
     # §20 gesture admissibility — persisted model may predate the save
     # gate or have been written by another client; report violations
     # instead of silently instantiating them.

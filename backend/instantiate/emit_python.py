@@ -43,9 +43,12 @@ from .emit_common import (
     emit_plan,
     inst_name,
     loop_layout,
+    residual_subtrahend,
     split_gathers,
     t0_layout,
     tear_loop,
+    unknown_indices,
+    unknown_name,
 )
 from .plan import CodePlan, name_map
 
@@ -357,8 +360,8 @@ class _Python(Dialect):
         total = sum(sizes)
         out.append("    def _loop%d(x):  # algebraic loop %d"
                    % (loop_id, loop_id))
-        tear_idx = {b.lhs_name or inst_name(b.lhs_instance):
-                    b.lhs_indices for b in tears}
+        tear_idx = {unknown_name(b): unknown_indices(b)
+                    for b in tears}
         off = 0
         for nm, sz in zip(names, sizes):
             out.append("        %s = x[%d:%d]%s" % (
@@ -372,8 +375,11 @@ class _Python(Dialect):
         for b, nm in zip(tears, names):
             rhs = self.render_rhs(b, space,
                                   name_map(cp, b.occurrence, b.entity_type))
+            # §63 inverse box: the residual subtracts the PINNED lhs
+            # value (state unpack or computed local); the iterated
+            # unknown is the inversion target, already bound above.
             out.append("        _r_%s = (%s) - %s"
-                       % (nm, self._den(rhs), nm))
+                       % (nm, self._den(rhs), residual_subtrahend(b)))
         out.append("        return np.concatenate([%s])"
                    % ", ".join("np.ravel(_r_%s)" % nm
                                for nm in names))

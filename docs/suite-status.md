@@ -473,7 +473,9 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   legacy/inventory decay trajectories agree exactly (max analytical
   error 3.03e-11, balance residual zero).  This is not a battery
   validation; Julia/MATLAB emission is tested, not executed for this
-  comparison.  Non-causal closure-map consumption and state-selection
+  comparison.  **Non-causal closure-map consumption landed
+  2026-12-30** (`test_inverse_boxes`, 7 regressions incl. numeric
+  end-to-end caloric inversion); state-selection
   enforcement remain separate gaps → conversion-distribution migration
   (`distribute.py` rewrite per BL §61) → curation surfaces (GUI per
   artefact class, opened 2026-12-18) → the flashlight build

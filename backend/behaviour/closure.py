@@ -176,6 +176,18 @@ def _resolution_endpoints(selection: Selection,
             | (set(auto_instantiated or ()) - selection.outputs))
 
 
+def resolve_definitions(equations: Dict[str, EquationInfo],
+                        selection: Selection,
+                        auto_instantiated: Optional[Set[str]] = None
+                        ) -> Resolution:
+    """The definition-resolution analysis — public entry point for
+    consumers outside the closure engine.  The instantiate pipeline
+    re-runs the SAME analysis over each instantiated entity type so
+    scheduler/codegen consume exactly the closure engine's causal and
+    inverse-box resolution (§63), never a re-implementation."""
+    return _resolve_definitions(equations, selection, auto_instantiated)
+
+
 def _resolve_definitions(equations: Dict[str, EquationInfo],
                          selection: Selection,
                          auto_instantiated: Optional[Set[str]] = None

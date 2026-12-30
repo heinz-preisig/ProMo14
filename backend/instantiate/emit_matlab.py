@@ -64,6 +64,8 @@ from .emit_common import (
     f_order_positions,
     inst_name,
     loop_layout,
+    residual_subtrahend,
+    unknown_indices,
     split_gathers,
     tear_loop,
     t0_layout,
@@ -392,7 +394,7 @@ class _Matlab(Dialect):
         off = 0
         for b, nm, sz in zip(tears, names, sizes):
             out.append("    %s = %s;"
-                       % (nm, self._mdv(b.lhs_indices, space,
+                       % (nm, self._mdv(unknown_indices(b), space,
                                         "x(%d:%d)" % (off + 1,
                                                       off + sz))))
             off += sz
@@ -404,7 +406,10 @@ class _Matlab(Dialect):
         for i, (b, nm) in enumerate(zip(tears, names)):
             rhs = self.render_rhs(b, space,
                                   name_map(cp, b.occurrence, b.entity_type))
-            out.append("    _r%d = (%s) - %s;" % (i, rhs, nm))
+            # §63 inverse box: subtract the pinned lhs value; the
+            # iterated unknown is the inversion target.
+            out.append("    _r%d = (%s) - %s;"
+                       % (i, rhs, residual_subtrahend(b)))
         out.append("    r = [%s];"
                    % "; ".join("_r%d.value" % i
                                for i in range(len(tears))))
@@ -414,7 +419,7 @@ class _Matlab(Dialect):
         off = 0
         for b, nm, sz in zip(tears, names, sizes):
             out.append("  %s = %s;"
-                       % (nm, self._mdv(b.lhs_indices, space,
+                       % (nm, self._mdv(unknown_indices(b), space,
                                         "_x%d(%d:%d)"
                                         % (loop_id, off + 1,
                                            off + sz))))

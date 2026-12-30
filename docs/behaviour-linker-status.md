@@ -274,9 +274,21 @@ landed 2026-12-30** (instantiate layer, not this engine): a declared
 state whose lhs canonical form is a running time integral emits its
 named accumulation rate as the derivative in Python/Julia/MATLAB —
 `PlanBlock.integrated_rate`, regressions in
-`backend/instantiate/test_inventory_states.py`.  Runtime
-scheduler/codegen consumption of the *inversion* map itself remains
-pending.
+`backend/instantiate/test_inventory_states.py`.  **Inversion-map
+runtime consumption landed 2026-12-30** (instantiate layer): the
+builder recomputes the same resolution analysis per instantiated
+entity type — endpoints enriched by instantiation knowledge
+(binding-derived data pins and constant/fixed/state class natures
+enter through the resolution's auto-instantiated channel) — and
+annotates `EqBinding.inversion_target`.  The scheduler registers
+the target as the defined variable, the inverse box surfaces as a
+singleton algebraic loop, and emission iterates the TARGET as the
+solve unknown while the residual reads the pinned lhs value — in
+the derivative body and in the t0 initial solve alike, in all three
+dialects.  Inversion targets bind as `local`, never runtime inputs.
+Regressions in `backend/instantiate/test_inverse_boxes.py`,
+including the numeric end-to-end caloric inversion (nested fsolve
+inside Radau matches the analytically inverted reference).
 
 ## Pending items
 
