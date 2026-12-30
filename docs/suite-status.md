@@ -449,8 +449,12 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   variable surface with `valueReference`/`resolvedVersion`
   stamps; `stale-surface-reference` advisory in the
   instantiation report; `graph_store.resolve_surface` +
-  `test_resolve_surface.py`) → value-layer eviction migration
-  (model-local `promo:ValueCell` → reference+snapshot) → states
+  `test_resolve_surface.py`) → ~~value-layer eviction migration~~
+  **resolved 2026-12-30 as realignment, not migration** — model-
+  local `promo:ValueCell` content (operating conditions, boundary
+  pins, initial loadings) has no species subject, so it is
+  instantiation content, not data: un-referenced cells are the
+  legal fill-in channel (R-DATA-11 amended) → states
   inversion (integrator slots keyed on inventories `n`/`Z`/`U` — the
   closure machinery landed 2026-12-15, but the electrochemistry
   content migration has not) → conversion-distribution migration

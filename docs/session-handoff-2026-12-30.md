@@ -120,3 +120,16 @@ indexed/vectorized surfaces unimplemented; the bounds-check
 advisory from §26 not yet built; no committed table content —
 first real consumer still to be curated (Zhang OCP table is the
 candidate).
+## Value-layer eviction — realigned, not migrated (afternoon)
+
+Queue item resolved by ruling: the 10 model-local `promo:ValueCell`s
+(`to`, `te`, `kConvX`, `Ayz`, `p_mech`, `dmdt`×3, `m`) carry
+operating conditions, boundary pins and initial loadings — **no
+species subject, so R-DATA-20 gives them no data-artefact home**.
+They are instantiation content, not data: un-referenced cells are
+the legal fill-in channel and the staleness machinery correctly
+ignores them.  R-DATA-11 amended ("never carries values" scopes to
+data-resolved values); the design-principles open-problem bullet
+rewritten; scenario artefact classes deferred until a second
+consumer needs curated, versioned operating sets.  Docs-only
+change — no store mutation, no code.

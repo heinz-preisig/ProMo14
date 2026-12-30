@@ -590,9 +590,14 @@ independently citable.)*
   set and exact-derived `F`/`R`) live in the ontology citing the
   defining authority.  Anything measured — however precisely,
   molar masses included — is data.  (§23 — same provenance)
-- **R-DATA-11** Instantiation values are reference + snapshot: the
-  value cell carries value, source reference, and resolved-version;
-  the model artefact never carries values.  Stale-reference
+- **R-DATA-11** Instantiation values are reference + snapshot: a
+  cell resolved from the data layer carries value, source
+  reference, and resolved-version; the model artefact never
+  carries *data* values.  Un-referenced `promo:ValueCell`s are the
+  legal **fill-in channel** (ruled 2026-12-30) — hand-curated
+  instantiation content: operating conditions, boundary pins,
+  initial loadings — which has no species subject and therefore
+  no data-artefact home under R-DATA-20.  Stale-reference
   diagnostics are mandatory and advisory — flag, never silently
   update; corrections propagate only through explicit re-resolve.
   Resolution is an explicit gesture

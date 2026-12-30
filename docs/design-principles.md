@@ -2578,27 +2578,36 @@ orientation, not action.*
   is implemented; no persisted role sticker is needed where the role can
   be derived. General information processing remains open.
 
-- **Value-layer eviction migration (R-DATA-11)** — ruled 2026-12-05
-  (§23): the target is reference+snapshot through the data layer —
-  "the model artefact never carries values".  The current
-  implementation still stores `promo:ValueCell` tables on the model
-  artefact (migration-era channel, flagged as such in
-  `species-status.md`); the data-layer machinery that replaces it —
-  data-source artefacts, reference resolution, snapshot
-  materialisation — is unbuilt, and the migration path for existing
-  value tables is unplanned.
+- **Value-layer eviction — resolved 2026-12-30 as realignment,
+  not migration** — the ruled picture (§23, 2026-12-05) was
+  "reference+snapshot; the model artefact never carries values".
+  The data-layer machinery it called unbuilt has since landed
+  (data artefacts, `usesData` pins, `/values/resolve`, staleness
+  diagnostics).  The residual question — what the existing
+  model-local `promo:ValueCell` tables are — was answered by
+  looking at the content: the model's cells hold operating
+  conditions (`to`, `te`, conversion and geometry constants),
+  boundary pins (`p_mech`, `dmdt`) and initial loadings (`m`).
+  **None of it has a species subject — it is not data, it is
+  instantiation content** — so R-DATA-20 gives it no
+  data-artefact home.  Un-referenced value cells are therefore
+  the legal **fill-in channel**: local curation, never
+  snapshots; the staleness machinery correctly ignores them.
+  "Never carries values" scopes to *data-resolved* values.
+  Scenario/operating-set artefact classes remain possible future
+  vocabulary — deferred until a second consumer needs curated,
+  versioned operating sets (premature for the battery example).
 
 - **Closure-line machinery (R-DATA-15..17)** — ruled 2026-12-08
-  (§26), implementation pending: the `promo:usesClosure` pin and
-  closure artefact typing (catalogue + resolution traversal, the
-  `usesDataSource` shape), the script-driven transcription channel
-  (`import_coolprop.py` precedent — first job is the Podlaha Table
-  IV electrolyte correlations), the numeric zero-jump curation
-  diagnostic (R-EQ-18 — inherently a data+closure joint check,
-  curation-time never write-path), and the interpolated-closure
-  binding class (computed at runtime — neither a constant value
-  cell nor a symbolic equation — with tables shipping in the export
-  bundle and method-family helpers emitted per dialect).
+  (§26), landed in pieces since: `promo:usesClosure` pins and
+  closure artefact typing are live; the zero-jump curation
+  diagnostic landed 2026-12-30 (`contreq_zero_jump`,
+  `/api/equation/consistency` — `E_ceqzn_sharp_p4` marked);
+  the interpolated-closure binding landed the same day as
+  materialization (`POST /api/instantiate/values/resolve-surface`).
+  Still open: first committed table content (Zhang OCP
+  candidate), codegen methods beyond `interp_multilinear`,
+  indexed surfaces, the §26 bounds-check advisory.
 
 ### Open design questions
 
