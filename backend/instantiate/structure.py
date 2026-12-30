@@ -48,12 +48,17 @@ class _UnknownSet:
 
 
 def _slots(indices: Dict[str, List[str]]) -> List[Tuple[str, ...]]:
-    """All coordinate tuples in the dict's index order."""
+    """All coordinate tuples in the dict's index order.  Unresolved
+    indices (``None``) contribute one anonymous slot, consistent with
+    ``_size`` — exact incidence is unknowable for them, but the
+    ``unresolved-index`` problem upstream is the authoritative
+    diagnostic."""
     keys = list(indices.keys())
     if not keys:
         return [()]
     return [tuple(t) for t in itertools.product(
-        *(indices[k] for k in keys))]
+        *((indices[k] if indices[k] is not None else [""])
+          for k in keys))]
 
 
 def _edges(res_indices: Dict[str, List[str]],
@@ -155,9 +160,13 @@ def _matrix(cp: CodePlan, include_states: bool,
 
 
 def _size(block: PlanBlock) -> int:
+    """Slot count of a residual block.  Unresolved indices (``None``
+    element sets — already reported as ``unresolved-index`` problems
+    upstream) degrade to size 1, matching plan.py's convention, so the
+    structural check completes instead of masking that report."""
     n = 1
     for v in block.lhs_indices.values():
-        n *= len(v)
+        n *= max(1, len(v or []))
     return n
 
 

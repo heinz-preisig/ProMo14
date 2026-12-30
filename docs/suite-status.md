@@ -478,11 +478,17 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   (`distribute.py` rewrite per BL §61) → curation surfaces (GUI per
   artefact class, opened 2026-12-18) → the flashlight build
   (`docs/cell-01-design-draft.md`).
-- **Live-model verification limitation (2026-12-30):** `test_01`
-  `/model` and `/code` currently return 500 in
-  `structure._size`: an unresolved index has `None` elements and
-  `len(None)` raises.  No live-model or battery execution claim is
-  made by the isolated inventory-slot regression.
+- **Live-model state (2026-12-30, evening):** the `structure._size`
+  crash is fixed — unresolved indices (`None` element sets) degrade
+  to size-1 slots so the bipartite report completes, and the builder
+  now fulfils its documented contract by reporting them as
+  `unresolved-index` problems (catalogued).  `test_01` `/model`
+  returns 200 with 13 problems — six `unresolved-index` (species
+  distribution covers neither the lumped nor the environment node),
+  plus overdetermined-equation, unfilled-cells and unmarked-input
+  rows.  `/code` returns `ok: false` with a precise refusal rather
+  than emitting wrong indexing.  The species-coverage gap is content
+  authoring, not a code bug; no live-model execution claim is made.
 
 ### Modeller
 

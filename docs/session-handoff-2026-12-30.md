@@ -187,3 +187,38 @@ conversion-distribution migration (BL §61) → curation surfaces →
 flashlight (`docs/cell-01-design-draft.md`).  Side queue: fix
 `structure._size` unresolved-index crash blocking live `test_01`
 verification.
+
+## structure._size crash — fixed (evening, second commit)
+
+Queue side-item resolved: live `test_01` `/model` and `/code` 500ed
+in `structure._size` (`len(None)`).
+
+- **Root cause, two defects.**  (1) The builder's documented contract
+  — "unresolved indices … are reported as problems, never silently
+  dropped" — was unimplemented: no `unresolved-index` problem kind
+  existed; `None` element sets flowed silently into the plan.
+  (2) `structure._size`/`_slots` didn't tolerate the designed `None`
+  representation (`test_unresolved_index_stays_symbolic` — symbolic
+  is intentional), so the diagnostic crashed before the report —
+  the very surface for such problems — could be delivered.
+- **Fix**: builder emits `unresolved-index` problems (var, index,
+  entity type, remedy hint); structure degrades `None` to size-1
+  slots, matching plan.py's `max(1, len(els or []))` convention.
+  Catalogue entry in `docs/problem-catalogue.md` (the coverage test
+  enforces it).
+- **Live result**: `/model` 200 with 13 problems — six
+  `unresolved-index` (idx_species on etype_lumped V_99/100/101 and
+  etype_environment chemPot_el: the species distribution covers
+  neither node), overdetermined-equation ×4, unfilled-cells ×2,
+  unmarked-input ×1.  `/code` 200 with `ok: false` — a precise
+  refusal ("index idx_species not in node indices"), correct for
+  unresolvable content; emitting wrong indexing silently would be
+  worse.
+- **Content gap now visible**: test_01's species distribution does
+  not cover the lumped/environment nodes — authoring work, not a
+  code bug.  This is the first concrete content task the repaired
+  report surfaces.
+- **Tests**: `test_unresolved_index_reported_as_problem` (fires on
+  uncovered species index, silent once covered),
+  `test_structural_diagnostics_tolerate_unresolved_indices`.
+  Suite: 885 passed.

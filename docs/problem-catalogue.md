@@ -395,6 +395,23 @@ Port variables bound on an entity type get typed by the mechanism that
 carries them — inferred from the arc sub-index covering the entity's
 contacts.
 
+### `unresolved-index`
+**Message:** `<var>: index <idx> resolved to no element set on <etype>
+— check species distribution, topology coverage or fixed elements`
+
+- **Cause.** A declared index of a variable bound to no element set:
+  a species or reaction index with no covering species distribution
+  (or an empty species/reaction pool over the variable's topological
+  extent), or a topological index that is neither node-like nor
+  arc-like nor carries literal `promo:elements`.  The binding stays
+  symbolic (`None`); the variable cannot be numerically slotted, so
+  codegen refuses with an `ok: false` payload rather than emitting
+  wrong indexing.
+- **Remedy.** Close the content gap: pin/extend the species scheme so
+  the distribution covers the entity's nodes (species/reaction
+  indices), correct the index's `indexClass` or the model topology
+  (topological indices), or declare `promo:elements` for fixed axes.
+
 ### `port-domain-unresolved`
 **Message:** `no arc sub-index covers <etype>'s contacts — port vars
 can't be bound-typed (§32)`

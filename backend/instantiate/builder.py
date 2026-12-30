@@ -838,6 +838,17 @@ def build(nodes: Dict[str, NodeInfo],
                 else:
                     bound_indices[i] = index_elements(i, t_set, t_nodes)
 
+            for i, els in bound_indices.items():
+                if els is None:
+                    problems.append(Problem(
+                        kind="unresolved-index",
+                        message=f"{var.label or _frag(v_iri)}: index "
+                                f"{_frag(i)} resolved to no element set "
+                                f"on {_frag(et)} — check species "
+                                f"distribution, topology coverage or "
+                                f"fixed elements",
+                        var=v_iri, entity_type=et))
+
             inst.variables.append(VarBinding(
                 var=v_iri,
                 role=role,

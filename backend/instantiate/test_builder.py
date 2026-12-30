@@ -4152,3 +4152,48 @@ def test_model_endpoint_surfaces_stale_value_references(client):
     assert gm.value(
         next(gm.objects(model_var, PROMO["valueCell"])),
         PROMO["value"]).toPython() == 81.39
+
+
+def test_unresolved_index_reported_as_problem():
+    """The builder contract: unresolved indices are reported as
+    problems, never silently dropped — a species-indexed var without
+    a covering distribution stays symbolic (None) AND surfaces."""
+    variables = dict(VARIABLES)
+    variables[_var("c")] = VarInfo(
+        _var("c"), "concentration", "V_7",
+        index_structures=[_idx("idx_node"), _idx("idx_species")],
+        tokens=[_tok("mass")])
+    equations = dict(EQUATIONS)
+    equations[_eq("prop")] = EqInfo(_eq("prop"), _var("p"),
+                                    [_var("m"), _var("c")], "E_2")
+    rep = _build(variables=variables, equations=equations)
+    hits = [p for p in rep.problems if p.kind == "unresolved-index"]
+    assert len(hits) == 1
+    assert "idx_species" in hits[0].message
+    assert hits[0].var == _var("c")
+    # a covered distribution reports nothing
+    from backend.instantiate.distribute import SpeciesDistribution
+    dist = SpeciesDistribution(
+        nodes={"c1": {"A"}, "c2": {"A"}, "t1": set()}, arcs={})
+    rep2 = _build(variables=variables, equations=equations,
+                  species=dist, species_index=_idx("idx_species"))
+    assert not [p for p in rep2.problems if p.kind == "unresolved-index"]
+
+
+def test_structural_diagnostics_tolerate_unresolved_indices():
+    """Regression: ``len(None)`` in ``structure._size`` 500ed the live
+    test_01 /model and /code endpoints.  Unresolved (None) index sets
+    degrade to size-1 slots so the bipartite report completes and the
+    upstream ``unresolved-index`` problem stays visible."""
+    cp = CodePlan(
+        states=[StateSlot(var=_var("m"), instance="V_1@et",
+                          entity_type="et", name="V_1", size=1)],
+        levels=[[
+            PlanBlock(entity_type="et", equation="eq_a",
+                      lhs=_var("x"), lhs_instance="V_2@et",
+                      lhs_name="V_2", rhs="V_1",
+                      lhs_indices={_idx("idx_node"): ["c1"],
+                                   _idx("idx_species"): None})]])
+    problems = structural_diagnostics(cp)   # must not raise
+    assert all(p.kind in ("overdetermined-equation",
+                          "underdetermined-variable") for p in problems)
