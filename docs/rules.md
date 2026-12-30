@@ -217,7 +217,16 @@ numberings collide.
   of a mechanism switch.  Piecewise content feeding
   conserved-quantity inventory relations must be continuous at its
   branch boundaries — the zero-jump check is a mandatory curation
-  diagnostic.  (§25, BL §62)
+  diagnostic.  The obligation is equation-level (ruled 2026-12-30):
+  an equation marked
+  `promo:continuityRequirement → contreq_zero_jump` must satisfy
+  it; the instance set is ontology-seeded.  The diagnostic reads
+  the canonical `rhsExpression` trees, locates each condition's
+  root (affine conditions only — general root locating is solver
+  machinery), evaluates both branches there, and reports
+  marked+jump as error, unmarked+jump as advisory, unresolvable
+  values as unresolved findings — never a write-path gate.  (§25,
+  BL §62)
 - **R-EQ-19** `piecewise` differentiates branch-wise —
   `∂piecewise(cond,a,b)/∂x = piecewise(cond, ∂a/∂x, ∂b/∂x)` — the
   breakpoint jump contributes no term, documented semantics.

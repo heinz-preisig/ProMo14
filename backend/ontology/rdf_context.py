@@ -374,6 +374,9 @@ class RdfContext(EquationContext):
                 or None,
                 "equation_class": _one_literal(graph, eq_s, PROMO["equationClass"])
                 or None,
+                "continuity_requirement": str(
+                    graph.value(eq_s, PROMO["continuityRequirement"])
+                    or "") or None,
                 "network": network,
                 "domain_iri": domain_iri,
                 "incidence_list": eq_incidence,

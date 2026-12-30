@@ -1365,6 +1365,14 @@ class RdfStore(PersistenceMixin, SeedMixin):
             graph.remove((eq_iri, PROMO["equationClass"], None))
         else:
             graph.set((eq_iri, PROMO["equationClass"], eq_class))
+        if "continuity_requirement" in eq:
+            req = eq["continuity_requirement"]
+            if req:
+                graph.set((eq_iri, PROMO["continuityRequirement"],
+                           URIRef(req)))
+            else:
+                graph.remove(
+                    (eq_iri, PROMO["continuityRequirement"], None))
         self._set_literal(graph, eq_iri, PROMO["network"], eq.get("network"))
         if eq.get("domain_iri"):
             graph.set((eq_iri, PROMO["inDomain"], URIRef(eq["domain_iri"])))

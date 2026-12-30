@@ -75,6 +75,11 @@ class EquationRecord(BaseModel):
     rhs: str = ""  # token stream (global_ID form)
     rhs_latex: Optional[str] = None  # generated LaTeX, cached (nullable)
     equation_class: str = "generic"  # IRI of EquationClass node (hierarchical)
+    #: R-EQ-18 (ruled 2026-12-30): ontology-seeded continuity-
+    #: requirement instance IRI (``contreq_*``).  ``None`` = no
+    #: obligation; explicit empty clears.  Absent key in the write
+    #: payload preserves any stored mark.
+    continuity_requirement: Optional[str] = None
     network: str = "universe"  # legacy/display domain name
     domain_iri: Optional[str] = None  # authoritative promo:inDomain target
     incidence_list: List[str] = Field(default_factory=list)  # derived, cached

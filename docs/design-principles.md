@@ -1457,6 +1457,20 @@ choice is conscious modelling.
   creation the conservation audit cannot see — enforced as a
   mandatory curation zero-jump diagnostic.  Transport coefficients
   are exempt: the bookkeeping accounts every flux either way.
+  *Ruled 2026-12-30:* the obligation attaches to the equation, not
+  the quantity — an equation carries
+  `promo:continuityRequirement → contreq_zero_jump`, an
+  ontology-seeded instance set (a C1 requirement arrives with its
+  first consumer).  The variable's classification axes demonstrably
+  cannot carry the distinction — composition and transport outputs
+  are classified identically — so the mark is explicit curation,
+  not derivation.  The diagnostic is numeric and read-only: the
+  affine condition's root is located analytically, both branches
+  evaluated there with operand values resolved through the data
+  pins; marked+jump is an error, unmarked+jump an advisory,
+  unresolvable values an unresolved finding.  Non-affine
+  conditions are an honest refusal — root locating is solver
+  machinery, not a curation scan.
 - **Evaluated eagerly** — both branches evaluate, the sign mask
   selects elementwise (`np.where`-style in every dialect).  Branches
   must therefore be mathematically evaluable over the whole domain:

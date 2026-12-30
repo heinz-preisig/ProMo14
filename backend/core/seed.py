@@ -20,7 +20,8 @@ from .iri import f_factor_iri
 from .vocab import (
     CONV_CONSTANT_UNITS, PROMO, QUDT_UNIT_NS,
     SEED_AGGREGATION_STATES, SEED_CONSTANTS,
-    SEED_DERIVATIVE_SEMANTICS, SEED_EQUATION_CLASSES, SEED_FLOOR,
+    SEED_CONTINUITY_REQUIREMENTS, SEED_DERIVATIVE_SEMANTICS,
+    SEED_EQUATION_CLASSES, SEED_FLOOR,
     SEED_INTERPOLATION_METHODS, SEED_PROVENANCE_AXES,
     SEED_UNIT_COMPOSITIONS,
 )
@@ -400,6 +401,7 @@ class SeedMixin:
         self._seed_interpolation_methods(g, base)
         self._seed_aggregation_states(g, base)
         self._seed_state_classification_merge(g, base)
+        self._seed_continuity_requirements(g, base)
         g.set((g.identifier, PROMO["seedFloor"], Literal(SEED_FLOOR)))
 
     def _seed_provenance_axes(self, g: Graph, base: str) -> None:
@@ -485,6 +487,25 @@ class SeedMixin:
                    Literal(order)))
             g.add((iri, PROMO["derivativeSemantics"],
                    self.mint_iri(base, sem_frag)))
+
+    def _seed_continuity_requirements(self, g: Graph, base: str) -> None:
+        """R-EQ-18: seed the continuity-requirement value set —
+        instances an equation is marked with through
+        ``promo:continuityRequirement``.
+
+        Idempotent by deterministic IRI; the R-DATA-6 pattern: new
+        requirements enter only through ontology edits (here)."""
+        cls_iri = self.mint_iri(base, "contclass_continuity_requirement")
+        if (cls_iri, RDF.type, RDFS.Class) not in g:
+            g.add((cls_iri, RDF.type, RDFS.Class))
+            g.add((cls_iri, RDFS.label,
+                   Literal("ContinuityRequirement")))
+        for frag, label in SEED_CONTINUITY_REQUIREMENTS:
+            iri = self.mint_iri(base, frag)
+            if (iri, RDF.type, cls_iri) in g:
+                continue
+            g.add((iri, RDF.type, cls_iri))
+            g.add((iri, RDFS.label, Literal(label)))
 
     def _seed_unit_compositions(self, g: Graph, base: str) -> None:
         """R-DATA-26: seed the unit-composition instances — the join

@@ -114,6 +114,9 @@ class EquationIn(BaseModel):
     rhs: str = ""
     rhs_latex: Optional[str] = None
     equation_class: Optional[str] = None
+    # R-EQ-18: ontology-seeded continuity-requirement instance IRI
+    # (contreq_*), or null to clear.  Absent key preserves the mark.
+    continuity_requirement: Optional[str] = None
     network: Optional[str] = None
     domain_iri: Optional[str] = None
     incidence_list: List[str] = Field(default_factory=list)
@@ -429,10 +432,104 @@ def _consistency_report(store, graph_iri):
         return [str(o) for o in graph.objects(
             graph.identifier, PROMO["inputUnitConvention"])]
 
-    return build_report(ctx, graph_iri, owners, elsewhere,
-                        anchored=anchored, id_entries=id_entries,
-                        conversion_units=conversion_units,
-                        declared_conventions=declared_conventions)
+    def value_of(var_iri: str):
+        """Scalar value resolution for the zero-jump diagnostic
+        (R-EQ-18, ruled 2026-12-30): pre-bound ``promo:value`` and
+        single scalar value cells first, then data-artefact
+        quantities referencing the variable through
+        ``promo:feedsVariable`` — the data pins are NOT resolution
+        pins, so they are traversed explicitly here (the check is
+        the joint data+closure scan the rule calls for)."""
+        var = URIRef(var_iri)
+        # Resolution scope plus graphs the artefact names through
+        # the data pins (usesData pins its lines; usesDataSource the
+        # source records — both carry values, neither is a var/expr
+        # resolution pin).
+        graphs = list(scope)
+        artefact = (store.ontology_graph if graph_iri is None
+                    else store.graph(graph_iri))
+        for pin in (PROMO["usesData"], PROMO["usesDataSource"]):
+            for o in artefact.objects(artefact.identifier, pin):
+                if str(o) not in graphs:
+                    graphs.append(str(o))
+        # ``coefficientsFor`` is the semantic backlink — the data
+        # artefact declares which closure it feeds, so the closure
+        # carries no usesData pin to traverse.  Follow the backlink.
+        for g in store.dataset.graphs():
+            for o in g.objects(g.identifier, PROMO["coefficientsFor"]):
+                if artefact.identifier == URIRef(str(o)) \
+                        and str(g.identifier) not in graphs:
+                    graphs.append(str(g.identifier))
+        scalar = []
+        for iri in graphs:
+            graph = store.graph(iri)
+            lit = graph.value(var, PROMO["value"])
+            if lit is not None:
+                try:
+                    return float(lit.toPython())
+                except (TypeError, ValueError):
+                    pass
+            details = store.value_cell_details(graph, var)
+            if len(details) == 1:
+                only = next(iter(details.values()))
+                try:
+                    return float(only["value"])
+                except (TypeError, ValueError, KeyError):
+                    pass
+            for q in graph.subjects(PROMO["feedsVariable"], var):
+                details = store.value_cell_details(graph, q)
+                if len(details) == 1:
+                    only = next(iter(details.values()))
+                    try:
+                        scalar.append(float(only["value"]))
+                    except (TypeError, ValueError, KeyError):
+                        pass
+        distinct = {v for v in scalar}
+        return distinct.pop() if len(distinct) == 1 else None
+
+    def continuity_marked(eq_iri: str) -> bool:
+        """Whether the equation carries a
+        ``promo:continuityRequirement → contreq_zero_jump`` mark."""
+        node = URIRef(eq_iri)
+        for iri in scope:
+            for req in store.graph(iri).objects(
+                    node, PROMO["continuityRequirement"]):
+                if str(req).rsplit("#", 1)[-1] == "contreq_zero_jump":
+                    return True
+        return False
+
+    def zero_jump_rows():
+        """Canonical RHS trees of every equation in scope, fed
+        through the R-EQ-18 zero-jump audit."""
+        from .canonical_rdf import read_rhs_expression
+        from .zero_jump import audit_equations
+        equations = []
+        seen = set()
+        for var in ctx.variables().values():
+            for eq in (getattr(var, "equations", {}) or {}).values():
+                if eq["iri"] in seen:
+                    continue
+                seen.add(eq["iri"])
+                rhs = None
+                for iri in scope:
+                    tree = read_rhs_expression(
+                        store.graph(iri), URIRef(eq["iri"]))
+                    if tree is not None:
+                        rhs = tree
+                        break
+                if rhs is not None:
+                    equations.append(
+                        {"iri": eq["iri"], "lhs": var.iri,
+                         "rhs": rhs})
+        return audit_equations(equations, value_of,
+                               continuity_marked)
+
+    report = build_report(ctx, graph_iri, owners, elsewhere,
+                          anchored=anchored, id_entries=id_entries,
+                          conversion_units=conversion_units,
+                          declared_conventions=declared_conventions)
+    report["zero_jump"] = zero_jump_rows()
+    return report
 
 
 @router.get('/consistency')

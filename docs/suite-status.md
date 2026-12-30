@@ -581,9 +581,11 @@ npm run dev:equation  # Vite dev server on http://localhost:3002
   quantities + 7 closure-scaled `[N]` quantities, Option B —
   no species axis; `inv(conv_*)` spelled in the output
   equations; regression guard
-  `backend/data/test_podlaha_rdata26.py`).  Next: zero-jump
-  curation diagnostic, interpolated-closure binding,
-  value-layer eviction migration.
+  `backend/data/test_podlaha_rdata26.py`).  Next:
+  interpolated-closure binding, value-layer eviction migration.
+  (Zero-jump curation diagnostic landed 2026-12-30 — see queue
+  entry above; the mark is a per-equation curation act, currently
+  unplaced anywhere in the data.)
 - **Open design questions (unruled, first-consumer-driven):**
   runtime mechanism switching; initial-loading presence seeding;
   surface coverage `theta` classification; cross-domain foundation

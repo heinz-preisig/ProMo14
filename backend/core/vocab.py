@@ -267,6 +267,15 @@ VOCAB_DOCS = {
         "precedent: the referenced variable must be a promo:Variable "
         "visible in the artefact's resolution scope — pin the owning "
         "line (usesLibrary/usesOntology) before referencing it.",
+    "continuityRequirement":
+        "On a promo:Equation: an ontology-seeded continuity-"
+        "requirement instance (contreq_*) the form must satisfy "
+        "(ruled 2026-12-30, R-EQ-18).  Equation-level by design — "
+        "the obligation attaches to the form, not the quantity, "
+        "so alternatives on one variable differ (sharp provenance "
+        "parent vs curated smooth child).  Unmarked equations "
+        "carry no obligation; the zero-jump curation diagnostic "
+        "still reports their jumps as advisories.",
     "coefficientsFor":
         "On a promo:Data artefact's graph IRI: the closure artefact "
         "this artefact's records are the fitted coefficient set of "
@@ -393,7 +402,7 @@ CONV_CONSTANT_UNITS = {
 # migratable seed sequence (``apply_seed_floor``) has run against.
 # Bump when any ``_seed_*`` step's content changes so the catalogue can
 # flag draft ontology forks that predate the current floor.
-SEED_FLOOR = "2026-12-29.2"
+SEED_FLOOR = "2026-12-30"
 
 
 # R-DATA-16 interpolation-method taxonomy: ontology-seeded instances
@@ -450,6 +459,19 @@ SEED_AGGREGATION_STATES = (
     ("aggstate_liquid", "liquid", "aggstate_fluid"),
     ("aggstate_aqueous", "aqueous", "aggstate_liquid"),
     ("aggstate_solid", "solid", None),
+)
+
+# R-EQ-18 continuity requirements (ruled 2026-12-30): ontology-
+# seeded instances an equation may be marked with through
+# ``promo:continuityRequirement``.  ``zero_jump`` — the mandatory
+# curation check for piecewise forms feeding conserved-quantity
+# inventory relations: both branches must evaluate equal at every
+# condition root.  Instance-set extension only through ontology
+# edits (the R-DATA-6 pattern) — a C1/differentiability
+# requirement arrives with its first consumer.
+# (instance frag, label)
+SEED_CONTINUITY_REQUIREMENTS = (
+    ("contreq_zero_jump", "zero jump"),
 )
 
 # Top-level equation-class hierarchy, seeded by
