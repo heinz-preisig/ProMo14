@@ -631,8 +631,16 @@ independently citable.)*
   var/expr lines; numeric tables are opaque-surface variables whose
   interpolation is binding machinery, never expression content.  The
   parser is never extended for data interpolation — a table is
-  numbers, and numbers never enter the expression language.  (§26 —
-  ruled 2026-12-08)
+  numbers, and numbers never enter the expression language.  The
+  binding is materialization (ruled 2026-12-30): the bind gesture
+  copies grid+values+method from the data artefact's
+  `promo:TableSurface` onto the closure variable's surface, with
+  `promo:valueReference`/`promo:resolvedVersion` stamps — the
+  R-DATA-11 reference+snapshot discipline lifted from cells to
+  surfaces; drift flags staleness, never silently updates.  The
+  axis signature is closure-side: source axes name in-artefact
+  quantities, so the bind request supplies the ordered argument
+  variables.  (§26 — ruled 2026-12-08, binding 2026-12-30)
 - **R-DATA-16** Interpolation methods are ontology-seeded instances
   (the R-DATA-6 pattern) carrying declared differentiability order
   and derivative semantics; the method choice is per-table curation

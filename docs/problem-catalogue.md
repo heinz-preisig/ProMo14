@@ -538,3 +538,16 @@ shape is stable before they land:
   (explicit gesture — corrections propagate only through re-resolve),
   or pin the reference to the older frozen version deliberately if
   reproducibility of that exact number is the intent.
+
+### `stale-surface-reference`
+**Message:** `<var> table surface resolved from data version <resolved>
+— current is <current>; re-resolve to update`
+
+- **Cause.** The materialized table surface's snapshot was bound from
+  a data artefact version that curation has since superseded — same
+  resolved-version drift as `stale-value-reference`, lifted to
+  surfaces by the interpolated-closure binding (ruled 2026-12-30).
+  Advisory only — the snapshot is never silently updated.
+- **Remedy.** Re-resolve the surface via
+  `POST /api/instantiate/values/resolve-surface` against the current
+  data version.

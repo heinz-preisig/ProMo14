@@ -72,11 +72,51 @@ head from the 12-29 handoff; ruled in dialogue 2026-12-30).
 
 ## Queue
 
-~~Zero-jump curation diagnostic~~ → interpolated-closure binding
-class → value-layer eviction migration → states inversion →
-conversion-distribution migration (BL §61) → curation
-surfaces → flashlight (`docs/cell-01-design-draft.md`).
+~~Zero-jump curation diagnostic~~ → ~~interpolated-closure
+binding class~~ → value-layer eviction migration → states
+inversion → conversion-distribution migration (BL §61) →
+curation surfaces → flashlight (`docs/cell-01-design-draft.md`).
 
-Open curation decision: which equations get
-`contreq_zero_jump` (candidate: `E_ceqzn_sharp_p4` only, or the
-smooth children as the deployed forms).
+Decision taken: `E_ceqzn_sharp_p4` marked — the standing error
+pair documents that the sharp form fails the inventory
+requirement its smooth child discharges.  kappa (transport,
+exempt-class) and OCP selections stay unmarked advisories.
+
+Store-mutation mechanics (this session's actual sequence):
+uvicorn reloads rebuild the store from `.trig` — a PUT that
+lands between backend edits gets wiped by the next reload.
+Order was: code first, reload confirmed live, then PUT, then
+`./dev.sh save`, then commit.
+
+## Interpolated-closure binding — materialization (afternoon)
+
+Ruled in dialogue: **bind by materialization**, not reference —
+the R-DATA-11 reference+snapshot discipline lifted from cells to
+surfaces.
+
+- `graph_store.resolve_surface(graph, variable, axis_variables,
+  source_graph, source_surface)` — copies grid+values+method via
+  `set_table_surface`, stamps `promo:valueReference` → source
+  surface + `promo:resolvedVersion`.  Axis signature is
+  closure-side: source axes name in-artefact quantities (Q3
+  still open), so the bind request supplies the ordered argument
+  variables explicitly; count must match.
+- `POST /api/instantiate/values/resolve-surface` — `usesData`
+  pin discipline + scope checks mirroring `/values/resolve`.
+- `graph_store.stale_table_surfaces` — same line-level version
+  comparison as cells; wired into the instantiation report as
+  `stale-surface-reference` problems.  Draft-resolved surfaces
+  never go stale.
+- Tests: `backend/instantiate/test_resolve_surface.py` (4 —
+  materialize/stamps, axis-count mismatch, non-table rejection,
+  draft-never-stale; synthetic in-memory table — no committed
+  table content exists yet).
+- Docs: `rules.md` R-DATA-15 amended, `design-principles.md`
+  §26, `suite-status.md` queue.
+
+Remaining gaps of the binding thread: only `interp_multilinear`
+implemented in codegen (`plan.py` rejects other methods);
+indexed/vectorized surfaces unimplemented; the bounds-check
+advisory from §26 not yet built; no committed table content —
+first real consumer still to be curated (Zhang OCP table is the
+candidate).

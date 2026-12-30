@@ -1455,6 +1455,101 @@ def resolve_values(
                                 body.resolutions))
 
 
+class ResolveSurfaceIn(BaseModel):
+    """POST body for the surface-bind gesture: materialize one data-
+    artefact table onto a variable's ``promo:tableSurface`` —
+    reference + snapshot, the R-DATA-11 pattern lifted to surfaces
+    (ruled 2026-12-30, interpolated-closure binding).
+
+    ``axisVariables`` is the closure-side signature — the ordered
+    argument variables the interpolant is called with at each
+    reference site (axis count must equal the source table's)."""
+    sourceGraph: str
+    sourceSurface: str
+    variable: str
+    axisVariables: List[str]
+
+
+class ResolvedSurfaceOut(BaseModel):
+    variable: str
+    surface: str
+    axes: int
+    method: str
+    valueReference: str
+    resolvedVersion: str
+
+
+class ResolveSurfaceOut(BaseModel):
+    resolved: ResolvedSurfaceOut
+
+
+@router.post("/values/resolve-surface", response_model=ResolveSurfaceOut)
+def resolve_surface(
+    body: ResolveSurfaceIn,
+    graph_iri: Optional[str] = Depends(editable_param),
+) -> ResolveSurfaceOut:
+    """The interpolated-closure bind gesture: adopt a data artefact's
+    table surface onto a variable — reference + snapshot, same
+    discipline as cell resolution.
+
+    The artefact named by ``?graph=`` must pin the source data
+    artefact in its ``usesData`` set (R-DATA-5 precedent), and the
+    target variable must resolve in the artefact's scope.  The copy
+    lands via ``set_table_surface`` (deterministic IRI, replace
+    semantics) — re-resolution is the update gesture; the
+    staleness scan flags version drift, never silently updates.
+    """
+    store = get_store()
+    graph = resolve_graph(store, graph_iri)
+    source_iri = URIRef(canonical_graph_iri(body.sourceGraph))
+    source = store.dataset.graph(source_iri)
+    if not len(source):
+        raise HTTPException(
+            status_code=404,
+            detail=f"no such artefact: {body.sourceGraph}")
+    pins = {str(o) for o in graph.objects(
+        graph.identifier, PROMO["usesData"])}
+    line = source.value(source.identifier, PROMO["versionOf"])
+    line = str(line) if line is not None else str(source.identifier)
+    if str(source.identifier) not in pins and line not in pins:
+        raise HTTPException(
+            status_code=422,
+            detail=f"{graph.identifier} does not pin {line} in its "
+                   "usesData set — update usesData before resolving "
+                   "(same discipline as R-DATA-5 provenance linking)")
+    target_scope = [store.dataset.graph(iri)
+                    for iri in store.resolution_scope(graph.identifier)]
+    var = URIRef(body.variable)
+    if not any((var, RDF.type, PROMO["Variable"]) in sg
+               for sg in target_scope):
+        raise HTTPException(
+            status_code=422,
+            detail=f"{body.variable} does not resolve in this "
+                   "artefact's scope")
+    for av in body.axisVariables:
+        avu = URIRef(av)
+        if not any((avu, RDF.type, PROMO["Variable"]) in sg
+                   for sg in target_scope):
+            raise HTTPException(
+                status_code=422,
+                detail=f"axis argument {av} does not resolve in "
+                       "this artefact's scope")
+    try:
+        tab = store.resolve_surface(
+            graph, var, body.axisVariables, source,
+            body.sourceSurface)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    stamp = graph.value(tab, PROMO["resolvedVersion"])
+    return ResolveSurfaceOut(resolved=ResolvedSurfaceOut(
+        variable=body.variable,
+        surface=str(tab),
+        axes=len(body.axisVariables),
+        method=str(graph.value(tab, PROMO["interpolationMethod"])),
+        valueReference=body.sourceSurface,
+        resolvedVersion=str(stamp) if stamp is not None else ""))
+
+
 @router.get("/values/stale", response_model=List[StaleValueOut])
 def get_stale_values(
     graph_iri: Optional[str] = Depends(graph_param),
@@ -1882,6 +1977,17 @@ def _assemble_instantiation(graph_iri: str, vars: Optional[str],
             var=row["variable"],
             message=(f"{_frag(row['variable'])} resolved from data "
                      f"version {row['resolved']} — current is "
+                     f"{row['current']}; re-resolve to update")))
+    # Same advisory for materialized table surfaces — the
+    # interpolated-closure binding shares the R-DATA-11 stamp
+    # discipline (ruled 2026-12-30).
+    for row in store.stale_table_surfaces(model_graph):
+        report.problems.append(Problem(
+            kind="stale-surface-reference",
+            var=row["variable"],
+            message=(f"{_frag(row['variable'])} table surface "
+                     f"resolved from data version "
+                     f"{row['resolved']} — current is "
                      f"{row['current']}; re-resolve to update")))
     return _Assembly(
         store=store, model_graph=model_graph, library=library,

@@ -974,6 +974,66 @@ class RdfStore(PersistenceMixin, SeedMixin):
         self.dirty = True
         return cell
 
+    def resolve_surface(
+        self,
+        graph: Graph,
+        variable: Union[str, URIRef],
+        axis_variables: List[str],
+        source_graph: Graph,
+        source_surface: Union[str, URIRef],
+    ) -> URIRef:
+        """Bind one tabled-surface variable to a data artefact's
+        table — the interpolated-closure materialization (ruled
+        2026-12-30): reference + snapshot, the R-DATA-11 pattern
+        lifted from cells to surfaces.
+
+        ``source_surface`` is the ``promo:TableSurface`` inside a
+        data artefact (``source_graph``).  The grid coordinates,
+        row-major values and ontology-seeded interpolation method
+        copy verbatim onto the variable's surface in ``graph``
+        (``set_table_surface`` — deterministic IRI, replace
+        semantics).  ``axis_variables`` is the closure-side
+        signature: the ordered argument VARIABLE IRIs the
+        interpolant is called with at reference sites.  The
+        source's axis objects name in-artefact quantity nodes —
+        axis identity is the open quantity question (Q3), so the
+        bind request supplies the variable signature explicitly;
+        grid order and axis count must still match the source.
+
+        Stamps land on the materialized surface node:
+        ``promo:valueReference`` back to the source surface and
+        ``promo:resolvedVersion`` with the source artefact's
+        version stamp — flag-on-drift like cells, corrections
+        propagate only through an explicit re-resolve.
+        """
+        src = URIRef(str(source_surface))
+        axes_lit = source_graph.value(src, PROMO["tableAxes"])
+        values_lit = source_graph.value(src, PROMO["tableValues"])
+        method = source_graph.value(src, PROMO["interpolationMethod"])
+        if axes_lit is None or values_lit is None or method is None:
+            raise ValueError(
+                f"source is not a complete table surface: {src}")
+        source_axes = json.loads(str(axes_lit))
+        if len(axis_variables) != len(source_axes):
+            raise ValueError(
+                f"axis signature length {len(axis_variables)} != "
+                f"source table axes {len(source_axes)}")
+        # Closure-side signature, source-side grid + units.
+        axes = [
+            {**ax, "variable": av}
+            for ax, av in zip(source_axes, axis_variables)]
+        tab = self.set_table_surface(
+            graph, URIRef(str(variable)), axes,
+            json.loads(str(values_lit)), URIRef(str(method)))
+        graph.set((tab, PROMO["valueReference"], src))
+        version = source_graph.value(
+            source_graph.identifier, PROMO["versionInfo"])
+        stamp = str(version) if version is not None else str(
+            source_graph.identifier)
+        graph.set((tab, PROMO["resolvedVersion"], Literal(stamp)))
+        self.dirty = True
+        return tab
+
     def stale_value_cells(
         self,
         graph: Graph,
@@ -1123,6 +1183,64 @@ class RdfStore(PersistenceMixin, SeedMixin):
                        if values is not None else []),
             "method": str(method) if method is not None else "",
         }
+
+    def stale_table_surfaces(
+        self,
+        graph: Graph,
+    ) -> List[Dict[str, Any]]:
+        """Advisory staleness scan for materialized surfaces
+        (interpolated-closure binding, ruled 2026-12-30): tabled
+        surfaces whose ``promo:resolvedVersion`` no longer matches
+        the source data artefact line's latest frozen version —
+        same line-level comparison as ``stale_value_cells``, same
+        flag-never-update rule (re-resolution is the gesture).
+
+        Draft-resolved surfaces never go stale.  Read-only rows:
+        surface, variable, reference, resolved and current stamps.
+        """
+        rows: List[Dict[str, Any]] = []
+        for var in graph.subjects(PROMO["tableSurface"], None):
+            tab = graph.value(var, PROMO["tableSurface"])
+            if tab is None:
+                continue
+            ref = graph.value(tab, PROMO["valueReference"])
+            resolved = graph.value(tab, PROMO["resolvedVersion"])
+            if ref is None or resolved is None:
+                continue
+            if str(resolved) == str(ref).rsplit("#", 1)[0]:
+                continue  # draft-resolved: drift is authoring
+            line = str(ref).rsplit("#", 1)[0]
+            for cand in self.dataset.graphs():
+                if str(cand.identifier) == line:
+                    target = cand.value(
+                        cand.identifier, PROMO["versionOf"])
+                    if target is not None:
+                        line = str(target)
+                    break
+            versions = []
+            for cand in self.dataset.graphs():
+                if str(cand.value(
+                        cand.identifier,
+                        PROMO["versionOf"]) or "") == line:
+                    info = cand.value(
+                        cand.identifier, PROMO["versionInfo"])
+                    date = cand.value(
+                        cand.identifier, PROMO["publishedOn"])
+                    if info is not None:
+                        versions.append(
+                            (str(date or ""), str(info)))
+            if not versions:
+                continue
+            stamp = sorted(versions)[-1][1]
+            if stamp != str(resolved):
+                rows.append({
+                    "surface": str(tab),
+                    "variable": str(var),
+                    "reference": str(ref),
+                    "resolved": str(resolved),
+                    "current": stamp,
+                })
+        return rows
 
     def add_token(self, graph: Graph, iri: URIRef, label: str, parent: Optional[URIRef] = None, kind: Optional[str] = None) -> URIRef:
         """Add a token type to the graph.

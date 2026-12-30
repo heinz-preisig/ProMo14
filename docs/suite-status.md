@@ -437,8 +437,19 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   compositions seeded, input-unit convention metadata + passive
   validation live, and the Podlaha mol/cm³ line migrated to the
   explicit spelling the same evening; see `docs/data-status.md`) →
-  conserved-quantity zero-jump curation diagnostic +
-  interpolated-closure binding class → value-layer eviction migration
+  ~~conserved-quantity zero-jump curation diagnostic~~ **landed
+  2026-12-30** (equation-level `promo:continuityRequirement →
+  contreq_zero_jump`; `/api/equation/consistency` reports a
+  `zero_jump` section — marked+jump=error, unmarked+jump=
+  advisory, unresolvable=unresolved; `E_ceqzn_sharp_p4` marked,
+  2 standing error rows) →
+  ~~interpolated-closure binding class~~ **materialization ruled
+  + gesture landed 2026-12-30** (`POST /api/instantiate/values/
+  resolve-surface`: data-artefact `promo:TableSurface` → closure
+  variable surface with `valueReference`/`resolvedVersion`
+  stamps; `stale-surface-reference` advisory in the
+  instantiation report; `graph_store.resolve_surface` +
+  `test_resolve_surface.py`) → value-layer eviction migration
   (model-local `promo:ValueCell` → reference+snapshot) → states
   inversion (integrator slots keyed on inventories `n`/`Z`/`U` — the
   closure machinery landed 2026-12-15, but the electrochemistry

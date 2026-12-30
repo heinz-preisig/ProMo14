@@ -1525,6 +1525,20 @@ belong in the expression language at all.
   suffices, which is the maximal form of the separation.  The
   applicability domain is intrinsic: the grid's convex hull is the
   validity range, and the advisory diagnostic is a bounds check.
+  *Ruled 2026-12-30:* **the binding is materialization** — a
+  resolve gesture copies grid+values+method from the data
+  artefact's `promo:TableSurface` onto the closure variable's
+  surface, stamping `promo:valueReference`/`promo:resolvedVersion`
+  on the surface node — the R-DATA-11 reference+snapshot
+  discipline lifted from cells to surfaces.  Re-resolution is the
+  update gesture; version drift flags `stale-surface-reference`
+  in the instantiation report, never silently updates.  The axis
+  signature is closure-side content — source axes name
+  in-artefact quantity nodes (the open quantity-identity
+  question), so the bind request supplies the ordered argument
+  variables explicitly.  Binding-by-reference was the rejected
+  alternative: it would leak data-artefact internals into codegen
+  scope and make staleness uncheckable.
 - **Interpolation methods are ontology-seeded instances** — the
   R-DATA-6 pattern — carrying two annotations from birth: the
   *differentiability order* the interpolant guarantees, and the
