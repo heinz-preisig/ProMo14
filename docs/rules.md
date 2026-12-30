@@ -1,6 +1,6 @@
 # Rules — ProMo suite
 
-Living — realigned to rulings through 2026-12-29.
+Living — realigned to rulings through 2026-12-30.
 
 **The normative extract.** Every rule below is imperative, citable by
 ID, and — where machinery exists — enforced by a guard or test named
@@ -254,10 +254,15 @@ numberings collide.
   `Integral(dx :: t in [to, t])` binds an initial condition —
   horizon forms (`[to, te]`) are quadrature and integrals over any
   other coordinate, including the caloric T-integral, are
-  direction-neutral content.  (§27 — `test_closure` inversion
-  fixtures; `test_builder`: `test_ic_targets_integral_binds_lhs`,
+  direction-neutral content.  Codegen must emit the named
+  accumulation rate as the state derivative — never the integral
+  expression — in every target dialect.  (§27 — `test_closure`
+  inversion fixtures; `test_builder`:
+  `test_ic_targets_integral_binds_lhs`,
   `test_ic_targets_caloric_integral_binds_nothing`,
-  `test_ic_targets_horizon_integral_binds_nothing`)
+  `test_ic_targets_horizon_integral_binds_nothing`;
+  `test_inventory_states` — slot emission in all dialects,
+  boundary recognition, committed species slot and assignments)
 
 - **R-EQ-22** InternalIDs are generated in exactly one place — the
   store counter (`next_internal_id`).  Write paths never honour a

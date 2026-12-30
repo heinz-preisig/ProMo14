@@ -1897,7 +1897,13 @@ enthalpy.
   constraint resolving `T` off the integrator-pinned `H` in the
   corrected `etype_lumped` wiring.
 
-Machinery consequences, still pending implementation: the time-zero
+Machinery consequences, partially landed 2026-12-30: the forward
+state-slot emission is implemented — `PlanBlock.integrated_rate`
+derives the named accumulation rate from a declared state's canonical
+running time integral, and shared emission renders that rate as the
+state derivative (and its t=0/steady-state residual counterpart) in
+all three target dialects, with regression coverage in
+`test_inventory_states`.  Still pending implementation: the time-zero
 pin channel extended to secondary-state variables; the runtime
 emission side of non-causal residual carriers in the
 scheduler/codegen layer (the closure analysis now *represents* the

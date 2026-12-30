@@ -230,7 +230,7 @@
         promo:rhsLatex "\\begin{cases} k1hi_{zo} & \\left( fp_{zo} - f_{zo} \\right) < 0 \\\\[2pt] k1lo_{zo} & \\left( fp_{zo} - f_{zo} \\right) \\geq 0 \\end{cases}" .
 
     <https://w3id.org/promo/closure-ocp-zhang#E_k1sel_zo/expression> a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b1 ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b1 ;
         promo:hasOperation promolg:Piecewise .
 
     <https://w3id.org/promo/closure-ocp-zhang#E_k2sel_zo> a promo:Equation ;
@@ -247,7 +247,7 @@
         promo:rhsLatex "\\begin{cases} k2hi_{zo} & \\left( fp_{zo} - f_{zo} \\right) < 0 \\\\[2pt] k2lo_{zo} & \\left( fp_{zo} - f_{zo} \\right) \\geq 0 \\end{cases}" .
 
     <https://w3id.org/promo/closure-ocp-zhang#E_k2sel_zo/expression> a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b2 ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b2 ;
         promo:hasOperation promolg:Piecewise .
 
     <https://w3id.org/promo/closure-ocp-zhang#E_k3sel_zo> a promo:Equation ;
@@ -264,7 +264,7 @@
         promo:rhsLatex "\\begin{cases} k3hi_{zo} & \\left( fp_{zo} - f_{zo} \\right) < 0 \\\\[2pt] k3lo_{zo} & \\left( fp_{zo} - f_{zo} \\right) \\geq 0 \\end{cases}" .
 
     <https://w3id.org/promo/closure-ocp-zhang#E_k3sel_zo/expression> a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b3 ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b3 ;
         promo:hasOperation promolg:Piecewise .
 
     <https://w3id.org/promo/closure-ocp-zhang#E_k4sel_zo> a promo:Equation ;
@@ -281,7 +281,7 @@
         promo:rhsLatex "\\begin{cases} k4hi_{zo} & \\left( fp_{zo} - f_{zo} \\right) < 0 \\\\[2pt] k4lo_{zo} & \\left( fp_{zo} - f_{zo} \\right) \\geq 0 \\end{cases}" .
 
     <https://w3id.org/promo/closure-ocp-zhang#E_k4sel_zo/expression> a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b4 ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b4 ;
         promo:hasOperation promolg:Piecewise .
 
     <https://w3id.org/promo/closure-ocp-zhang#E_ocp_zo> a promo:Equation ;
@@ -298,7 +298,7 @@
         promo:rhsLatex "\\left( E0_{zo} + \\left( \\left( \\left( \\left( 2 \\circ R \\right) \\circ {T}_{N} \\right) \\circ {F}^{-1} \\right) \\circ \\ln\\left( \\left( \\left( 1 - \\left( k1_{zo} \\circ f_{zo} \\right) \\right) \\circ {\\left( k2_{zo} + \\left( k3_{zo} \\circ \\left( {f_{zo}}^{k4_{zo}} \\right) \\right) \\right)}^{-1} \\right) \\right) \\right) \\right)" .
 
     <https://w3id.org/promo/closure-ocp-zhang#E_ocp_zo/expression> a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b5 ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b5 ;
         promo:hasOperation promolg:Add .
 
     <https://w3id.org/promo/closure-ocp-zhang#V_117> a promo:Variable ;
@@ -552,207 +552,207 @@
         promo:provenance <https://w3id.org/promo/source-zhang-1999-part8#eq8> ;
         promo:unitVector "[0, 0, 0, 0, 0, 0, 0, 0]" .
 
-    _:nc9bc3656630845509971546139d3f585b1 rdf:first _:nc9bc3656630845509971546139d3f585b6 ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b7 .
+    _:n4354f6ad3a504067959488f5514a90a7b1 rdf:first _:n4354f6ad3a504067959488f5514a90a7b6 ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b7 .
 
-    _:nc9bc3656630845509971546139d3f585b10 rdf:first <https://w3id.org/promo/ontology#V_9> ;
+    _:n4354f6ad3a504067959488f5514a90a7b10 rdf:first _:n4354f6ad3a504067959488f5514a90a7b11 ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b11 rdf:first <https://w3id.org/promo/ontology#const_two> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b18 .
-
-    _:nc9bc3656630845509971546139d3f585b12 rdf:first <https://w3id.org/promo/ontology#const_F> ;
-        rdf:rest () .
-
-    _:nc9bc3656630845509971546139d3f585b13 rdf:first _:nc9bc3656630845509971546139d3f585b14 ;
-        rdf:rest () .
-
-    _:nc9bc3656630845509971546139d3f585b14 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b15 ;
+    _:n4354f6ad3a504067959488f5514a90a7b11 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b12 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:nc9bc3656630845509971546139d3f585b15 rdf:first _:nc9bc3656630845509971546139d3f585b16 ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b17 .
+    _:n4354f6ad3a504067959488f5514a90a7b12 rdf:first _:n4354f6ad3a504067959488f5514a90a7b13 ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b14 .
 
-    _:nc9bc3656630845509971546139d3f585b16 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b19 ;
+    _:n4354f6ad3a504067959488f5514a90a7b13 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b15 ;
         promo:hasOperation promolg:Subtract .
 
-    _:nc9bc3656630845509971546139d3f585b17 rdf:first _:nc9bc3656630845509971546139d3f585b20 ;
+    _:n4354f6ad3a504067959488f5514a90a7b14 rdf:first _:n4354f6ad3a504067959488f5514a90a7b16 ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b18 rdf:first <https://w3id.org/promo/ontology#const_R> ;
-        rdf:rest () .
+    _:n4354f6ad3a504067959488f5514a90a7b15 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b17 .
 
-    _:nc9bc3656630845509971546139d3f585b19 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b26 .
-
-    _:nc9bc3656630845509971546139d3f585b2 rdf:first _:nc9bc3656630845509971546139d3f585b21 ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b22 .
-
-    _:nc9bc3656630845509971546139d3f585b20 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b27 ;
+    _:n4354f6ad3a504067959488f5514a90a7b16 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b18 ;
         promo:hasOperation promolg:inv .
 
-    _:nc9bc3656630845509971546139d3f585b21 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b23 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:nc9bc3656630845509971546139d3f585b22 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_122> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b24 .
-
-    _:nc9bc3656630845509971546139d3f585b23 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_118> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b25 .
-
-    _:nc9bc3656630845509971546139d3f585b24 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_121> ;
+    _:n4354f6ad3a504067959488f5514a90a7b17 rdf:first _:n4354f6ad3a504067959488f5514a90a7b19 ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b25 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
+    _:n4354f6ad3a504067959488f5514a90a7b18 rdf:first _:n4354f6ad3a504067959488f5514a90a7b24 ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b26 rdf:first _:nc9bc3656630845509971546139d3f585b28 ;
-        rdf:rest () .
-
-    _:nc9bc3656630845509971546139d3f585b27 rdf:first _:nc9bc3656630845509971546139d3f585b29 ;
-        rdf:rest () .
-
-    _:nc9bc3656630845509971546139d3f585b28 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b35 ;
+    _:n4354f6ad3a504067959488f5514a90a7b19 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b26 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:nc9bc3656630845509971546139d3f585b29 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b36 ;
+    _:n4354f6ad3a504067959488f5514a90a7b2 rdf:first _:n4354f6ad3a504067959488f5514a90a7b20 ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b21 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b20 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b22 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n4354f6ad3a504067959488f5514a90a7b21 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_122> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b23 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b22 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_118> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b25 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b23 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_121> ;
+        rdf:rest () .
+
+    _:n4354f6ad3a504067959488f5514a90a7b24 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b27 ;
         promo:hasOperation promolg:Add .
 
-    _:nc9bc3656630845509971546139d3f585b3 rdf:first _:nc9bc3656630845509971546139d3f585b30 ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b31 .
+    _:n4354f6ad3a504067959488f5514a90a7b25 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
+        rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b30 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b32 ;
+    _:n4354f6ad3a504067959488f5514a90a7b26 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_127> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b28 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b27 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_128> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b29 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b28 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
+        rdf:rest () .
+
+    _:n4354f6ad3a504067959488f5514a90a7b29 rdf:first _:n4354f6ad3a504067959488f5514a90a7b35 ;
+        rdf:rest () .
+
+    _:n4354f6ad3a504067959488f5514a90a7b3 rdf:first _:n4354f6ad3a504067959488f5514a90a7b30 ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b31 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b30 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b32 ;
         promo:hasOperation promolg:Subtract .
 
-    _:nc9bc3656630845509971546139d3f585b31 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_124> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b33 .
+    _:n4354f6ad3a504067959488f5514a90a7b31 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_124> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b33 .
 
-    _:nc9bc3656630845509971546139d3f585b32 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_118> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b34 .
+    _:n4354f6ad3a504067959488f5514a90a7b32 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_118> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b34 .
 
-    _:nc9bc3656630845509971546139d3f585b33 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_123> ;
+    _:n4354f6ad3a504067959488f5514a90a7b33 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_123> ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b34 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
+    _:n4354f6ad3a504067959488f5514a90a7b34 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b35 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_127> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b37 .
+    _:n4354f6ad3a504067959488f5514a90a7b35 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b55 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:nc9bc3656630845509971546139d3f585b36 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_128> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b53 .
-
-    _:nc9bc3656630845509971546139d3f585b37 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
-        rdf:rest () .
-
-    _:nc9bc3656630845509971546139d3f585b38 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b39 ;
+    _:n4354f6ad3a504067959488f5514a90a7b36 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b37 ;
         promo:hasOperation promolg:Subtract .
 
-    _:nc9bc3656630845509971546139d3f585b39 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_118> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b42 .
+    _:n4354f6ad3a504067959488f5514a90a7b37 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_118> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b38 .
 
-    _:nc9bc3656630845509971546139d3f585b4 rdf:first _:nc9bc3656630845509971546139d3f585b38 ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b40 .
-
-    _:nc9bc3656630845509971546139d3f585b40 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_126> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b41 .
-
-    _:nc9bc3656630845509971546139d3f585b41 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_125> ;
+    _:n4354f6ad3a504067959488f5514a90a7b38 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b42 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
+    _:n4354f6ad3a504067959488f5514a90a7b39 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_126> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b40 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b4 rdf:first _:n4354f6ad3a504067959488f5514a90a7b36 ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b39 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b40 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_125> ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b43 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_118> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b44 .
+    _:n4354f6ad3a504067959488f5514a90a7b41 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_118> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b42 .
 
-    _:nc9bc3656630845509971546139d3f585b44 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
+    _:n4354f6ad3a504067959488f5514a90a7b42 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b45 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_119> ;
+    _:n4354f6ad3a504067959488f5514a90a7b43 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_119> ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b46 rdf:first _:nc9bc3656630845509971546139d3f585b47 ;
+    _:n4354f6ad3a504067959488f5514a90a7b44 rdf:first _:n4354f6ad3a504067959488f5514a90a7b45 ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b47 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b48 ;
+    _:n4354f6ad3a504067959488f5514a90a7b45 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b46 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:nc9bc3656630845509971546139d3f585b48 rdf:first _:nc9bc3656630845509971546139d3f585b49 ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b50 .
+    _:n4354f6ad3a504067959488f5514a90a7b46 rdf:first _:n4354f6ad3a504067959488f5514a90a7b47 ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b48 .
 
-    _:nc9bc3656630845509971546139d3f585b49 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b51 ;
+    _:n4354f6ad3a504067959488f5514a90a7b47 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b49 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:nc9bc3656630845509971546139d3f585b5 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_117> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b46 .
-
-    _:nc9bc3656630845509971546139d3f585b50 rdf:first _:nc9bc3656630845509971546139d3f585b52 ;
+    _:n4354f6ad3a504067959488f5514a90a7b48 rdf:first _:n4354f6ad3a504067959488f5514a90a7b50 ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b51 rdf:first _:nc9bc3656630845509971546139d3f585b55 ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b56 .
+    _:n4354f6ad3a504067959488f5514a90a7b49 rdf:first _:n4354f6ad3a504067959488f5514a90a7b51 ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b52 .
 
-    _:nc9bc3656630845509971546139d3f585b52 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b13 ;
+    _:n4354f6ad3a504067959488f5514a90a7b5 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_117> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b44 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b50 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b10 ;
         promo:hasOperation promolg:ln .
 
-    _:nc9bc3656630845509971546139d3f585b53 rdf:first _:nc9bc3656630845509971546139d3f585b54 ;
-        rdf:rest () .
-
-    _:nc9bc3656630845509971546139d3f585b54 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b57 ;
+    _:n4354f6ad3a504067959488f5514a90a7b51 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b53 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:nc9bc3656630845509971546139d3f585b55 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b8 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:nc9bc3656630845509971546139d3f585b56 rdf:first _:nc9bc3656630845509971546139d3f585b62 ;
+    _:n4354f6ad3a504067959488f5514a90a7b52 rdf:first _:n4354f6ad3a504067959488f5514a90a7b54 ;
         rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b57 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_129> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b58 .
+    _:n4354f6ad3a504067959488f5514a90a7b53 rdf:first _:n4354f6ad3a504067959488f5514a90a7b57 ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b58 .
 
-    _:nc9bc3656630845509971546139d3f585b58 rdf:first _:nc9bc3656630845509971546139d3f585b59 ;
-        rdf:rest () .
-
-    _:nc9bc3656630845509971546139d3f585b59 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b60 ;
-        promo:hasOperation promolg:Power .
-
-    _:nc9bc3656630845509971546139d3f585b6 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b43 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:nc9bc3656630845509971546139d3f585b60 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b61 .
-
-    _:nc9bc3656630845509971546139d3f585b61 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_130> ;
-        rdf:rest () .
-
-    _:nc9bc3656630845509971546139d3f585b62 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b12 ;
+    _:n4354f6ad3a504067959488f5514a90a7b54 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b9 ;
         promo:hasOperation promolg:inv .
 
-    _:nc9bc3656630845509971546139d3f585b7 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_120> ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b45 .
+    _:n4354f6ad3a504067959488f5514a90a7b55 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_129> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b56 .
 
-    _:nc9bc3656630845509971546139d3f585b8 rdf:first _:nc9bc3656630845509971546139d3f585b9 ;
-        rdf:rest _:nc9bc3656630845509971546139d3f585b10 .
+    _:n4354f6ad3a504067959488f5514a90a7b56 rdf:first _:n4354f6ad3a504067959488f5514a90a7b59 ;
+        rdf:rest () .
 
-    _:nc9bc3656630845509971546139d3f585b9 a promo:Expression ;
-        promo:hasArguments _:nc9bc3656630845509971546139d3f585b11 ;
+    _:n4354f6ad3a504067959488f5514a90a7b57 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b62 ;
         promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n4354f6ad3a504067959488f5514a90a7b58 rdf:first <https://w3id.org/promo/ontology#V_9> ;
+        rdf:rest () .
+
+    _:n4354f6ad3a504067959488f5514a90a7b59 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b60 ;
+        promo:hasOperation promolg:Power .
+
+    _:n4354f6ad3a504067959488f5514a90a7b6 a promo:Expression ;
+        promo:hasArguments _:n4354f6ad3a504067959488f5514a90a7b41 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n4354f6ad3a504067959488f5514a90a7b60 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_116> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b61 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b61 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_130> ;
+        rdf:rest () .
+
+    _:n4354f6ad3a504067959488f5514a90a7b62 rdf:first <https://w3id.org/promo/ontology#const_two> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b8 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b7 rdf:first <https://w3id.org/promo/closure-ocp-zhang#V_120> ;
+        rdf:rest _:n4354f6ad3a504067959488f5514a90a7b43 .
+
+    _:n4354f6ad3a504067959488f5514a90a7b8 rdf:first <https://w3id.org/promo/ontology#const_R> ;
+        rdf:rest () .
+
+    _:n4354f6ad3a504067959488f5514a90a7b9 rdf:first <https://w3id.org/promo/ontology#const_F> ;
+        rdf:rest () .
 }
 

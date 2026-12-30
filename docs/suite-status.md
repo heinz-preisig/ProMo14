@@ -1,7 +1,7 @@
 # ProMo Suite — Implementation Status
 
-**Last updated:** 2026-12-29 — **realigned to rulings through
-2026-12-29** (edit rules: `docs/README.md` tier map).
+**Last updated:** 2026-12-30 — **realigned to rulings through
+2026-12-30** (edit rules: `docs/README.md` tier map).
 
 ## Summary
 
@@ -9,7 +9,7 @@
 |--------|---------|----------|-------|--------|
 | Hub + Catalogue | `GET /api/catalogue`, `POST /new`, `POST /fork`, `PUT /pins`, `DELETE /artefact` | `backend/static/hub.html` at `/` (served no-cache) | covered by service tests | **Working** — artefact lines, pin kinds with editor (four editable + `usesModel` derived from `refersTo`, amended 2026-11-10), fork, open-in-app, delete with reference check |
 | Ontology Editor | `RdfStore` + `RdfContext` + full CRUD + seed data + rule resolution + versioning (`freeze_version`, publish/export) | React UI with all v1 tabs + Publish button | TypeScript + Vite build pass | **v1 verified end-to-end**; `?graph=` session param wired |
-| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 856 backend tests total (2026-12-29) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
+| Equation Editor | Parser + checker + canonical RDF persistence + codegen + LaTeX document; `?graph=` pin-scoped context + artefact-graph writes; §18 mutability guard; product notation (BL §40); scoped write-path enforcement; symbolic differentiation (§19) | React + TypeScript + Vite app | 883 backend tests total (2026-12-30) | Backend and frontend functional; writes enforce scoped checkability + `(domain,label)` uniqueness; `ParDiff` evaluates against in-scope definitions at assembly |
 | Behaviour Linker | Assignment CRUD, `POST /evaluate`, `POST /move` (BL §21 move-based closure engine) | Working SPA (:3003), serialized move requests + output roles | closure and service tests | Canonical move-based selections, provider-cone pruning, explicit outputs and unconsumed-tip validation; multi-state integrator slots plus §63 degenerate inversion resolution (2026-12-15) |
 | Modeller | `GET`/`PUT /api/modeller/model` (ADR-007), `GET /behaviour-entity-types` | Phases 1–4 partial | 35 unit tests | Core editing + persistence working; ontology-backed catalogue + rule resolver live; BL §20 species gestures, capability-gated server-side; palette filtered to entity types with closed assignments, tree-organised with search filter (2026-12-03) |
 | Species | `GET`/`PUT /api/species/species` | `/species` SPA (:3005) | covered by service tests | Named reaction schemes: components, allocations, reactions.  **Species artefact live again since 2026-12-23** — AA-cell electrolyte species (water, KOH, hydroxide, zincate, K2Zn(OH)4) plus Zn/ZnO/MnO2/MnOOH solid species registered CAS-primary; mixture keys derive through `backend/species/keys.py` and key the first mixture-scoped data artefacts.  The distribution engine still implements the explicit-host forward-only subset; BL §61 presence-derived conversion-distribution migration remains queued |
@@ -454,13 +454,35 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   local `promo:ValueCell` content (operating conditions, boundary
   pins, initial loadings) has no species subject, so it is
   instantiation content, not data: un-referenced cells are the
-  legal fill-in channel (R-DATA-11 amended) → states
-  inversion (integrator slots keyed on inventories `n`/`Z`/`U` — the
-  closure machinery landed 2026-12-15, but the electrochemistry
-  content migration has not) → conversion-distribution migration
+  legal fill-in channel (R-DATA-11 amended) → **states-inversion
+  slot emission and surviving-content repair landed 2026-12-30**:
+  `PlanBlock.integrated_rate` derives the named accumulation from
+  canonical running time integrals; shared emission supplies it to
+  derivative and t=0/steady-state residuals in all three targets.
+  The surviving species slot `library#E_51` was migrated through
+  `/api/equation/alternatives` from `[to, te]` to `[to, t]`, preserving
+  its IRI/id and library ownership; `scripts/migrate_inventory_slots.py`
+  audits the catalogue and applies the repair idempotently.
+  **No battery model or electrode/electrolyte assignment exists to
+  migrate**: the live catalogue contains only `test_01` and five
+  generic assignments; none explicitly declares a slot rate as state.
+  Charge/energy battery content (`Z`/`U`) remains new authoring under
+  the replacement foundation, not restoration of the purged series.
+  Ten inventory regressions cover emission, IC/steady-state behaviour,
+  boundary recognition and committed content; the synthetic Python
+  legacy/inventory decay trajectories agree exactly (max analytical
+  error 3.03e-11, balance residual zero).  This is not a battery
+  validation; Julia/MATLAB emission is tested, not executed for this
+  comparison.  Non-causal closure-map consumption and state-selection
+  enforcement remain separate gaps → conversion-distribution migration
   (`distribute.py` rewrite per BL §61) → curation surfaces (GUI per
   artefact class, opened 2026-12-18) → the flashlight build
   (`docs/cell-01-design-draft.md`).
+- **Live-model verification limitation (2026-12-30):** `test_01`
+  `/model` and `/code` currently return 500 in
+  `structure._size`: an unresolved index has `None` elements and
+  `len(None)` raises.  No live-model or battery execution claim is
+  made by the isolated inventory-slot regression.
 
 ### Modeller
 

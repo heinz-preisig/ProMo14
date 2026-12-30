@@ -2932,7 +2932,7 @@ def test_code_endpoint(client):
     assert 'V_5 = par["V_5"]' in src
     assert "V_6 = V_2.flat[[0, 1]]" in src
     assert "V_3_diffusion_transport = V_5 * V_6" in src
-    assert ("dy[0:2] = np.ravel(_d(V_4 @ V_3_lumped_capacity))" in src)
+    assert ("dy[0:2] = np.ravel(_d(V_3_lumped_capacity))" in src)
     # §21 outputs — p (lumped, V_2) and j (transport export,
     # V_3_diffusion_transport) ride the out channel; the wrapper
     # returns the recorded dict.
@@ -2954,7 +2954,7 @@ def test_code_endpoint(client):
     assert "outs[:V_2] = V_2" in body["source"]
     assert "outs[:V_3_diffusion_transport]" in body["source"]
     assert "function outputs(y, par, t)" in body["source"]
-    assert "dy[1:2] = V_4 * V_3_lumped_capacity" in body["source"]
+    assert "dy[1:2] = V_3_lumped_capacity" in body["source"]
 
     # ?target=data — the shared model_data.json the generated code
     # loads (F's COO entries are 0-based; loaders shift per-language).

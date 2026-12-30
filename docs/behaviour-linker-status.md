@@ -1,7 +1,7 @@
 # Behaviour Linker — Implementation Status
 
-**Last updated:** 2026-12-15 — **realigned to rulings through
-2026-12-15** (edit rules: `docs/README.md` tier map).
+**Last updated:** 2026-12-30 — **realigned to rulings through
+2026-12-30** (edit rules: `docs/README.md` tier map).
 
 ## Current state
 
@@ -269,8 +269,14 @@ definite integrals over time, forward-only and integrator-owned;
 algebraic equations never claim a state causally.  Direction-neutral
 equations inversion-resolve exactly one otherwise-open incidence in
 the flat sequence — the closure-level inverse box — with resolution
-reported in `ClosureReport.inverted`.  Runtime scheduler/codegen
-consumption of that map remains pending.
+reported in `ClosureReport.inverted`.  **Forward state-slot emission
+landed 2026-12-30** (instantiate layer, not this engine): a declared
+state whose lhs canonical form is a running time integral emits its
+named accumulation rate as the derivative in Python/Julia/MATLAB —
+`PlanBlock.integrated_rate`, regressions in
+`backend/instantiate/test_inventory_states.py`.  Runtime
+scheduler/codegen consumption of the *inversion* map itself remains
+pending.
 
 ## Pending items
 

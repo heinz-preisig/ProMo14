@@ -64,6 +64,9 @@
     promo:casNumber a rdf:Property ;
         promo:doc "On a promo:Component: the species' CAS registry number (literal) — primary external registry key per R-DATA-9.  Data artefacts join species schemes on this key." .
 
+    promo:continuityRequirement a rdf:Property ;
+        promo:doc "On a promo:Equation: an ontology-seeded continuity-requirement instance (contreq_*) the form must satisfy (ruled 2026-12-30, R-EQ-18).  Equation-level by design — the obligation attaches to the form, not the quantity, so alternatives on one variable differ (sharp provenance parent vs curated smooth child).  Unmarked equations carry no obligation; the zero-jump curation diagnostic still reports their jumps as advisories." .
+
     promo:coordinate a rdf:Property ;
         promo:doc "On a promo:ValueCell: JSON list of index-element IRIs ordered by the variable's indexStructure — the authoritative cell coordinate.  Flat enumerations of a table walk the coordinate product last-index-fastest (C order).  See docs/value-cells.md." .
 
@@ -238,7 +241,7 @@
         promo:rhsLatex "\\left( ceqZn_{cm3,N} \\circ {10^{-6}}^{-1} \\right)" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_142/expression> a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb1 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b1 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_143> a promo:Equation ;
@@ -254,7 +257,7 @@
         promo:rhsLatex "\\left( \\kappa_{Scm,N} \\circ {10^{-2}}^{-1} \\right)" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_143/expression> a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb2 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b2 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_144> a promo:Equation ;
@@ -270,7 +273,7 @@
         promo:rhsLatex "\\left( \\rho_{gcm3,N} \\circ {10^{-3}}^{-1} \\right)" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_144/expression> a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb3 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b3 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_ceqzn_p4> a promo:Equation ;
@@ -287,7 +290,7 @@
         promo:rhsLatex "\\left( \\left( \\left( 1 - {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{8} \\right) \\circ {p4c_{10}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\right) \\circ p4c_{1} \\right) + \\left( {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{8} \\right) \\circ {p4c_{10}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\circ \\left( \\left( \\left( 1 - {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{9} \\right) \\circ {p4c_{11}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\right) \\circ \\left( \\left( p4c_{2} + \\left( p4c_{3} \\circ cOH_{cm3,N} \\right) \\right) + \\left( \\left( p4c_{4} \\circ cOH_{cm3,N} \\right) \\circ cOH_{cm3,N} \\right) \\right) \\right) + \\left( {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{9} \\right) \\circ {p4c_{11}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\circ \\left( \\left( p4c_{5} + \\left( p4c_{6} \\circ cOH_{cm3,N} \\right) \\right) + \\left( \\left( p4c_{7} \\circ cOH_{cm3,N} \\right) \\circ cOH_{cm3,N} \\right) \\right) \\right) \\right) \\right) \\right)" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_ceqzn_p4/expression> a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb4 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b4 ;
         promo:hasOperation promolg:Add .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_ceqzn_sharp_p4> a promo:Equation ;
@@ -304,7 +307,7 @@
         promo:rhsLatex "\\begin{cases} p4c_{1} & \\left( cOH_{cm3,N} - p4c_{8} \\right) < 0 \\\\[2pt] \\begin{cases} \\left( \\left( p4c_{2} + \\left( p4c_{3} \\circ cOH_{cm3,N} \\right) \\right) + \\left( \\left( p4c_{4} \\circ cOH_{cm3,N} \\right) \\circ cOH_{cm3,N} \\right) \\right) & \\left( cOH_{cm3,N} - p4c_{9} \\right) < 0 \\\\[2pt] \\left( \\left( p4c_{5} + \\left( p4c_{6} \\circ cOH_{cm3,N} \\right) \\right) + \\left( \\left( p4c_{7} \\circ cOH_{cm3,N} \\right) \\circ cOH_{cm3,N} \\right) \\right) & \\left( cOH_{cm3,N} - p4c_{9} \\right) \\geq 0 \\end{cases} & \\left( cOH_{cm3,N} - p4c_{8} \\right) \\geq 0 \\end{cases}" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_ceqzn_sharp_p4/expression> a promo:Expression ;
-        promo:hasArguments _:Nac722c8a1c4f45c0aa92527563439eb9 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b5 ;
         promo:hasOperation promolg:Piecewise .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_kappa_p4> a promo:Equation ;
@@ -321,7 +324,7 @@
         promo:rhsLatex "\\left( \\left( \\left( 1 - {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{17} \\right) \\circ {p4c_{25}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\right) \\circ \\left( p4c_{12} + \\left( p4c_{13} \\circ \\left( cOH_{cm3,N} - p4c_{14} \\right) \\right) \\right) \\right) + \\left( {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{17} \\right) \\circ {p4c_{25}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\circ \\left( \\left( \\left( 1 - {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{24} \\right) \\circ {p4c_{26}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\right) \\circ \\left( p4c_{15} + \\left( p4c_{16} \\circ \\left( cOH_{cm3,N} - p4c_{17} \\right) \\right) \\right) \\right) + \\left( {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{24} \\right) \\circ {p4c_{26}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\circ \\left( \\left( \\left( 1 - {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{9} \\right) \\circ {p4c_{11}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\right) \\circ \\left( p4c_{18} \\circ \\cos\\left( \\left( \\left( \\left( \\pi \\circ \\frac{1}{2} \\right) \\circ \\left( cOH_{cm3,N} - p4c_{19} \\right) \\right) \\circ {p4c_{20}}^{-1} \\right) \\right) \\right) \\right) + \\left( {\\left( 1 + \\exp\\left( \\mathrm{neg}\\left( \\left( \\left( cOH_{cm3,N} - p4c_{9} \\right) \\circ {p4c_{11}}^{-1} \\right) \\right) \\right) \\right)}^{-1} \\circ \\left( p4c_{22} - \\left( p4c_{23} \\circ \\left( cOH_{cm3,N} - p4c_{9} \\right) \\right) \\right) \\right) \\right) \\right) \\right) \\right) \\right)" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_kappa_p4/expression> a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb6 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b6 ;
         promo:hasOperation promolg:Add .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_kappa_sharp_p4> a promo:Equation ;
@@ -338,7 +341,7 @@
         promo:rhsLatex "\\begin{cases} \\left( p4c_{12} + \\left( p4c_{13} \\circ \\left( cOH_{cm3,N} - p4c_{14} \\right) \\right) \\right) & \\left( cOH_{cm3,N} - p4c_{17} \\right) < 0 \\\\[2pt] \\begin{cases} \\left( p4c_{15} + \\left( p4c_{16} \\circ \\left( cOH_{cm3,N} - p4c_{17} \\right) \\right) \\right) & \\left( cOH_{cm3,N} - p4c_{24} \\right) < 0 \\\\[2pt] \\begin{cases} \\left( p4c_{18} \\circ \\cos\\left( \\left( \\left( \\left( \\pi \\circ \\frac{1}{2} \\right) \\circ \\left( cOH_{cm3,N} - p4c_{19} \\right) \\right) \\circ {p4c_{20}}^{-1} \\right) \\right) \\right) & \\left( cOH_{cm3,N} - p4c_{9} \\right) < 0 \\\\[2pt] \\left( p4c_{22} - \\left( p4c_{23} \\circ \\left( cOH_{cm3,N} - p4c_{9} \\right) \\right) \\right) & \\left( cOH_{cm3,N} - p4c_{9} \\right) \\geq 0 \\end{cases} & \\left( cOH_{cm3,N} - p4c_{24} \\right) \\geq 0 \\end{cases} & \\left( cOH_{cm3,N} - p4c_{17} \\right) \\geq 0 \\end{cases}" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_kappa_sharp_p4/expression> a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb7 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b7 ;
         promo:hasOperation promolg:Piecewise .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_new_cOH_cm3> a promo:Equation ;
@@ -355,7 +358,7 @@
         promo:rhsLatex "\\left( {cOH}_{N} \\circ 10^{-6} \\right)" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_new_cOH_cm3/expression> a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb8 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b8 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_new_cZn_cm3> a promo:Equation ;
@@ -372,7 +375,7 @@
         promo:rhsLatex "\\left( {cZn}_{N} \\circ 10^{-6} \\right)" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_new_cZn_cm3/expression> a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb9 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b9 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_rho_p4> a promo:Equation ;
@@ -389,7 +392,7 @@
         promo:rhsLatex "\\left( \\left( \\left( \\left( p4c_{31} + \\left( p4c_{27} \\circ cOH_{cm3,N} \\right) \\right) + \\left( \\left( p4c_{28} \\circ cOH_{cm3,N} \\right) \\circ cOH_{cm3,N} \\right) \\right) + \\left( p4c_{29} \\circ cZn_{cm3,N} \\right) \\right) + \\left( \\left( p4c_{30} \\circ cZn_{cm3,N} \\right) \\circ cZn_{cm3,N} \\right) \\right)" .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#E_rho_p4/expression> a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb10 ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b10 ;
         promo:hasOperation promolg:Add .
 
     <https://w3id.org/promo/closure-podlaha-tableIV#V_142> a promo:Variable ;
@@ -969,1538 +972,1538 @@
         promo:provenance <https://w3id.org/promo/source-podlaha-1994#tableIV> ;
         promo:unitVector "[0, -3, 1, 0, 0, 0, 0, 0]" .
 
-    _:N00ef1cf6a4b74bb29dda6f107bf7105b a promo:Expression ;
-        promo:hasArguments _:N386cf342126146efa0b54554957c98ea ;
-        promo:hasOperation promolg:IndexPreservingProduct .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b1 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_149> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b11 .
 
-    _:N026dd666aa934425b5f086f4d63a8639 a promo:Expression ;
-        promo:hasArguments _:N4fdb84096f10428a802a524d05dcae8b ;
-        promo:hasOperation promolg:IndexPreservingProduct .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b10 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b12 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b13 .
 
-    _:N057bb8f4d945406494eb93fc8cf5ab3f a promo:Expression ;
-        promo:hasArguments _:N6e4c2d45ffe04e068d4efcb56cff98b0 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b100 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_127> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b439 .
 
-    _:N057d065b94a94bf6ae52274230af47bc rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_117> ;
-        rdf:rest _:N14bf38239ee5412a84c58790a16405e7 .
-
-    _:N05f6321f11d24c6c8df553e16ffed1c3 rdf:first _:Nb4c19ccd8cd14c44a1f752e536a22c82 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b101 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_123> ;
         rdf:rest () .
 
-    _:N0eea75e629414569a38db4e9200f8919 a promo:Expression ;
-        promo:hasArguments _:N41b10b4a0c964c63a3b65f8a0042377d ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:N14aa8a6ccadc4483a35b1911e6cffdbf a promo:Expression ;
-        promo:hasArguments _:N4867f7c02da94b33b779d2aa064bc174 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b102 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b285 ;
         promo:hasOperation promolg:Add .
 
-    _:N14bf38239ee5412a84c58790a16405e7 rdf:first _:Nc223fe0fafbd4cceabf3c76b856f5938 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b103 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
         rdf:rest () .
 
-    _:N14e7622d190040e8b8d9c7eadebdb7ff rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_116> ;
-        rdf:rest _:Nd466c14b4d40450db685c9088301983b .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b104 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b105 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b106 .
 
-    _:N15906881686c460d92bee41706397bb3 rdf:first _:N9d40398a5ac849aea1c0240fb875717c ;
-        rdf:rest _:Nb9db57eaf42840829de732e2d054d0f5 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b105 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b107 ;
+        promo:hasOperation promolg:Subtract .
 
-    _:N1ea87b5d6b0942a18604d46717699426 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b106 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b108 ;
         rdf:rest () .
 
-    _:N386cf342126146efa0b54554957c98ea rdf:first _:N0eea75e629414569a38db4e9200f8919 ;
-        rdf:rest _:N7ffb6cfb3ebd4eb4832c9494daebdcc3 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b107 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b109 .
 
-    _:N3a75bdb6f89f46bb9c7f5726b00a99e4 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b108 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b110 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b109 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
         rdf:rest () .
 
-    _:N41b10b4a0c964c63a3b65f8a0042377d rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_122> ;
-        rdf:rest _:N9621f4b8656a4106a65923e255af2b65 .
-
-    _:N469d6cc0461f45bf827bfe320dae8a52 rdf:first _:N026dd666aa934425b5f086f4d63a8639 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b11 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b192 ;
         rdf:rest () .
 
-    _:N4867f7c02da94b33b779d2aa064bc174 rdf:first _:Nff9df9c49370425480fb0b30e2440697 ;
-        rdf:rest _:N469d6cc0461f45bf827bfe320dae8a52 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b110 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_140> ;
+        rdf:rest () .
 
-    _:N4fdb84096f10428a802a524d05dcae8b rdf:first _:N057bb8f4d945406494eb93fc8cf5ab3f ;
-        rdf:rest _:N6c20b021ddb243f48ebd2564a7a9bf10 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b111 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b112 ;
+        promo:hasOperation promolg:Subtract .
 
-    _:N5afc44d4a0464dd3a158317ee29bd29b a promo:Expression ;
-        promo:hasArguments _:N15906881686c460d92bee41706397bb3 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b112 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b260 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b113 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b114 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b114 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b115 ;
         promo:hasOperation promolg:Add .
 
-    _:N62b8867e32634517994b157b0d927e38 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:N7a81568787dc4e92af80f078e1340b20 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b115 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b136 .
 
-    _:N697ed5688263449b8af00a9a610ed5bd a promo:Expression ;
-        promo:hasArguments _:N854aaed0999648b184bffc82f9da1c59 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b116 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b117 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b118 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b117 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b119 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b118 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b25 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b119 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b122 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b123 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b12 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b256 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b120 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_117> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b121 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b121 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b133 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b122 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b130 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b123 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b35 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b124 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b125 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b125 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b126 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b127 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b126 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b128 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b127 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b129 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b128 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b405 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b129 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b236 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b13 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b277 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b130 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b131 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b131 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b132 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b132 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b67 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b133 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b228 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b134 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b135 ;
+        promo:hasOperation promolg:neg .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b135 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b124 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b136 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b346 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b137 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b138 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b138 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b139 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b139 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b140 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b14 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b15 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b140 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b141 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b142 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b142 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_131> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b137 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b143 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b144 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b98 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b144 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b145 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b145 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b404 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b146 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b147 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b147 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b163 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b148 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b149 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b149 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b18 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b15 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b16 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b17 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b150 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b59 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b151 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b152 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b152 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b308 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b153 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b143 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b154 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b155 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b155 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b156 ;
+        promo:hasOperation promolg:exp .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b156 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b157 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b157 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b283 ;
+        promo:hasOperation promolg:neg .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b158 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b264 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b159 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b160 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b161 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b16 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b328 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b160 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b162 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b161 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b164 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b162 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b165 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b163 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_121> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b423 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b164 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b166 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b165 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b332 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b166 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b295 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b296 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b167 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b168 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b168 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_129> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b169 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b170 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b17 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b170 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b171 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b171 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_134> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b172 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b173 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b173 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b174 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b174 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b230 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b231 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b175 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_122> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b189 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b176 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b177 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b178 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b178 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_145> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b179 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b179 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cZn_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b18 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b19 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b20 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b180 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cZn_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b181 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b182 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b182 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b183 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b183 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_128> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b184 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b184 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b275 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b185 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b44 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b186 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b159 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b187 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b188 ;
+        promo:hasOperation promolg:neg .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b188 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b190 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b189 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b19 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b21 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b190 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b191 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b191 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b375 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b376 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b192 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b193 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b193 rdf:first <https://w3id.org/promo/ontology#conv_mol_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b194 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b195 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b195 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b196 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b196 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_125> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b197 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b198 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b198 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b199 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b199 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b200 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b2 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_151> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b151 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b20 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b22 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b200 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b430 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b201 rdf:first <https://w3id.org/promo/ontology#const_pi> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b204 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b202 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b203 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b203 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b211 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b212 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b204 rdf:first <https://w3id.org/promo/ontology#const_half> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b205 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_139> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b206 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b71 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b207 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b208 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b209 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b210 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b21 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b39 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b40 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b210 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b104 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b211 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b120 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b212 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b61 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b213 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b214 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b214 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_122> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b215 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b215 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b216 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_131> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b217 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b217 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b218 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b218 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b219 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b219 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b272 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b22 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b58 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b220 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b221 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b221 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b222 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b223 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b222 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b224 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b223 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b225 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b224 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_182> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b269 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b225 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b302 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b226 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b227 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b227 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b229 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b228 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_118> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b320 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b229 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b197 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b23 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b24 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b230 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b113 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b231 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b232 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b232 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b116 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b233 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b234 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b234 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b235 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b235 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b425 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b236 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_126> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b237 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b238 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b238 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b239 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b240 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b239 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b241 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b24 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_133> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b454 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b240 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b450 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b241 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b233 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b242 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_116> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b243 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b243 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b254 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b244 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b23 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b245 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b246 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b246 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_143> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b247 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b247 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b248 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b249 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b244 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b249 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b226 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b25 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b26 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b250 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_128> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b251 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b251 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b378 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b252 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b253 ;
+        promo:hasOperation promolg:neg .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b253 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b255 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b254 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b400 ;
         promo:hasOperation promolg:Piecewise .
 
-    _:N6c20b021ddb243f48ebd2564a7a9bf10 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:N6e4c2d45ffe04e068d4efcb56cff98b0 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_119> ;
-        rdf:rest _:N94641a46eed14337aec1daffe98bafdb .
-
-    _:N6faa9dfd10fe44aabb647316529817ac rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_118> ;
-        rdf:rest _:N3a75bdb6f89f46bb9c7f5726b00a99e4 .
-
-    _:N7091dd08b4374a89adfafb9370155ac9 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:N7a81568787dc4e92af80f078e1340b20 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_123> ;
-        rdf:rest () .
-
-    _:N7e85cf34ae2344f8ae39d199fa1e1c21 rdf:first _:N5afc44d4a0464dd3a158317ee29bd29b ;
-        rdf:rest () .
-
-    _:N7ee741c68e1849e2a53c218eb51874f6 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_120> ;
-        rdf:rest _:N05f6321f11d24c6c8df553e16ffed1c3 .
-
-    _:N7ffb6cfb3ebd4eb4832c9494daebdcc3 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:N854aaed0999648b184bffc82f9da1c59 rdf:first _:Ned912258ac5740058515aa7c724c6082 ;
-        rdf:rest _:Ne5efc154a26e4404a8d86dbda2d83a6d .
-
-    _:N87cbbf0f8db24711bfa75f8f1cb7bfdf rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_121> ;
-        rdf:rest _:N7091dd08b4374a89adfafb9370155ac9 .
-
-    _:N8addf369db8a486ebba32150fed4a444 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:N1ea87b5d6b0942a18604d46717699426 .
-
-    _:N94641a46eed14337aec1daffe98bafdb rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:N9621f4b8656a4106a65923e255af2b65 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:N9d40398a5ac849aea1c0240fb875717c a promo:Expression ;
-        promo:hasArguments _:N7ee741c68e1849e2a53c218eb51874f6 ;
-        promo:hasOperation promolg:Add .
-
-    _:Nac722c8a1c4f45c0aa92527563439eb9 rdf:first _:Nd2ff7d9abe90476d8cd915aa37bdb5a3 ;
-        rdf:rest _:N14e7622d190040e8b8d9c7eadebdb7ff .
-
-    _:Nb4c19ccd8cd14c44a1f752e536a22c82 a promo:Expression ;
-        promo:hasArguments _:N87cbbf0f8db24711bfa75f8f1cb7bfdf ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b255 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b87 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:Nb9db57eaf42840829de732e2d054d0f5 rdf:first _:N00ef1cf6a4b74bb29dda6f107bf7105b ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b256 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b220 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b257 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b257 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b258 ;
         rdf:rest () .
 
-    _:Nc223fe0fafbd4cceabf3c76b856f5938 a promo:Expression ;
-        promo:hasArguments _:N6faa9dfd10fe44aabb647316529817ac ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b258 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b259 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:Nd2ff7d9abe90476d8cd915aa37bdb5a3 a promo:Expression ;
-        promo:hasArguments _:N62b8867e32634517994b157b0d927e38 ;
-        promo:hasOperation promolg:Subtract .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b259 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_144> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b306 .
 
-    _:Nd466c14b4d40450db685c9088301983b rdf:first _:N697ed5688263449b8af00a9a610ed5bd ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b26 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b27 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b28 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b260 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
         rdf:rest () .
 
-    _:Ne5efc154a26e4404a8d86dbda2d83a6d rdf:first _:N14aa8a6ccadc4483a35b1911e6cffdbf ;
-        rdf:rest _:N7e85cf34ae2344f8ae39d199fa1e1c21 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b261 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
+        rdf:rest () .
 
-    _:Ned912258ac5740058515aa7c724c6082 a promo:Expression ;
-        promo:hasArguments _:N8addf369db8a486ebba32150fed4a444 ;
-        promo:hasOperation promolg:Subtract .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b262 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b263 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:Nff9df9c49370425480fb0b30e2440697 a promo:Expression ;
-        promo:hasArguments _:N057d065b94a94bf6ae52274230af47bc ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b263 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b434 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b435 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b264 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b265 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b265 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b266 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b267 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b268 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b267 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b276 ;
         promo:hasOperation promolg:Add .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb1 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_149> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb254 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb10 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb410 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb276 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb100 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb101 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b268 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b31 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb101 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb189 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b269 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b270 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b27 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b29 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b270 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b271 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b271 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_142> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b360 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b272 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b273 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b274 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b274 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b176 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b275 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b167 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b276 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_120> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b146 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b277 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b278 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b278 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b177 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b180 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b279 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b280 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b28 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b30 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b280 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b281 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b281 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b282 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b282 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b326 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b283 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b449 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b284 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b285 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b286 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b286 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b363 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b287 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b288 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b288 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_141> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b289 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b305 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b29 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b185 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b290 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b291 ;
         promo:hasOperation promolg:exp .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb102 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb103 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b291 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b355 ;
+        rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb103 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_138> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb174 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb104 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb105 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb106 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb105 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb121 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b292 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b293 ;
         promo:hasOperation promolg:Subtract .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb106 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb70 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b293 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b294 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b294 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b279 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb109 rdf:first <https://w3id.org/promo/ontology#const_half> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb11 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_127> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb12 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb110 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb111 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb111 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb137 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb112 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb113 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b295 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b368 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb113 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb88 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb286 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb114 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb115 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b296 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b377 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb115 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb328 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b297 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b187 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b298 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b299 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b299 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b300 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b3 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_189> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b289 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b30 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b401 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b300 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b301 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b302 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b245 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b207 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b303 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b304 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b304 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b307 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b305 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b408 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b306 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cZn_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b307 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b418 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b335 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b308 rdf:first <https://w3id.org/promo/ontology#conv_S_cm> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b309 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b310 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b31 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b32 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b310 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b444 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b311 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b312 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b313 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b312 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b314 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b313 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b315 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b314 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_120> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b316 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b315 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b317 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b316 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b344 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b317 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b213 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b383 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b318 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b319 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b206 ;
         promo:hasOperation promolg:exp .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb116 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb48 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b32 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b47 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b48 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b320 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb117 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb118 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b321 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b322 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb118 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb149 ;
-        promo:hasOperation promolg:Subtract .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b322 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b359 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb119 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb120 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b323 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_137> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b324 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b324 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b325 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b325 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b329 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b326 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b327 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b327 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b49 ;
         promo:hasOperation promolg:exp .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb12 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb255 ;
-        rdf:rest () .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b328 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_119> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b318 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb120 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb316 ;
-        rdf:rest () .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b329 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_138> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b398 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb121 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb179 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb122 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_133> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb123 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb123 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb198 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb124 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb442 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb125 rdf:first <https://w3id.org/promo/ontology#conv_S_cm> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb126 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb127 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb127 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb422 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb128 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb129 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb129 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb458 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb13 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb14 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb15 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb130 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb122 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb133 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb134 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb134 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb215 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb425 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb135 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb136 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b33 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b34 ;
         promo:hasOperation promolg:inv .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb136 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_125> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b330 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b94 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b331 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_116> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb137 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_139> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b332 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b154 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b333 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b334 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb138 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb139 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b334 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b311 ;
         promo:hasOperation promolg:Add .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb139 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_130> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb325 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb14 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb223 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb140 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_133> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb336 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb141 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb60 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb145 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb146 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b335 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b336 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb146 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb366 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b336 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b337 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b337 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_135> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b338 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b339 ;
+        promo:hasOperation promolg:Piecewise .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b339 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b340 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b341 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b34 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_125> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b340 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b442 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b341 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b342 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b343 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b342 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b351 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b343 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b352 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b344 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b345 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b345 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_121> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b361 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b346 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b347 ;
+        promo:hasOperation promolg:exp .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b347 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b348 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b348 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b209 ;
         promo:hasOperation promolg:neg .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb147 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb329 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b349 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b350 ;
+        promo:hasOperation promolg:inv .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb148 rdf:first <https://w3id.org/promo/ontology#conv_mol_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb149 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_137> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb226 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb15 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb231 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb150 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb151 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb151 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_134> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb152 rdf:first <https://w3id.org/promo/ontology#conv_mol_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb153 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb54 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b35 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b36 ;
         promo:hasOperation promolg:Add .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb154 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb155 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b350 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_141> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb155 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb288 ;
-        promo:hasOperation promolg:Add .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b351 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_130> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b353 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb156 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb157 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b352 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b354 ;
+        promo:hasOperation promolg:Piecewise .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b353 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b141 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b354 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b273 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b397 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b355 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b309 ;
         promo:hasOperation promolg:neg .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb157 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb202 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b356 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_117> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b357 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b357 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b358 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb158 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb159 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb159 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb437 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb16 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb17 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb160 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb161 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b358 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b362 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb161 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb318 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb173 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b359 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b298 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b384 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb162 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb34 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb163 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b36 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_130> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b37 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb163 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb185 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b360 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb164 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb165 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b361 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb165 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb332 ;
-        promo:hasOperation promolg:Add .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b362 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_118> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b208 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb166 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb167 ;
-        rdf:rest () .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b363 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b452 ;
+        promo:hasOperation promolg:exp .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb167 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb11 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb168 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb169 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb169 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_123> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb17 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb284 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb170 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb171 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb172 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb171 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb351 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b364 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b365 ;
         promo:hasOperation promolg:Subtract .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb172 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb309 ;
-        rdf:rest () .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b365 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b367 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb173 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb135 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb174 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb312 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb179 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb18 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb19 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb180 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb181 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb182 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb181 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb319 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb182 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb133 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb183 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb184 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb184 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb65 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb245 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb185 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb186 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb186 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_140> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb187 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb188 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb188 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb253 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb189 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb190 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb19 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb432 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b366 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b266 ;
         promo:hasOperation promolg:Add .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb190 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb243 ;
-        promo:hasOperation promolg:neg .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb191 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb192 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b367 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_123> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb192 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb301 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b368 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b369 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b370 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b369 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b371 ;
         promo:hasOperation promolg:Subtract .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb193 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb194 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b37 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b38 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b370 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b372 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b371 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b80 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b372 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b394 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b373 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b374 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b374 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b64 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b375 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b53 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b376 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b349 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b377 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b419 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb194 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_131> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb191 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b378 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b379 ;
+        promo:hasOperation promolg:Subtract .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb197 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb413 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb166 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b379 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b382 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb198 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb260 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b38 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b216 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b380 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b381 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b381 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_123> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b382 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_129> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b383 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b384 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b385 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b385 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b386 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b386 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_126> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b387 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b388 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b389 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b388 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b390 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b389 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b338 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b39 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b201 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b390 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_127> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b181 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b391 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b393 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b392 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b186 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b393 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b292 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b331 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b394 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b395 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b396 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b395 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b356 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b396 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b14 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b397 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b406 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b407 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b398 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b416 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b399 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b262 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b4 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b391 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b392 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b40 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b150 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b400 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b413 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b414 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b401 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b402 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b403 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b402 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b248 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b403 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b237 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b404 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b330 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b405 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b406 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b41 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b407 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b421 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b408 rdf:first <https://w3id.org/promo/ontology#conv_g_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b409 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b410 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b411 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b41 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_133> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b42 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b410 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b412 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b411 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b169 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b412 rdf:first <https://w3id.org/promo/ontology#const_pi> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b415 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b413 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b428 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b414 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b202 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b427 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b415 rdf:first <https://w3id.org/promo/ontology#const_half> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b416 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b417 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b417 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b261 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b418 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b409 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b419 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b373 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b333 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b42 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b43 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b420 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b364 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b194 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b421 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b323 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b422 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_126> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b423 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b424 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b205 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b425 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b426 ;
+        promo:hasOperation promolg:exp .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b426 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b456 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b427 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b366 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b428 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b301 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b429 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b380 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b43 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b303 ;
         promo:hasOperation promolg:cos .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb199 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb150 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb2 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_151> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb302 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb20 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb197 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb200 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb201 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb201 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb281 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b430 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b431 ;
         promo:hasOperation promolg:exp .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb202 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb387 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb203 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb204 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb205 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb204 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb368 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb205 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb292 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b431 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b134 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb206 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb207 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b432 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_138> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b433 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb207 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_129> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b433 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b111 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb208 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb209 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b434 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b436 ;
         promo:hasOperation promolg:Subtract .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb209 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb304 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb21 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb240 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b435 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b437 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb210 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
-        rdf:rest () .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b436 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b438 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb211 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb40 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb212 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cZn_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb213 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb214 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb214 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb46 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb215 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb44 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b437 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b422 ;
         promo:hasOperation promolg:inv .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb216 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb203 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b438 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b439 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b440 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b44 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b45 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b440 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b250 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb217 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb218 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b441 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b457 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b442 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b443 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b443 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_139> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b444 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b445 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b446 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b445 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b424 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b446 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b287 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b447 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b448 ;
+        promo:hasOperation promolg:exp .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b448 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b252 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b449 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b420 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b45 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b46 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b450 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b451 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b451 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_137> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b56 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b452 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b453 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b453 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b321 ;
         promo:hasOperation promolg:neg .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb218 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb380 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b454 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b455 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb219 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb220 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb22 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb23 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb220 rdf:first <https://w3id.org/promo/ontology#conv_mol_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb221 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb222 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb222 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb335 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb223 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb224 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb225 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb224 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb249 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb225 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb199 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb226 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb102 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb227 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_139> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb228 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb156 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb229 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb23 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb242 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb230 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb231 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb353 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb232 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb233 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb233 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb170 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb234 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb79 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb235 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_131> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb236 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb236 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb268 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb237 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb238 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb238 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb294 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb386 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb24 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb25 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb240 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb241 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb241 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb330 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb331 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb242 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_125> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb243 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb183 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb244 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb90 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb245 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb333 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb246 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb247 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb247 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb354 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb117 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb248 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb130 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb249 rdf:first <https://w3id.org/promo/ontology#const_pi> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb109 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb25 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb427 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb250 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb251 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb251 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_143> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb390 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb252 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb315 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb248 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb253 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb313 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb254 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb219 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb255 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb451 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb256 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb257 ;
-        promo:hasOperation promolg:neg .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb257 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb271 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb258 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb237 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb259 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb259 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb30 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb26 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb260 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb403 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb261 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb262 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb104 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb263 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb264 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb264 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb266 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_182> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb267 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb267 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb56 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb268 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb269 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb269 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb277 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb27 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb28 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb270 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb206 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb271 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb162 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb275 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb263 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb276 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb77 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb277 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb278 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb279 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb279 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb321 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb28 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb210 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb281 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb282 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb282 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb116 ;
-        promo:hasOperation promolg:neg .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb283 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb284 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb285 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb285 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb370 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb286 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb287 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb287 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb455 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb288 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb289 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb289 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb359 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb29 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb290 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb291 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb291 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb405 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb292 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb383 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb293 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb217 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb294 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb266 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb295 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb296 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb296 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb382 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb297 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb298 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb298 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb250 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb229 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb299 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb300 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b455 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b148 ;
         promo:hasOperation promolg:cos .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb3 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_189> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb417 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb30 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb31 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb300 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb430 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb301 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb29 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb302 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb303 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb303 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb125 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb304 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_134> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb305 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb112 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb306 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb307 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb308 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb307 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb345 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb308 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb392 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb309 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb310 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb31 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_144> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb338 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb310 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_140> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb311 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb312 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb364 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb313 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb154 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb314 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb228 ;
-        promo:hasOperation promolg:exp .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb315 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb24 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb316 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb365 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b456 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b399 ;
         promo:hasOperation promolg:neg .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb318 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb168 ;
-        promo:hasOperation promolg:Subtract .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b457 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b458 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb319 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb187 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb320 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb32 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_137> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb33 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb320 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb138 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b458 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb321 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb322 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb322 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb434 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb323 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb324 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb324 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_119> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb311 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb325 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb326 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb326 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb235 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb328 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb256 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb329 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_139> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb33 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb408 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb330 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb18 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb331 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb396 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb332 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb114 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb333 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb381 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb334 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb164 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb335 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb100 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb336 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb299 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb337 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_116> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb338 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cZn_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb339 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb200 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb34 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb35 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb340 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb341 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb341 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb306 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb342 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb72 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb343 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb344 ;
-        promo:hasOperation promolg:Piecewise .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb344 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb110 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb355 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb345 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_120> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb346 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb346 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb369 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb347 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb348 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b46 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b297 ;
         promo:hasOperation promolg:exp .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb348 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb389 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb349 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb74 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb35 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb283 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb351 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb69 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb353 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_135> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb354 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb454 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb355 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb356 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb357 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb356 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb362 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb357 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb406 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb358 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb145 ;
-        promo:hasOperation promolg:exp .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb359 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb360 ;
-        promo:hasOperation promolg:exp .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb36 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_117> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb37 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb360 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb372 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb362 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_130> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb363 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb363 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb193 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb364 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb26 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb365 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb42 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb366 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb160 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb367 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb368 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb428 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb369 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb424 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b47 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b175 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb37 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb449 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b48 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb370 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb371 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb371 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb119 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b49 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b50 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb372 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb305 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b5 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b429 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b242 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b50 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b51 ;
         promo:hasOperation promolg:neg .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb373 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb347 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b51 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b52 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb377 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb67 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb378 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb379 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b52 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b83 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb379 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb453 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb401 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b53 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b54 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb38 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb39 ;
-        promo:hasOperation promolg:inv .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b54 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_139> ;
+        rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb380 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb62 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b55 rdf:first <https://w3id.org/promo/ontology#conv_mol_cm3> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b56 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b57 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b57 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b432 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb381 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_126> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b58 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_135> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb382 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b59 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b60 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b6 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b153 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b172 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b60 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_134> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb383 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb378 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb86 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b61 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b62 ;
+        promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb384 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb95 ;
-        promo:hasOperation promolg:Subtract .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b62 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b77 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b78 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb385 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b63 rdf:first <https://w3id.org/promo/ontology#conv_mol_cm3> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb386 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb297 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b64 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b65 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b65 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b66 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b66 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b319 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb387 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb275 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb158 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb388 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b67 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b68 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb389 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb232 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b68 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b69 ;
+        promo:hasOperation promolg:Add .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b69 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b70 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b7 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b441 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b387 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b70 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b290 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b71 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b72 ;
         promo:hasOperation promolg:neg .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb39 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb153 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b72 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b73 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb390 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb392 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb448 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b73 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b74 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb395 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb384 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b74 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b158 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b75 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b75 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b76 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb396 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb180 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb397 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb452 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb398 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb399 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb400 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb399 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb435 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb4 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb75 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb407 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb40 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_145> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb41 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb400 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb343 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb401 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb402 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb402 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb443 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb403 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb13 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb404 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_118> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb230 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb405 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb278 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb406 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb415 ;
-        promo:hasOperation promolg:Piecewise .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb407 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb216 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb408 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb423 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb409 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb262 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb41 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cZn_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb410 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb258 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb412 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb81 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb413 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb440 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb414 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_124> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb415 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb27 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb51 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb417 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb418 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb418 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb436 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b76 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b79 ;
         promo:hasOperation promolg:inv .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb419 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb420 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb421 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb42 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb43 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b77 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b91 ;
         promo:hasOperation promolg:IndexPreservingProduct .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb420 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb445 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb421 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb208 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b78 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb422 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b79 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_126> ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb423 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_138> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb429 .
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b8 rdf:first <https://w3id.org/promo/library#V_new_cOH> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b55 .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb424 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_121> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb439 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb425 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb412 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b80 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b81 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb426 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb261 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb427 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb221 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b81 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b82 ;
         promo:hasOperation promolg:inv .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb428 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb339 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b82 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b102 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b83 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b84 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b85 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b84 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b86 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b85 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b33 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b86 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b101 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b87 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b88 ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b89 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b88 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b90 ;
+        promo:hasOperation promolg:Subtract .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b89 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b92 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b9 rdf:first <https://w3id.org/promo/library#V_new_cZn> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b63 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b90 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b284 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b91 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_119> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b103 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b92 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b93 ;
+        promo:hasOperation promolg:inv .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b93 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_140> ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b94 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b95 ;
+        rdf:rest () .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b95 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b96 ;
         promo:hasOperation promolg:Add .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb429 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb431 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b96 rdf:first <https://w3id.org/promo/ontology#const_one> ;
+        rdf:rest _:n9c97a8cdf5414fe594a047c5ecc66aa4b97 .
+
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b97 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b447 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb43 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb295 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb397 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb430 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb433 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb431 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb426 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb432 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb373 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb433 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb446 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb342 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb434 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb358 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b98 rdf:first _:n9c97a8cdf5414fe594a047c5ecc66aa4b99 ;
         rdf:rest () .
 
-    _:n884eb6e4755c406c9edace7a7b9deffeb435 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_127> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb213 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb436 rdf:first <https://w3id.org/promo/ontology#conv_g_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb437 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_126> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb438 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb334 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb439 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb44 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb45 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb440 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb438 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb441 rdf:first <https://w3id.org/promo/ontology#const_half> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb442 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb409 ;
-        promo:hasOperation promolg:neg .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb443 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb444 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb128 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb444 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb36 ;
+    _:n9c97a8cdf5414fe594a047c5ecc66aa4b99 a promo:Expression ;
+        promo:hasArguments _:n9c97a8cdf5414fe594a047c5ecc66aa4b100 ;
         promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb445 rdf:first <https://w3id.org/promo/ontology#const_pi> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb441 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb446 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb419 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb448 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb234 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb388 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb449 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb404 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb45 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb141 ;
-        promo:hasOperation promolg:Add .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb451 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_128> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb395 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb452 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb50 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb453 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb457 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb454 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb244 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb455 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_141> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb456 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb38 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb340 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb457 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb16 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb458 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb323 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb385 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb46 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_128> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb47 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb47 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb270 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb48 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb49 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb49 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb377 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb22 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb50 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_126> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb51 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb52 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb53 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb52 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb140 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb53 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb92 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb54 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb55 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb55 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb314 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb56 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb57 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb57 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_142> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb367 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb6 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb20 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb21 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb60 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb61 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb61 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb293 ;
-        promo:hasOperation promolg:exp .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb62 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb63 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb64 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb63 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb147 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb64 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb349 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb65 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb66 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb66 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb414 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb67 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb68 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb68 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_123> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb69 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_132> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb7 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb126 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb398 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb70 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb71 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb71 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_126> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb72 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb73 ;
-        promo:hasOperation promolg:inv .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb73 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_135> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb74 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_141> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb75 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb76 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb76 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb290 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb337 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb77 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb78 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb78 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb211 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb212 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb79 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_122> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb80 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb8 rdf:first <https://w3id.org/promo/library#V_new_cOH> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb148 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb80 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb81 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb82 ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb83 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb82 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb252 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb83 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb246 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb86 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb87 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb87 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb456 ;
-        promo:hasOperation promolg:IndexPreservingProduct .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb88 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb89 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb89 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb227 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb9 rdf:first <https://w3id.org/promo/library#V_new_cZn> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb152 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb90 rdf:first <https://w3id.org/promo/ontology#const_one> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb91 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb91 rdf:first _:n884eb6e4755c406c9edace7a7b9deffeb99 ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb92 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb32 ;
-        promo:hasOperation promolg:Subtract .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb95 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_new_cOH_cm3> ;
-        rdf:rest _:n884eb6e4755c406c9edace7a7b9deffeb96 .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb96 rdf:first <https://w3id.org/promo/closure-podlaha-tableIV#V_129> ;
-        rdf:rest () .
-
-    _:n884eb6e4755c406c9edace7a7b9deffeb99 a promo:Expression ;
-        promo:hasArguments _:n884eb6e4755c406c9edace7a7b9deffeb124 ;
-        promo:hasOperation promolg:exp .
 }
 

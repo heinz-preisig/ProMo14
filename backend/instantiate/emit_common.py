@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Any, Dict, List, Tuple
 
+from backend.equation.canonical import VariableReference
 from backend.equation.checker import check
 from backend.equation.codegen import Renderer
 from backend.equation.compile_space import CompileSpace
@@ -368,6 +369,14 @@ class Dialect:
         type's instance-name map as the override."""
         if not block.rhs:
             return self.no_rhs
+        if block.integrated_rate:
+            rate = space.variables.get(block.integrated_rate)
+            if rate is None:
+                raise VarError("integrator slot references an unknown accumulation rate")
+            return self.render_rhs(
+                replace(block, lhs=rate.iri, lhs_instance=rate.internal_id,
+                        integrated_rate=None, alias_of=None,
+                        evaluated=VariableReference(rate.iri)), space, names)
         if block.alias_of:
             # §48 content-of-state alias: the ODE slot already
             # carries Integral(state :: t in [to, t]) — bind it

@@ -133,3 +133,57 @@ data-resolved values); the design-principles open-problem bullet
 rewritten; scenario artefact classes deferred until a second
 consumer needs curated, versioned operating sets.  Docs-only
 change — no store mutation, no code.
+
+## States inversion — slot emission + species-slot repair (evening)
+
+Queue item partially resolved: the **forward** state-slot emission
+landed; non-causal inverse-box consumption stays queued.
+
+- **Bug**: for `inventory := Integral(rate :: t in [to, t])` with the
+  lhs a declared state, emitted residual assembly targeted the
+  derivative of the *integral expression* — codegen did not recognise
+  the integrator-slot relation.  Legacy alias direction
+  (`_integral_alias`) handled only the opposite, non-state-lhs form.
+- **Fix**: `PlanBlock.integrated_rate` — planning derives the named
+  `VariableReference` integrand when the lhs is a declared state and
+  the canonical RHS passes `is_time_integral`; unnamed/non-variable
+  integrands are refused (`VarError`).  `emit_common.Dialect.render_rhs`
+  renders the rate variable through the normal unit/index-checked path
+  — shared across Python, Julia, MATLAB.  IC/steady-state layouts were
+  already correct once the RHS is the rate.
+- **Verification**: synthetic decay (`k=0.1`, t 0–10, 101 samples,
+  Radau 1e-10/1e-12) — legacy vs inventory trajectories identical
+  (max diff 0.0), analytical error ≤ 3.03e-11, balance residual zero.
+  Python executed; Julia/MATLAB emission syntax-tested only.
+- **Content migration**: live catalogue audit — only `test_01`, five
+  generic assignments; **no battery model or electrode/electrolyte
+  assignment exists to migrate** (charge-series purge 2026-12-05 was
+  complete).  Surviving applicable content: `library#E_51` (species
+  inventory `n` slot) was horizon form `[to, te]` — migrated to
+  running `[to, t]` through `POST /api/equation/alternatives` in the
+  owning library graph, preserving IRI `E_51` and ownership;
+  `scripts/migrate_inventory_slots.py` is audit-first, idempotent,
+  and re-run confirms already-running.  Battery `Z`/`U` content is
+  new authoring under the replacement foundation, not restoration.
+- **Regressions**: `backend/instantiate/test_inventory_states.py`
+  (10) — all-dialect emission, plan roundtrip, boundary recognition
+  (horizon/non-time/wrong-lower), unnamed-rate rejection, trajectory
+  equivalence, committed E_51 guard, no-assignment-declares-rate-as-
+  state guard.  Two stale `test_builder` endpoint expectations updated
+  to follow canonical `Integral(J)` over inconsistent RHS text.
+- **Suite**: 883 passed.  Docs: R-EQ-21 amended (emission + citations),
+  §27 machinery paragraph realigned, suite-status/behaviour-linker
+  status realigned.
+- **Live-model limit**: `test_01` `/model` and `/code` return 500 in
+  `structure._size` (`len(None)` on an unresolved index) — a separate
+  pre-existing blocker; no live-model execution claim is made.
+
+## Queue (evening)
+
+~~Zero-jump curation diagnostic~~ → ~~interpolated-closure binding~~
+→ ~~value-layer eviction migration~~ → ~~states inversion (forward
+slot emission)~~ → inverse-box consumption in scheduler/codegen →
+conversion-distribution migration (BL §61) → curation surfaces →
+flashlight (`docs/cell-01-design-draft.md`).  Side queue: fix
+`structure._size` unresolved-index crash blocking live `test_01`
+verification.

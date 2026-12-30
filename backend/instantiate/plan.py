@@ -33,6 +33,9 @@ from dataclasses import dataclass, field
 from itertools import product
 from typing import Any, Dict, List, Optional, Tuple
 
+from backend.equation.canonical import VariableReference, is_time_integral
+from backend.equation.errors import VarError
+
 from .builder import (
     EqInfo,
     IndexInfo,
@@ -200,6 +203,7 @@ class PlanBlock:
     #: nodes (unparseable as source), so emitters must render this
     #: tree through the canonical path instead of re-parsing ``rhs``.
     evaluated: Any = None
+    integrated_rate: Optional[str] = None
 
 
 @dataclass
@@ -792,6 +796,14 @@ def plan(report: Instantiation, sched: Schedule,
             alias_of = _integral_alias(
                 canon, state_vars.get((b.occurrence, b.entity_type),
                                       ()))
+            integrated_rate = None
+            if (b.lhs in state_vars.get((b.occurrence, b.entity_type), ())
+                    and is_time_integral(canon)):
+                rate = canon.arguments[0]
+                if not isinstance(rate, VariableReference):
+                    raise VarError("integrator slot requires a named accumulation rate")
+                integrated_rate = rate.iri
+                alias_of = None
             out_lvl.append(PlanBlock(
                 entity_type=b.entity_type,
                 equation=b.equation,
@@ -811,6 +823,7 @@ def plan(report: Instantiation, sched: Schedule,
                 guess=needs_guess,
                 alias_of=alias_of,
                 evaluated=evaluated.get(b.equation),
+                integrated_rate=integrated_rate,
                 # §22 Option A: ownership is the instantiation's, not
                 # element-inferred — a bound boundary arc (host-IRI)
                 # stays inside the occurrence's extent.
