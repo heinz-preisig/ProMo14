@@ -2,7 +2,9 @@
 
 **Read `docs/rules.md` first** — the normative extract: numbered,
 enforceable rules (`R-ONT-1`…`R-PROC-7`) citable in reviews, tests
-and commits.  Then `docs/design-principles.md` for the *why*: the
+and commits.  Then `docs/agent-primer.md` for the *how to think*:
+the reasoning patterns, epistemics, and imported reflexes to
+suppress.  Then `docs/design-principles.md` for the *why*: the
 suite's global ideas and deliberate deviations from mainstream
 modelling — symbolic-only equations, semantics-in-ontology, the
 three-layer token model, artefact-line graph architecture.  The
