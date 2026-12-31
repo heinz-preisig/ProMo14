@@ -41,3 +41,43 @@ service wiring populates it yet — interface content vocabulary
 content/ontology work; `hostsReaction` placements persist in schema
 but are inert — stripping them is a content migration once the
 modeller UI stops writing them.
+
+## The ProMo-agent objective and the primer (2026-12-31 afternoon)
+
+User revealed the strategic objective: train the agent on the user's
+thinking pattern and jointly build the knowledge base for a future
+**ProMo agent** — a help extension attached to ProMo assisting
+modelling users.  The means: startup-knowledge documents in the repo.
+
+- **`docs/agent-primer.md` seeded** (`1dab4cd`) — Tier-B living,
+  wired into the `AGENTS.md` bootstrap chain between `rules.md` and
+  `design-principles.md`: what is enforceable → how to think → why.
+  Contents: epistemics (rules distilled in dialogue, never imported;
+  external knowledge as discussion input only); the worldview in
+  five moves; reasoning patterns with birth records (artifact test,
+  anchoring move, volume-local process/coupled state, black/white as
+  declaration-not-wall, emission follows semantics); negative
+  knowledge (reflexes to suppress — inverse equations, rates as
+  states, imposed electroneutrality, authored dissipation,
+  epsilon-inventory hacks, imported aggregation rules, silent
+  guessing); the working-with-the-user contract.
+- **Distillation practice established:** when a dialogue ruling
+  lands, extract the reasoning MOVE into the primer, not just the
+  rule into the principles — same commit.
+- **Machine independence ruled** (`15e2e38`): the user works on
+  multiple computers; the repo is the only cross-machine channel,
+  agent memory systems are per-machine caches.  Session state,
+  rulings and queue position land in the repo docs at every
+  milestone, never only in memory.
+- **User directives on method:** external knowledge is legitimate
+  discussion input but never auto-implemented; new rules enter only
+  through careful dialogue distillation.  Fluid-in-solid diffusion
+  is common — never claim negligible.  Aggregation-declaration
+  derivation is open, unruled design territory.
+- The primer is a first draft awaiting user refinement; growing the
+  corpus (modeller-facing help scenarios feeding off
+  problem-catalogue/what-am-i-authoring) is a named next direction.
+
+Queue unchanged: curation surfaces → flashlight; content task:
+extend `test_01` species distribution to cover lumped/environment
+nodes.
