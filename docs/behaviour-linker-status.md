@@ -262,6 +262,21 @@ pre-§21 artefacts may hold dead-code equations or lack output marks —
 the first `reorder` (load or PUT) re-closes them; a stateless
 assignment without output marks no longer reports `closed`.
 
+**§61 conversion-distribution migration landed 2026-12-31** with
+dialogue rulings amending the interface picture: the surface is an
+artifact (no inventory, no process — continuity-condition junction);
+conversions occur in volumes; chemistry is volume-local and anchored
+(a reaction fires in a volume only when a firing-side member is
+present in the volume's OWN inventory — cross-surface visibility is
+the firing input, never presence); white species pass through the
+surface by ordinary propagation while black species stay visible-but-
+never-present.  `distribute.py` migrated: presence-derived hosting
+(`hostsReaction` licence no longer consumed), direction-free side
+activation, side-aware bootstrap writes with `ambiguous-side` /
+`undeclared-side` problems.  19 regressions in `test_distribute.py`;
+the service feeds the `reaction_host` capability as conversion
+capability.
+
 **§63 state and inversion semantics — ruled and implemented
 2026-12-15:** the state is the time-integral result; the rate is the
 accumulation term computed by the balance.  Slot relations are

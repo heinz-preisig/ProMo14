@@ -772,18 +772,21 @@ def _species_distribution(store, model_graph, species_graph_iri
     caps = _entity_capabilities(store, model_graph)
     sp_transport = {et for et, c in caps.items()
                     if "species_transport" in c}
+    rxn_host = {et for et, c in caps.items()
+                if "reaction_host" in c}
 
     snodes: List[SpeciesNode] = []
     node_is_transport: Dict[str, bool] = {}
     for s in model_graph.subjects(RDF.type, PROMO["ModelNode"]):
         et = model_graph.value(s, PROMO["entityType"])
         alloc = model_graph.value(s, PROMO["speciesAllocation"])
-        rxns = [str(r) for r in
-                model_graph.objects(s, PROMO["hostsReaction"])]
+        # §61: conversion hosting is presence-derived from the entity
+        # type's capability — hostsReaction placement is not consumed
+        # (target semantics: not a licence).
         snodes.append(SpeciesNode(
             iri=str(s),
             allocation=str(alloc) if alloc else None,
-            reactions=rxns))
+            conversion_capable=(str(et) in rxn_host if et else False)))
         node_is_transport[str(s)] = (
             str(et) in sp_transport if et else False)
 

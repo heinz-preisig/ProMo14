@@ -83,6 +83,26 @@ no physical system is ever in absolute zero state; this is a physical
 statement, not a numerical convenience.  It also opens the door to
 surface excess / adsorbed intermediates / coverage when needed.
 
+**AMENDED 2026-12-31 — the surface is an artifact, conversions occur
+in volumes (user-ruled in dialogue).**  A material interface is
+abstracted as a surface plus small volumes left and right where
+things take place; the surface itself is a pure coupling structure —
+continuity conditions attach to it, but it carries no inventory and
+hosts no process.  What was the middle "conversion locus / reaction
+plane" evaporates as a reaction host: conversion is a volumetric
+phenomenon occurring in the adjacent small volumes.  "Surface
+excess" / coverage is physically inventory of the thin interfacial
+volume region — exactly what the small volumes represent.  Chemistry
+is volume-local: each volume hosts its own reactions independently —
+they need not be the same on both sides (they may coincide when
+species cross), and the continuity conditions couple state, never
+process.  Some species pass through the surface (white); others
+never cross (black) yet remain visible read-only across it for
+conversion activation.  Activation is anchored: a reaction fires in
+a volume only when a member of the complete firing side is present
+in the volume's OWN inventory — visibility is the firing input,
+never presence.
+
 ## 4. Continuity conditions across the interface
 
 - **T continuous** — thermally transparent.

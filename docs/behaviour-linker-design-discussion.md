@@ -5937,6 +5937,45 @@ derive hosted reaction sets from presence rather than a licence,
 activate `K` on either complete side, and make appearing-species writes
 side-aware.  Regression tests land with that implementation.
 
+### Amendment — surface-as-artifact, anchoring, implemented (2026-12-31)
+
+User-ruled in dialogue while implementing the migration:
+
+- **The surface is an artifact.**  A material interface abstracts to
+  a surface plus small volumes left and right where things take
+  place.  Conversions occur in volumes, never in surfaces — the
+  §61-era "conversion locus" reaction host evaporates; the surface
+  carries no inventory and hosts no process, it is the junction the
+  continuity conditions attach to.
+- **Chemistry is volume-local.**  Each conversion-capable volume
+  activates reactions independently; reactions on the two sides need
+  not be the same — they MAY coincide when species cross.  The
+  continuity conditions couple state, never process.
+- **Some species pass through the surface.**  The coupling is an arc
+  with a black/white classification doing double duty: white species
+  propagate through it like ordinary transport; black species never
+  cross yet remain visible read-only at the far endpoint for
+  activation.  The same classification is what the side-aware
+  bootstrap writes read compatibility from.
+- **The anchoring rule** (the migration's central addition): a
+  reaction activates in a volume only when a member of the complete
+  firing side is present in the volume's OWN inventory.  Visible
+  across the surface is the firing input, never presence — without
+  anchoring, a purely electrolyte-side reaction would fire in the
+  metal volume merely because the species are visible there.
+- **Consequence observed in implementation:** with white species
+  propagating bidirectionally, the side-aware write target is
+  presence-neutral for white species (the fixpoint converges either
+  way).  The write's bite is the problem reports (ambiguous/
+  undeclared side — never guessed) and downstream conversion-term
+  placement, not presence itself.
+
+Migration landed in `backend/instantiate/distribute.py`: presence-
+derived hosting (the `hostsReaction` licence is no longer consumed),
+direction-free side activation with anchoring, read-only coupling
+visibility, side-aware writes with `ambiguous-side`/`undeclared-side`
+problems.  19 regressions in `test_distribute.py`.
+
 ## 62. Piecewise-expression construct — regime-indexed empirical content, RULED (2026-12-07)
 
 Opened 2026-12-03 (Table IV electrolyte correlations are piecewise in

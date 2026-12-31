@@ -250,6 +250,9 @@ Implemented per `docs/versioning-and-session-design.md` (commits
   marks.  States are time-integral results, rates are accumulation
   terms, transport systems declare no state, and degenerate inverse
   boxes are discovered by closure resolution rather than authored.
+  Conversion distribution migrated 2026-12-31: presence-derived
+  hosting, anchored activation, surface-as-artifact couplings with
+  black/white species passage — `test_distribute.py` (19).
 - **Backend:** `backend/behaviour/` — `PUT`/`GET
   `/api/behaviour/assignment` writes/reads `promo:BehaviourAssignment`
   resources in the artefact's `<iri>/assignments` graph; the closure
