@@ -19,6 +19,16 @@ rules, the ontology, and the test suite.
 - Persist in-memory store → `data/*.trig`: `POST /api/ontology/save`
   or `./dev.sh save`
 
+## Machine independence
+
+The user works on more than one computer.  **Everything an agent or
+the user needs to resume work lives in the git repository** — rules,
+primer, principles, session handoffs.  Agent-side memory systems are
+per-machine caches only: session state, rulings, and queue position
+must land in the repo docs at every milestone (the handoff practice),
+never only in memory.  A fresh clone on any machine plus the startup
+chain above must be sufficient context.
+
 ## Hard rules
 
 - `data/*.trig` is serialized persistence — **APIs only, never
